@@ -1,0 +1,98 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../providers/app_providers.dart';
+
+class AppPreferences {
+  const AppPreferences({
+    this.highContrast = false,
+    this.darkMode = false,
+    this.notifications = true,
+  });
+
+  final bool highContrast;
+  final bool darkMode;
+  final bool notifications;
+
+  AppPreferences copyWith({
+    bool? highContrast,
+    bool? darkMode,
+    bool? notifications,
+  }) {
+    return AppPreferences(
+      highContrast: highContrast ?? this.highContrast,
+      darkMode: darkMode ?? this.darkMode,
+      notifications: notifications ?? this.notifications,
+    );
+  }
+
+  String encode() {
+    return jsonEncode(<String, bool>{
+      'highContrast': highContrast,
+      'darkMode': darkMode,
+      'notifications': notifications,
+    });
+  }
+
+  static AppPreferences decode(String raw) {
+    try {
+      final Object? decoded = jsonDecode(raw);
+      if (decoded is! Map) {
+        return const AppPreferences();
+      }
+      return AppPreferences(
+        highContrast: decoded['highContrast'] == true,
+        darkMode: decoded['darkMode'] == true,
+        notifications: decoded['notifications'] != false,
+      );
+    } on Object {
+      return const AppPreferences();
+    }
+  }
+}
+
+final appPreferencesProvider =
+    NotifierProvider<AppPreferencesNotifier, AppPreferences>(
+      AppPreferencesNotifier.new,
+    );
+
+class AppPreferencesNotifier extends Notifier<AppPreferences> {
+  static const String storageKey = 'app_preferences';
+
+  bool _dirty = false;
+
+  @override
+  AppPreferences build() {
+    _restore();
+    return const AppPreferences();
+  }
+
+  Future<void> setHighContrast(bool value) {
+    return _update(state.copyWith(highContrast: value));
+  }
+
+  Future<void> setDarkMode(bool value) {
+    return _update(state.copyWith(darkMode: value));
+  }
+
+  Future<void> setNotifications(bool value) {
+    return _update(state.copyWith(notifications: value));
+  }
+
+  Future<void> _update(AppPreferences next) async {
+    _dirty = true;
+    state = next;
+    await ref.read(appDatabaseProvider).writeSetting(storageKey, next.encode());
+  }
+
+  Future<void> _restore() async {
+    final String? raw = await ref
+        .read(appDatabaseProvider)
+        .readSetting(storageKey);
+    if (_dirty || raw == null || raw.trim().isEmpty) {
+      return;
+    }
+    state = AppPreferences.decode(raw);
+  }
+}
