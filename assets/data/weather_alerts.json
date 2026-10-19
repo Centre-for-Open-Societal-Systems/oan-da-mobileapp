@@ -2,17 +2,17 @@
   {
     "id": "heavy-rain",
     "title": "Heavy Rain Warning",
-    "region": "Oromia",
-    "timeframe": "Next 24 hours",
+    "region": "Addis Ababa",
+    "timeframe": "Next 24h",
     "severity": "high",
-    "icon": "rain",
+    "icon": "bell",
     "createdAt": "2026-10-01T06:00:00Z",
     "expiresAt": "2027-10-01T06:00:00Z"
   },
   {
     "id": "frost",
     "title": "Frost Advisory",
-    "region": "Amhara highlands",
+    "region": "Bale highlands",
     "timeframe": "Tonight",
     "severity": "medium",
     "icon": "frost",
@@ -22,8 +22,8 @@
   {
     "id": "heat",
     "title": "Heat Alert",
-    "region": "Afar",
-    "timeframe": "Today",
+    "region": "Afar lowlands",
+    "timeframe": "3 days",
     "severity": "low",
     "icon": "heat",
     "createdAt": "2026-10-01T06:00:00Z",

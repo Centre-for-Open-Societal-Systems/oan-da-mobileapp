@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:open_agri_net/weather/alerts_source.dart';
-import 'package:open_agri_net/weather/weather_cities.dart';
-import 'package:open_agri_net/weather/weather_models.dart';
-import 'package:open_agri_net/weather/weather_normalizer.dart';
+import 'package:open_agri_net/features/weather/data/alerts_source.dart';
+import 'package:open_agri_net/features/weather/data/weather_cities.dart';
+import 'package:open_agri_net/features/weather/data/weather_models.dart';
+import 'package:open_agri_net/features/weather/data/weather_normalizer.dart';
 
 void main() {
   test('normalizeForecast rounds values and names the Addis Ababa date', () {
@@ -39,6 +39,38 @@ void main() {
     expect(report.daily.first.minC, 12);
     expect(report.daily[1].dayName, 'Friday');
     expect(report.daily[1].weatherCode, 61);
+    expect(report.hourly, isEmpty);
+  });
+
+  test('normalizeForecast keeps upcoming hours and round-trips them', () {
+    final WeatherReport report = normalizeForecast(
+      cityId: 'addis-ababa',
+      cityName: 'Addis Ababa',
+      updatedAt: DateTime(2026, 10, 8, 9, 30),
+      json: <String, Object?>{
+        'current': <String, Object?>{'temperature_2m': 18},
+        'daily': <String, Object?>{'time': <String>[]},
+        'hourly': <String, Object?>{
+          'time': <String>[
+            '2026-10-08T08:00',
+            '2026-10-08T09:00',
+            '2026-10-08T10:00',
+          ],
+          'temperature_2m': <double>[17.2, 18.4, 19.6],
+          'weather_code': <int>[0, 1, 2],
+        },
+      },
+    );
+
+    expect(report.hourly, hasLength(2));
+    expect(report.hourly.first.temperatureC, 18);
+    expect(report.hourly.first.weatherCode, 1);
+    expect(report.hourly.first.time.hour, 9);
+
+    final WeatherReport restored = WeatherReport.fromJson(report.toJson());
+    expect(restored.hourly, hasLength(2));
+    expect(restored.hourly[1].temperatureC, 20);
+    expect(restored.hourly[1].weatherCode, 2);
   });
 
   test('normalizeForecast keeps missing values null', () {

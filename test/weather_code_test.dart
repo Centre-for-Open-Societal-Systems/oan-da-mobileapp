@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:open_agri_net/weather/weather_code.dart';
+import 'package:open_agri_net/features/weather/data/weather_code.dart';
 
 void main() {
   test('mapWeatherCode covers the WMO groups', () {

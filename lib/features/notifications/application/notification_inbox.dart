@@ -1,0 +1,136 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/providers.dart';
+import '../../../core/database/app_database.dart';
+import '../../../core/l10n/app_localizations.dart';
+import '../../../core/network/api_result.dart';
+import '../../../core/sync/connectivity_port.dart';
+import '../../auth/application/auth_providers.dart';
+import '../data/notification_catalog.dart';
+import '../data/notifications_api.dart';
+
+/// Loads the inbox from the gateway and keeps the last list on this phone.
+class NotificationInbox {
+  NotificationInbox({
+    required this.api,
+    required this.database,
+    required this.connectivity,
+  });
+
+  static const String storageKey = 'notifications_cache';
+
+  final NotificationsApi api;
+  final AppDatabase database;
+  final ConnectivityPort connectivity;
+
+  Future<List<FarmerNotice>> load(AppLocalizations l10n) async {
+    final List<FarmerNotice>? cached = await _read();
+    if (!await connectivity.isOnline) {
+      return cached ?? farmerNotices(l10n);
+    }
+    final ApiResult result = await api.list();
+    if (!result.ok) {
+      return cached ?? farmerNotices(l10n);
+    }
+    final List<FarmerNotice> remote = noticesFromResponse(result.json);
+    await _write(remote);
+    return remote;
+  }
+
+  Future<void> markRead(String id) async {
+    final List<FarmerNotice> current = await _read() ?? <FarmerNotice>[];
+    await _write(<FarmerNotice>[
+      for (final FarmerNotice notice in current)
+        if (notice.id == id) notice.copyWith(read: true) else notice,
+    ]);
+    if (!await connectivity.isOnline || id.isEmpty) {
+      return;
+    }
+    await api.markRead(<String>[id]);
+  }
+
+  Future<void> deleteAll() async {
+    await _write(const <FarmerNotice>[]);
+    if (!await connectivity.isOnline) {
+      return;
+    }
+    await api.deleteAll();
+  }
+
+  Future<List<FarmerNotice>?> _read() async {
+    final String? raw = await database.readSetting(storageKey);
+    if (raw == null || raw.isEmpty) {
+      return null;
+    }
+    try {
+      final Object? decoded = jsonDecode(raw);
+      if (decoded is! List) {
+        return null;
+      }
+      final List<FarmerNotice> notices = <FarmerNotice>[];
+      for (final Object? item in decoded) {
+        final FarmerNotice? notice = _fromCache(item);
+        if (notice != null) {
+          notices.add(notice);
+        }
+      }
+      return notices;
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<void> _write(List<FarmerNotice> notices) {
+    return database.writeSetting(
+      storageKey,
+      jsonEncode(<Object?>[
+        for (final FarmerNotice notice in notices) _toCache(notice),
+      ]),
+    );
+  }
+}
+
+Map<String, Object?> _toCache(FarmerNotice notice) {
+  return <String, Object?>{
+    'id': notice.id,
+    'kind': notice.kind.name,
+    'title': notice.title,
+    'message': notice.message,
+    'action': notice.action,
+    'read': notice.read,
+    'createdAt': notice.createdAt,
+  };
+}
+
+FarmerNotice? _fromCache(Object? raw) {
+  if (raw is! Map) {
+    return null;
+  }
+  final String id = raw['id'] is String ? (raw['id'] as String).trim() : '';
+  final String title = raw['title'] is String
+      ? (raw['title'] as String).trim()
+      : '';
+  if (id.isEmpty || title.isEmpty) {
+    return null;
+  }
+  final String kindName = raw['kind'] is String ? raw['kind'] as String : '';
+  return FarmerNotice(
+    id: id,
+    kind: NoticeKind.values.asNameMap()[kindName] ?? NoticeKind.system,
+    title: title,
+    message: raw['message'] is String ? raw['message'] as String : '',
+    action: raw['action'] == true,
+    read: raw['read'] == true,
+    createdAt: raw['createdAt'] is String ? raw['createdAt'] as String : '',
+  );
+}
+
+final notificationInboxProvider = Provider<NotificationInbox>((Ref ref) {
+  return NotificationInbox(
+    api: NotificationsApi(ref.watch(apiClientProvider)),
+    database: ref.watch(appDatabaseProvider),
+    connectivity: ref.watch(connectivityPortProvider),
+  );
+});

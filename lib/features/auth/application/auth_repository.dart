@@ -1,0 +1,205 @@
+import '../../../core/network/api_result.dart';
+import '../../../core/sync/connectivity_port.dart';
+import '../data/auth_api.dart';
+import '../data/local_account.dart';
+
+/// Why a sign-in or registration stayed on the form.
+enum AuthBlock { none, noSavedAccount, rejected, unavailable, storage }
+
+/// Local account is written first. The network updates it when it can.
+class AuthAttempt {
+  const AuthAttempt.enter(this.account, {required this.localOnly})
+    : entered = true,
+      message = null,
+      block = AuthBlock.none;
+
+  const AuthAttempt.stay(this.block, {this.message})
+    : entered = false,
+      localOnly = false,
+      account = null;
+
+  final bool entered;
+  final bool localOnly;
+  final LocalAccount? account;
+  final String? message;
+  final AuthBlock block;
+}
+
+abstract class AuthGateway {
+  Future<AuthAttempt> login({required String email, required String password});
+
+  Future<AuthAttempt> register({
+    required String email,
+    required String password,
+    required String fullName,
+    required String phone,
+  });
+}
+
+class AuthRepository implements AuthGateway {
+  AuthRepository({
+    required this.api,
+    required this.accounts,
+    required this.connectivity,
+  });
+
+  final AuthApi api;
+  final AccountStore accounts;
+  final ConnectivityPort connectivity;
+
+  @override
+  Future<AuthAttempt> register({
+    required String email,
+    required String password,
+    required String fullName,
+    required String phone,
+  }) async {
+    final LocalAccount draft = _draft(
+      email: email,
+      password: password,
+      fullName: fullName,
+      phone: farmerPhoneNumber(phone),
+    );
+    if (!await _save(draft)) {
+      return const AuthAttempt.stay(AuthBlock.storage);
+    }
+    if (!await connectivity.isOnline) {
+      return AuthAttempt.enter(draft, localOnly: true);
+    }
+    final ApiResult result = await api.register(
+      email: draft.email,
+      password: password,
+      fullName: draft.fullName,
+      phone: draft.phone,
+    );
+    return _afterRemote(
+      draft: draft,
+      result: result,
+      allowLocalEntry: true,
+    );
+  }
+
+  @override
+  Future<AuthAttempt> login({
+    required String email,
+    required String password,
+  }) async {
+    final LocalAccount? saved = await accounts.read();
+    final bool localMatch = _matches(saved, email, password);
+    if (!await connectivity.isOnline) {
+      if (localMatch && saved != null) {
+        return AuthAttempt.enter(saved, localOnly: true);
+      }
+      return const AuthAttempt.stay(AuthBlock.noSavedAccount);
+    }
+    final ApiResult result = await api.login(email: email, password: password);
+    final LocalAccount draft = localMatch && saved != null
+        ? saved
+        : _draft(email: email, password: password);
+    if (result.status == ApiStatus.unauthorized &&
+        localMatch &&
+        saved != null &&
+        saved.pending) {
+      final ApiResult created = await api.register(
+        email: saved.email,
+        password: password,
+        fullName: saved.fullName,
+        phone: saved.phone,
+      );
+      return _afterRemote(
+        draft: saved,
+        result: created,
+        allowLocalEntry: true,
+      );
+    }
+    return _afterRemote(
+      draft: draft,
+      result: result,
+      allowLocalEntry: localMatch,
+    );
+  }
+
+  Future<AuthAttempt> _afterRemote({
+    required LocalAccount draft,
+    required ApiResult result,
+    required bool allowLocalEntry,
+  }) async {
+    if (result.ok) {
+      final String? serverName = _serverName(result.json);
+      final LocalAccount synced = draft.copyWith(
+        fullName: serverName ?? draft.fullName,
+        token: result.token ?? draft.token,
+        sessionId: result.sessionId ?? draft.sessionId,
+        pending: false,
+        serverBody: result.body,
+      );
+      if (!await _save(synced)) {
+        return const AuthAttempt.stay(AuthBlock.storage);
+      }
+      return AuthAttempt.enter(synced, localOnly: false);
+    }
+    final bool unreachable =
+        result.status == ApiStatus.offline || result.status == ApiStatus.server;
+    if (unreachable && allowLocalEntry) {
+      return AuthAttempt.enter(draft, localOnly: true);
+    }
+    if (unreachable) {
+      return AuthAttempt.stay(
+        AuthBlock.unavailable,
+        message: result.message,
+      );
+    }
+    return AuthAttempt.stay(AuthBlock.rejected, message: result.message);
+  }
+
+  LocalAccount _draft({
+    required String email,
+    required String password,
+    String fullName = '',
+    String phone = '',
+  }) {
+    return LocalAccount(
+      email: email.trim().toLowerCase(),
+      fullName: fullName.trim(),
+      phone: phone,
+      passwordHash: hashFarmerPassword(email, password),
+    );
+  }
+
+  bool _matches(LocalAccount? saved, String email, String password) {
+    if (saved == null) {
+      return false;
+    }
+    return saved.email == email.trim().toLowerCase() &&
+        saved.passwordHash == hashFarmerPassword(email, password);
+  }
+
+  Future<bool> _save(LocalAccount account) async {
+    try {
+      await accounts.save(account);
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  static String? _serverName(Map<String, Object?>? json) {
+    if (json == null) {
+      return null;
+    }
+    for (final String key in <String>['full_name', 'fullName', 'name']) {
+      final Object? value = json[key];
+      if (value is String && value.trim().isNotEmpty) {
+        return value.trim();
+      }
+    }
+    final Object? user = json['user'] ?? json['data'];
+    if (user is Map) {
+      return _serverName(<String, Object?>{
+        for (final MapEntry<Object?, Object?> entry in user.entries)
+          entry.key.toString(): entry.value,
+      });
+    }
+    return null;
+  }
+}

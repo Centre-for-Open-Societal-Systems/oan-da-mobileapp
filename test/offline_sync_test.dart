@@ -1,13 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:open_agri_net/data/local/app_database.dart';
-import 'package:open_agri_net/data/local/sync_state.dart';
-import 'package:open_agri_net/data/remote/remote_sync_client.dart';
-import 'package:open_agri_net/data/sync/connectivity_port.dart';
-import 'package:open_agri_net/data/sync/offline_sync.dart';
-import 'package:open_agri_net/data/sync/sync_batch_runner.dart';
-import 'package:open_agri_net/data/sync/sync_scheduler.dart';
+import 'package:open_agri_net/core/database/app_database.dart';
+import 'package:open_agri_net/core/database/sync_state.dart';
+import 'package:open_agri_net/core/sync/remote_sync_client.dart';
+import 'package:open_agri_net/core/sync/connectivity_port.dart';
+import 'package:open_agri_net/core/sync/offline_sync.dart';
+import 'package:open_agri_net/core/sync/sync_batch_runner.dart';
+import 'package:open_agri_net/core/sync/sync_scheduler.dart';
 
 class _Connectivity implements ConnectivityPort {
   _Connectivity(this.online);

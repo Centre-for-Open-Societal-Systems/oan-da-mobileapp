@@ -31,6 +31,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>OpenAgriNet uses the camera to photograph crops and pests.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>OpenAgriNet uses a photo from your library for a crop listing or pest identification.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

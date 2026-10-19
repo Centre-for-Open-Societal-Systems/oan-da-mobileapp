@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:open_agri_net/l10n/app_localizations.dart';
-import 'package:open_agri_net/theme/app_colors.dart';
-import 'package:open_agri_net/theme/app_theme.dart';
-import 'package:open_agri_net/widgets/accessible_tap_target.dart';
-import 'package:open_agri_net/widgets/app_button.dart';
-import 'package:open_agri_net/widgets/app_toggle.dart';
+import 'package:open_agri_net/core/l10n/app_localizations.dart';
+import 'package:open_agri_net/core/theme/app_colors.dart';
+import 'package:open_agri_net/core/theme/app_theme.dart';
+import 'package:open_agri_net/core/widgets/accessible_tap_target.dart';
+import 'package:open_agri_net/core/widgets/app_button.dart';
+import 'package:open_agri_net/core/widgets/app_toggle.dart';
 
 void main() {
   test('English and Amharic catalogs resolve offline', () {

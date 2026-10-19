@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:open_agri_net/home/ethiopia_time.dart';
+import 'package:open_agri_net/core/utils/ethiopia_time.dart';
 
 void main() {
   test('clock is three hours ahead of UTC', () {
