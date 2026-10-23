@@ -2166,6 +2166,16 @@ class AppLocalizationsAm extends AppLocalizations {
       'መልቀቅ በይነመረብ ይፈልጋል። የወረዱ ቪዲዮዎች ከመስመር ውጭ ሊታዩ ይችላሉ።';
 
   @override
+  String get libraryChannelTitle => 'የግብርና ሚኒስቴር ቪዲዮዎች';
+
+  @override
+  String get libraryLoadMore => 'ተጨማሪ ቪዲዮዎች ይጫኑ';
+
+  @override
+  String get libraryVideosError =>
+      'ቪዲዮዎችን መጫን አልተቻለም። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።';
+
+  @override
   String get ethiopiaOpenAgriNet => 'Ethiopia OpenAgriNet';
 
   @override

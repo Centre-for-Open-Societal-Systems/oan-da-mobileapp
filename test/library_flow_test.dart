@@ -7,9 +7,10 @@ import 'package:open_agri_net/core/database/app_database.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/core/sync/remote_sync_client.dart';
 import 'package:open_agri_net/core/sync/sync_scheduler.dart';
-import 'package:open_agri_net/core/widgets/accessible_tap_target.dart';
 import 'package:open_agri_net/core/widgets/app_choice_chip.dart';
-import 'package:open_agri_net/features/library/presentation/library_resource_page.dart';
+import 'package:open_agri_net/features/library/application/youtube_library.dart';
+import 'package:open_agri_net/features/library/data/youtube_catalog.dart';
+import 'package:open_agri_net/features/library/presentation/library_player_page.dart';
 import 'package:open_agri_net/features/onboarding/application/onboarding_status.dart';
 
 class _Offline implements ConnectivityPort {
@@ -35,17 +36,50 @@ class _IdleScheduler implements SyncScheduler {
   Future<void> enqueue() async {}
 }
 
-Future<void> _pop(WidgetTester tester, Finder page) async {
-  await tester.tap(
-    find.descendant(of: page, matching: find.byType(AccessibleTapTarget)).first,
-  );
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 700));
-  expect(page, findsNothing);
+class _QuietCatalog implements YoutubeCatalog {
+  @override
+  Future<YoutubePage> page({
+    String? continuation,
+    String languageCode = 'en',
+  }) async {
+    return const YoutubePage(videos: <ChannelVideo>[]);
+  }
+}
+
+class _PagedCatalog implements YoutubeCatalog {
+  @override
+  Future<YoutubePage> page({
+    String? continuation,
+    String languageCode = 'en',
+  }) async {
+    if (continuation == null) {
+      return const YoutubePage(
+        videos: <ChannelVideo>[
+          ChannelVideo(
+            id: 'abcdefghijk',
+            title: 'First ministry video',
+            duration: '6:17',
+            published: '3d ago',
+          ),
+        ],
+        continuation: 'page-2',
+      );
+    }
+    return const YoutubePage(
+      videos: <ChannelVideo>[
+        ChannelVideo(
+          id: 'bbcdefghijk',
+          title: 'Second ministry video',
+          duration: '4:02',
+          published: '1w ago',
+        ),
+      ],
+    );
+  }
 }
 
 void main() {
-  testWidgets('library filters guides, videos, and tips', (
+  testWidgets('library shows only the videos chip', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(390, 900);
@@ -66,6 +100,7 @@ void main() {
           onboardingCompletedProvider.overrideWithBuild(
             (Ref ref, OnboardingNotifier notifier) => true,
           ),
+          youtubeCatalogProvider.overrideWithValue(_QuietCatalog()),
         ],
         child: const OpenAgriApp(),
       ),
@@ -77,65 +112,73 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Resource Library'), findsOneWidget);
-    expect(find.text('Teff Planting Guide'), findsOneWidget);
-    expect(find.text('Composting for Beginners'), findsOneWidget);
-    expect(find.text('Maize Pest Management'), findsOneWidget);
-
-    await tester.tap(find.widgetWithText(AppChoiceChip, 'Guides'));
-    await tester.pump();
-    expect(find.text('Teff Planting Guide'), findsOneWidget);
+    expect(find.widgetWithText(AppChoiceChip, 'Videos'), findsOneWidget);
+    expect(find.widgetWithText(AppChoiceChip, 'All'), findsNothing);
+    expect(find.widgetWithText(AppChoiceChip, 'Guides'), findsNothing);
+    expect(find.widgetWithText(AppChoiceChip, 'Tips'), findsNothing);
+    expect(find.text('Teff Planting Guide'), findsNothing);
+    expect(find.text('Maize Pest Management'), findsNothing);
     expect(find.text('Composting for Beginners'), findsNothing);
-    expect(find.text('Soil Conservation'), findsOneWidget);
+    expect(find.text('Drip Irrigation Setup'), findsNothing);
 
-    await tester.tap(find.text('Teff Planting Guide'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Guide · 6 min read'), findsWidgets);
-    expect(find.text('Prepare a fine seedbed'), findsOneWidget);
-    expect(
-      find.text(
-        'Apply 25-30 kg of seed per hectare (depending on the variety).',
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(Duration.zero);
+  });
+
+  testWidgets('library loads ministry videos one page at a time', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Offline()),
+          remoteSyncClientProvider.overrideWithValue(_UnusedRemote()),
+          syncSchedulerProvider.overrideWithValue(_IdleScheduler()),
+          onboardingCompletedProvider.overrideWithBuild(
+            (Ref ref, OnboardingNotifier notifier) => true,
+          ),
+          youtubeCatalogProvider.overrideWithValue(_PagedCatalog()),
+          libraryPlayerBuilderProvider.overrideWithValue(
+            (ChannelVideo video) => Text('Playing ${video.id}'),
+          ),
+        ],
+        child: const OpenAgriApp(),
       ),
-      findsOneWidget,
     );
-    await tester.ensureVisible(find.text('Download for offline'));
-    await tester.tap(find.text('Download for offline'));
     await tester.pump();
-    expect(find.byIcon(Icons.download_done), findsOneWidget);
-    await _pop(tester, find.byType(LibraryResourcePage));
 
-    await tester.tap(find.widgetWithText(AppChoiceChip, 'Videos'));
-    await tester.pump();
-    await tester.tap(find.text('Composting for Beginners'));
+    await tester.scrollUntilVisible(find.text('Library'), 200);
+    await tester.tap(find.text('Library'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Video · 8 min · low quality'), findsOneWidget);
-    expect(find.text('8MB · low quality'), findsOneWidget);
-    expect(find.text('HD'), findsOneWidget);
-    expect(find.text('Transcript'), findsOneWidget);
-    expect(
-      find.text(
-        'Streaming requires internet. Downloaded videos can be watched offline.',
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(find.byIcon(Icons.play_arrow));
-    await tester.pump();
-    expect(find.byIcon(Icons.pause), findsOneWidget);
-    await _pop(tester, find.byType(LibraryResourcePage));
+    expect(find.text('Ministry of Agriculture videos'), findsNothing);
+    expect(find.widgetWithText(AppChoiceChip, 'Videos'), findsOneWidget);
+    expect(find.widgetWithText(AppChoiceChip, 'All'), findsNothing);
+    expect(find.text('First ministry video'), findsOneWidget);
+    expect(find.text('Video · 6:17'), findsOneWidget);
+    expect(find.text('Second ministry video'), findsNothing);
+    expect(find.text('Load more videos'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(AppChoiceChip, 'Tips'));
-    await tester.pump();
-    await tester.tap(find.text('Maize Pest Management'));
+    await tester.tap(find.text('Load more videos'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Protect maize from pests'), findsOneWidget);
-    expect(find.text('Quick tip · 2 min'), findsOneWidget);
-    expect(find.text('Keep your field clean'), findsOneWidget);
-    await tester.ensureVisible(find.text('Save Tip'));
-    await tester.tap(find.text('Save Tip'));
+    expect(find.text('Second ministry video'), findsOneWidget);
+    expect(find.text('Load more videos'), findsNothing);
+
+    await tester.tap(find.text('First ministry video'));
     await tester.pump();
-    expect(find.byIcon(Icons.bookmark), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Playing abcdefghijk'), findsOneWidget);
+    expect(find.text('Video · 6:17 · 3d ago'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);

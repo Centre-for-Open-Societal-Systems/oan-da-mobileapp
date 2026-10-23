@@ -27,20 +27,8 @@ const List<String> libraryFilters = <String>['all', 'guides', 'videos', 'tips'];
 
 const List<LibraryResource> libraryResources = <LibraryResource>[
   LibraryResource(id: 'teff', kind: 'guide', duration: '6 min read'),
-  LibraryResource(
-    id: 'compost',
-    kind: 'video',
-    duration: '8 min',
-    sizeLabel: '8MB',
-  ),
   LibraryResource(id: 'maize', kind: 'tip', duration: '2 min'),
   LibraryResource(id: 'soil', kind: 'guide', duration: '10 min read'),
-  LibraryResource(
-    id: 'drip',
-    kind: 'video',
-    duration: '12 min',
-    sizeLabel: '12MB',
-  ),
   LibraryResource(id: 'coffee', kind: 'tip', duration: '3 min'),
 ];
 
@@ -72,10 +60,8 @@ String libraryKindLabel(AppLocalizations l10n, String kind) {
 
 String libraryTitle(AppLocalizations l10n, String id) {
   return switch (id) {
-    'compost' => l10n.libraryCompost,
     'maize' => l10n.libraryMaize,
     'soil' => l10n.librarySoil,
-    'drip' => l10n.libraryDrip,
     'coffee' => l10n.libraryCoffee,
     _ => l10n.libraryTeff,
   };
@@ -107,10 +93,8 @@ String libraryDetailMeta(AppLocalizations l10n, LibraryResource item) {
 
 String libraryBody(AppLocalizations l10n, String id) {
   return switch (id) {
-    'compost' => l10n.libraryCompostTranscript,
     'maize' => l10n.libraryMaizeBody,
     'soil' => l10n.librarySoilBody,
-    'drip' => l10n.libraryDripBody,
     'coffee' => l10n.libraryCoffeeBody,
     _ => l10n.libraryTeffBody,
   };

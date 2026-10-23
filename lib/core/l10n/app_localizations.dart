@@ -4244,6 +4244,24 @@ abstract class AppLocalizations {
   /// **'Streaming requires internet. Downloaded videos can be watched offline.'**
   String get libraryStreamNotice;
 
+  /// No description provided for @libraryChannelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ministry of Agriculture videos'**
+  String get libraryChannelTitle;
+
+  /// No description provided for @libraryLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more videos'**
+  String get libraryLoadMore;
+
+  /// No description provided for @libraryVideosError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load videos. Check your connection and try again.'**
+  String get libraryVideosError;
+
   /// No description provided for @ethiopiaOpenAgriNet.
   ///
   /// In en, this message translates to:

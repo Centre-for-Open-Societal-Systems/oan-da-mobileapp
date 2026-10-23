@@ -2196,6 +2196,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Streaming requires internet. Downloaded videos can be watched offline.';
 
   @override
+  String get libraryChannelTitle => 'Ministry of Agriculture videos';
+
+  @override
+  String get libraryLoadMore => 'Load more videos';
+
+  @override
+  String get libraryVideosError =>
+      'Could not load videos. Check your connection and try again.';
+
+  @override
   String get ethiopiaOpenAgriNet => 'Ethiopia OpenAgriNet';
 
   @override
