@@ -1226,6 +1226,24 @@ abstract class AppLocalizations {
   /// **'Application Status'**
   String get applicationStatus;
 
+  /// No description provided for @loanTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan type'**
+  String get loanTypeLabel;
+
+  /// No description provided for @loanProductLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan product'**
+  String get loanProductLabel;
+
+  /// No description provided for @applicationCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get applicationCreated;
+
   /// No description provided for @applicationHistory.
   ///
   /// In en, this message translates to:
@@ -1532,6 +1550,72 @@ abstract class AppLocalizations {
   /// **'Edit Profile'**
   String get editProfile;
 
+  /// No description provided for @personalInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Info'**
+  String get personalInfo;
+
+  /// No description provided for @personalInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal information'**
+  String get personalInformation;
+
+  /// No description provided for @accountInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Info'**
+  String get accountInfo;
+
+  /// No description provided for @accountInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Account information'**
+  String get accountInformation;
+
+  /// No description provided for @gender.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get gender;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get phoneNumber;
+
+  /// No description provided for @userRole.
+  ///
+  /// In en, this message translates to:
+  /// **'User role'**
+  String get userRole;
+
+  /// No description provided for @organization.
+  ///
+  /// In en, this message translates to:
+  /// **'Organization'**
+  String get organization;
+
+  /// No description provided for @employeeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Employ email ID'**
+  String get employeeEmail;
+
+  /// No description provided for @notProvided.
+  ///
+  /// In en, this message translates to:
+  /// **'Not provided'**
+  String get notProvided;
+
+  /// No description provided for @memberSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Member since'**
+  String get memberSince;
+
   /// No description provided for @faydaId.
   ///
   /// In en, this message translates to:
@@ -1549,6 +1633,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Land Size'**
   String get landSize;
+
+  /// No description provided for @sourceOfIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Source of income'**
+  String get sourceOfIncome;
 
   /// No description provided for @cropsGrown.
   ///
@@ -1825,6 +1915,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download a copy of your records'**
   String get exportMyDataHint;
+
+  /// No description provided for @security.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get security;
+
+  /// No description provided for @securityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your password'**
+  String get securityHint;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePassword;
+
+  /// No description provided for @changePasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password that is easy for you to remember, but hard for others to guess.'**
+  String get changePasswordHint;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPassword;
+
+  /// No description provided for @createPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Create password'**
+  String get createPassword;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get confirmPassword;
+
+  /// No description provided for @enterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter password'**
+  String get enterPassword;
+
+  /// No description provided for @reenterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter password'**
+  String get reenterPassword;
+
+  /// No description provided for @passwordRuleLengthSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters.'**
+  String get passwordRuleLengthSentence;
+
+  /// No description provided for @passwordRuleNumberSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Include a number.'**
+  String get passwordRuleNumberSentence;
+
+  /// No description provided for @passwordRuleLetterSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Include a letter.'**
+  String get passwordRuleLetterSentence;
+
+  /// No description provided for @updatePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Update password'**
+  String get updatePassword;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed successfully.'**
+  String get passwordChanged;
+
+  /// No description provided for @passwordChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The password could not be changed. Try again.'**
+  String get passwordChangeFailed;
+
+  /// No description provided for @doneAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneAction;
+
+  /// No description provided for @passwordOtpNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send a one-time code to confirm your number.'**
+  String get passwordOtpNote;
 
   /// No description provided for @aboutApp.
   ///
@@ -4591,6 +4783,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page {page} of {total}'**
   String onboardingPageLabel(int page, int total);
+
+  /// No description provided for @consentManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent management'**
+  String get consentManagement;
+
+  /// No description provided for @faydaIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fayda · 29838928923'**
+  String get faydaIdHint;
+
+  /// No description provided for @searchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchAction;
+
+  /// No description provided for @verifyOtpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify now with the OTP sent.'**
+  String get verifyOtpHint;
+
+  /// No description provided for @sendOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Send OTP'**
+  String get sendOtp;
+
+  /// No description provided for @otpCode.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP'**
+  String get otpCode;
+
+  /// No description provided for @verifyOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify OTP'**
+  String get verifyOtp;
+
+  /// No description provided for @faydaIdRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a Fayda ID.'**
+  String get faydaIdRequired;
+
+  /// No description provided for @faydaMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched: {name} ({phone})'**
+  String faydaMatched(String name, String phone);
+
+  /// No description provided for @faydaMatchedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched: {name}'**
+  String faydaMatchedName(String name);
+
+  /// No description provided for @faydaNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No farmer was found for this Fayda ID.'**
+  String get faydaNotFound;
+
+  /// No description provided for @consentRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the consent service. Try again.'**
+  String get consentRequestFailed;
+
+  /// No description provided for @pdfRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a signed consent PDF.'**
+  String get pdfRequired;
+
+  /// No description provided for @applicationSubmitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The application could not be submitted. Try again.'**
+  String get applicationSubmitFailed;
+
+  /// No description provided for @otpRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the OTP sent to your phone.'**
+  String get otpRequired;
+
+  /// No description provided for @otpExpiresIn.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP expires in {time}'**
+  String otpExpiresIn(String time);
+
+  /// No description provided for @verifyOtpHintPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify now with the OTP sent to {phone}.'**
+  String verifyOtpHintPhone(String phone);
+
+  /// No description provided for @consentRequiredBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent authorisation is required before applying.'**
+  String get consentRequiredBanner;
+
+  /// No description provided for @requirementCropData.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop data consent'**
+  String get requirementCropData;
+
+  /// No description provided for @creditInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit information'**
+  String get creditInformation;
+
+  /// No description provided for @requestedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested amount'**
+  String get requestedAmount;
+
+  /// No description provided for @requestedAmountValue.
+  ///
+  /// In en, this message translates to:
+  /// **'17,000 ETB'**
+  String get requestedAmountValue;
+
+  /// No description provided for @consentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent details'**
+  String get consentDetails;
+
+  /// No description provided for @consentApplicantName.
+  ///
+  /// In en, this message translates to:
+  /// **'Abebe'**
+  String get consentApplicantName;
+
+  /// No description provided for @consentApplicantPhoneLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone: +18289997752'**
+  String get consentApplicantPhoneLine;
+
+  /// No description provided for @consentReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent reason'**
+  String get consentReason;
+
+  /// No description provided for @selectReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a reason'**
+  String get selectReason;
+
+  /// No description provided for @reasonLoanApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan application'**
+  String get reasonLoanApplication;
+
+  /// No description provided for @reasonCreditScoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit scoring'**
+  String get reasonCreditScoring;
+
+  /// No description provided for @reasonEligibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligibility check'**
+  String get reasonEligibility;
+
+  /// No description provided for @consentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent type'**
+  String get consentType;
+
+  /// No description provided for @specificConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Specific consent'**
+  String get specificConsent;
+
+  /// No description provided for @baselineConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Baseline consent'**
+  String get baselineConsent;
+
+  /// No description provided for @consentDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent validation duration'**
+  String get consentDuration;
+
+  /// No description provided for @duration1Month.
+  ///
+  /// In en, this message translates to:
+  /// **'1 month'**
+  String get duration1Month;
+
+  /// No description provided for @duration2Month.
+  ///
+  /// In en, this message translates to:
+  /// **'2 month'**
+  String get duration2Month;
+
+  /// No description provided for @duration6Month.
+  ///
+  /// In en, this message translates to:
+  /// **'6 month'**
+  String get duration6Month;
+
+  /// No description provided for @duration1Year.
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get duration1Year;
+
+  /// No description provided for @uploadConsentForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload signed consent form'**
+  String get uploadConsentForm;
+
+  /// No description provided for @evidenceAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent form attached'**
+  String get evidenceAttached;
+
+  /// No description provided for @permittedRegistryFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Permitted registry fields'**
+  String get permittedRegistryFields;
+
+  /// No description provided for @creditAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit Access'**
+  String get creditAccess;
+
+  /// No description provided for @confirmSubmitConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and Submit consent'**
+  String get confirmSubmitConsent;
 }
 
 class _AppLocalizationsDelegate

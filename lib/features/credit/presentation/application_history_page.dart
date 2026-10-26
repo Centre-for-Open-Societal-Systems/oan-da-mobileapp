@@ -39,15 +39,14 @@ class ApplicationHistoryPage extends ConsumerWidget {
                       statusLabel: item.statusLabel,
                       l10n: l10n,
                     ),
-                    onTap: item.id == 'APP-2026-042'
-                        ? () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const ApplicationStatusPage(),
-                              ),
-                            );
-                          }
-                        : null,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              ApplicationStatusPage(application: item),
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 10),
                 ],

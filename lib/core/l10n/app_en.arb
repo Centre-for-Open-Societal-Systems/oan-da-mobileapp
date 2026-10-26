@@ -222,6 +222,9 @@
   },
   "cbeDecision": "Final decision & disbursement handled by CBE.",
   "applicationStatus": "Application Status",
+  "loanTypeLabel": "Loan type",
+  "loanProductLabel": "Loan product",
+  "applicationCreated": "Created",
   "applicationHistory": "Application History",
   "underReview": "Under review",
   "statusApproved": "Approved",
@@ -287,9 +290,21 @@
   "about": "About",
   "logOut": "Log Out",
   "editProfile": "Edit Profile",
+  "personalInfo": "Personal Info",
+  "personalInformation": "Personal information",
+  "accountInfo": "Account Info",
+  "accountInformation": "Account information",
+  "gender": "Gender",
+  "phoneNumber": "Phone number",
+  "userRole": "User role",
+  "organization": "Organization",
+  "employeeEmail": "Employ email ID",
+  "notProvided": "Not provided",
+  "memberSince": "Member since",
   "faydaId": "Fayda ID",
   "faydaIdValue": "FY-2026-XXXX",
   "landSize": "Land Size",
+  "sourceOfIncome": "Source of income",
   "cropsGrown": "Crops Grown",
   "livestockOwned": "Livestock Owned",
   "hectareUnit": "ha",
@@ -346,6 +361,23 @@
   "dataAndAccount": "Data & account",
   "exportMyData": "Export my data",
   "exportMyDataHint": "Download a copy of your records",
+  "security": "Security",
+  "securityHint": "Manage your password",
+  "changePassword": "Change password",
+  "changePasswordHint": "Choose a password that is easy for you to remember, but hard for others to guess.",
+  "currentPassword": "Current password",
+  "createPassword": "Create password",
+  "confirmPassword": "Confirm password",
+  "enterPassword": "Enter password",
+  "reenterPassword": "Re-enter password",
+  "passwordRuleLengthSentence": "At least 8 characters.",
+  "passwordRuleNumberSentence": "Include a number.",
+  "passwordRuleLetterSentence": "Include a letter.",
+  "updatePassword": "Update password",
+  "passwordChanged": "Password changed successfully.",
+  "passwordChangeFailed": "The password could not be changed. Try again.",
+  "doneAction": "Done",
+  "passwordOtpNote": "We'll send a one-time code to confirm your number.",
   "aboutApp": "About OpenAgriNet",
   "aboutTagline": "Ethiopia Farmer Platform",
   "appVersion": "Version {version}",
@@ -890,5 +922,70 @@
         "type": "int"
       }
     }
-  }
+  },
+  "consentManagement": "Consent management",
+  "faydaIdHint": "Fayda · 29838928923",
+  "searchAction": "Search",
+  "verifyOtpHint": "Verify now with the OTP sent.",
+  "sendOtp": "Send OTP",
+  "otpCode": "OTP",
+  "verifyOtp": "Verify OTP",
+  "faydaIdRequired": "Enter a Fayda ID.",
+  "faydaMatched": "Matched: {name} ({phone})",
+  "@faydaMatched": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "phone": { "type": "String" }
+    }
+  },
+  "faydaMatchedName": "Matched: {name}",
+  "@faydaMatchedName": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "faydaNotFound": "No farmer was found for this Fayda ID.",
+  "consentRequestFailed": "Could not reach the consent service. Try again.",
+  "pdfRequired": "Attach a signed consent PDF.",
+  "applicationSubmitFailed": "The application could not be submitted. Try again.",
+  "otpRequired": "Enter the OTP sent to your phone.",
+  "otpExpiresIn": "OTP expires in {time}",
+  "@otpExpiresIn": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "verifyOtpHintPhone": "Verify now with the OTP sent to {phone}.",
+  "@verifyOtpHintPhone": {
+    "placeholders": {
+      "phone": { "type": "String" }
+    }
+  },
+  "consentRequiredBanner": "Consent authorisation is required before applying.",
+  "requirementCropData": "Crop data consent",
+  "creditInformation": "Credit information",
+  "requestedAmount": "Requested amount",
+  "requestedAmountValue": "17,000 ETB",
+  "consentDetails": "Consent details",
+  "consentApplicantName": "Abebe",
+  "consentApplicantPhoneLine": "Phone: +18289997752",
+  "consentReason": "Consent reason",
+  "selectReason": "Select a reason",
+  "reasonLoanApplication": "Loan application",
+  "reasonCreditScoring": "Credit scoring",
+  "reasonEligibility": "Eligibility check",
+  "consentType": "Consent type",
+  "specificConsent": "Specific consent",
+  "baselineConsent": "Baseline consent",
+  "consentDuration": "Consent validation duration",
+  "duration1Month": "1 month",
+  "duration2Month": "2 month",
+  "duration6Month": "6 month",
+  "duration1Year": "1 year",
+  "uploadConsentForm": "Upload signed consent form",
+  "attachEvidence": "Attach evidence",
+  "evidenceAttached": "Consent form attached",
+  "permittedRegistryFields": "Permitted registry fields",
+  "creditAccess": "Credit Access",
+  "confirmSubmitConsent": "Confirm and Submit consent"
 }

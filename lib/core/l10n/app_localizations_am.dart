@@ -589,6 +589,15 @@ class AppLocalizationsAm extends AppLocalizations {
   String get applicationStatus => 'የማመልከቻ ሁኔታ';
 
   @override
+  String get loanTypeLabel => 'የብድር አይነት';
+
+  @override
+  String get loanProductLabel => 'የብድር ምርት';
+
+  @override
+  String get applicationCreated => 'የተፈጠረበት';
+
+  @override
   String get applicationHistory => 'የማመልከቻ ታሪክ';
 
   @override
@@ -746,6 +755,39 @@ class AppLocalizationsAm extends AppLocalizations {
   String get editProfile => 'መገለጫ አርትዕ';
 
   @override
+  String get personalInfo => 'የግል መረጃ';
+
+  @override
+  String get personalInformation => 'የግል መረጃ';
+
+  @override
+  String get accountInfo => 'የመለያ መረጃ';
+
+  @override
+  String get accountInformation => 'የመለያ መረጃ';
+
+  @override
+  String get gender => 'ጾታ';
+
+  @override
+  String get phoneNumber => 'ስልክ ቁጥር';
+
+  @override
+  String get userRole => 'የተጠቃሚ ሚና';
+
+  @override
+  String get organization => 'ድርጅት';
+
+  @override
+  String get employeeEmail => 'የሰራተኛ ኢሜይል';
+
+  @override
+  String get notProvided => 'አልተሰጠም';
+
+  @override
+  String get memberSince => 'አባል ከ';
+
+  @override
   String get faydaId => 'የፋይዳ መታወቂያ';
 
   @override
@@ -753,6 +795,9 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get landSize => 'የመሬት መጠን';
+
+  @override
+  String get sourceOfIncome => 'የገቢ ምንጭ';
 
   @override
   String get cropsGrown => 'የሚበቅሉ ሰብሎች';
@@ -896,6 +941,58 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get exportMyDataHint => 'የመዝገብዎን ቅጂ ያውርዱ';
+
+  @override
+  String get security => 'ደህንነት';
+
+  @override
+  String get securityHint => 'የይለፍ ቃልዎን ያስተዳድሩ';
+
+  @override
+  String get changePassword => 'የይለፍ ቃል ቀይር';
+
+  @override
+  String get changePasswordHint =>
+      'ለእርስዎ ቀላል፣ ለሌሎች ግን ለመገመት የሚያስቸግር የይለፍ ቃል ይምረጡ።';
+
+  @override
+  String get currentPassword => 'የአሁኑ የይለፍ ቃል';
+
+  @override
+  String get createPassword => 'የይለፍ ቃል ይፍጠሩ';
+
+  @override
+  String get confirmPassword => 'የይለፍ ቃል ያረጋግጡ';
+
+  @override
+  String get enterPassword => 'የይለፍ ቃል ያስገቡ';
+
+  @override
+  String get reenterPassword => 'የይለፍ ቃል እንደገና ያስገቡ';
+
+  @override
+  String get passwordRuleLengthSentence => 'ቢያንስ 8 ቁምፊዎች።';
+
+  @override
+  String get passwordRuleNumberSentence => 'ቁጥር ያካትቱ።';
+
+  @override
+  String get passwordRuleLetterSentence => 'ፊደል ያካትቱ።';
+
+  @override
+  String get updatePassword => 'የይለፍ ቃል ያዘምኑ';
+
+  @override
+  String get passwordChanged => 'የይለፍ ቃሉ በተሳካ ሁኔታ ተቀይሯል።';
+
+  @override
+  String get passwordChangeFailed => 'የይለፍ ቃሉን መቀየር አልተቻለም። እንደገና ይሞክሩ።';
+
+  @override
+  String get doneAction => 'ተጠናቋል';
+
+  @override
+  String get passwordOtpNote => 'ቁጥርዎን ለማረጋገጥ የአንድ ጊዜ ኮድ እንልካለን።';
 
   @override
   String get aboutApp => 'ስለ OpenAgriNet';
@@ -2343,4 +2440,141 @@ class AppLocalizationsAm extends AppLocalizations {
   String onboardingPageLabel(int page, int total) {
     return 'ገጽ $page ከ $total';
   }
+
+  @override
+  String get consentManagement => 'የስምምነት አስተዳደር';
+
+  @override
+  String get faydaIdHint => 'ፋይዳ · 29838928923';
+
+  @override
+  String get searchAction => 'ፈልግ';
+
+  @override
+  String get verifyOtpHint => 'በተላከው OTP አሁን ያረጋግጡ።';
+
+  @override
+  String get sendOtp => 'OTP ይላኩ';
+
+  @override
+  String get otpCode => 'OTP';
+
+  @override
+  String get verifyOtp => 'OTP ያረጋግጡ';
+
+  @override
+  String get faydaIdRequired => 'የፋይዳ መታወቂያ ያስገቡ።';
+
+  @override
+  String faydaMatched(String name, String phone) {
+    return 'ተገኝቷል፦ $name ($phone)';
+  }
+
+  @override
+  String faydaMatchedName(String name) {
+    return 'ተገኝቷል፦ $name';
+  }
+
+  @override
+  String get faydaNotFound => 'ለዚህ የፋይዳ መታወቂያ ገበሬ አልተገኘም።';
+
+  @override
+  String get consentRequestFailed => 'የስምምነት አገልግሎቱ አልተደረሰም። እንደገና ይሞክሩ።';
+
+  @override
+  String get pdfRequired => 'የተፈረመ የስምምነት PDF ያያይዙ።';
+
+  @override
+  String get applicationSubmitFailed => 'ማመልከቻውን ማስገባት አልተቻለም። እንደገና ይሞክሩ።';
+
+  @override
+  String get otpRequired => 'ወደ ስልክዎ የተላከውን OTP ያስገቡ።';
+
+  @override
+  String otpExpiresIn(String time) {
+    return 'OTP በ $time ያበቃል';
+  }
+
+  @override
+  String verifyOtpHintPhone(String phone) {
+    return 'ወደ $phone በተላከው OTP አሁን ያረጋግጡ።';
+  }
+
+  @override
+  String get consentRequiredBanner => 'ከማመልከት በፊት የስምምነት ፈቃድ ያስፈልጋል።';
+
+  @override
+  String get requirementCropData => 'የሰብል ውሂብ ስምምነት';
+
+  @override
+  String get creditInformation => 'የብድር መረጃ';
+
+  @override
+  String get requestedAmount => 'የተጠየቀ መጠን';
+
+  @override
+  String get requestedAmountValue => '17,000 ብር';
+
+  @override
+  String get consentDetails => 'የስምምነት ዝርዝር';
+
+  @override
+  String get consentApplicantName => 'አበበ';
+
+  @override
+  String get consentApplicantPhoneLine => 'ስልክ፦ +18289997752';
+
+  @override
+  String get consentReason => 'የስምምነት ምክንያት';
+
+  @override
+  String get selectReason => 'ምክንያት ይምረጡ';
+
+  @override
+  String get reasonLoanApplication => 'የብድር ማመልከቻ';
+
+  @override
+  String get reasonCreditScoring => 'የብድር ነጥብ አሰጣጥ';
+
+  @override
+  String get reasonEligibility => 'የብቁነት ማረጋገጫ';
+
+  @override
+  String get consentType => 'የስምምነት አይነት';
+
+  @override
+  String get specificConsent => 'የተወሰነ ስምምነት';
+
+  @override
+  String get baselineConsent => 'መሠረታዊ ስምምነት';
+
+  @override
+  String get consentDuration => 'የስምምነት ተቀባይነት ጊዜ';
+
+  @override
+  String get duration1Month => '1 ወር';
+
+  @override
+  String get duration2Month => '2 ወር';
+
+  @override
+  String get duration6Month => '6 ወር';
+
+  @override
+  String get duration1Year => '1 ዓመት';
+
+  @override
+  String get uploadConsentForm => 'የተፈረመ የስምምነት ቅጽ ይስቀሉ';
+
+  @override
+  String get evidenceAttached => 'የስምምነት ቅጽ ተያይዟል';
+
+  @override
+  String get permittedRegistryFields => 'የተፈቀዱ የመዝገብ መስኮች';
+
+  @override
+  String get creditAccess => 'የብድር መዳረሻ';
+
+  @override
+  String get confirmSubmitConsent => 'ስምምነቱን ያረጋግጡ እና ያስገቡ';
 }

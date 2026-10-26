@@ -5,6 +5,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/chip_strip.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/loading_skeleton.dart';
 import '../../../core/widgets/menu_row.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../application/credit_consent.dart';
@@ -27,6 +28,7 @@ class _LoanOffersPageState extends ConsumerState<LoanOffersPage> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool incomeGranted = ref.watch(incomeConsentProvider);
     final List<LoanProduct> products = ref.watch(loanOffersProvider);
+    final bool loading = ref.watch(loanOffersProvider.notifier).loading;
     final List<String> labels = <String>[
       l10n.pestFilterAll,
       l10n.loanFilterSeed,
@@ -55,6 +57,8 @@ class _LoanOffersPageState extends ConsumerState<LoanOffersPage> {
                   onSelected: (int index) => setState(() => _category = ids[index]),
                 ),
                 const SizedBox(height: 16),
+                if (loading && visible.isEmpty)
+                  LoadingSkeleton(label: l10n.loadingEllipsis),
                 for (final LoanProduct product in visible) ...<Widget>[
                   MenuRow(
                     icon: Icons.account_balance_outlined,

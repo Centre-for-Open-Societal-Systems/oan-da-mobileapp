@@ -28,14 +28,16 @@ class ApplicationHistory extends Notifier<List<CreditApplication>> {
       _show(cached);
       return;
     }
-    final ApiResult result = await ApplicationsApi(
-      ref.read(apiClientProvider),
-    ).list();
+    final ApplicationsApi api = ApplicationsApi(ref.read(apiClientProvider));
+    final ApiResult result = await api.list();
+    await api.metadata();
     if (!result.ok) {
       _show(cached);
       return;
     }
-    final List<CreditApplication> remote = applicationsFromResponse(result.json);
+    final List<CreditApplication> remote = applicationsFromResponse(
+      result.json,
+    );
     if (remote.isEmpty) {
       _show(cached);
       return;
@@ -77,19 +79,29 @@ class ApplicationHistory extends Notifier<List<CreditApplication>> {
   }
 
   Future<void> _write(List<CreditApplication> applications) {
-    return ref.read(appDatabaseProvider).writeSetting(
-      storageKey,
-      jsonEncode(<Object?>[
-        for (final CreditApplication item in applications)
-          <String, Object?>{
-            'id': item.id,
-            'title': item.title,
-            'subtitle': item.subtitle,
-            'status': item.status,
-            'statusLabel': item.statusLabel,
-          },
-      ]),
-    );
+    return ref
+        .read(appDatabaseProvider)
+        .writeSetting(
+          storageKey,
+          jsonEncode(<Object?>[
+            for (final CreditApplication item in applications)
+              <String, Object?>{
+                'id': item.id,
+                'title': item.title,
+                'subtitle': item.subtitle,
+                'status': item.status,
+                'statusLabel': item.statusLabel,
+                'amount': item.amount,
+                'productName': item.productName,
+                'loanProduct': item.loanProduct,
+                'loanType': item.loanType,
+                'bank': item.bank,
+                'created': item.created,
+                'purpose': item.purpose,
+                'currentStep': item.currentStep,
+              },
+          ]),
+        );
   }
 }
 
@@ -106,7 +118,23 @@ CreditApplication? _fromCache(Object? raw) {
     title: raw['title'] is String ? raw['title'] as String : '',
     subtitle: raw['subtitle'] is String ? raw['subtitle'] as String : '',
     status: raw['status'] is String ? raw['status'] as String : 'open',
-    statusLabel: raw['statusLabel'] is String ? raw['statusLabel'] as String : '',
+    statusLabel: raw['statusLabel'] is String
+        ? raw['statusLabel'] as String
+        : '',
+    amount: raw['amount'] is String ? raw['amount'] as String : '',
+    productName: raw['productName'] is String
+        ? raw['productName'] as String
+        : '',
+    loanProduct: raw['loanProduct'] is String
+        ? raw['loanProduct'] as String
+        : '',
+    loanType: raw['loanType'] is String ? raw['loanType'] as String : '',
+    bank: raw['bank'] is String ? raw['bank'] as String : '',
+    created: raw['created'] is String ? raw['created'] as String : '',
+    purpose: raw['purpose'] is String ? raw['purpose'] as String : '',
+    currentStep: raw['currentStep'] is num
+        ? (raw['currentStep'] as num).round()
+        : 0,
   );
 }
 

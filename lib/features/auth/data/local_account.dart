@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/api_result.dart';
 
 /// One farmer account kept on the phone. The password is stored as a hash.
 class LocalAccount {
@@ -17,6 +18,8 @@ class LocalAccount {
     this.role = farmerRole,
     this.token = '',
     this.sessionId = '',
+    this.authToken = '',
+    this.refreshToken = '',
     this.pending = true,
     this.serverBody = '',
   });
@@ -30,6 +33,8 @@ class LocalAccount {
   final String role;
   final String token;
   final String sessionId;
+  final String authToken;
+  final String refreshToken;
   final bool pending;
   final String serverBody;
 
@@ -41,6 +46,8 @@ class LocalAccount {
     String? role,
     String? token,
     String? sessionId,
+    String? authToken,
+    String? refreshToken,
     bool? pending,
     String? serverBody,
   }) {
@@ -52,6 +59,8 @@ class LocalAccount {
       role: role ?? this.role,
       token: token ?? this.token,
       sessionId: sessionId ?? this.sessionId,
+      authToken: authToken ?? this.authToken,
+      refreshToken: refreshToken ?? this.refreshToken,
       pending: pending ?? this.pending,
       serverBody: serverBody ?? this.serverBody,
     );
@@ -66,6 +75,8 @@ class LocalAccount {
       'role': role,
       'token': token,
       'sessionId': sessionId,
+      'authToken': authToken,
+      'refreshToken': refreshToken,
       'pending': pending,
       'serverBody': serverBody,
     });
@@ -94,6 +105,8 @@ class LocalAccount {
         role: _text(json['role']) ?? LocalAccount.farmerRole,
         token: _text(json['token']) ?? '',
         sessionId: _text(json['sessionId']) ?? '',
+        authToken: _text(json['authToken']) ?? '',
+        refreshToken: _text(json['refreshToken']) ?? '',
         pending: json['pending'] != false,
         serverBody: _text(json['serverBody']) ?? '',
       );
@@ -151,7 +164,36 @@ class AccountStore implements ApiCredentials {
     if (current == null) {
       return;
     }
-    await save(current.copyWith(token: '', sessionId: ''));
+    await save(
+      current.copyWith(
+        token: '',
+        sessionId: '',
+        authToken: '',
+        refreshToken: '',
+      ),
+    );
+  }
+
+  /// Keeps a newer portal cookie from login or `/api/auth/refresh`.
+  Future<void> keepSession(ApiResult result) async {
+    final LocalAccount? current = await read();
+    if (current == null) {
+      return;
+    }
+    final String? authToken = result.authToken;
+    final String? refreshToken = result.refreshToken;
+    if ((authToken == null || authToken.isEmpty) &&
+        (refreshToken == null || refreshToken.isEmpty)) {
+      return;
+    }
+    await save(
+      current.copyWith(
+        authToken: authToken == null || authToken.isEmpty ? null : authToken,
+        refreshToken: refreshToken == null || refreshToken.isEmpty
+            ? null
+            : refreshToken,
+      ),
+    );
   }
 
   @override
@@ -170,6 +212,21 @@ class AccountStore implements ApiCredentials {
       return null;
     }
     return 'sid=$sid';
+  }
+
+  @override
+  Future<String?> portalCookie() async {
+    final LocalAccount? account = await read();
+    if (account == null || account.authToken.isEmpty) {
+      return null;
+    }
+    return <String>[
+      'auth_token=${account.authToken}',
+      if (account.refreshToken.isNotEmpty)
+        'refresh_token=${account.refreshToken}',
+      'session_remember=1',
+      'session_activity=${DateTime.now().millisecondsSinceEpoch}',
+    ].join('; ');
   }
 }
 

@@ -590,6 +590,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get applicationStatus => 'Application Status';
 
   @override
+  String get loanTypeLabel => 'Loan type';
+
+  @override
+  String get loanProductLabel => 'Loan product';
+
+  @override
+  String get applicationCreated => 'Created';
+
+  @override
   String get applicationHistory => 'Application History';
 
   @override
@@ -749,6 +758,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProfile => 'Edit Profile';
 
   @override
+  String get personalInfo => 'Personal Info';
+
+  @override
+  String get personalInformation => 'Personal information';
+
+  @override
+  String get accountInfo => 'Account Info';
+
+  @override
+  String get accountInformation => 'Account information';
+
+  @override
+  String get gender => 'Gender';
+
+  @override
+  String get phoneNumber => 'Phone number';
+
+  @override
+  String get userRole => 'User role';
+
+  @override
+  String get organization => 'Organization';
+
+  @override
+  String get employeeEmail => 'Employ email ID';
+
+  @override
+  String get notProvided => 'Not provided';
+
+  @override
+  String get memberSince => 'Member since';
+
+  @override
   String get faydaId => 'Fayda ID';
 
   @override
@@ -756,6 +798,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get landSize => 'Land Size';
+
+  @override
+  String get sourceOfIncome => 'Source of income';
 
   @override
   String get cropsGrown => 'Crops Grown';
@@ -901,6 +946,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportMyDataHint => 'Download a copy of your records';
+
+  @override
+  String get security => 'Security';
+
+  @override
+  String get securityHint => 'Manage your password';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get changePasswordHint =>
+      'Choose a password that is easy for you to remember, but hard for others to guess.';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get createPassword => 'Create password';
+
+  @override
+  String get confirmPassword => 'Confirm password';
+
+  @override
+  String get enterPassword => 'Enter password';
+
+  @override
+  String get reenterPassword => 'Re-enter password';
+
+  @override
+  String get passwordRuleLengthSentence => 'At least 8 characters.';
+
+  @override
+  String get passwordRuleNumberSentence => 'Include a number.';
+
+  @override
+  String get passwordRuleLetterSentence => 'Include a letter.';
+
+  @override
+  String get updatePassword => 'Update password';
+
+  @override
+  String get passwordChanged => 'Password changed successfully.';
+
+  @override
+  String get passwordChangeFailed =>
+      'The password could not be changed. Try again.';
+
+  @override
+  String get doneAction => 'Done';
+
+  @override
+  String get passwordOtpNote =>
+      'We\'ll send a one-time code to confirm your number.';
 
   @override
   String get aboutApp => 'About OpenAgriNet';
@@ -2382,4 +2481,144 @@ class AppLocalizationsEn extends AppLocalizations {
   String onboardingPageLabel(int page, int total) {
     return 'Page $page of $total';
   }
+
+  @override
+  String get consentManagement => 'Consent management';
+
+  @override
+  String get faydaIdHint => 'Fayda · 29838928923';
+
+  @override
+  String get searchAction => 'Search';
+
+  @override
+  String get verifyOtpHint => 'Verify now with the OTP sent.';
+
+  @override
+  String get sendOtp => 'Send OTP';
+
+  @override
+  String get otpCode => 'OTP';
+
+  @override
+  String get verifyOtp => 'Verify OTP';
+
+  @override
+  String get faydaIdRequired => 'Enter a Fayda ID.';
+
+  @override
+  String faydaMatched(String name, String phone) {
+    return 'Matched: $name ($phone)';
+  }
+
+  @override
+  String faydaMatchedName(String name) {
+    return 'Matched: $name';
+  }
+
+  @override
+  String get faydaNotFound => 'No farmer was found for this Fayda ID.';
+
+  @override
+  String get consentRequestFailed =>
+      'Could not reach the consent service. Try again.';
+
+  @override
+  String get pdfRequired => 'Attach a signed consent PDF.';
+
+  @override
+  String get applicationSubmitFailed =>
+      'The application could not be submitted. Try again.';
+
+  @override
+  String get otpRequired => 'Enter the OTP sent to your phone.';
+
+  @override
+  String otpExpiresIn(String time) {
+    return 'OTP expires in $time';
+  }
+
+  @override
+  String verifyOtpHintPhone(String phone) {
+    return 'Verify now with the OTP sent to $phone.';
+  }
+
+  @override
+  String get consentRequiredBanner =>
+      'Consent authorisation is required before applying.';
+
+  @override
+  String get requirementCropData => 'Crop data consent';
+
+  @override
+  String get creditInformation => 'Credit information';
+
+  @override
+  String get requestedAmount => 'Requested amount';
+
+  @override
+  String get requestedAmountValue => '17,000 ETB';
+
+  @override
+  String get consentDetails => 'Consent details';
+
+  @override
+  String get consentApplicantName => 'Abebe';
+
+  @override
+  String get consentApplicantPhoneLine => 'Phone: +18289997752';
+
+  @override
+  String get consentReason => 'Consent reason';
+
+  @override
+  String get selectReason => 'Select a reason';
+
+  @override
+  String get reasonLoanApplication => 'Loan application';
+
+  @override
+  String get reasonCreditScoring => 'Credit scoring';
+
+  @override
+  String get reasonEligibility => 'Eligibility check';
+
+  @override
+  String get consentType => 'Consent type';
+
+  @override
+  String get specificConsent => 'Specific consent';
+
+  @override
+  String get baselineConsent => 'Baseline consent';
+
+  @override
+  String get consentDuration => 'Consent validation duration';
+
+  @override
+  String get duration1Month => '1 month';
+
+  @override
+  String get duration2Month => '2 month';
+
+  @override
+  String get duration6Month => '6 month';
+
+  @override
+  String get duration1Year => '1 year';
+
+  @override
+  String get uploadConsentForm => 'Upload signed consent form';
+
+  @override
+  String get evidenceAttached => 'Consent form attached';
+
+  @override
+  String get permittedRegistryFields => 'Permitted registry fields';
+
+  @override
+  String get creditAccess => 'Credit Access';
+
+  @override
+  String get confirmSubmitConsent => 'Confirm and Submit consent';
 }

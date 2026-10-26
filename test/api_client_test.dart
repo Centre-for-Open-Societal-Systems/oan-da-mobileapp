@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:open_agri_net/core/constants/api_endpoints.dart';
 import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/network/api_result.dart';
 import 'package:open_agri_net/features/auth/data/auth_api.dart';
@@ -49,6 +50,18 @@ void main() {
     expect(signedIn.token, 'token-1');
     expect(signedIn.sessionId, 'farmer-session');
 
+    final ApiResult portal = interpretResponse(
+      statusCode: 200,
+      body: '{"user":{"full_name":"Farmer"}}',
+      headers: const <String, String>{
+        'set-cookie':
+            'auth_token=header.payload.signature; Path=/; HttpOnly, '
+            'refresh_token=21c20b2c2b7ef300e35d70d09dc0b24434857ab4; Path=/',
+      },
+    );
+    expect(portal.authToken, 'header.payload.signature');
+    expect(portal.refreshToken, '21c20b2c2b7ef300e35d70d09dc0b24434857ab4');
+
     final ApiResult guest = interpretResponse(
       statusCode: 401,
       body: jsonEncode(<String, String>{
@@ -69,27 +82,51 @@ void main() {
       credentials: _Creds(),
     );
 
-    expect((await client.get('/v1/items', query: <String, String>{'q': 'teff'})).ok, isTrue);
+    expect(
+      (await client.get('/v1/items', query: <String, String>{'q': 'teff'})).ok,
+      isTrue,
+    );
     expect(script.last!.method, 'GET');
     expect(script.last!.url.queryParameters['q'], 'teff');
     expect(script.last!.headers['authorization'], 'Bearer saved-token');
 
-    expect((await client.post('/v1/items', body: <String, String>{'a': '1'})).ok, isTrue);
+    expect(
+      (await client.post('/v1/items', body: <String, String>{'a': '1'})).ok,
+      isTrue,
+    );
     expect(script.last!.method, 'POST');
     expect(script.last!.body, '{"a":"1"}');
 
-    expect((await client.put('/v1/items/1', body: <String, String>{'a': '2'})).ok, isTrue);
+    expect(
+      (await client.put('/v1/items/1', body: <String, String>{'a': '2'})).ok,
+      isTrue,
+    );
     expect(script.last!.method, 'PUT');
 
-    expect((await client.patch('/v1/items/1', body: <String, String>{'a': '3'})).ok, isTrue);
+    expect(
+      (await client.patch('/v1/items/1', body: <String, String>{'a': '3'})).ok,
+      isTrue,
+    );
     expect(script.last!.method, 'PATCH');
 
     expect((await client.delete('/v1/items/1')).ok, isTrue);
     expect(script.last!.method, 'DELETE');
     expect(script.last!.headers['authorization'], 'Bearer saved-token');
 
-    await client.post('/v1/auth/login', authenticated: false, body: <String, String>{});
+    await client.post(
+      '/v1/auth/login',
+      authenticated: false,
+      body: <String, String>{},
+    );
     expect(script.last!.headers.containsKey('authorization'), isFalse);
+
+    await client.get(
+      '/api/proxy/v1/consent/farmers',
+      query: const <String, String>{'fayda_id': '56789'},
+      baseUrl: ApiEndpoints.consentBaseUrl,
+    );
+    expect(script.last!.headers['cookie'], contains('auth_token=jwt-token'));
+    expect(script.last!.headers['authorization'], 'Bearer saved-token');
   });
 
   test('a dropped connection is an offline result', () async {
@@ -97,7 +134,10 @@ void main() {
       client: _Script(throwOnSend: true),
       baseUrl: 'https://example.test',
     );
-    final ApiResult result = await client.post('/v1/auth/login', body: <String, String>{});
+    final ApiResult result = await client.post(
+      '/v1/auth/login',
+      body: <String, String>{},
+    );
     expect(result.status, ApiStatus.offline);
     expect(result.ok, isFalse);
   });
@@ -113,7 +153,7 @@ void main() {
       password: 'Farm#2026',
       fullName: 'Abebe Bikila Farmer',
       phone: '0911999888',
-      );
+    );
     expect(script.last!.url.path, '/v1/auth/register');
     expect(jsonDecode(script.last!.body), <String, String>{
       'email': 'farmer@example.com',
@@ -137,14 +177,17 @@ class _Creds implements ApiCredentials {
   Future<String?> bearerToken() async => 'saved-token';
 
   @override
-  Future<String?> sessionCookie() async => 'sid=farmer-session';
+  Future<String?> sessionCookie() async =>
+      'auth_token=jwt-token; refresh_token=rt; sid=farmer-session';
+
+  @override
+  Future<String?> portalCookie() async => null;
 }
 
 class _Script extends http.BaseClient {
-  _Script({this.throwOnSend = false, this.statusCode = 204});
+  _Script({this.throwOnSend = false});
 
   final bool throwOnSend;
-  final int statusCode;
   http.Request? last;
 
   @override
@@ -155,7 +198,7 @@ class _Script extends http.BaseClient {
     last = request as http.Request;
     return http.StreamedResponse(
       Stream<List<int>>.value(utf8.encode('')),
-      statusCode,
+      204,
     );
   }
 }

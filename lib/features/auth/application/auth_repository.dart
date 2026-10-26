@@ -76,6 +76,7 @@ class AuthRepository implements AuthGateway {
       draft: draft,
       result: result,
       allowLocalEntry: true,
+      portal: await _portal(draft.email, password, result),
     );
   }
 
@@ -110,19 +111,40 @@ class AuthRepository implements AuthGateway {
         draft: saved,
         result: created,
         allowLocalEntry: true,
+        portal: await _portal(saved.email, password, created),
       );
     }
     return _afterRemote(
       draft: draft,
       result: result,
       allowLocalEntry: localMatch,
+      portal: await _portal(draft.email, password, result),
     );
+  }
+
+  Future<ApiResult?> _portal(
+    String email,
+    String password,
+    ApiResult result,
+  ) async {
+    if (!result.ok) {
+      return null;
+    }
+    final ApiResult portal = await api.portalLogin(
+      email: email,
+      password: password,
+    );
+    if (!portal.ok) {
+      return null;
+    }
+    return portal;
   }
 
   Future<AuthAttempt> _afterRemote({
     required LocalAccount draft,
     required ApiResult result,
     required bool allowLocalEntry,
+    ApiResult? portal,
   }) async {
     if (result.ok) {
       final String? serverName = _serverName(result.json);
@@ -130,6 +152,9 @@ class AuthRepository implements AuthGateway {
         fullName: serverName ?? draft.fullName,
         token: result.token ?? draft.token,
         sessionId: result.sessionId ?? draft.sessionId,
+        authToken: portal?.authToken ?? result.authToken ?? draft.authToken,
+        refreshToken:
+            portal?.refreshToken ?? result.refreshToken ?? draft.refreshToken,
         pending: false,
         serverBody: result.body,
       );
@@ -144,10 +169,7 @@ class AuthRepository implements AuthGateway {
       return AuthAttempt.enter(draft, localOnly: true);
     }
     if (unreachable) {
-      return AuthAttempt.stay(
-        AuthBlock.unavailable,
-        message: result.message,
-      );
+      return AuthAttempt.stay(AuthBlock.unavailable, message: result.message);
     }
     return AuthAttempt.stay(AuthBlock.rejected, message: result.message);
   }

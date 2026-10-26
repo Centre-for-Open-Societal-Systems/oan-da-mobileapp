@@ -188,6 +188,9 @@
   "applicationNoteLabel": "ማስታወሻ፦ {note}",
   "cbeDecision": "የመጨረሻ ውሳኔ እና ክፍያ በንግድ ባንክ ይከናወናል።",
   "applicationStatus": "የማመልከቻ ሁኔታ",
+  "loanTypeLabel": "የብድር አይነት",
+  "loanProductLabel": "የብድር ምርት",
+  "applicationCreated": "የተፈጠረበት",
   "applicationHistory": "የማመልከቻ ታሪክ",
   "underReview": "በግምገማ ላይ",
   "statusApproved": "ጸድቋል",
@@ -253,9 +256,21 @@
   "about": "ስለ",
   "logOut": "ውጣ",
   "editProfile": "መገለጫ አርትዕ",
+  "personalInfo": "የግል መረጃ",
+  "personalInformation": "የግል መረጃ",
+  "accountInfo": "የመለያ መረጃ",
+  "accountInformation": "የመለያ መረጃ",
+  "gender": "ጾታ",
+  "phoneNumber": "ስልክ ቁጥር",
+  "userRole": "የተጠቃሚ ሚና",
+  "organization": "ድርጅት",
+  "employeeEmail": "የሰራተኛ ኢሜይል",
+  "notProvided": "አልተሰጠም",
+  "memberSince": "አባል ከ",
   "faydaId": "የፋይዳ መታወቂያ",
   "faydaIdValue": "FY-2026-XXXX",
   "landSize": "የመሬት መጠን",
+  "sourceOfIncome": "የገቢ ምንጭ",
   "cropsGrown": "የሚበቅሉ ሰብሎች",
   "livestockOwned": "የቤት እንስሳት",
   "hectareUnit": "ሄክ",
@@ -302,6 +317,23 @@
   "dataAndAccount": "ውሂብ እና መለያ",
   "exportMyData": "ውሂቤን ላክ",
   "exportMyDataHint": "የመዝገብዎን ቅጂ ያውርዱ",
+  "security": "ደህንነት",
+  "securityHint": "የይለፍ ቃልዎን ያስተዳድሩ",
+  "changePassword": "የይለፍ ቃል ቀይር",
+  "changePasswordHint": "ለእርስዎ ቀላል፣ ለሌሎች ግን ለመገመት የሚያስቸግር የይለፍ ቃል ይምረጡ።",
+  "currentPassword": "የአሁኑ የይለፍ ቃል",
+  "createPassword": "የይለፍ ቃል ይፍጠሩ",
+  "confirmPassword": "የይለፍ ቃል ያረጋግጡ",
+  "enterPassword": "የይለፍ ቃል ያስገቡ",
+  "reenterPassword": "የይለፍ ቃል እንደገና ያስገቡ",
+  "passwordRuleLengthSentence": "ቢያንስ 8 ቁምፊዎች።",
+  "passwordRuleNumberSentence": "ቁጥር ያካትቱ።",
+  "passwordRuleLetterSentence": "ፊደል ያካትቱ።",
+  "updatePassword": "የይለፍ ቃል ያዘምኑ",
+  "passwordChanged": "የይለፍ ቃሉ በተሳካ ሁኔታ ተቀይሯል።",
+  "passwordChangeFailed": "የይለፍ ቃሉን መቀየር አልተቻለም። እንደገና ይሞክሩ።",
+  "doneAction": "ተጠናቋል",
+  "passwordOtpNote": "ቁጥርዎን ለማረጋገጥ የአንድ ጊዜ ኮድ እንልካለን።",
   "aboutApp": "ስለ OpenAgriNet",
   "aboutTagline": "የኢትዮጵያ ገበሬ መድረክ",
   "appVersion": "ስሪት {version}",
@@ -780,5 +812,70 @@
         "type": "int"
       }
     }
-  }
+  },
+  "consentManagement": "የስምምነት አስተዳደር",
+  "faydaIdHint": "ፋይዳ · 29838928923",
+  "searchAction": "ፈልግ",
+  "verifyOtpHint": "በተላከው OTP አሁን ያረጋግጡ።",
+  "otpExpiresIn": "OTP በ {time} ያበቃል",
+  "@otpExpiresIn": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "sendOtp": "OTP ይላኩ",
+  "otpCode": "OTP",
+  "verifyOtp": "OTP ያረጋግጡ",
+  "faydaIdRequired": "የፋይዳ መታወቂያ ያስገቡ።",
+  "faydaMatched": "ተገኝቷል፦ {name} ({phone})",
+  "@faydaMatched": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "phone": { "type": "String" }
+    }
+  },
+  "faydaMatchedName": "ተገኝቷል፦ {name}",
+  "@faydaMatchedName": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "faydaNotFound": "ለዚህ የፋይዳ መታወቂያ ገበሬ አልተገኘም።",
+  "consentRequestFailed": "የስምምነት አገልግሎቱ አልተደረሰም። እንደገና ይሞክሩ።",
+  "pdfRequired": "የተፈረመ የስምምነት PDF ያያይዙ።",
+  "applicationSubmitFailed": "ማመልከቻውን ማስገባት አልተቻለም። እንደገና ይሞክሩ።",
+  "otpRequired": "ወደ ስልክዎ የተላከውን OTP ያስገቡ።",
+  "verifyOtpHintPhone": "ወደ {phone} በተላከው OTP አሁን ያረጋግጡ።",
+  "@verifyOtpHintPhone": {
+    "placeholders": {
+      "phone": { "type": "String" }
+    }
+  },
+  "consentRequiredBanner": "ከማመልከት በፊት የስምምነት ፈቃድ ያስፈልጋል።",
+  "requirementCropData": "የሰብል ውሂብ ስምምነት",
+  "creditInformation": "የብድር መረጃ",
+  "requestedAmount": "የተጠየቀ መጠን",
+  "requestedAmountValue": "17,000 ብር",
+  "consentDetails": "የስምምነት ዝርዝር",
+  "consentApplicantName": "አበበ",
+  "consentApplicantPhoneLine": "ስልክ፦ +18289997752",
+  "consentReason": "የስምምነት ምክንያት",
+  "selectReason": "ምክንያት ይምረጡ",
+  "reasonLoanApplication": "የብድር ማመልከቻ",
+  "reasonCreditScoring": "የብድር ነጥብ አሰጣጥ",
+  "reasonEligibility": "የብቁነት ማረጋገጫ",
+  "consentType": "የስምምነት አይነት",
+  "specificConsent": "የተወሰነ ስምምነት",
+  "baselineConsent": "መሠረታዊ ስምምነት",
+  "consentDuration": "የስምምነት ተቀባይነት ጊዜ",
+  "duration1Month": "1 ወር",
+  "duration2Month": "2 ወር",
+  "duration6Month": "6 ወር",
+  "duration1Year": "1 ዓመት",
+  "uploadConsentForm": "የተፈረመ የስምምነት ቅጽ ይስቀሉ",
+  "attachEvidence": "ማስረጃ ያያይዙ",
+  "evidenceAttached": "የስምምነት ቅጽ ተያይዟል",
+  "permittedRegistryFields": "የተፈቀዱ የመዝገብ መስኮች",
+  "creditAccess": "የብድር መዳረሻ",
+  "confirmSubmitConsent": "ስምምነቱን ያረጋግጡ እና ያስገቡ"
 }

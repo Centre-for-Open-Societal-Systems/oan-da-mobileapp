@@ -185,6 +185,9 @@ class _Creds implements ApiCredentials {
 
   @override
   Future<String?> sessionCookie() async => null;
+
+  @override
+  Future<String?> portalCookie() async => null;
 }
 
 class _Script extends http.BaseClient {

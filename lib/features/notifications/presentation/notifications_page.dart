@@ -171,7 +171,14 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       NoticeKind.consents => const ConsentsHomePage(),
       NoticeKind.system => const SettingsPage(),
     };
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: notice.kind == NoticeKind.credit
+            ? const RouteSettings(name: CreditHomePage.routeName)
+            : null,
+        builder: (_) => page,
+      ),
+    );
   }
 }
 
@@ -215,7 +222,11 @@ class _ActionNeeded extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Icon(Icons.info_outline, size: 16, color: AppColors.priceDown),
+            const Icon(
+              Icons.info_outline,
+              size: 16,
+              color: AppColors.priceDown,
+            ),
             const SizedBox(width: 6),
             Text(
               label,
@@ -249,7 +260,9 @@ class _NoticeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color mark = notice.action ? AppColors.priceDown : AppColors.buttonFill;
+    final Color mark = notice.action
+        ? AppColors.priceDown
+        : AppColors.buttonFill;
     return Semantics(
       button: true,
       label: notice.title,
@@ -261,7 +274,9 @@ class _NoticeCard extends StatelessWidget {
             color: AppTone.card,
             borderRadius: const BorderRadius.all(Radius.circular(12)),
             border: Border.all(
-              color: notice.action ? AppColors.priceDown : AppColors.buttonBorder,
+              color: notice.action
+                  ? AppColors.priceDown
+                  : AppColors.buttonBorder,
             ),
           ),
           child: Padding(

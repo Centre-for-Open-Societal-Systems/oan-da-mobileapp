@@ -35,4 +35,22 @@ class AuthApi {
       body: <String, String>{'usr': email.trim(), 'pwd': password},
     );
   }
+
+  /// Same sign-in the website uses. The response sets `auth_token`.
+  Future<ApiResult> portalLogin({
+    required String email,
+    required String password,
+  }) {
+    return client.send(
+      method: 'POST',
+      path: ApiEndpoints.authLogin,
+      authenticated: false,
+      baseUrl: ApiEndpoints.consentBaseUrl,
+      body: <String, Object>{
+        'usr': email.trim(),
+        'pwd': password,
+        'rememberMe': true,
+      },
+    );
+  }
 }

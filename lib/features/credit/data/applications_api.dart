@@ -11,13 +11,92 @@ class ApplicationsApi {
 
   Future<ApiResult> list({int page = 1, int pageSize = 100}) {
     return client.get(
-      ApiEndpoints.applications,
-      query: <String, String>{
-        'page': '$page',
-        'page_size': '$pageSize',
-      },
+      ApiEndpoints.proxyApplications,
+      query: <String, String>{'page': '$page', 'page_size': '$pageSize'},
+      baseUrl: ApiEndpoints.consentBaseUrl,
     );
   }
+
+  Future<ApiResult> create({
+    required String loanProduct,
+    required num requestedAmount,
+    required String loanReason,
+  }) {
+    return client.send(
+      method: 'POST',
+      path: ApiEndpoints.proxyApplications,
+      body: <String, Object?>{
+        'loan_product': loanProduct,
+        'requested_amount': requestedAmount,
+        'loan_reason': loanReason,
+      },
+      baseUrl: ApiEndpoints.consentBaseUrl,
+    );
+  }
+
+  Future<ApiResult> submit(String applicationId) {
+    return client.send(
+      method: 'POST',
+      path: '${ApiEndpoints.proxyApplications}/$applicationId/submit',
+      body: <String, Object?>{},
+      baseUrl: ApiEndpoints.consentBaseUrl,
+    );
+  }
+
+  Future<ApiResult> detail(String applicationId) {
+    return client.get(
+      '${ApiEndpoints.proxyApplications}/$applicationId',
+      baseUrl: ApiEndpoints.consentBaseUrl,
+    );
+  }
+
+  Future<ApiResult> metadata() {
+    return client.get(
+      ApiEndpoints.loanMetadata,
+      baseUrl: ApiEndpoints.consentBaseUrl,
+    );
+  }
+}
+
+/// `data.application_id` from a created application.
+String? applicationIdFromResponse(Map<String, Object?>? json) {
+  if (!_success(json)) {
+    return null;
+  }
+  final Object? data = json!['data'];
+  if (data is! Map) {
+    return null;
+  }
+  final String id = _text(data['application_id']);
+  if (id.isEmpty) {
+    return null;
+  }
+  return id;
+}
+
+bool applicationSubmitted(Map<String, Object?>? json) => _success(json);
+
+/// One application from `GET /applications/{id}`.
+CreditApplication? applicationFromDetail(Map<String, Object?>? json) {
+  if (!_success(json)) {
+    return null;
+  }
+  final Object? data = json!['data'];
+  if (data is! Map) {
+    return null;
+  }
+  return _application(data);
+}
+
+bool _success(Map<String, Object?>? json) {
+  if (json == null) {
+    return false;
+  }
+  final Object? status = json['status'];
+  if (status is! String || status.trim().isEmpty) {
+    return true;
+  }
+  return status.trim().toLowerCase() == 'success';
 }
 
 /// Reads `data` as the application list. Rows without an id are skipped.
@@ -83,6 +162,14 @@ CreditApplication? _application(Object? row) {
     subtitle: '',
     status: status.key,
     statusLabel: status.label,
+    amount: amount,
+    productName: name,
+    loanProduct: _text(row['loan_product']),
+    loanType: type,
+    bank: _text(row['bank']),
+    created: _text(row['creation']),
+    purpose: _text(row['loan_reason']),
+    currentStep: _step(row['current_step']),
   );
 }
 
@@ -135,7 +222,20 @@ String _text(Object? value) {
   if (value is String) {
     return value.trim();
   }
+  if (value is num) {
+    return value.toString();
+  }
   return '';
+}
+
+int _step(Object? value) {
+  if (value is num) {
+    return value.round();
+  }
+  if (value is String) {
+    return int.tryParse(value.trim()) ?? 0;
+  }
+  return 0;
 }
 
 num _number(Object? value) {

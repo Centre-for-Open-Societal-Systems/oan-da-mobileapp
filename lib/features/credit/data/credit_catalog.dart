@@ -30,8 +30,24 @@ class CreditApplication {
     required this.title,
     required this.subtitle,
     required this.status,
-    this.statusLabel = '',
-  });
+    String? statusLabel = '',
+    String? amount = '',
+    String? productName = '',
+    String? loanProduct = '',
+    String? loanType = '',
+    String? bank = '',
+    String? created = '',
+    String? purpose = '',
+    int? currentStep = 0,
+  }) : _statusLabel = statusLabel ?? '',
+       _amount = amount ?? '',
+       _productName = productName ?? '',
+       _loanProduct = loanProduct ?? '',
+       _loanType = loanType ?? '',
+       _bank = bank ?? '',
+       _created = created ?? '',
+       _purpose = purpose ?? '',
+       _currentStep = currentStep ?? 0;
 
   final String id;
   final String title;
@@ -40,8 +56,26 @@ class CreditApplication {
   /// underReview, approved, repaid, or open.
   final String status;
 
+  final String? _statusLabel;
+  final String? _amount;
+  final String? _productName;
+  final String? _loanProduct;
+  final String? _loanType;
+  final String? _bank;
+  final String? _created;
+  final String? _purpose;
+  final int? _currentStep;
+
   /// API stage text, used when [status] is open.
-  final String statusLabel;
+  String get statusLabel => _statusLabel ?? '';
+  String get amount => _amount ?? '';
+  String get productName => _productName ?? '';
+  String get loanProduct => _loanProduct ?? '';
+  String get loanType => _loanType ?? '';
+  String get bank => _bank ?? '';
+  String get created => _created ?? '';
+  String get purpose => _purpose ?? '';
+  int get currentStep => _currentStep ?? 0;
 }
 
 const List<LoanProduct> loanProducts = <LoanProduct>[

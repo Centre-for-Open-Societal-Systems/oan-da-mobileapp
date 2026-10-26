@@ -128,16 +128,6 @@ class _EditFormState extends ConsumerState<_EditForm> {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: <Widget>[
         const Center(child: _Photo()),
-        const SizedBox(height: 8),
-        Text(
-          l10n.tapToChangePhoto,
-          textAlign: TextAlign.center,
-          style: AppText.listSubtitle.copyWith(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
-          ),
-        ),
         const SizedBox(height: 20),
         AppTextField(
           label: l10n.fullName,

@@ -23,7 +23,6 @@ import 'package:open_agri_net/core/widgets/setting_switch_row.dart';
 import 'package:open_agri_net/core/widgets/accessible_tap_target.dart';
 import 'package:open_agri_net/core/widgets/app_button.dart';
 import 'package:open_agri_net/core/widgets/app_choice_chip.dart';
-import 'package:open_agri_net/core/widgets/app_text_field.dart';
 import 'package:open_agri_net/core/widgets/brand_header.dart';
 import 'package:open_agri_net/core/widgets/menu_row.dart';
 import 'package:open_agri_net/core/widgets/price_tile.dart';
@@ -259,9 +258,20 @@ void main() {
 
     expect(find.text('Land Size'), findsOneWidget);
     expect(find.text('2.5 ha'), findsOneWidget);
-    expect(find.text('Teff, Wheat'), findsOneWidget);
-    expect(find.text('Cattle'), findsOneWidget);
+    expect(find.text('Crops Grown'), findsNothing);
+    expect(find.text('Livestock Owned'), findsNothing);
+    expect(find.text('Tap to change photo'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Delete Account'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(FarmerProfilePage),
+        matching: find.byType(Scrollable),
+      ),
+    );
     expect(find.text('Delete Account'), findsOneWidget);
+    await tester.ensureVisible(find.text('Delete Account'));
+    await tester.pump();
 
     await tester.tap(find.widgetWithText(AppButton, 'Delete Account'));
     await tester.pump();
@@ -278,33 +288,20 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('Delete Account?'), findsNothing);
 
-    await tester.tap(find.widgetWithText(AppButton, 'Edit Profile'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(find.byType(AppTextField), findsNWidgets(4));
-    expect(find.text('FULL NAME'), findsOneWidget);
-
-    await tester.enterText(find.byType(TextFormField).first, 'Sara Bekele');
-    await tester.tap(find.widgetWithText(AppChoiceChip, 'Maize'));
-    await tester.pump();
-    await tester.drag(find.byType(ListView).last, const Offset(0, -600));
-    await tester.pump();
-    await tester.tap(find.text('Save changes'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Profile Updated'), findsOneWidget);
-    expect(
-      find.text('Your profile information has been saved successfully.'),
-      findsOneWidget,
+    await tester.scrollUntilVisible(
+      find.text('Land Size'),
+      -200,
+      scrollable: find.descendant(
+        of: find.byType(FarmerProfilePage),
+        matching: find.byType(Scrollable),
+      ),
     );
-    await tester.tap(find.text('View profile'));
+    expect(find.text('A'), findsOneWidget);
+    await tester.tap(find.text('A'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(find.text('Sara Bekele'), findsWidgets);
-    expect(find.text('Teff, Maize, Wheat'), findsOneWidget);
+    expect(find.byType(FarmerProfilePage), findsOneWidget);
+    expect(find.text('FULL NAME'), findsNothing);
 
     await tester.tap(
       find.descendant(
@@ -325,10 +322,7 @@ void main() {
     expect(find.text('ACCESSIBILITY'), findsOneWidget);
     expect(find.text('High contrast'), findsOneWidget);
     expect(find.text('Notifications'), findsWidgets);
-    expect(
-      find.text('Hear on-screen text in your language'),
-      findsOneWidget,
-    );
+    expect(find.text('Hear on-screen text in your language'), findsOneWidget);
 
     await tester.drag(find.byType(ListView).last, const Offset(0, -400));
     await tester.pump();
@@ -468,7 +462,10 @@ void main() {
       find.text('Why is adequate soil moisture important before sowing teff?'),
       findsOneWidget,
     );
-    expect(find.text('What is the recommended row spacing for maize?'), findsNothing);
+    expect(
+      find.text('What is the recommended row spacing for maize?'),
+      findsNothing,
+    );
 
     await tester.tap(find.widgetWithText(AppChoiceChip, 'Maize'));
     await tester.pump();
@@ -486,7 +483,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Teff'), findsWidgets);
     expect(
-      find.text('This answer loads when the phone is connected. It stays on this phone after that.'),
+      find.text(
+        'This answer loads when the phone is connected. It stays on this phone after that.',
+      ),
       findsOneWidget,
     );
     expect(find.text('Ask the Assistant'), findsNothing);
@@ -523,7 +522,8 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Edit Profile'), findsOneWidget);
+    expect(find.text('Personal information'), findsOneWidget);
+    expect(find.text('Account information'), findsOneWidget);
 
     await tester.tap(
       find.descendant(

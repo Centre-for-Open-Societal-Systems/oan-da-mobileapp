@@ -9,10 +9,18 @@ class CatalogApi {
 
   final ApiClient client;
 
-  Future<ApiResult> products({int limit = 20, int start = 0}) {
+  Future<ApiResult> products({int limit = 100, int start = 0}) async {
+    final ApiResult proxy = await client.get(
+      ApiEndpoints.proxyCatalogProducts,
+      query: <String, String>{'limit': '$limit'},
+      baseUrl: ApiEndpoints.consentBaseUrl,
+    );
+    if (proxy.ok && productsFromResponse(proxy.json).isNotEmpty) {
+      return proxy;
+    }
     return client.get(
       ApiEndpoints.catalogProducts,
-      query: <String, String>{'limit': '$limit', 'start': '$start'},
+      query: <String, String>{'limit': '20', 'start': '$start'},
     );
   }
 }

@@ -13,11 +13,14 @@ import '../data/credit_catalog.dart';
 class LoanOffers extends Notifier<List<LoanProduct>> {
   static const String storageKey = 'loan_offers_cache';
 
+  /// True until the first catalog read finishes. The sample list stays hidden.
+  bool loading = true;
+
   @override
   List<LoanProduct> build() {
     ref.keepAlive();
     unawaited(_refresh());
-    return loanProducts;
+    return const <LoanProduct>[];
   }
 
   Future<void> refresh() => _refresh();
@@ -25,8 +28,11 @@ class LoanOffers extends Notifier<List<LoanProduct>> {
   Future<void> _refresh() async {
     final List<LoanProduct>? cached = await _read();
     if (!await ref.read(connectivityPortProvider).isOnline) {
-      _show(cached);
+      _show(_orSample(cached));
       return;
+    }
+    if (cached != null && cached.isNotEmpty) {
+      _show(cached, stillLoading: true);
     }
     final ApiResult result = await CatalogApi(
       ref.read(apiClientProvider),
@@ -44,12 +50,21 @@ class LoanOffers extends Notifier<List<LoanProduct>> {
     _show(remote);
   }
 
-  void _show(List<LoanProduct>? products) {
+  List<LoanProduct>? _orSample(List<LoanProduct>? products) {
+    if (products != null && products.isNotEmpty) {
+      return products;
+    }
+    return loanProducts;
+  }
+
+  void _show(List<LoanProduct>? products, {bool stillLoading = false}) {
+    loading = stillLoading;
     if (products == null || products.isEmpty) {
+      state = <LoanProduct>[];
       return;
     }
     rememberLoanOffers(products);
-    state = products;
+    state = List<LoanProduct>.of(products);
   }
 
   Future<List<LoanProduct>?> _read() async {

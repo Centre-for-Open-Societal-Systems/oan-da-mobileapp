@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:open_agri_net/app/providers.dart';
+import 'package:open_agri_net/core/constants/api_endpoints.dart';
 import 'package:open_agri_net/core/database/app_database.dart';
 import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
@@ -62,14 +63,14 @@ void main() {
       ),
     );
 
-    final List<LoanProduct> products = productsFromResponse((await api.products()).json);
+    final List<LoanProduct> products = productsFromResponse(
+      (await api.products()).json,
+    );
 
     expect(script.last!.method, 'GET');
-    expect(script.last!.url.path, '/v1/catalog/products');
-    expect(script.last!.url.queryParameters, <String, String>{
-      'limit': '20',
-      'start': '0',
-    });
+    expect(script.last!.url.host, 'a2c-development.oanstaging.com');
+    expect(script.last!.url.path, '/api/proxy/v1/catalog/products');
+    expect(script.last!.url.queryParameters, <String, String>{'limit': '100'});
     expect(script.last!.headers['authorization'], 'Bearer saved-token');
     expect(products, hasLength(2));
     expect(products.first.id, 'PROD-PB-0308-00315');
@@ -81,7 +82,30 @@ void main() {
     expect(products.last.offerLine, '1–1,111 ETB · 1–12% APR · 1 month');
   });
 
-  test('an online phone replaces the sample offers', () async {
+  test('a refused proxy catalog falls back to the gateway catalog', () async {
+    final _Split script = _Split();
+    final CatalogApi api = CatalogApi(
+      ApiClient(
+        client: script,
+        baseUrl: 'https://example.test',
+        credentials: _Creds(),
+      ),
+    );
+
+    final List<LoanProduct> products = productsFromResponse(
+      (await api.products()).json,
+    );
+
+    expect(script.calls, hasLength(2));
+    expect(script.calls.first.url.path, ApiEndpoints.proxyCatalogProducts);
+    expect(script.calls.last.url.path, ApiEndpoints.catalogProducts);
+    expect(script.calls.last.url.host, 'example.test');
+    expect(script.calls.last.headers['authorization'], 'Bearer saved-token');
+    expect(products, hasLength(2));
+    expect(products.first.name, 'Agricultue Loan Products');
+  });
+
+  test('an online phone loads catalog offers without the sample list', () async {
     final AppDatabase database = AppDatabase.memory();
     addTearDown(database.close);
     final ProviderContainer container = ProviderContainer(
@@ -95,7 +119,8 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    expect(container.read(loanOffersProvider).first.name, 'CBE Smallholder Seed Loan');
+    expect(container.read(loanOffersProvider), isEmpty);
+    expect(container.read(loanOffersProvider.notifier).loading, isTrue);
     await container.read(loanOffersProvider.notifier).refresh();
 
     final List<LoanProduct> offers = container.read(loanOffersProvider);
@@ -123,6 +148,28 @@ class _Creds implements ApiCredentials {
 
   @override
   Future<String?> sessionCookie() async => null;
+
+  @override
+  Future<String?> portalCookie() async => null;
+}
+
+class _Split extends http.BaseClient {
+  final List<http.Request> calls = <http.Request>[];
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final http.Request sent = request as http.Request;
+    calls.add(sent);
+    final bool proxy = sent.url.path == ApiEndpoints.proxyCatalogProducts;
+    return http.StreamedResponse(
+      Stream<List<int>>.value(
+        utf8.encode(
+          proxy ? '{"message":"Missing Authorization Header"}' : _payload,
+        ),
+      ),
+      proxy ? 401 : 200,
+    );
+  }
 }
 
 class _Script extends http.BaseClient {

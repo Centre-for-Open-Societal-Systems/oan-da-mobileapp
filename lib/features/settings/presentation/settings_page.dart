@@ -12,6 +12,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/menu_row.dart';
 import '../../../core/widgets/setting_switch_row.dart';
 import '../application/app_preferences.dart';
+import 'change_password_page.dart';
 import 'select_language_page.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -93,6 +94,19 @@ class SettingsPage extends ConsumerWidget {
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const AboutPage()),
+              );
+            },
+          ),
+          const SizedBox(height: 10),
+          MenuRow(
+            icon: Icons.lock_outline,
+            label: l10n.security,
+            subtitle: l10n.securityHint,
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ChangePasswordPage(),
+                ),
               );
             },
           ),

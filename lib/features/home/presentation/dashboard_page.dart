@@ -104,6 +104,9 @@ class DashboardPage extends ConsumerWidget {
                       case 'credit':
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
+                            settings: const RouteSettings(
+                              name: CreditHomePage.routeName,
+                            ),
                             builder: (_) => const CreditHomePage(),
                           ),
                         );

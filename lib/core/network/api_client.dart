@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../constants/api_endpoints.dart';
 import '../constants/app_config.dart';
 import 'api_result.dart';
 
@@ -10,6 +11,9 @@ import 'api_result.dart';
 abstract class ApiCredentials {
   Future<String?> bearerToken();
   Future<String?> sessionCookie();
+
+  /// Website session (`auth_token`) for the consent host. Gateway calls omit it.
+  Future<String?> portalCookie() async => null;
 }
 
 /// Shared JSON client for the OpenAgriNet gateway.
@@ -114,10 +118,12 @@ class ApiClient {
   }) async {
     final Uri? uri = _uri(path, query, baseUrl);
     if (uri == null) {
-      return const ApiResult.offline(message: 'The service address is missing.');
+      return const ApiResult.offline(
+        message: 'The service address is missing.',
+      );
     }
     final http.Request request = http.Request(method, uri);
-    request.headers.addAll(await _headers(authenticated));
+    request.headers.addAll(await _headers(authenticated, baseUrl: baseUrl));
     if (body != null) {
       request.body = jsonEncode(body);
     }
@@ -156,7 +162,10 @@ class ApiClient {
     return uri.replace(queryParameters: query);
   }
 
-  Future<Map<String, String>> _headers(bool authenticated) async {
+  Future<Map<String, String>> _headers(
+    bool authenticated, {
+    String? baseUrl,
+  }) async {
     final Map<String, String> headers = <String, String>{
       'accept': 'application/json',
       'content-type': 'application/json; charset=utf-8',
@@ -164,13 +173,21 @@ class ApiClient {
     if (!authenticated || credentials == null) {
       return headers;
     }
+    final bool portal =
+        (baseUrl ?? this.baseUrl) == ApiEndpoints.consentBaseUrl;
+    final String? portalCookie = await credentials!.portalCookie();
+    final String? sessionCookie = await credentials!.sessionCookie();
+    final String? cookie = portal &&
+            portalCookie != null &&
+            portalCookie.isNotEmpty
+        ? portalCookie
+        : sessionCookie;
+    if (cookie != null && cookie.isNotEmpty) {
+      headers['cookie'] = cookie;
+    }
     final String? token = await credentials!.bearerToken();
     if (token != null && token.isNotEmpty) {
       headers['authorization'] = 'Bearer $token';
-    }
-    final String? cookie = await credentials!.sessionCookie();
-    if (cookie != null && cookie.isNotEmpty) {
-      headers['cookie'] = cookie;
     }
     return headers;
   }

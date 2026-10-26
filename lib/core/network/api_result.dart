@@ -24,6 +24,8 @@ class ApiResult {
     this.message,
     this.token,
     this.sessionId,
+    this.authToken,
+    this.refreshToken,
   });
 
   const ApiResult.offline({this.message})
@@ -32,7 +34,9 @@ class ApiResult {
       json = null,
       body = '',
       token = null,
-      sessionId = null;
+      sessionId = null,
+      authToken = null,
+      refreshToken = null;
 
   final int statusCode;
   final ApiStatus status;
@@ -41,6 +45,10 @@ class ApiResult {
   final String? message;
   final String? token;
   final String? sessionId;
+
+  /// Portal session cookies. The consent host reads `auth_token`, not a bearer.
+  final String? authToken;
+  final String? refreshToken;
 
   bool get ok => status == ApiStatus.success;
 }
@@ -82,6 +90,8 @@ ApiResult interpretResponse({
     message: message,
     token: json == null ? null : _token(json),
     sessionId: _sessionId(headers),
+    authToken: _cookie(headers, 'auth_token'),
+    refreshToken: _cookie(headers, 'refresh_token'),
   );
 }
 
@@ -118,7 +128,8 @@ String? _message(Map<String, Object?>? json, String body, ApiStatus status) {
     return plain;
   }
   return switch (status) {
-    ApiStatus.badRequest || ApiStatus.invalid => 'Some details need correcting.',
+    ApiStatus.badRequest ||
+    ApiStatus.invalid => 'Some details need correcting.',
     ApiStatus.unauthorized => 'Incorrect email or password.',
     ApiStatus.forbidden => 'You do not have access.',
     ApiStatus.notFound => 'That service was not found.',
@@ -200,4 +211,22 @@ String? _sessionId(Map<String, String> headers) {
     return null;
   }
   return sid;
+}
+
+/// One cookie value from every `Set-Cookie` header.
+String? _cookie(Map<String, String> headers, String name) {
+  final StringBuffer raw = StringBuffer();
+  for (final MapEntry<String, String> entry in headers.entries) {
+    if (entry.key.toLowerCase() == 'set-cookie') {
+      raw.write(entry.value);
+      raw.write(',');
+    }
+  }
+  final RegExpMatch? match = RegExp('$name=([^;,\\s]+)')
+      .firstMatch(raw.toString());
+  final String? value = match?.group(1);
+  if (value == null || value.isEmpty) {
+    return null;
+  }
+  return value;
 }
