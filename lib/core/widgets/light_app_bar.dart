@@ -10,11 +10,13 @@ class LightAppBar extends StatelessWidget {
     super.key,
     required this.title,
     this.spoken,
+    this.onBack,
     this.showReadScreen = true,
   });
 
   final String title;
   final String? spoken;
+  final VoidCallback? onBack;
   final bool showReadScreen;
 
   @override
@@ -22,6 +24,7 @@ class LightAppBar extends StatelessWidget {
     return ScreenAppBar(
       title: title,
       spoken: spoken,
+      onBack: onBack,
       showReadScreen: showReadScreen,
       backgroundColor: pageBackground(context),
       foregroundColor: AppTone.ink,

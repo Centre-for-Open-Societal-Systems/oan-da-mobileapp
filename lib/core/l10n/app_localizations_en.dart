@@ -1791,6 +1791,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackAction => 'Track';
 
   @override
+  String get trackNotFound => 'No grievance found for that reference.';
+
+  @override
   String get trackStatus => 'Status';
 
   @override
@@ -2004,10 +2007,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grievanceWoredaBensa => 'Bensa';
 
   @override
-  String get grievanceFieldCategory => 'Category';
+  String get grievanceFieldCategory => 'Service category';
 
   @override
   String get grievanceFieldType => 'Type';
+
+  @override
+  String get grievanceDetailsType => 'Grievance type';
 
   @override
   String get grievanceFieldRegion => 'Region';
@@ -2016,7 +2022,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grievanceFieldWoreda => 'Woreda';
 
   @override
-  String get grievanceFieldKebele => 'Kebele';
+  String get grievanceFieldKebele => 'Kebele / Village';
 
   @override
   String get grievanceFieldSubject => 'Subject';
@@ -2032,6 +2038,167 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get grievanceKebeleDefault => 'Kebele 01';
+
+  @override
+  String grievanceKebeleNamed(String number) {
+    return 'Kebele $number';
+  }
+
+  @override
+  String get grievanceStepIdentity => 'Submitter Identity';
+
+  @override
+  String get grievanceStepDetails => 'Grievance Details';
+
+  @override
+  String get grievanceStepReview => 'Review & Submit';
+
+  @override
+  String get grievanceSaveContinue => 'Save & Continue';
+
+  @override
+  String get grievanceTicketNotice =>
+      'Your ticket will be issued when you submit';
+
+  @override
+  String get grievanceFieldSubmitterType => 'Submitter type';
+
+  @override
+  String get grievanceFieldChannel => 'Submission channel';
+
+  @override
+  String get grievanceFieldContactNumber => 'Contact number';
+
+  @override
+  String get grievanceFieldContactEmail => 'Contact Email ID';
+
+  @override
+  String get grievanceEmailHint => 'Enter email';
+
+  @override
+  String get grievanceFieldZone => 'Zone / Sub-city';
+
+  @override
+  String get grievanceFieldProvider =>
+      'Service Provider / Branch / Office Name';
+
+  @override
+  String get grievanceFieldOutcome => 'Desired outcome';
+
+  @override
+  String get grievanceFieldEvidence => 'Supporting Documents / Evidence';
+
+  @override
+  String get grievanceEvidenceHint =>
+      'JPG, PNG, PDF or MP3 up to 10MB each · up to 10 files';
+
+  @override
+  String get grievanceNameHint => 'Enter full name';
+
+  @override
+  String get grievanceFaydaHint => 'Enter 16-digit fayda ID';
+
+  @override
+  String get grievanceZoneHint => 'Select zone';
+
+  @override
+  String get grievanceWoredaHint => 'Select woreda';
+
+  @override
+  String get grievanceKebeleHint => 'Select kebele';
+
+  @override
+  String get grievanceProviderHint =>
+      'Search input store, cooperative, bank, or market (if applicable)';
+
+  @override
+  String get grievanceProviderEmpty =>
+      'No matching provider. Leave this empty and describe the provider in the description.';
+
+  @override
+  String get grievanceOutcomeHint => 'Outcome...';
+
+  @override
+  String get grievanceReviewChannel => 'Channel';
+
+  @override
+  String get grievanceReviewEmail => 'Contact Email ID';
+
+  @override
+  String get grievanceReviewService => 'Service & category';
+
+  @override
+  String get grievanceReviewType => 'Grievance type';
+
+  @override
+  String get grievanceReviewLocation => 'Location';
+
+  @override
+  String get grievanceReviewProvider => 'Service provider / office';
+
+  @override
+  String get grievanceReviewOutcome => 'Desired outcome';
+
+  @override
+  String get grievanceReviewAttachments => 'Attachments';
+
+  @override
+  String get grievanceNoFile => 'No file attached';
+
+  @override
+  String get grievanceAnonymous =>
+      'Submit anonymously — hide my name and contact details from the officers handling this grievance.';
+
+  @override
+  String get grievanceContactMe =>
+      'Officers may contact me for more information about this grievance.';
+
+  @override
+  String get grievanceConsentShare =>
+      'I consent to this grievance being shared with the relevant department for resolution. I confirm the information above is true and accurate to the best of my knowledge.';
+
+  @override
+  String get grievanceSubmitFailed =>
+      'The grievance could not be submitted. Try again.';
+
+  @override
+  String get grievanceSubmitterTitle => 'Submitter Type';
+
+  @override
+  String get grievanceChannelTitle => 'Submitter Channel';
+
+  @override
+  String get grievanceSubmitterAgent => 'Development Agent';
+
+  @override
+  String get grievanceSubmitterFarmer => 'Individual Farmer';
+
+  @override
+  String get grievanceSubmitterFpo => 'FPO';
+
+  @override
+  String get grievanceSubmitterCooperative => 'Cooperative';
+
+  @override
+  String get grievanceSubmitterNgo => 'NGO';
+
+  @override
+  String get grievanceSubmitterWoreda => 'Woreda/Kebele Body';
+
+  @override
+  String get grievanceChannelMobile => 'Mobile App';
+
+  @override
+  String get grievanceChannelWeb => 'Web Portal';
+
+  @override
+  String get grievancePhoneSample => '+19-3456678990';
+
+  @override
+  String get grievancePhoneHint => 'Enter contact number';
+
+  @override
+  String get grievanceEmailMasked => '*********@gmail.com';
 
   @override
   String get attachEvidence => 'Attach evidence';
@@ -2078,6 +2245,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String grievanceFiledLine(String region, String woreda, String date) {
     return '$region / $woreda · Filed $date';
+  }
+
+  @override
+  String grievancePlaceLine(String place, String date) {
+    return '$place · Filed $date';
   }
 
   @override

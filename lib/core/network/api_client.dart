@@ -173,13 +173,14 @@ class ApiClient {
     if (!authenticated || credentials == null) {
       return headers;
     }
+    final String host = baseUrl ?? this.baseUrl;
     final bool portal =
-        (baseUrl ?? this.baseUrl) == ApiEndpoints.consentBaseUrl;
+        host == ApiEndpoints.consentBaseUrl ||
+        host == ApiEndpoints.grievanceBaseUrl;
     final String? portalCookie = await credentials!.portalCookie();
     final String? sessionCookie = await credentials!.sessionCookie();
-    final String? cookie = portal &&
-            portalCookie != null &&
-            portalCookie.isNotEmpty
+    final String? cookie =
+        portal && portalCookie != null && portalCookie.isNotEmpty
         ? portalCookie
         : sessionCookie;
     if (cookie != null && cookie.isNotEmpty) {

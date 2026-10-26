@@ -8,6 +8,7 @@ import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/core/sync/remote_sync_client.dart';
 import 'package:open_agri_net/core/sync/sync_scheduler.dart';
 import 'package:open_agri_net/core/widgets/accessible_tap_target.dart';
+import 'package:open_agri_net/core/widgets/app_button.dart';
 import 'package:open_agri_net/core/widgets/app_choice_chip.dart';
 import 'package:open_agri_net/features/grievances/presentation/grievance_detail_page.dart';
 import 'package:open_agri_net/features/grievances/presentation/submit_grievance_page.dart';
@@ -114,12 +115,26 @@ void main() {
     await tester.tap(find.text('Submit Grievance').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Submitter Identity'), findsOneWidget);
+    expect(find.text('Individual Farmer'), findsOneWidget);
+    expect(find.text('Mobile App'), findsOneWidget);
+    expect(find.text('Enter full name'), findsOneWidget);
+    expect(find.text('+19-3456678990'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).first, 'Abebe');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+    await tester.ensureVisible(find.text('Save & Continue'));
+    await tester.tap(find.text('Save & Continue'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Grievance Details'), findsOneWidget);
     expect(find.text('Credit'), findsOneWidget);
     expect(find.text('Data Misuse / Consent Violation'), findsOneWidget);
     expect(find.text('Addis Ababa'), findsOneWidget);
     expect(find.text('Akaki Kality'), findsOneWidget);
     expect(find.text('Kebele 01'), findsOneWidget);
-    expect(find.text('Brief title'), findsOneWidget);
+    expect(find.text('Select zone'), findsOneWidget);
 
     await tester.tap(find.text('Credit'));
     await tester.pump();
@@ -134,7 +149,10 @@ void main() {
     await tester.tap(find.text('Service issue'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Type · Markets'), findsOneWidget);
+    expect(
+      find.text('Types available for the Markets category'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Price Dispute'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
@@ -159,14 +177,43 @@ void main() {
       find.byType(TextFormField).at(1),
       'Late price board',
     );
-    await tester.enterText(
-      find.byType(TextFormField).at(2),
-      'The board showed the wrong teff price.',
-    );
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pump();
-    await tester.ensureVisible(find.text('Submit'));
-    await tester.tap(find.text('Submit'));
+    final Finder formList = find.descendant(
+      of: find.byType(SubmitGrievancePage),
+      matching: find.byType(ListView),
+    );
+    final Finder formScroll = find.descendant(
+      of: formList,
+      matching: find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is Scrollable &&
+            axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
+      ),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Save & Continue'),
+      250,
+      scrollable: formScroll,
+    );
+    await tester.ensureVisible(find.text('Save & Continue'));
+    await tester.pump();
+    await tester.tap(find.text('Save & Continue'));
+    await tester.pump();
+    tester.state<ScrollableState>(formScroll).position.jumpTo(0);
+    await tester.pump();
+    expect(
+      find.text('Your ticket will be issued when you submit'),
+      findsOneWidget,
+    );
+    expect(find.text('Abebe'), findsOneWidget);
+    expect(find.text('Late price board'), findsOneWidget);
+    expect(find.text('No file attached'), findsOneWidget);
+    final Finder submit = find.widgetWithText(AppButton, 'Submit Grievance');
+    await tester.scrollUntilVisible(submit, 250, scrollable: formScroll);
+    await tester.ensureVisible(submit);
+    await tester.pump();
+    await tester.tap(submit);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.byType(SubmitGrievancePage), findsNothing);

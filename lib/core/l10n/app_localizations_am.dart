@@ -1768,6 +1768,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get trackAction => 'ተከታተል';
 
   @override
+  String get trackNotFound => 'ለዚህ ማጣቀሻ ቅሬታ አልተገኘም።';
+
+  @override
   String get trackStatus => 'ሁኔታ';
 
   @override
@@ -1979,10 +1982,13 @@ class AppLocalizationsAm extends AppLocalizations {
   String get grievanceWoredaBensa => 'በንሳ';
 
   @override
-  String get grievanceFieldCategory => 'ምድብ';
+  String get grievanceFieldCategory => 'የአገልግሎት ምድብ';
 
   @override
   String get grievanceFieldType => 'ዓይነት';
+
+  @override
+  String get grievanceDetailsType => 'የቅሬታ ዓይነት';
 
   @override
   String get grievanceFieldRegion => 'ክልል';
@@ -1991,7 +1997,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get grievanceFieldWoreda => 'ወረዳ';
 
   @override
-  String get grievanceFieldKebele => 'ቀበሌ';
+  String get grievanceFieldKebele => 'ቀበሌ / መንደር';
 
   @override
   String get grievanceFieldSubject => 'ርዕስ';
@@ -2007,6 +2013,163 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get grievanceKebeleDefault => 'ቀበሌ 01';
+
+  @override
+  String grievanceKebeleNamed(String number) {
+    return 'ቀበሌ $number';
+  }
+
+  @override
+  String get grievanceStepIdentity => 'የአቅራቢ መታወቂያ';
+
+  @override
+  String get grievanceStepDetails => 'የቅሬታ ዝርዝር';
+
+  @override
+  String get grievanceStepReview => 'ይገምግሙ እና ያስገቡ';
+
+  @override
+  String get grievanceSaveContinue => 'ያስቀምጡ እና ይቀጥሉ';
+
+  @override
+  String get grievanceTicketNotice => 'ሲያስገቡ ቲኬትዎ ይሰጣል';
+
+  @override
+  String get grievanceFieldSubmitterType => 'የአቅራቢ ዓይነት';
+
+  @override
+  String get grievanceFieldChannel => 'የማስገቢያ መንገድ';
+
+  @override
+  String get grievanceFieldContactNumber => 'የመገኛ ቁጥር';
+
+  @override
+  String get grievanceFieldContactEmail => 'የመገኛ ኢሜይል መታወቂያ';
+
+  @override
+  String get grievanceEmailHint => 'ኢሜይል ያስገቡ';
+
+  @override
+  String get grievanceFieldZone => 'ዞን / ክፍለ ከተማ';
+
+  @override
+  String get grievanceFieldProvider => 'አገልግሎት ሰጪ / ቅርንጫፍ / የቢሮ ስም';
+
+  @override
+  String get grievanceFieldOutcome => 'የሚፈለግ ውጤት';
+
+  @override
+  String get grievanceFieldEvidence => 'ደጋፊ ሰነዶች / ማስረጃ';
+
+  @override
+  String get grievanceEvidenceHint =>
+      'JPG፣ PNG፣ PDF ወይም MP3 እስከ 10ሜባ · እስከ 10 ፋይሎች';
+
+  @override
+  String get grievanceNameHint => 'ሙሉ ስም ያስገቡ';
+
+  @override
+  String get grievanceFaydaHint => 'የ16 አሃዝ ፋይዳ መታወቂያ ያስገቡ';
+
+  @override
+  String get grievanceZoneHint => 'ዞን ይምረጡ';
+
+  @override
+  String get grievanceWoredaHint => 'ወረዳ ይምረጡ';
+
+  @override
+  String get grievanceKebeleHint => 'ቀበሌ ይምረጡ';
+
+  @override
+  String get grievanceProviderHint => 'የግብዓት ሱቅ፣ ኮኦፕሬቲቭ፣ ባንክ ወይም ገበያ ይፈልጉ (ካለ)';
+
+  @override
+  String get grievanceProviderEmpty =>
+      'ተመሳሳይ አገልግሎት ሰጪ አልተገኘም። ይህን ባዶ ይተዉት እና አገልግሎት ሰጪውን በመግለጫው ይግለጹ።';
+
+  @override
+  String get grievanceOutcomeHint => 'ውጤት...';
+
+  @override
+  String get grievanceReviewChannel => 'መንገድ';
+
+  @override
+  String get grievanceReviewEmail => 'የመገኛ ኢሜይል መታወቂያ';
+
+  @override
+  String get grievanceReviewService => 'አገልግሎት እና ምድብ';
+
+  @override
+  String get grievanceReviewType => 'የቅሬታ ዓይነት';
+
+  @override
+  String get grievanceReviewLocation => 'አካባቢ';
+
+  @override
+  String get grievanceReviewProvider => 'አገልግሎት ሰጪ / ቢሮ';
+
+  @override
+  String get grievanceReviewOutcome => 'የሚፈለግ ውጤት';
+
+  @override
+  String get grievanceReviewAttachments => 'አባሪዎች';
+
+  @override
+  String get grievanceNoFile => 'ምንም ፋይል አልተያያዘም';
+
+  @override
+  String get grievanceAnonymous =>
+      'ስሜን ደብቀህ አስገባ — ስሜ እና የመገኛ መረጃዬ ከቅሬታው ኃላፊዎች ይደበቅ።';
+
+  @override
+  String get grievanceContactMe =>
+      'ስለዚህ ቅሬታ ተጨማሪ መረጃ ከፈለጉ ባለሙያዎች ሊያነጋግሩኝ ይችላሉ።';
+
+  @override
+  String get grievanceConsentShare =>
+      'ይህ ቅሬታ ለመፍትሔ ወደ ተገቢው መምሪያ እንዲጋራ ፈቃዴን እሰጣለሁ። ከላይ ያለው መረጃ እውነት እና ትክክል መሆኑን በእውቀቴ አረጋግጣለሁ።';
+
+  @override
+  String get grievanceSubmitFailed => 'ቅሬታውን ማስገባት አልተሳካም። እንደገና ይሞክሩ።';
+
+  @override
+  String get grievanceSubmitterTitle => 'የአቅራቢ ዓይነት';
+
+  @override
+  String get grievanceChannelTitle => 'የአቅራቢ መንገድ';
+
+  @override
+  String get grievanceSubmitterAgent => 'የልማት ወኪል';
+
+  @override
+  String get grievanceSubmitterFarmer => 'ግለሰብ ገበሬ';
+
+  @override
+  String get grievanceSubmitterFpo => 'ኤፍፒኦ';
+
+  @override
+  String get grievanceSubmitterCooperative => 'ኮኦፕሬቲቭ';
+
+  @override
+  String get grievanceSubmitterNgo => 'ኤንጂኦ';
+
+  @override
+  String get grievanceSubmitterWoreda => 'የወረዳ/ቀበሌ አካል';
+
+  @override
+  String get grievanceChannelMobile => 'የሞባይል መተግበሪያ';
+
+  @override
+  String get grievanceChannelWeb => 'የድር ፖርታል';
+
+  @override
+  String get grievancePhoneSample => '+19-3456678990';
+
+  @override
+  String get grievancePhoneHint => 'የመገኛ ቁጥር ያስገቡ';
+
+  @override
+  String get grievanceEmailMasked => '*********@gmail.com';
 
   @override
   String get attachEvidence => 'ማስረጃ ያያይዙ';
@@ -2053,6 +2216,11 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String grievanceFiledLine(String region, String woreda, String date) {
     return '$region / $woreda · የገባው $date';
+  }
+
+  @override
+  String grievancePlaceLine(String place, String date) {
+    return '$place · የገባው $date';
   }
 
   @override

@@ -16,6 +16,7 @@ class GrievanceRecord {
     required this.updated,
     this.title = '',
     this.description = '',
+    this.place = '',
     this.notes = const <GrievanceNote>[],
   });
 
@@ -31,6 +32,7 @@ class GrievanceRecord {
   final String updated;
   final String title;
   final String description;
+  final String place;
   final List<GrievanceNote> notes;
 
   GrievanceRecord copyWith({List<GrievanceNote>? notes}) {
@@ -47,6 +49,7 @@ class GrievanceRecord {
       updated: updated,
       title: title,
       description: description,
+      place: place,
       notes: notes ?? this.notes,
     );
   }
@@ -61,11 +64,38 @@ class GrievanceNote {
 
 const List<String> grievanceFilters = <String>[
   'all',
-  'submitted',
   'inProgress',
-  'moreInfo',
   'resolved',
+  'moreInfo',
+  'submitted',
 ];
+
+const List<String> grievanceSubmitterTypes = <String>[
+  'cooperative',
+  'agent',
+  'fpo',
+  'farmer',
+  'ngo',
+  'woreda',
+];
+
+const List<String> grievanceChannels = <String>['mobile', 'web'];
+
+const List<String> grievanceKebeles = <String>[
+  'kebele01',
+  'kebele02',
+  'kebele03',
+  'kebele04',
+  'kebele05',
+];
+
+const Map<String, List<String>> grievanceZones = <String, List<String>>{
+  'addis': <String>['addis', 'akaki'],
+  'oromia': <String>['adama', 'jimma'],
+  'amhara': <String>['bahirdar', 'gondar'],
+  'tigray': <String>['mekelle', 'adwa'],
+  'sidama': <String>['hawassa', 'yirgalem'],
+};
 
 const List<String> grievanceCategories = <String>[
   'inputs',
@@ -157,7 +187,7 @@ List<GrievanceRecord> seedGrievances() {
       regionId: 'addis',
       woredaId: 'yeka',
       kebele: 'Kebele 05',
-      statusId: 'awaitingYou',
+      statusId: 'resolved',
       filed: '12apr',
       updated: '14apr',
     ),
@@ -179,7 +209,7 @@ List<GrievanceRecord> seedGrievances() {
 bool grievanceMatches(String statusId, String filter) {
   return switch (filter) {
     'all' => true,
-    'resolved' => statusId == 'closed',
+    'resolved' => statusId == 'resolved',
     _ => statusId == filter,
   };
 }
@@ -230,9 +260,7 @@ String grievanceReference({
 }
 
 IconData grievanceIcon(String categoryId) {
-  return categoryId == 'inputs'
-      ? Icons.description_outlined
-      : Icons.announcement_outlined;
+  return Icons.feedback_outlined;
 }
 
 String grievanceDate(AppLocalizations l10n, String value) {
@@ -287,6 +315,7 @@ String grievanceStatusLabel(AppLocalizations l10n, String id) {
     'submitted' => l10n.grievanceStatusSubmitted,
     'moreInfo' => l10n.grievanceStatusMoreInfo,
     'awaitingYou' => l10n.grievanceStatusAwaiting,
+    'resolved' => l10n.grievanceFilterResolved,
     'closed' => l10n.grievanceStatusClosed,
     _ => l10n.grievanceStatusInProgress,
   };
@@ -298,7 +327,8 @@ String grievanceCategoryName(AppLocalizations l10n, String id) {
     'schemes' => l10n.grievanceCatSchemes,
     'payments' => l10n.grievanceCatPayments,
     'markets' => l10n.grievanceCatMarkets,
-    _ => l10n.grievanceCatCredit,
+    'credit' => l10n.grievanceCatCredit,
+    _ => id.trim().isEmpty ? l10n.grievanceCatCredit : id,
   };
 }
 
@@ -327,7 +357,8 @@ String grievanceTypeName(AppLocalizations l10n, String id) {
     'amount' => l10n.grievanceTypeAmount,
     'service' => l10n.grievanceTypeService,
     'price' => l10n.grievanceTypePrice,
-    _ => l10n.grievanceTypeOther,
+    'other' => l10n.grievanceTypeOther,
+    _ => id.trim().isEmpty ? l10n.grievanceTypeOther : id,
   };
 }
 
@@ -337,8 +368,39 @@ String grievanceRegionName(AppLocalizations l10n, String id) {
     'amhara' => l10n.grievanceRegionAmhara,
     'tigray' => l10n.grievanceRegionTigray,
     'sidama' => l10n.grievanceRegionSidama,
-    _ => l10n.grievanceRegionAddis,
+    'addis' => l10n.grievanceRegionAddis,
+    _ => id.trim().isEmpty ? l10n.grievanceRegionAddis : id,
   };
+}
+
+String grievanceSubmitterName(AppLocalizations l10n, String id) {
+  return switch (id) {
+    'cooperative' => l10n.grievanceSubmitterCooperative,
+    'agent' => l10n.grievanceSubmitterAgent,
+    'fpo' => l10n.grievanceSubmitterFpo,
+    'ngo' => l10n.grievanceSubmitterNgo,
+    'woreda' => l10n.grievanceSubmitterWoreda,
+    _ => l10n.grievanceSubmitterFarmer,
+  };
+}
+
+String grievanceChannelName(AppLocalizations l10n, String id) {
+  return switch (id) {
+    'web' => l10n.grievanceChannelWeb,
+    _ => l10n.grievanceChannelMobile,
+  };
+}
+
+String grievanceZoneName(AppLocalizations l10n, String id) {
+  if (id == 'addis') {
+    return l10n.grievanceRegionAddis;
+  }
+  return grievanceWoredaName(l10n, id);
+}
+
+String grievanceKebeleName(AppLocalizations l10n, String id) {
+  final String number = id.replaceFirst('kebele', '');
+  return l10n.grievanceKebeleNamed(number.isEmpty ? '01' : number);
 }
 
 String grievanceWoredaName(AppLocalizations l10n, String id) {
@@ -362,6 +424,7 @@ String grievanceWoredaName(AppLocalizations l10n, String id) {
     'yirgalem' => l10n.grievanceWoredaYirgalem,
     'aleta' => l10n.grievanceWoredaAleta,
     'bensa' => l10n.grievanceWoredaBensa,
-    _ => l10n.grievanceWoredaAkaki,
+    'akaki' => l10n.grievanceWoredaAkaki,
+    _ => id.trim().isEmpty ? l10n.grievanceWoredaAkaki : id,
   };
 }

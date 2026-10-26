@@ -3494,6 +3494,12 @@ abstract class AppLocalizations {
   /// **'Track'**
   String get trackAction;
 
+  /// No description provided for @trackNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No grievance found for that reference.'**
+  String get trackNotFound;
+
   /// No description provided for @trackStatus.
   ///
   /// In en, this message translates to:
@@ -3911,7 +3917,7 @@ abstract class AppLocalizations {
   /// No description provided for @grievanceFieldCategory.
   ///
   /// In en, this message translates to:
-  /// **'Category'**
+  /// **'Service category'**
   String get grievanceFieldCategory;
 
   /// No description provided for @grievanceFieldType.
@@ -3919,6 +3925,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type'**
   String get grievanceFieldType;
+
+  /// No description provided for @grievanceDetailsType.
+  ///
+  /// In en, this message translates to:
+  /// **'Grievance type'**
+  String get grievanceDetailsType;
 
   /// No description provided for @grievanceFieldRegion.
   ///
@@ -3935,7 +3947,7 @@ abstract class AppLocalizations {
   /// No description provided for @grievanceFieldKebele.
   ///
   /// In en, this message translates to:
-  /// **'Kebele'**
+  /// **'Kebele / Village'**
   String get grievanceFieldKebele;
 
   /// No description provided for @grievanceFieldSubject.
@@ -3967,6 +3979,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Kebele 01'**
   String get grievanceKebeleDefault;
+
+  /// No description provided for @grievanceKebeleNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele {number}'**
+  String grievanceKebeleNamed(String number);
+
+  /// No description provided for @grievanceStepIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitter Identity'**
+  String get grievanceStepIdentity;
+
+  /// No description provided for @grievanceStepDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Grievance Details'**
+  String get grievanceStepDetails;
+
+  /// No description provided for @grievanceStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review & Submit'**
+  String get grievanceStepReview;
+
+  /// No description provided for @grievanceSaveContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Continue'**
+  String get grievanceSaveContinue;
+
+  /// No description provided for @grievanceTicketNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ticket will be issued when you submit'**
+  String get grievanceTicketNotice;
+
+  /// No description provided for @grievanceFieldSubmitterType.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitter type'**
+  String get grievanceFieldSubmitterType;
+
+  /// No description provided for @grievanceFieldChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Submission channel'**
+  String get grievanceFieldChannel;
+
+  /// No description provided for @grievanceFieldContactNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact number'**
+  String get grievanceFieldContactNumber;
+
+  /// No description provided for @grievanceFieldContactEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Email ID'**
+  String get grievanceFieldContactEmail;
+
+  /// No description provided for @grievanceEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter email'**
+  String get grievanceEmailHint;
+
+  /// No description provided for @grievanceFieldZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone / Sub-city'**
+  String get grievanceFieldZone;
+
+  /// No description provided for @grievanceFieldProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Service Provider / Branch / Office Name'**
+  String get grievanceFieldProvider;
+
+  /// No description provided for @grievanceFieldOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Desired outcome'**
+  String get grievanceFieldOutcome;
+
+  /// No description provided for @grievanceFieldEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Supporting Documents / Evidence'**
+  String get grievanceFieldEvidence;
+
+  /// No description provided for @grievanceEvidenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'JPG, PNG, PDF or MP3 up to 10MB each · up to 10 files'**
+  String get grievanceEvidenceHint;
+
+  /// No description provided for @grievanceNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter full name'**
+  String get grievanceNameHint;
+
+  /// No description provided for @grievanceFaydaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 16-digit fayda ID'**
+  String get grievanceFaydaHint;
+
+  /// No description provided for @grievanceZoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select zone'**
+  String get grievanceZoneHint;
+
+  /// No description provided for @grievanceWoredaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select woreda'**
+  String get grievanceWoredaHint;
+
+  /// No description provided for @grievanceKebeleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select kebele'**
+  String get grievanceKebeleHint;
+
+  /// No description provided for @grievanceProviderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search input store, cooperative, bank, or market (if applicable)'**
+  String get grievanceProviderHint;
+
+  /// No description provided for @grievanceProviderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching provider. Leave this empty and describe the provider in the description.'**
+  String get grievanceProviderEmpty;
+
+  /// No description provided for @grievanceOutcomeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome...'**
+  String get grievanceOutcomeHint;
+
+  /// No description provided for @grievanceReviewChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel'**
+  String get grievanceReviewChannel;
+
+  /// No description provided for @grievanceReviewEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Email ID'**
+  String get grievanceReviewEmail;
+
+  /// No description provided for @grievanceReviewService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service & category'**
+  String get grievanceReviewService;
+
+  /// No description provided for @grievanceReviewType.
+  ///
+  /// In en, this message translates to:
+  /// **'Grievance type'**
+  String get grievanceReviewType;
+
+  /// No description provided for @grievanceReviewLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get grievanceReviewLocation;
+
+  /// No description provided for @grievanceReviewProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Service provider / office'**
+  String get grievanceReviewProvider;
+
+  /// No description provided for @grievanceReviewOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Desired outcome'**
+  String get grievanceReviewOutcome;
+
+  /// No description provided for @grievanceReviewAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get grievanceReviewAttachments;
+
+  /// No description provided for @grievanceNoFile.
+  ///
+  /// In en, this message translates to:
+  /// **'No file attached'**
+  String get grievanceNoFile;
+
+  /// No description provided for @grievanceAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit anonymously — hide my name and contact details from the officers handling this grievance.'**
+  String get grievanceAnonymous;
+
+  /// No description provided for @grievanceContactMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Officers may contact me for more information about this grievance.'**
+  String get grievanceContactMe;
+
+  /// No description provided for @grievanceConsentShare.
+  ///
+  /// In en, this message translates to:
+  /// **'I consent to this grievance being shared with the relevant department for resolution. I confirm the information above is true and accurate to the best of my knowledge.'**
+  String get grievanceConsentShare;
+
+  /// No description provided for @grievanceSubmitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The grievance could not be submitted. Try again.'**
+  String get grievanceSubmitFailed;
+
+  /// No description provided for @grievanceSubmitterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitter Type'**
+  String get grievanceSubmitterTitle;
+
+  /// No description provided for @grievanceChannelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitter Channel'**
+  String get grievanceChannelTitle;
+
+  /// No description provided for @grievanceSubmitterAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Development Agent'**
+  String get grievanceSubmitterAgent;
+
+  /// No description provided for @grievanceSubmitterFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Individual Farmer'**
+  String get grievanceSubmitterFarmer;
+
+  /// No description provided for @grievanceSubmitterFpo.
+  ///
+  /// In en, this message translates to:
+  /// **'FPO'**
+  String get grievanceSubmitterFpo;
+
+  /// No description provided for @grievanceSubmitterCooperative.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooperative'**
+  String get grievanceSubmitterCooperative;
+
+  /// No description provided for @grievanceSubmitterNgo.
+  ///
+  /// In en, this message translates to:
+  /// **'NGO'**
+  String get grievanceSubmitterNgo;
+
+  /// No description provided for @grievanceSubmitterWoreda.
+  ///
+  /// In en, this message translates to:
+  /// **'Woreda/Kebele Body'**
+  String get grievanceSubmitterWoreda;
+
+  /// No description provided for @grievanceChannelMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile App'**
+  String get grievanceChannelMobile;
+
+  /// No description provided for @grievanceChannelWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Web Portal'**
+  String get grievanceChannelWeb;
+
+  /// No description provided for @grievancePhoneSample.
+  ///
+  /// In en, this message translates to:
+  /// **'+19-3456678990'**
+  String get grievancePhoneSample;
+
+  /// No description provided for @grievancePhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter contact number'**
+  String get grievancePhoneHint;
+
+  /// No description provided for @grievanceEmailMasked.
+  ///
+  /// In en, this message translates to:
+  /// **'*********@gmail.com'**
+  String get grievanceEmailMasked;
 
   /// No description provided for @attachEvidence.
   ///
@@ -4045,6 +4357,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{region} / {woreda} · Filed {date}'**
   String grievanceFiledLine(String region, String woreda, String date);
+
+  /// No description provided for @grievancePlaceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{place} · Filed {date}'**
+  String grievancePlaceLine(String place, String date);
 
   /// No description provided for @grievanceEventSubmitted.
   ///

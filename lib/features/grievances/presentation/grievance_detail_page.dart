@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/menu_row.dart';
 import '../../../core/widgets/notice_banner.dart';
@@ -14,32 +12,17 @@ import '../application/grievance_list.dart';
 import '../data/grievance_catalog.dart';
 import 'grievance_status_pill.dart';
 
-class GrievanceDetailPage extends ConsumerStatefulWidget {
+class GrievanceDetailPage extends ConsumerWidget {
   const GrievanceDetailPage({super.key, required this.id});
 
   final String id;
 
   @override
-  ConsumerState<GrievanceDetailPage> createState() =>
-      _GrievanceDetailPageState();
-}
-
-class _GrievanceDetailPageState extends ConsumerState<GrievanceDetailPage> {
-  final TextEditingController _comment = TextEditingController();
-  bool _writing = false;
-
-  @override
-  void dispose() {
-    _comment.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final GrievanceRecord item = ref
         .watch(grievanceListProvider)
-        .firstWhere((GrievanceRecord record) => record.id == widget.id);
+        .firstWhere((GrievanceRecord record) => record.id == id);
     final List<({String title, String subtitle, bool done})> events = _events(
       l10n,
       item,
@@ -73,11 +56,16 @@ class _GrievanceDetailPageState extends ConsumerState<GrievanceDetailPage> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  l10n.grievanceFiledLine(
-                    grievanceRegionName(l10n, item.regionId),
-                    grievanceWoredaName(l10n, item.woredaId),
-                    grievanceDate(l10n, item.filed),
-                  ),
+                  item.place.trim().isEmpty
+                      ? l10n.grievanceFiledLine(
+                          grievanceRegionName(l10n, item.regionId),
+                          grievanceWoredaName(l10n, item.woredaId),
+                          grievanceDate(l10n, item.filed),
+                        )
+                      : l10n.grievancePlaceLine(
+                          item.place,
+                          grievanceDate(l10n, item.filed),
+                        ),
                   style: AppText.listSubtitle.copyWith(fontSize: 13),
                 ),
                 const SizedBox(height: 16),
@@ -112,20 +100,6 @@ class _GrievanceDetailPageState extends ConsumerState<GrievanceDetailPage> {
                     foreground: AppColors.toggleOnEnd,
                   ),
                 ),
-                const SizedBox(height: 12),
-                if (_writing) ...<Widget>[
-                  AppTextField(
-                    label: l10n.grievanceCommentLabel,
-                    controller: _comment,
-                    hint: l10n.grievanceCommentHint,
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                AppButton.secondary(
-                  label: l10n.grievanceAddComment,
-                  trailing: Icons.chat_bubble_outline,
-                  onPressed: () => _onComment(item),
-                ),
               ],
             ),
           ),
@@ -133,50 +107,34 @@ class _GrievanceDetailPageState extends ConsumerState<GrievanceDetailPage> {
       ),
     );
   }
+}
 
-  void _onComment(GrievanceRecord item) {
-    if (!_writing) {
-      setState(() => _writing = true);
-      return;
-    }
-    final String text = _comment.text.trim();
-    if (text.isEmpty) {
-      return;
-    }
-    ref
-        .read(grievanceListProvider.notifier)
-        .addNote(item.id, GrievanceNote(text: text, date: '14 Oct 2026'));
-    _comment.clear();
-    setState(() => _writing = false);
+List<({String title, String subtitle, bool done})> _events(
+  AppLocalizations l10n,
+  GrievanceRecord item,
+) {
+  final String filed = grievanceDate(l10n, item.filed);
+  final String updated = grievanceDate(l10n, item.updated);
+  final List<({String title, String subtitle, bool done})> events =
+      <({String title, String subtitle, bool done})>[
+        (title: l10n.grievanceEventSubmitted, subtitle: filed, done: true),
+      ];
+  if (item.statusId != 'submitted') {
+    events.add((
+      title: l10n.grievanceEventAssigned,
+      subtitle: updated,
+      done: true,
+    ));
   }
-
-  List<({String title, String subtitle, bool done})> _events(
-    AppLocalizations l10n,
-    GrievanceRecord item,
-  ) {
-    final String filed = grievanceDate(l10n, item.filed);
-    final String updated = grievanceDate(l10n, item.updated);
-    final List<({String title, String subtitle, bool done})> events =
-        <({String title, String subtitle, bool done})>[
-          (title: l10n.grievanceEventSubmitted, subtitle: filed, done: true),
-        ];
-    if (item.statusId != 'submitted') {
-      events.add((
-        title: l10n.grievanceEventAssigned,
-        subtitle: updated,
-        done: true,
-      ));
-    }
-    if (item.statusId == 'inProgress' || item.statusId == 'awaitingYou') {
-      events.add((
-        title: l10n.grievanceEventInProgress,
-        subtitle: l10n.grievanceEventUnderReview,
-        done: false,
-      ));
-    }
-    for (final GrievanceNote note in item.notes) {
-      events.add((title: note.text, subtitle: note.date, done: false));
-    }
-    return events;
+  if (item.statusId == 'inProgress' || item.statusId == 'awaitingYou') {
+    events.add((
+      title: l10n.grievanceEventInProgress,
+      subtitle: l10n.grievanceEventUnderReview,
+      done: false,
+    ));
   }
+  for (final GrievanceNote note in item.notes) {
+    events.add((title: note.text, subtitle: note.date, done: false));
+  }
+  return events;
 }
