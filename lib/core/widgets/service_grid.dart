@@ -9,11 +9,15 @@ class ServiceItem {
     required this.id,
     required this.icon,
     required this.label,
+    this.image,
   });
 
   final String id;
   final IconData icon;
   final String label;
+
+  /// Path in `assets/png`. Flutter loads the 2x or 3x file for the device.
+  final String? image;
 }
 
 /// Service grid. Rows are plain widgets, not a nested scroll view.
@@ -93,17 +97,30 @@ class ServiceTile extends StatelessWidget {
           children: <Widget>[
             DecoratedBox(
               decoration: const BoxDecoration(
-                color: AppColors.serviceBackground,
+                //color: AppColors.serviceBackground,
                 borderRadius: BorderRadius.all(Radius.circular(16)),
               ),
               child: SizedBox(
                 width: boxSize,
                 height: boxSize,
-                child: Icon(
-                  item.icon,
-                  color: AppColors.toggleOnEnd,
-                  size: iconSize,
-                ),
+                child: item.image == null
+                    ? Icon(
+                        item.icon,
+                        color: AppColors.toggleOnEnd,
+                        size: iconSize,
+                      )
+                    : Image.asset(
+                        item.image!,
+                        width: boxSize,
+                        height: boxSize,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
+                        errorBuilder: (_, _, _) => Icon(
+                          item.icon,
+                          color: AppColors.toggleOnEnd,
+                          size: iconSize,
+                        ),
+                      ),
               ),
             ),
             const SizedBox(height: 8),

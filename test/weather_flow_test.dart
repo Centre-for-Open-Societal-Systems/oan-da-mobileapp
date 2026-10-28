@@ -11,6 +11,7 @@ import 'package:open_agri_net/features/weather/application/weather_providers.dar
 import 'package:open_agri_net/features/weather/data/weather_cities.dart';
 import 'package:open_agri_net/features/weather/data/weather_models.dart';
 import 'package:open_agri_net/features/weather/data/weather_service.dart';
+import 'package:open_agri_net/features/home/presentation/dashboard_page.dart';
 import 'package:open_agri_net/features/weather/presentation/city_forecast_page.dart';
 import 'package:open_agri_net/features/weather/presentation/select_city_page.dart';
 import 'package:open_agri_net/features/weather/presentation/weather_alerts_page.dart';
@@ -220,5 +221,53 @@ void main() {
     } finally {
       semantics.dispose();
     }
+  });
+
+  testWidgets('home weather card opens my location', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    final http.Client client = http.Client();
+    addTearDown(database.close);
+    addTearDown(client.close);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          weatherServiceProvider.overrideWithValue(
+            _FixedWeather(database, client),
+          ),
+          cityCatalogProvider.overrideWith(
+            (Ref ref) => decodeCities(bundledCitiesJson),
+          ),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DashboardPage(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.text('Addis Ababa'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.byType(CityForecastPage), findsOneWidget);
+    expect(find.text('My Location'), findsOneWidget);
+    expect(find.text('Addis Ababa · Home'), findsOneWidget);
+    expect(find.text('7-Days Forecast'), findsOneWidget);
+    expect(find.text('9AM'), findsOneWidget);
+    expect(find.text('Monday'), findsOneWidget);
   });
 }

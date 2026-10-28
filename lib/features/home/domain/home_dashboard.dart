@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/notice_banner.dart';
@@ -48,52 +49,67 @@ class HomeDashboard {
         ServiceItem(
           id: 'weather',
           icon: Icons.wb_sunny_outlined,
+          image: AppImages.sun,
           label: l10n.weatherForecast,
         ),
         ServiceItem(
           id: 'pest',
           icon: Icons.bug_report_outlined,
+          image: AppImages.pestId,
           label: l10n.pestId,
         ),
         ServiceItem(
           id: 'market',
           icon: Icons.shopping_cart_outlined,
+          image: AppImages.market,
           label: l10n.marketAction,
         ),
         ServiceItem(
           id: 'credit',
           icon: Icons.account_balance_outlined,
+          image: AppImages.moneyBag,
           label: l10n.navCredit,
         ),
         ServiceItem(
           id: 'consents',
           icon: Icons.badge_outlined,
+          image: AppImages.lockedWithKey,
           label: l10n.dataConsents,
         ),
         ServiceItem(
           id: 'grievances',
           icon: Icons.error_outline,
+          image: AppImages.megaphone,
           label: l10n.grievances,
         ),
         ServiceItem(
           id: 'library',
           icon: Icons.menu_book_outlined,
+          image: AppImages.books,
           label: l10n.library,
         ),
         ServiceItem(
-          id: 'profile',
-          icon: Icons.person_outline,
-          label: l10n.profile,
+          id: 'faq',
+          icon: Icons.help_outline,
+          image: AppImages.questionMark,
+          label: l10n.navFaq,
         ),
         ServiceItem(
           id: 'notifications',
           icon: Icons.notifications_none,
+          image: AppImages.bell,
           label: l10n.notifications,
         ),
-        ServiceItem(id: 'faq', icon: Icons.help_outline, label: l10n.navFaq),
+        ServiceItem(
+          id: 'profile',
+          icon: Icons.person_outline,
+          image: AppImages.farmer,
+          label: l10n.profile,
+        ),
         ServiceItem(
           id: 'settings',
           icon: Icons.settings_outlined,
+          image: AppImages.gear,
           label: l10n.settings,
         ),
       ],

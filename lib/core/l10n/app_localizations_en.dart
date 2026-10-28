@@ -119,6 +119,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeBack => 'Welcome back, Abebe!';
 
   @override
+  String welcomeBackNamed(String name) {
+    return 'Welcome back, $name!';
+  }
+
+  @override
   String get woredaLine => 'Woreda: Akaki Kality, Addis Ababa';
 
   @override
@@ -797,7 +802,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get faydaIdValue => 'FY-2026-XXXX';
 
   @override
-  String get landSize => 'Land Size';
+  String get landSize => 'Land Holdings';
 
   @override
   String get sourceOfIncome => 'Source of income';
@@ -1350,6 +1355,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get photoUnavailable =>
       'Could not open the camera or photo library. Allow access, then try again.';
+
+  @override
+  String get pestNotIdentified =>
+      'No pest was identified in this photo. Take a closer photo of the damage.';
+
+  @override
+  String get pestTryAnotherPhoto => 'Try another photo';
+
+  @override
+  String get pestSeverityMediumBanner =>
+      'Medium severity — keep checking the field.';
+
+  @override
+  String get pestSeverityLowBanner => 'Low severity — keep watching the crop.';
 
   @override
   String assistantHello(String name) {
@@ -2531,6 +2550,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryLoadMore => 'Load more videos';
+
+  @override
+  String get libraryMoreVideos => 'More videos';
 
   @override
   String get libraryVideosError =>

@@ -1,36 +1,52 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/notice_banner.dart';
+import '../application/pest_id_providers.dart';
 import '../data/pest_classifier_service.dart';
 import 'result_screen.dart';
 import 'widgets/pest_widgets.dart';
 
-/// Shows the on-device match while it is ready to open.
-class PestAnalyzingPage extends StatelessWidget {
+/// Runs the on-device match, then opens the result.
+class PestAnalyzingPage extends ConsumerStatefulWidget {
   const PestAnalyzingPage({super.key, required this.photo});
 
   final Uint8List photo;
 
   @override
+  ConsumerState<PestAnalyzingPage> createState() => _PestAnalyzingPageState();
+}
+
+class _PestAnalyzingPageState extends ConsumerState<PestAnalyzingPage> {
+  PestPrediction? _result;
+  bool _unmatched = false;
+  bool _opened = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _run();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final PestIdResult result = OnDevicePestModel.identify(photo);
-    final String matching = l10n.matchingClasses(
-      OnDevicePestModel.classes.length,
-    );
+    final String matching = l10n.matchingClasses(OnDevicePestModel.classes.length);
     final String spoken = <String>[
       l10n.identifying,
       l10n.analyzingImage,
-      matching,
+      if (_unmatched) l10n.pestNotIdentified else matching,
       l10n.onDeviceModel,
       l10n.pestKeepOpen,
-      l10n.viewResult,
+      _unmatched ? l10n.pestTryAnotherPhoto : l10n.viewResult,
     ].join('. ');
 
     return Scaffold(
@@ -44,7 +60,7 @@ class PestAnalyzingPage extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 children: <Widget>[
-                  PestPhotoView(bytes: photo),
+                  PestPhotoView(bytes: widget.photo),
                   const SizedBox(height: 28),
                   const Center(child: PestIconBadge(icon: Icons.search)),
                   const SizedBox(height: 16),
@@ -55,7 +71,7 @@ class PestAnalyzingPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    matching,
+                    _unmatched ? l10n.pestNotIdentified : matching,
                     textAlign: TextAlign.center,
                     style: AppText.listSubtitle.copyWith(
                       fontSize: 14,
@@ -86,20 +102,59 @@ class PestAnalyzingPage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: AppButton(
-                label: l10n.viewResult,
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          PestResultPage(result: result, photo: photo),
-                    ),
-                  );
-                },
+                label: _unmatched ? l10n.pestTryAnotherPhoto : l10n.viewResult,
+                onPressed: _unmatched
+                    ? () => Navigator.of(context).maybePop()
+                    : _result == null
+                    ? null
+                    : _openResult,
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _run() async {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _result = null;
+      _unmatched = false;
+    });
+    final PestPrediction result = await ref
+        .read(pestClassifierProvider)
+        .identify(
+          widget.photo,
+          languageCode: Localizations.localeOf(context).languageCode,
+        );
+    if (!mounted) {
+      return;
+    }
+    if (result.confidencePercent < 50) {
+      setState(() => _unmatched = true);
+      return;
+    }
+    setState(() => _result = result);
+    _openResult();
+  }
+
+  void _openResult() {
+    final PestPrediction? result = _result;
+    if (result == null || _opened || !mounted) {
+      return;
+    }
+    _opened = true;
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => PestResultPage(result: result, photo: widget.photo),
+          ),
+        )
+        .then((_) {
+          _opened = false;
+        });
   }
 }

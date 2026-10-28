@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../auth/data/local_account.dart';
 import '../../faq/presentation/faq_page.dart';
+import '../../profile/application/farmer_profile.dart';
+import '../../profile/application/remote_profile.dart';
 import '../../profile/presentation/profile_page.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../notifications/presentation/notifications_page.dart';
@@ -22,6 +25,9 @@ import '../../credit/presentation/credit_home_page.dart';
 import '../../market/presentation/market_home_page.dart';
 import '../../market/presentation/market_prices_page.dart';
 import '../../pest_id/presentation/home_screen.dart';
+import '../../weather/data/weather_cities.dart';
+import '../../weather/data/weather_models.dart';
+import '../../weather/presentation/city_forecast_page.dart';
 import '../../weather/presentation/weather_forecast_page.dart';
 import '../../../core/utils/ethiopia_clock.dart';
 import '../domain/home_dashboard.dart';
@@ -36,6 +42,7 @@ class DashboardPage extends ConsumerWidget {
     final HomeDashboard home = ref.watch(homeDashboardProvider);
     final int serviceColumns = ref.watch(appPreferencesProvider).homeColumns;
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final String welcome = _welcomeLine(ref, l10n, home.welcome);
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
@@ -47,7 +54,7 @@ class DashboardPage extends ConsumerWidget {
             profileLabel: home.profileLabel,
             readScreenLabel: l10n.readScreen,
             spoken: <String>[
-              home.welcome,
+              welcome,
               home.location,
               home.liveWeather,
               home.city,
@@ -67,7 +74,7 @@ class DashboardPage extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               children: <Widget>[
-                _WelcomeRow(home: home),
+                _WelcomeRow(welcome: welcome, location: home.location),
                 const SizedBox(height: 16),
                 EthiopiaClock(label: home.liveWeather),
                 const SizedBox(height: 8),
@@ -77,6 +84,16 @@ class DashboardPage extends ConsumerWidget {
                   condition: home.condition,
                   humidity: home.humidity,
                   rain: home.rain,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => CityForecastPage(
+                          city: cityById(const <City>[], City.defaultId),
+                          home: true,
+                        ),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 20),
                 SectionHeader(title: home.servicesTitle),
@@ -229,19 +246,67 @@ class DashboardPage extends ConsumerWidget {
 }
 
 class _WelcomeRow extends StatelessWidget {
-  const _WelcomeRow({required this.home});
+  const _WelcomeRow({required this.welcome, required this.location});
 
-  final HomeDashboard home;
+  final String welcome;
+  final String location;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(home.welcome, style: AppText.pageTitle),
+        Text(welcome, style: AppText.pageTitle),
         const SizedBox(height: 4),
-        Text(home.location, style: AppText.listSubtitle),
+        Text(location, style: AppText.listSubtitle),
       ],
     );
   }
+}
+
+/// Signed-in farmer name, or empty when this phone still has the sample greeting.
+String _signedInName(WidgetRef ref) {
+  final ProfileSnapshot? remote = ref.watch(remoteProfileProvider).value;
+  final String dashName = remote?.dashboard?.name.trim() ?? '';
+  if (dashName.isNotEmpty) {
+    return dashName;
+  }
+  final String remoteName = remote?.profile?.fullName.trim() ?? '';
+  if (remoteName.isNotEmpty) {
+    return remoteName;
+  }
+  final FarmerProfile? profile = ref.watch(farmerProfileProvider).value;
+  if (profile != null && profile.saved) {
+    final String saved = profile.name.trim();
+    if (saved.isNotEmpty) {
+      return saved;
+    }
+  }
+  return ref.watch(localAccountProvider).value?.fullName.trim() ?? '';
+}
+
+String _welcomeLine(WidgetRef ref, AppLocalizations l10n, String fallback) {
+  final String name = _firstName(_signedInName(ref));
+  if (name.isNotEmpty) {
+    return l10n.welcomeBackNamed(name);
+  }
+  final bool settled =
+      _settled(ref.watch(farmerProfileProvider)) &&
+      _settled(ref.watch(localAccountProvider));
+  if (!settled) {
+    return '';
+  }
+  return fallback;
+}
+
+bool _settled(AsyncValue<Object?> value) {
+  return value.hasValue || value.hasError;
+}
+
+String _firstName(String name) {
+  final String trimmed = name.trim();
+  if (trimmed.isEmpty) {
+    return '';
+  }
+  return trimmed.split(RegExp(r'\s+')).first;
 }

@@ -30,22 +30,65 @@ class _PestResultPageState extends ConsumerState<PestResultPage> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String match = l10n.matchPercent(widget.result.confidencePercent);
+    final PestIdResult result = widget.result;
+    final String name = result.commonName.isEmpty
+        ? l10n.podBorerName
+        : result.commonName;
+    final String scientific = result.scientificName.isEmpty
+        ? l10n.podBorerScientific
+        : result.scientificName;
+    final String summary = result.summary.isEmpty
+        ? l10n.podBorerSummary
+        : result.summary;
+    final List<PestAdvice> actions = result.actions.isEmpty
+        ? <PestAdvice>[
+            PestAdvice(
+              title: l10n.actionMonitorTitle,
+              detail: l10n.actionMonitorDetail,
+            ),
+            PestAdvice(title: l10n.actionHandPick),
+            PestAdvice(
+              title: l10n.actionNaturalTitle,
+              detail: l10n.actionNaturalDetail,
+            ),
+            PestAdvice(title: l10n.actionConsult),
+          ]
+        : result.actions;
+    final String severityLabel = switch (result.severity) {
+      'low' => l10n.severityLow,
+      'medium' => l10n.severityMedium,
+      _ => l10n.pestSeverityBadge,
+    };
+    final String banner = switch (result.severity) {
+      'low' => l10n.pestSeverityLowBanner,
+      'medium' => l10n.pestSeverityMediumBanner,
+      _ => l10n.highSeverityBanner,
+    };
+    final Color bannerFill = result.severity == 'low'
+        ? AppColors.greenBackground
+        : AppColors.warningFill;
+    final Color bannerInk = result.severity == 'low'
+        ? AppColors.toggleOnEnd
+        : AppColors.warningText;
+    final Color severityFill = switch (result.severity) {
+      'low' => AppColors.primary,
+      'medium' => AppColors.warningAction,
+      _ => AppColors.priceDown,
+    };
+    final String match = l10n.matchPercent(result.confidencePercent);
     final String spoken = <String>[
       l10n.pestResults,
-      l10n.podBorerName,
+      name,
       match,
-      l10n.podBorerScientific,
-      l10n.pestSeverityBadge,
-      l10n.podBorerSummary,
+      scientific,
+      severityLabel,
+      summary,
       l10n.recommendedAction,
-      l10n.actionMonitorTitle,
-      l10n.actionMonitorDetail,
-      l10n.actionHandPick,
-      l10n.actionNaturalTitle,
-      l10n.actionNaturalDetail,
-      l10n.actionConsult,
-      l10n.highSeverityBanner,
+      for (final PestAdvice action in actions)
+        action.detail == null
+            ? action.title
+            : '${action.title}. ${action.detail}',
+      banner,
     ].join('. ');
 
     return Scaffold(
@@ -79,13 +122,10 @@ class _PestResultPageState extends ConsumerState<PestResultPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text(
-                              l10n.podBorerName,
-                              style: AppText.section,
-                            ),
+                            Text(name, style: AppText.section),
                             const SizedBox(height: 2),
                             Text(
-                              l10n.podBorerScientific,
+                              scientific,
                               style: AppText.listSubtitle.copyWith(
                                 fontSize: 13,
                               ),
@@ -93,7 +133,7 @@ class _PestResultPageState extends ConsumerState<PestResultPage> {
                             const SizedBox(height: 10),
                             _MatchBadge(label: match),
                             const SizedBox(height: 6),
-                            _SeverityPill(label: l10n.pestSeverityBadge),
+                            _SeverityPill(label: severityLabel, color: severityFill),
                           ],
                         ),
                       ),
@@ -101,7 +141,7 @@ class _PestResultPageState extends ConsumerState<PestResultPage> {
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    l10n.podBorerSummary,
+                    summary,
                     style: AppText.listSubtitle.copyWith(
                       color: AppColors.textSecondary,
                       fontSize: 14,
@@ -111,26 +151,17 @@ class _PestResultPageState extends ConsumerState<PestResultPage> {
                   const SizedBox(height: 28),
                   Text(l10n.recommendedAction, style: AppText.section),
                   const SizedBox(height: 16),
-                  _ActionRow(
-                    title: l10n.actionMonitorTitle,
-                    detail: l10n.actionMonitorDetail,
-                  ),
-                  const SizedBox(height: 18),
-                  _ActionRow(title: l10n.actionHandPick),
-                  const SizedBox(height: 18),
-                  _ActionRow(
-                    title: l10n.actionNaturalTitle,
-                    detail: l10n.actionNaturalDetail,
-                  ),
-                  const SizedBox(height: 18),
-                  _ActionRow(title: l10n.actionConsult),
-                  const SizedBox(height: 20),
+                  for (final PestAdvice action in actions) ...<Widget>[
+                    _ActionRow(title: action.title, detail: action.detail),
+                    const SizedBox(height: 18),
+                  ],
+                  const SizedBox(height: 2),
                   NoticeBanner(
                     data: NoticeBannerData(
                       icon: Icons.info_outline,
-                      label: l10n.highSeverityBanner,
-                      background: AppColors.warningFill,
-                      foreground: AppColors.warningText,
+                      label: banner,
+                      background: bannerFill,
+                      foreground: bannerInk,
                     ),
                   ),
                 ],
@@ -156,8 +187,11 @@ class _PestResultPageState extends ConsumerState<PestResultPage> {
   Future<void> _save() async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     setState(() => _saving = true);
+    final String name = widget.result.commonName.isEmpty
+        ? l10n.podBorerName
+        : widget.result.commonName;
     final String note =
-        '${l10n.pestId}: ${l10n.podBorerName} · ${l10n.matchPercent(widget.result.confidencePercent)}';
+        '${l10n.pestId}: $name · ${l10n.matchPercent(widget.result.confidencePercent)}';
     final SaveResult outcome = await ref
         .read(offlineSyncProvider)
         .saveFarmNote(note);
@@ -199,16 +233,17 @@ class _MatchBadge extends StatelessWidget {
 }
 
 class _SeverityPill extends StatelessWidget {
-  const _SeverityPill({required this.label});
+  const _SeverityPill({required this.label, required this.color});
 
   final String label;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.priceDown,
-        borderRadius: BorderRadius.all(Radius.circular(4)),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: const BorderRadius.all(Radius.circular(4)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

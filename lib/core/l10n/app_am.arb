@@ -35,6 +35,14 @@
   "merge": "አዋህድ",
   "brandTitle": "ኢትዮጵያ ኦአን",
   "welcomeBack": "እንኳን ደህና መጡ፣ አበበ!",
+  "welcomeBackNamed": "እንኳን ደህና መጡ፣ {name}!",
+  "@welcomeBackNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "woredaLine": "ወረዳ፡ አቃቂ ቃሊቲ፣ አዲስ አበባ",
   "liveWeather": "የቀጥታ የአየር ሁኔታ",
   "weatherClock": "09:20 PM",
@@ -269,7 +277,7 @@
   "memberSince": "አባል ከ",
   "faydaId": "የፋይዳ መታወቂያ",
   "faydaIdValue": "FY-2026-XXXX",
-  "landSize": "የመሬት መጠን",
+  "landSize": "የመሬት ይዞታ",
   "sourceOfIncome": "የገቢ ምንጭ",
   "cropsGrown": "የሚበቅሉ ሰብሎች",
   "livestockOwned": "የቤት እንስሳት",
@@ -445,6 +453,10 @@
   "savedToHistory": "በዚህ ስልክ ተቀምጧል",
   "postToIdentify": "ለመለየት ይለጥፉ",
   "photoUnavailable": "ካሜራውን ወይም የፎቶ ቤተ-መጽሐፍት መክፈት አልተቻለም። ፈቃድ ይስጡ እና እንደገና ይሞክሩ።",
+  "pestNotIdentified": "በዚህ ፎቶ ተባይ አልተለየም። የጉዳቱን ቅርብ ፎቶ ያንሱ።",
+  "pestTryAnotherPhoto": "ሌላ ፎቶ ይሞክሩ",
+  "pestSeverityMediumBanner": "መካከለኛ ክብደት — እርሻውን መከታተል ይቀጥሉ።",
+  "pestSeverityLowBanner": "ዝቅተኛ ክብደት — ሰብሉን መከታተል ይቀጥሉ።",
   "assistantHello": "ሰላም {name}!",
   "@assistantHello": {
     "placeholders": {
@@ -820,6 +832,7 @@
   "libraryStreamNotice": "መልቀቅ በይነመረብ ይፈልጋል። የወረዱ ቪዲዮዎች ከመስመር ውጭ ሊታዩ ይችላሉ።",
   "libraryChannelTitle": "የግብርና ሚኒስቴር ቪዲዮዎች",
   "libraryLoadMore": "ተጨማሪ ቪዲዮዎች ይጫኑ",
+  "libraryMoreVideos": "ተጨማሪ ቪዲዮዎች",
   "libraryVideosError": "ቪዲዮዎችን መጫን አልተቻለም። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።",
   "ethiopiaOpenAgriNet": "Ethiopia OpenAgriNet",
   "accessToCredit": "የብድር መዳረሻ",

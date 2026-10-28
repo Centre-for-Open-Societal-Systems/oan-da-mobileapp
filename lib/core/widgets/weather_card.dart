@@ -12,6 +12,7 @@ class WeatherCard extends StatelessWidget {
     required this.condition,
     required this.humidity,
     required this.rain,
+    this.onTap,
   });
 
   final String city;
@@ -19,65 +20,74 @@ class WeatherCard extends StatelessWidget {
   final String condition;
   final String humidity;
   final String rain;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: AppColors.greenSurfaceGradient,
-          borderRadius: BorderRadius.all(Radius.circular(16)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
+    return Semantics(
+      button: onTap != null,
+      label: city,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: RepaintBoundary(
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: AppColors.greenSurfaceGradient,
+              borderRadius: BorderRadius.all(Radius.circular(16)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Row(
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            const Icon(
-                              Icons.location_on,
-                              color: AppColors.onFilled,
-                              size: 16,
+                            Row(
+                              children: <Widget>[
+                                const Icon(
+                                  Icons.location_on,
+                                  color: AppColors.onFilled,
+                                  size: 16,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  city,
+                                  style: AppText.onGreen.copyWith(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 4),
                             Text(
-                              city,
+                              temperature,
                               style: AppText.onGreen.copyWith(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 32,
+                                fontWeight: FontWeight.w700,
+                                height: 1.1,
                               ),
                             ),
+                            Text(condition, style: AppText.onGreen),
                           ],
                         ),
-                        Text(
-                          temperature,
-                          style: AppText.onGreen.copyWith(
-                            fontSize: 32,
-                            fontWeight: FontWeight.w700,
-                            height: 1.1,
-                          ),
-                        ),
-                        Text(condition, style: AppText.onGreen),
-                      ],
-                    ),
+                      ),
+                      const Icon(
+                        Icons.wb_sunny_outlined,
+                        color: AppColors.onFilled,
+                        size: 40,
+                      ),
+                    ],
                   ),
-                  const Icon(
-                    Icons.wb_sunny_outlined,
-                    color: AppColors.onFilled,
-                    size: 40,
-                  ),
+                  const SizedBox(height: 12),
+                  Text('$humidity    $rain', style: AppText.onGreen),
                 ],
               ),
-              const SizedBox(height: 12),
-              Text('$humidity    $rain', style: AppText.onGreen),
-            ],
+            ),
           ),
         ),
       ),

@@ -1,11 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="#111827">
-  <rect x="2" y="2" width="8" height="8" rx="1"/>
-  <rect x="14" y="2" width="8" height="8" rx="1"/>
-  <rect x="26" y="2" width="8" height="8" rx="1"/>
-  <rect x="2" y="14" width="8" height="8" rx="1"/>
-  <rect x="14" y="14" width="8" height="8" rx="1"/>
-  <rect x="26" y="14" width="8" height="8" rx="1"/>
-  <rect x="2" y="26" width="8" height="8" rx="1"/>
-  <rect x="14" y="26" width="8" height="8" rx="1"/>
-  <rect x="26" y="26" width="8" height="8" rx="1"/>
+<svg width="46" height="22" viewBox="0 0 46 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_767_686)">
+<rect width="10" height="10" rx="2" fill="#1F5E3B"/>
+<rect x="12" width="10" height="10" rx="2" fill="#1F5E3B"/>
+<rect x="24" width="10" height="10" rx="2" fill="#1F5E3B"/>
+<rect x="36" width="10" height="10" rx="2" fill="#1F5E3B"/>
+<rect y="12" width="10" height="10" rx="2" fill="#1F5E3B"/>
+<rect x="12" y="12" width="10" height="10" rx="2" fill="#1F5E3B"/>
+<rect x="24" y="12" width="10" height="10" rx="2" fill="#1F5E3B"/>
+<rect x="36" y="12" width="10" height="10" rx="2" fill="#1F5E3B"/>
+</g>
+<defs>
+<clipPath id="clip0_767_686">
+<rect width="46" height="22" fill="white"/>
+</clipPath>
+</defs>
 </svg>

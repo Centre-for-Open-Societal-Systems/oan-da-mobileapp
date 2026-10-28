@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/prompts/app_prompts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
-import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/busy_overlay.dart';
 import '../../../core/widgets/menu_row.dart';
 import '../../../core/widgets/screen_app_bar.dart';
@@ -94,11 +92,7 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
                   ),
                   const SizedBox(height: 20),
                   _DetailCard(
-                    rows: <(String, String)>[
-                      (l10n.landSize, land),
-                      if (dashboard != null && dashboard.income.isNotEmpty)
-                        (l10n.sourceOfIncome, dashboard.income),
-                    ],
+                    rows: <(String, String)>[(l10n.landSize, land)],
                   ),
                   const SizedBox(height: 16),
                   MenuRow(
@@ -115,28 +109,6 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
                         ),
                       );
                     },
-                  ),
-                  const SizedBox(height: 10),
-                  MenuRow(
-                    icon: Icons.person_outline,
-                    label: l10n.accountInformation,
-                    subtitle: _summary(<String>[
-                      account?.role ?? '',
-                      account?.organization ?? '',
-                    ]),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => AccountInfoPage(profile: account),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  AppButton.warning(
-                    label: l10n.deleteAccount,
-                    trailing: Icons.delete_outline,
-                    onPressed: () => AppPrompts.deleteAccount(context, ref),
                   ),
                 ],
               ),

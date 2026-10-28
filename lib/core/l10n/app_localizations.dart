@@ -308,6 +308,12 @@ abstract class AppLocalizations {
   /// **'Welcome back, Abebe!'**
   String get welcomeBack;
 
+  /// No description provided for @welcomeBackNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back, {name}!'**
+  String welcomeBackNamed(String name);
+
   /// No description provided for @woredaLine.
   ///
   /// In en, this message translates to:
@@ -1631,7 +1637,7 @@ abstract class AppLocalizations {
   /// No description provided for @landSize.
   ///
   /// In en, this message translates to:
-  /// **'Land Size'**
+  /// **'Land Holdings'**
   String get landSize;
 
   /// No description provided for @sourceOfIncome.
@@ -2677,6 +2683,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open the camera or photo library. Allow access, then try again.'**
   String get photoUnavailable;
+
+  /// No description provided for @pestNotIdentified.
+  ///
+  /// In en, this message translates to:
+  /// **'No pest was identified in this photo. Take a closer photo of the damage.'**
+  String get pestNotIdentified;
+
+  /// No description provided for @pestTryAnotherPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another photo'**
+  String get pestTryAnotherPhoto;
+
+  /// No description provided for @pestSeverityMediumBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium severity — keep checking the field.'**
+  String get pestSeverityMediumBanner;
+
+  /// No description provided for @pestSeverityLowBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Low severity — keep watching the crop.'**
+  String get pestSeverityLowBanner;
 
   /// No description provided for @assistantHello.
   ///
@@ -4885,6 +4915,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Load more videos'**
   String get libraryLoadMore;
+
+  /// No description provided for @libraryMoreVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'More videos'**
+  String get libraryMoreVideos;
 
   /// No description provided for @libraryVideosError.
   ///

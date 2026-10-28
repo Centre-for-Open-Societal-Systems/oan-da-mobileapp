@@ -22,6 +22,7 @@ class _PestIdentifyPageState extends ConsumerState<PestIdentifyPage>
     with WidgetsBindingObserver {
   Uint8List? _photo;
   bool _picking = false;
+  bool _posted = false;
 
   @override
   void initState() {
@@ -137,6 +138,7 @@ class _PestIdentifyPageState extends ConsumerState<PestIdentifyPage>
   }
 
   Future<void> _pick(PestPhotoSource source) async {
+    _posted = false;
     setState(() => _picking = true);
     try {
       final Uint8List? bytes = await ref
@@ -173,16 +175,24 @@ class _PestIdentifyPageState extends ConsumerState<PestIdentifyPage>
       return false;
     }
     setState(() => _photo = bytes);
+    _post();
     return true;
   }
 
   void _post() {
     final Uint8List? photo = _photo;
-    if (photo == null) {
+    if (photo == null || _posted) {
       return;
     }
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => PestAnalyzingPage(photo: photo)),
-    );
+    _posted = true;
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => PestAnalyzingPage(photo: photo),
+          ),
+        )
+        .then((_) {
+          _posted = false;
+        });
   }
 }

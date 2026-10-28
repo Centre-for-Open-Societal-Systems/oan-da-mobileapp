@@ -7,6 +7,10 @@ plugins {
 android {
     namespace = "com.oan.open_agri_net"
     compileSdk = flutter.compileSdkVersion
+
+    androidResources {
+        noCompress += "tflite"
+    }
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

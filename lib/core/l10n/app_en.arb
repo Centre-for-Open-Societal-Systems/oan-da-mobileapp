@@ -42,6 +42,14 @@
   "merge": "Merge",
   "brandTitle": "Ethiopia OAN",
   "welcomeBack": "Welcome back, Abebe!",
+  "welcomeBackNamed": "Welcome back, {name}!",
+  "@welcomeBackNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "woredaLine": "Woreda: Akaki Kality, Addis Ababa",
   "liveWeather": "LIVE WEATHER",
   "weatherClock": "09:20 PM",
@@ -303,7 +311,7 @@
   "memberSince": "Member since",
   "faydaId": "Fayda ID",
   "faydaIdValue": "FY-2026-XXXX",
-  "landSize": "Land Size",
+  "landSize": "Land Holdings",
   "sourceOfIncome": "Source of income",
   "cropsGrown": "Crops Grown",
   "livestockOwned": "Livestock Owned",
@@ -510,6 +518,10 @@
   "savedToHistory": "Saved on this phone",
   "postToIdentify": "Post to identify",
   "photoUnavailable": "Could not open the camera or photo library. Allow access, then try again.",
+  "pestNotIdentified": "No pest was identified in this photo. Take a closer photo of the damage.",
+  "pestTryAnotherPhoto": "Try another photo",
+  "pestSeverityMediumBanner": "Medium severity — keep checking the field.",
+  "pestSeverityLowBanner": "Low severity — keep watching the crop.",
   "assistantHello": "Hello {name}!",
   "@assistantHello": {
     "placeholders": {
@@ -941,6 +953,7 @@
   "libraryStreamNotice": "Streaming requires internet. Downloaded videos can be watched offline.",
   "libraryChannelTitle": "Ministry of Agriculture videos",
   "libraryLoadMore": "Load more videos",
+  "libraryMoreVideos": "More videos",
   "libraryVideosError": "Could not load videos. Check your connection and try again.",
   "ethiopiaOpenAgriNet": "Ethiopia OpenAgriNet",
   "accessToCredit": "Access to Credit",

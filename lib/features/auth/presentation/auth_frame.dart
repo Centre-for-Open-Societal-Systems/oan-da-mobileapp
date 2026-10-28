@@ -2,15 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
-import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/accessible_tap_target.dart';
-import '../../settings/presentation/select_language_page.dart';
 
 /// Shared top of the sign-in and create-account screens.
-class AuthFrame extends ConsumerWidget {
+class AuthFrame extends StatelessWidget {
   const AuthFrame({
     super.key,
     required this.title,
@@ -23,9 +21,7 @@ class AuthFrame extends ConsumerWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool amharic = ref.watch(appLocaleProvider).languageCode == 'am';
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: SafeArea(
@@ -33,19 +29,6 @@ class AuthFrame extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           child: Column(
             children: <Widget>[
-              Align(
-                alignment: Alignment.centerRight,
-                child: _LanguageChip(
-                  label: amharic ? l10n.amharic : l10n.english,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const SelectLanguagePage(),
-                      ),
-                    );
-                  },
-                ),
-              ),
               Expanded(
                 child: LayoutBuilder(
                   builder: (BuildContext context, BoxConstraints constraints) {
@@ -72,6 +55,8 @@ class AuthFrame extends ConsumerWidget {
                                 height: 1.4,
                               ),
                             ),
+                            const SizedBox(height: 20),
+                            const _LanguageSwitch(),
                             const SizedBox(height: 24),
                             child,
                           ],
@@ -89,33 +74,94 @@ class AuthFrame extends ConsumerWidget {
   }
 }
 
-class _LanguageChip extends StatelessWidget {
-  const _LanguageChip({required this.label, required this.onTap});
+class _LanguageChoice {
+  const _LanguageChoice(this.code, this.label);
+
+  final String code;
+  final String label;
+}
+
+/// Pill switch used on sign-in and create account. Names stay in each language.
+class _LanguageSwitch extends ConsumerWidget {
+  const _LanguageSwitch();
+
+  static const List<_LanguageChoice> _choices = <_LanguageChoice>[
+    _LanguageChoice('en', 'English'),
+    _LanguageChoice('am', 'አማርኛ'),
+    _LanguageChoice('om', 'Afaan Oromo'),
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String code = ref.watch(appLocaleProvider).languageCode;
+    final bool dark = AppTone.isDark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: dark ? AppColors.darkCard : AppColors.serviceBackground,
+        borderRadius: const BorderRadius.all(Radius.circular(100)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          children: <Widget>[
+            for (final _LanguageChoice choice in _choices)
+              Expanded(
+                child: _LanguageSegment(
+                  label: choice.label,
+                  selected: code == choice.code,
+                  onTap: () {
+                    ref
+                        .read(appLocaleProvider.notifier)
+                        .setLocale(Locale(choice.code));
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LanguageSegment extends StatelessWidget {
+  const _LanguageSegment({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
+  final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final bool dark = AppTone.isDark;
+    final Color fill = dark ? AppColors.darkPositive : AppColors.primary;
+    final Color selectedText = dark ? AppColors.darkPage : AppColors.onFilled;
     return Semantics(
       button: true,
+      selected: selected,
       label: label,
       child: GestureDetector(
-        onTap: onTap,
         behavior: HitTestBehavior.opaque,
+        onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: AppTone.card,
+            color: selected ? fill : Colors.transparent,
             borderRadius: const BorderRadius.all(Radius.circular(100)),
-            border: Border.all(color: AppColors.buttonBorder),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: 10),
             child: Text(
               label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppText.listSubtitle.copyWith(
-                color: AppTone.ink,
+                color: selected ? selectedText : AppTone.ink,
                 fontWeight: FontWeight.w600,
+                fontSize: 14,
               ),
             ),
           ),

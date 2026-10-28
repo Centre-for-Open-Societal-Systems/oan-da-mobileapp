@@ -44,6 +44,16 @@ class SelectLanguagePage extends ConsumerWidget {
                   .setLocale(const Locale('am'));
             },
           ),
+          const SizedBox(height: 10),
+          LanguageOptionCard(
+            title: 'Afaan Oromo',
+            selected: code == 'om',
+            onTap: () {
+              ref
+                  .read(appLocaleProvider.notifier)
+                  .setLocale(const Locale('om'));
+            },
+          ),
         ],
       ),
     );

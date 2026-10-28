@@ -179,6 +179,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Playing abcdefghijk'), findsOneWidget);
     expect(find.text('Video · 6:17 · 3d ago'), findsOneWidget);
+    expect(find.text('More videos'), findsOneWidget);
+
+    await tester.tap(find.text('Second ministry video').hitTestable());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Playing bbcdefghijk'), findsOneWidget);
+    expect(find.text('Video · 4:02 · 1w ago'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);

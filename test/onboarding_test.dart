@@ -112,7 +112,8 @@ void main() {
 
     await tester.tap(find.widgetWithText(AppButton, 'Create Account'));
     await tester.pump();
-    expect(find.text('Welcome back, Abebe!'), findsOneWidget);
+    await tester.pump();
+    expect(find.text('Welcome back, Farmer!'), findsOneWidget);
   });
 
   testWidgets('logout and delete use the amber action color', (
@@ -240,6 +241,41 @@ void main() {
     expect(find.text('Welcome back !'), findsOneWidget);
     expect(find.text('Welcome to OpenAgriNet'), findsNothing);
     await _signIn(tester);
+  });
+
+  testWidgets('sign in and sign up use the language pill', (
+    WidgetTester tester,
+  ) async {
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+
+    await _pump(tester, database);
+    await tester.tap(find.text('Skip'));
+    await tester.pump();
+
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('አማርኛ'), findsOneWidget);
+    expect(find.text('Afaan Oromo'), findsOneWidget);
+
+    await tester.tap(find.text('አማርኛ'));
+    await tester.pump();
+    expect(find.text('እንኳን በደህና ተመለሱ !'), findsOneWidget);
+
+    await tester.tap(find.text('English'));
+    await tester.pump();
+    expect(find.text('Welcome back !'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Register account'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Register account'));
+    await tester.pump();
+    expect(find.text('Create Account'), findsWidgets);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('አማርኛ'), findsOneWidget);
+    expect(find.text('Afaan Oromo'), findsOneWidget);
   });
 }
 

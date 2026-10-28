@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/constants/app_images.dart';
 import '../../about/presentation/about_page.dart';
 import '../../../core/constants/app_config.dart';
 import '../../../core/l10n/app_localizations.dart';
@@ -25,9 +26,11 @@ class SettingsPage extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final Locale locale = ref.watch(appLocaleProvider);
     final AppPreferences preferences = ref.watch(appPreferencesProvider);
-    final String languageName = locale.languageCode == 'am'
-        ? l10n.amharic
-        : l10n.english;
+    final String languageName = switch (locale.languageCode) {
+      'am' => l10n.amharic,
+      'om' => 'Afaan Oromo',
+      _ => l10n.english,
+    };
 
     return WeatherScaffold(
       title: l10n.settings,
@@ -178,7 +181,7 @@ class _HomeLayoutCard extends StatelessWidget {
                     selected: columns == 3,
                     label: l10n.threePerRow,
                     hint: l10n.threePerRowHint,
-                    asset: 'assets/icons/home_layout_3.svg',
+                    asset: AppImages.homeLayout3,
                     onTap: () => onChanged(3),
                   ),
                 ),
@@ -188,7 +191,7 @@ class _HomeLayoutCard extends StatelessWidget {
                     selected: columns == 4,
                     label: l10n.fourPerRow,
                     hint: l10n.fourPerRowHint,
-                    asset: 'assets/icons/home_layout_4.svg',
+                    asset: AppImages.homeLayout4,
                     onTap: () => onChanged(4),
                   ),
                 ),

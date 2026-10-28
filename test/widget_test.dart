@@ -15,6 +15,7 @@ import 'package:open_agri_net/features/pest_id/presentation/capture_screen.dart'
 import 'package:open_agri_net/features/credit/presentation/credit_home_page.dart';
 import 'package:open_agri_net/features/pest_id/presentation/home_screen.dart';
 import 'package:open_agri_net/features/pest_id/presentation/result_screen.dart';
+import 'package:open_agri_net/features/profile/application/farmer_profile.dart';
 import 'package:open_agri_net/features/profile/presentation/profile_page.dart';
 import 'package:open_agri_net/app/providers.dart';
 import 'package:open_agri_net/core/theme/app_colors.dart';
@@ -208,6 +209,48 @@ void main() {
     await tester.pump(Duration.zero);
   });
 
+  testWidgets('home greets the signed-in farmer by name', (
+    WidgetTester tester,
+  ) async {
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await database.writeSetting(
+      'farmer_profile',
+      const FarmerProfile(
+        name: 'Sara Bekele',
+        faydaId: 'FY-1',
+        location: 'Adama',
+        landHectares: '1',
+        cropIds: <String>['teff'],
+        livestockIds: <String>[],
+        saved: true,
+      ).encode(),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Offline()),
+          remoteSyncClientProvider.overrideWithValue(_UnusedRemote()),
+          syncSchedulerProvider.overrideWithValue(_IdleScheduler()),
+          onboardingCompletedProvider.overrideWithBuild(
+            (Ref ref, OnboardingNotifier notifier) => true,
+          ),
+        ],
+        child: const OpenAgriApp(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Welcome back, Sara!'), findsOneWidget);
+    expect(find.text('Welcome back, Abebe!'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(Duration.zero);
+  });
+
   testWidgets('home layout setting changes service columns', (
     WidgetTester tester,
   ) async {
@@ -314,40 +357,17 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Land Size'), findsOneWidget);
+    expect(find.text('Land Holdings'), findsOneWidget);
     expect(find.text('2.5 ha'), findsOneWidget);
+    expect(find.text('Source of income'), findsNothing);
+    expect(find.text('Account information'), findsNothing);
+    expect(find.text('Delete Account'), findsNothing);
     expect(find.text('Crops Grown'), findsNothing);
     expect(find.text('Livestock Owned'), findsNothing);
     expect(find.text('Tap to change photo'), findsNothing);
-    await tester.scrollUntilVisible(
-      find.text('Delete Account'),
-      200,
-      scrollable: find.descendant(
-        of: find.byType(FarmerProfilePage),
-        matching: find.byType(Scrollable),
-      ),
-    );
-    expect(find.text('Delete Account'), findsOneWidget);
-    await tester.ensureVisible(find.text('Delete Account'));
-    await tester.pump();
-
-    await tester.tap(find.widgetWithText(AppButton, 'Delete Account'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Delete Account?'), findsOneWidget);
-    expect(
-      find.text(
-        'This will remove your profile and related offline data from this device.',
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Cancel'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 700));
-    expect(find.text('Delete Account?'), findsNothing);
 
     await tester.scrollUntilVisible(
-      find.text('Land Size'),
+      find.text('Land Holdings'),
       -200,
       scrollable: find.descendant(
         of: find.byType(FarmerProfilePage),
@@ -581,7 +601,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Personal information'), findsOneWidget);
-    expect(find.text('Account information'), findsOneWidget);
+    expect(find.text('Account information'), findsNothing);
+    expect(find.text('Delete Account'), findsNothing);
 
     await tester.tap(
       find.descendant(
@@ -665,20 +686,8 @@ void main() {
 
     await tester.tap(find.text('Capture'));
     await tester.pump();
-    await tester.pump();
-    expect(photos.last, PestPhotoSource.camera);
-    expect(find.text('Post to identify'), findsOneWidget);
-    expect(find.text('Analyzing image...'), findsNothing);
-
-    await tester.tap(find.text('Upload from gallery'));
-    await tester.pump();
-    await tester.pump();
-    expect(photos.last, PestPhotoSource.gallery);
-    expect(find.text('Post to identify'), findsOneWidget);
-
-    await tester.tap(find.text('Post to identify'));
-    await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
+    expect(photos.last, PestPhotoSource.camera);
     expect(find.text('Analyzing image...'), findsOneWidget);
     expect(
       find.text('Matching against 18 pest & disease classes'),
@@ -686,7 +695,6 @@ void main() {
     );
     expect(find.text('On-device model · Pest-ID v4'), findsOneWidget);
 
-    await tester.tap(find.text('View result'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Pod borer (Helicoverpa)'), findsOneWidget);
@@ -704,6 +712,18 @@ void main() {
 
     await _popPage(tester, find.byType(PestResultPage));
     await _popPage(tester, find.byType(PestAnalyzingPage));
+
+    await tester.tap(find.text('Upload from gallery'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(photos.last, PestPhotoSource.gallery);
+    expect(find.text('Analyzing image...'), findsOneWidget);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Pod borer (Helicoverpa)'), findsOneWidget);
+    await _popPage(tester, find.byType(PestResultPage));
+    await _popPage(tester, find.byType(PestAnalyzingPage));
+
     await _popPage(tester, find.byType(PestIdentifyPage));
     await _popPage(tester, find.byType(PestHomeScreen));
     expect(find.text('Welcome back, Abebe!'), findsOneWidget);

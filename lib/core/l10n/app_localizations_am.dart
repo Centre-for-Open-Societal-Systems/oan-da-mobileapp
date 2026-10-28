@@ -118,6 +118,11 @@ class AppLocalizationsAm extends AppLocalizations {
   String get welcomeBack => 'እንኳን ደህና መጡ፣ አበበ!';
 
   @override
+  String welcomeBackNamed(String name) {
+    return 'እንኳን ደህና መጡ፣ $name!';
+  }
+
+  @override
   String get woredaLine => 'ወረዳ፡ አቃቂ ቃሊቲ፣ አዲስ አበባ';
 
   @override
@@ -794,7 +799,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get faydaIdValue => 'FY-2026-XXXX';
 
   @override
-  String get landSize => 'የመሬት መጠን';
+  String get landSize => 'የመሬት ይዞታ';
 
   @override
   String get sourceOfIncome => 'የገቢ ምንጭ';
@@ -1339,6 +1344,18 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get photoUnavailable =>
       'ካሜራውን ወይም የፎቶ ቤተ-መጽሐፍት መክፈት አልተቻለም። ፈቃድ ይስጡ እና እንደገና ይሞክሩ።';
+
+  @override
+  String get pestNotIdentified => 'በዚህ ፎቶ ተባይ አልተለየም። የጉዳቱን ቅርብ ፎቶ ያንሱ።';
+
+  @override
+  String get pestTryAnotherPhoto => 'ሌላ ፎቶ ይሞክሩ';
+
+  @override
+  String get pestSeverityMediumBanner => 'መካከለኛ ክብደት — እርሻውን መከታተል ይቀጥሉ።';
+
+  @override
+  String get pestSeverityLowBanner => 'ዝቅተኛ ክብደት — ሰብሉን መከታተል ይቀጥሉ።';
 
   @override
   String assistantHello(String name) {
@@ -2495,6 +2512,9 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get libraryLoadMore => 'ተጨማሪ ቪዲዮዎች ይጫኑ';
+
+  @override
+  String get libraryMoreVideos => 'ተጨማሪ ቪዲዮዎች';
 
   @override
   String get libraryVideosError =>

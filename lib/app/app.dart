@@ -39,7 +39,12 @@ class _OpenAgriAppState extends ConsumerState<OpenAgriApp>
 
   @override
   Widget build(BuildContext context) {
-    final Locale locale = ref.watch(appLocaleProvider);
+    final Locale stored = ref.watch(appLocaleProvider);
+    // Afaan Oromo is offered on sign-in. Copy stays in English until that
+    // locale has its own strings.
+    final Locale locale = stored.languageCode == 'am'
+        ? const Locale('am')
+        : const Locale('en');
     final bool darkMode = ref.watch(appPreferencesProvider).darkMode;
     AppTone.brightness = darkMode ? Brightness.dark : Brightness.light;
     ref.watch(offlineSyncProvider);

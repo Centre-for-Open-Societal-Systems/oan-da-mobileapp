@@ -234,6 +234,11 @@ final accountStoreProvider = Provider<AccountStore>((Ref ref) {
   return AccountStore(ref.watch(appDatabaseProvider));
 });
 
+/// Farmer account saved on this phone, including the name from sign-in.
+final localAccountProvider = FutureProvider<LocalAccount?>((Ref ref) {
+  return ref.watch(accountStoreProvider).read();
+});
+
 String? _text(Object? value) {
   if (value is! String) {
     return null;

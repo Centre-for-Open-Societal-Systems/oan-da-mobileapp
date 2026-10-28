@@ -93,18 +93,16 @@ class AppLocale extends _$AppLocale {
     _restore();
     final String system =
         WidgetsBinding.instance.platformDispatcher.locale.languageCode;
-    if (system == 'am') {
-      return const Locale('am');
+    if (system == 'am' || system == 'om') {
+      return Locale(system);
     }
     return const Locale('en');
   }
 
   Future<void> _restore() async {
     final String? code = await ref.read(appDatabaseProvider).readLanguageCode();
-    if (code == 'am') {
-      state = const Locale('am');
-    } else if (code == 'en') {
-      state = const Locale('en');
+    if (code == 'am' || code == 'en' || code == 'om') {
+      state = Locale(code!);
     }
   }
 
