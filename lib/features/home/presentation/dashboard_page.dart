@@ -5,6 +5,7 @@ import '../../faq/presentation/faq_page.dart';
 import '../../profile/presentation/profile_page.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../notifications/presentation/notifications_page.dart';
+import '../../settings/application/app_preferences.dart';
 import '../../settings/presentation/settings_page.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -33,6 +34,7 @@ class DashboardPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final HomeDashboard home = ref.watch(homeDashboardProvider);
+    final int serviceColumns = ref.watch(appPreferencesProvider).homeColumns;
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: pageBackground(context),
@@ -81,6 +83,7 @@ class DashboardPage extends ConsumerWidget {
                 const SizedBox(height: 4),
                 ServiceGrid(
                   items: home.services,
+                  columns: serviceColumns,
                   onTap: (int index) {
                     switch (home.services[index].id) {
                       case 'weather':
@@ -189,10 +192,33 @@ class DashboardPage extends ConsumerWidget {
                     );
                   },
                 ),
-                for (final PriceQuote quote in home.prices) ...<Widget>[
-                  PriceTile(quote: quote),
-                  const SizedBox(height: 10),
-                ],
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppTone.card,
+                    borderRadius: const BorderRadius.all(Radius.circular(18)),
+                    border: Border.all(color: AppColors.buttonBorder),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      children: <Widget>[
+                        for (
+                          int index = 0;
+                          index < home.prices.length;
+                          index++
+                        ) ...<Widget>[
+                          PriceTile(quote: home.prices[index]),
+                          if (index != home.prices.length - 1)
+                            const Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: AppColors.buttonBorder,
+                            ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

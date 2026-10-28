@@ -12,6 +12,7 @@ class OptionRow extends StatefulWidget {
     this.subtitle,
     this.selected = false,
     this.bordered = false,
+    this.plain = false,
     this.trailing,
     this.onTap,
   });
@@ -20,6 +21,9 @@ class OptionRow extends StatefulWidget {
   final String? subtitle;
   final bool selected;
   final bool bordered;
+
+  /// No card fill. Saved and home rows sit on the page.
+  final bool plain;
   final Widget? trailing;
   final VoidCallback? onTap;
 
@@ -52,7 +56,11 @@ class _OptionRowState extends State<OptionRow> {
             : () => setState(() => _pressed = false),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: _pressed ? AppColors.statusFill : AppTone.card,
+            color: _pressed
+                ? AppColors.statusFill
+                : widget.plain
+                ? Colors.transparent
+                : AppTone.card,
             borderRadius: const BorderRadius.all(Radius.circular(12)),
             border: showBorder
                 ? Border.all(color: AppColors.buttonBorder)

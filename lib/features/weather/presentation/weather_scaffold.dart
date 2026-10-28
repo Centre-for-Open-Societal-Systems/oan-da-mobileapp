@@ -11,20 +11,25 @@ class WeatherScaffold extends StatelessWidget {
     required this.body,
     this.spoken,
     this.light = false,
+    this.backgroundColor,
   });
 
   final String title;
   final Widget body;
   final String? spoken;
 
-  /// Detail and alerts use a light bar. The forecast list and city picker
-  /// keep the green bar.
+  /// Detail, alerts, and the city picker use a light bar. The forecast
+  /// list keeps the green bar.
   final bool light;
+
+  /// Page fill. The city picker passes white; other screens use the page color.
+  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
+    final Color page = backgroundColor ?? pageBackground(context);
     return Scaffold(
-      backgroundColor: pageBackground(context),
+      backgroundColor: page,
       body: SafeArea(
         top: false,
         child: Column(
@@ -32,9 +37,7 @@ class WeatherScaffold extends StatelessWidget {
             ScreenAppBar(
               title: title,
               spoken: spoken,
-              backgroundColor: light
-                  ? pageBackground(context)
-                  : AppColors.primary,
+              backgroundColor: light ? page : AppColors.primary,
               foregroundColor: light ? AppTone.ink : AppColors.onFilled,
               readScreenColor: light ? AppColors.primary : AppColors.onFilled,
             ),

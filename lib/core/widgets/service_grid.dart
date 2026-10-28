@@ -16,7 +16,7 @@ class ServiceItem {
   final String label;
 }
 
-/// Four-column service grid. Rows are plain widgets, not a nested scroll view.
+/// Service grid. Rows are plain widgets, not a nested scroll view.
 class ServiceGrid extends StatelessWidget {
   const ServiceGrid({
     super.key,
@@ -31,6 +31,7 @@ class ServiceGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool roomy = columns <= 3;
     final List<Widget> rows = <Widget>[];
     for (int start = 0; start < items.length; start += columns) {
       final int end = start + columns > items.length
@@ -46,6 +47,9 @@ class ServiceGrid extends StatelessWidget {
                 Expanded(
                   child: ServiceTile(
                     item: items[index],
+                    boxSize: roomy ? 72 : 56,
+                    iconSize: roomy ? 34 : 26,
+                    labelSize: roomy ? 13 : 11,
                     onTap: onTap == null ? null : () => onTap!(index),
                   ),
                 ),
@@ -61,12 +65,20 @@ class ServiceGrid extends StatelessWidget {
 }
 
 class ServiceTile extends StatelessWidget {
-  const ServiceTile({super.key, required this.item, this.onTap});
+  const ServiceTile({
+    super.key,
+    required this.item,
+    this.onTap,
+    this.boxSize = 56,
+    this.iconSize = 26,
+    this.labelSize = 11,
+  });
 
   final ServiceItem item;
   final VoidCallback? onTap;
-
-  static const double iconBox = 56;
+  final double boxSize;
+  final double iconSize;
+  final double labelSize;
 
   @override
   Widget build(BuildContext context) {
@@ -81,13 +93,17 @@ class ServiceTile extends StatelessWidget {
           children: <Widget>[
             DecoratedBox(
               decoration: const BoxDecoration(
-                color: AppColors.greenBackground,
+                color: AppColors.serviceBackground,
                 borderRadius: BorderRadius.all(Radius.circular(16)),
               ),
               child: SizedBox(
-                width: iconBox,
-                height: iconBox,
-                child: Icon(item.icon, color: AppColors.toggleOnEnd, size: 26),
+                width: boxSize,
+                height: boxSize,
+                child: Icon(
+                  item.icon,
+                  color: AppColors.toggleOnEnd,
+                  size: iconSize,
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -97,7 +113,7 @@ class ServiceTile extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.serviceLabel,
+                style: AppText.serviceLabel.copyWith(fontSize: labelSize),
               ),
             ),
           ],

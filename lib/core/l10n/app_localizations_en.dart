@@ -924,6 +924,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpAndSupport => 'Help & support';
 
   @override
+  String get homeScreenLayout => 'Home screen layout';
+
+  @override
+  String get homeScreenLayoutHint => 'Choose how your services appear on Home';
+
+  @override
+  String get threePerRow => '3 per row';
+
+  @override
+  String get threePerRowHint => 'Bigger icons, easier to read';
+
+  @override
+  String get fourPerRow => '4 per row';
+
+  @override
+  String get fourPerRowHint => 'More services at a glance';
+
+  @override
   String get highContrast => 'High contrast';
 
   @override
@@ -1504,7 +1522,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consentHeroBody =>
-      'Agricultural loans from Commercial Bank of Ethiopia. Explore loans, check eligibility and manage application';
+      'Every consent you have granted for sharing your data. You can withdraw an active consent at any time — sharing stops immediately and all parties are notified.';
+
+  @override
+  String get consentWaiting => 'Waiting for your access';
+
+  @override
+  String get consentReview => 'Review';
+
+  @override
+  String get consentYours => 'Your consents';
+
+  @override
+  String get consentWithdraw => 'Withdraw consent';
+
+  @override
+  String get consentRevoked => 'Revoked';
+
+  @override
+  String get consentManagerTitle => 'Consent manager';
+
+  @override
+  String get consentShareQuestion => 'Share your data?';
+
+  @override
+  String get consentAccessBySource => 'They will be able to access by source';
+
+  @override
+  String get consentFarmerRegistry => 'farmer_registry';
+
+  @override
+  String get consentFarmerDetails => 'Farmer personal Details';
+
+  @override
+  String get consentGrantNotice =>
+      'By granting you allow this sharing under the stated purpose only. You can withdraw anytime from your consent dashboard.';
+
+  @override
+  String get consentGrant => 'Grant consent';
+
+  @override
+  String get consentDecline => 'Decline';
+
+  @override
+  String get revokeAccessAsk => 'Revoke access?';
 
   @override
   String get setUpConsents => 'Set up consents';
@@ -1569,8 +1630,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get revokeAccessBody =>
-      'They will no longer be able to score you for credit. Active applications may be affected.';
+  String get revokeAccessBody => 'Active applications may be affected.';
 
   @override
   String get revokeAccess => 'Revoke access';

@@ -69,7 +69,7 @@ class ConsentGrantState {
         'awash': true,
         'ata': false,
         'ethio': true,
-        'nmis': false,
+        'nmis': true,
       },
       categories: <String, bool>{'credit': true, 'market': true, 'sms': false},
     );

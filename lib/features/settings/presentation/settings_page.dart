@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../about/presentation/about_page.dart';
 import '../../../core/constants/app_config.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/prompts/app_prompts.dart';
 import '../../../app/providers.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../weather/presentation/weather_scaffold.dart';
 import '../../../core/widgets/app_button.dart';
@@ -43,6 +45,15 @@ class SettingsPage extends ConsumerWidget {
                   builder: (_) => const SelectLanguagePage(),
                 ),
               );
+            },
+          ),
+          const SizedBox(height: 10),
+          _HomeLayoutCard(
+            columns: preferences.homeColumns,
+            title: l10n.homeScreenLayout,
+            hint: l10n.homeScreenLayoutHint,
+            onChanged: (int value) {
+              ref.read(appPreferencesProvider.notifier).setHomeColumns(value);
             },
           ),
           const SizedBox(height: 10),
@@ -125,6 +136,153 @@ class SettingsPage extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _HomeLayoutCard extends StatelessWidget {
+  const _HomeLayoutCard({
+    required this.columns,
+    required this.title,
+    required this.hint,
+    required this.onChanged,
+  });
+
+  final int columns;
+  final String title;
+  final String hint;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppTone.card,
+        borderRadius: const BorderRadius.all(Radius.circular(18)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(title, style: AppText.listTitle),
+            const SizedBox(height: 2),
+            Text(hint, style: AppText.listSubtitle),
+            const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(
+                  child: _LayoutChoice(
+                    selected: columns == 3,
+                    label: l10n.threePerRow,
+                    hint: l10n.threePerRowHint,
+                    asset: 'assets/icons/home_layout_3.svg',
+                    onTap: () => onChanged(3),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _LayoutChoice(
+                    selected: columns == 4,
+                    label: l10n.fourPerRow,
+                    hint: l10n.fourPerRowHint,
+                    asset: 'assets/icons/home_layout_4.svg',
+                    onTap: () => onChanged(4),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LayoutChoice extends StatelessWidget {
+  const _LayoutChoice({
+    required this.selected,
+    required this.label,
+    required this.hint,
+    required this.asset,
+    required this.onTap,
+  });
+
+  final bool selected;
+  final String label;
+  final String hint;
+  final String asset;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool dark = AppTone.isDark;
+    final Color fill = selected
+        ? (dark ? AppColors.toggleOnEnd : AppColors.greenBackground)
+        : (dark ? AppColors.darkPage : AppColors.surface);
+    final Color border = selected
+        ? (dark ? AppColors.darkPositive : AppColors.primary)
+        : AppColors.buttonBorder;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '$label. $hint',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: const BorderRadius.all(Radius.circular(16)),
+            border: Border.all(color: border, width: selected ? 1.5 : 1),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 16, 8, 14),
+            child: Column(
+              children: <Widget>[
+                _GridMark(
+                  asset: asset,
+                  color: selected
+                      ? (dark ? AppColors.darkPositive : AppColors.primary)
+                      : AppTone.ink,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: AppText.listTitle.copyWith(fontSize: 14),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  hint,
+                  textAlign: TextAlign.center,
+                  style: AppText.listSubtitle,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GridMark extends StatelessWidget {
+  const _GridMark({required this.asset, required this.color});
+
+  final String asset;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return SvgPicture.asset(
+      asset,
+      width: 32,
+      height: 32,
+      excludeFromSemantics: true,
+      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
     );
   }
 }

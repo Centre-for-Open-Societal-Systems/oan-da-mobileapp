@@ -145,6 +145,13 @@ Future<void> _popPage(WidgetTester tester, Finder page) async {
   expect(page, findsNothing);
 }
 
+int _serviceColumns(WidgetTester tester) {
+  final Row row = tester.widget<Row>(
+    find.descendant(of: find.byType(ServiceGrid), matching: find.byType(Row)).first,
+  );
+  return row.children.length;
+}
+
 void main() {
   testWidgets('home stays usable offline in English and Amharic', (
     WidgetTester tester,
@@ -199,6 +206,57 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);
+  });
+
+  testWidgets('home layout setting changes service columns', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Offline()),
+          remoteSyncClientProvider.overrideWithValue(_UnusedRemote()),
+          syncSchedulerProvider.overrideWithValue(_IdleScheduler()),
+          onboardingCompletedProvider.overrideWithBuild(
+            (Ref ref, OnboardingNotifier notifier) => true,
+          ),
+        ],
+        child: const OpenAgriApp(),
+      ),
+    );
+    await tester.pump();
+
+    expect(_serviceColumns(tester), 4);
+    expect(tester.widget<ServiceTile>(find.byType(ServiceTile).first).boxSize, 56);
+
+    await tester.scrollUntilVisible(find.text('Settings'), 200);
+    await tester.ensureVisible(find.text('Settings'));
+    await tester.pump();
+    await tester.tap(find.text('Settings'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Home screen layout'), findsOneWidget);
+    expect(find.text('4 per row'), findsOneWidget);
+    expect(find.text('Bigger icons, easier to read'), findsOneWidget);
+
+    await tester.tap(find.text('3 per row'));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(_serviceColumns(tester), 3);
+    expect(tester.widget<ServiceTile>(find.byType(ServiceTile).first).boxSize, 72);
   });
 
   testWidgets('a price drop uses the red change color', (
@@ -691,7 +749,7 @@ void main() {
     await tester.pump();
     expect(
       tester.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor,
-      const Color(0xFFFFFFFF),
+      const Color(0xFFECEEE9),
     );
 
     await tester.scrollUntilVisible(find.text('Settings'), 200);
@@ -702,7 +760,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(
       tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor,
-      const Color(0xFFFFFFFF),
+      const Color(0xFFECEEE9),
     );
 
     await tester.tap(

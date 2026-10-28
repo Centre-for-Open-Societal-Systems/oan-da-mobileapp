@@ -7,13 +7,9 @@ import 'package:open_agri_net/core/database/app_database.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/core/sync/remote_sync_client.dart';
 import 'package:open_agri_net/core/sync/sync_scheduler.dart';
-import 'package:open_agri_net/core/widgets/accessible_tap_target.dart';
-import 'package:open_agri_net/features/consents/presentation/consent_provider_page.dart';
+import 'package:open_agri_net/features/consents/presentation/consent_manager_page.dart';
 import 'package:open_agri_net/features/consents/presentation/consents_home_page.dart';
-import 'package:open_agri_net/features/consents/presentation/grant_access_page.dart';
 import 'package:open_agri_net/features/consents/presentation/revoke_access_page.dart';
-import 'package:open_agri_net/features/consents/presentation/setup_consents_page.dart';
-import 'package:open_agri_net/features/consents/presentation/sharing_history_page.dart';
 import 'package:open_agri_net/features/onboarding/application/onboarding_status.dart';
 
 class _Offline implements ConnectivityPort {
@@ -37,15 +33,6 @@ class _UnusedRemote implements RemoteSyncClient {
 class _IdleScheduler implements SyncScheduler {
   @override
   Future<void> enqueue() async {}
-}
-
-Future<void> _pop(WidgetTester tester, Finder page) async {
-  await tester.tap(
-    find.descendant(of: page, matching: find.byType(AccessibleTapTarget)).first,
-  );
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 700));
-  expect(page, findsNothing);
 }
 
 void main() {
@@ -81,102 +68,75 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Your data. Your choice.'), findsOneWidget);
+    expect(find.text('Waiting for your access'), findsOneWidget);
     expect(find.text('Coop Bank of Oromia'), findsOneWidget);
-    expect(find.text('2/3 · Active'), findsOneWidget);
-    expect(find.text('0/2 · Inactive'), findsOneWidget);
+    expect(find.text('Review'), findsWidgets);
+    final Finder homeList = find.descendant(
+      of: find.descendant(
+        of: find.byType(ConsentsHomePage),
+        matching: find.byType(ListView),
+      ),
+      matching: find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is Scrollable &&
+            axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
+      ),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Your consents'),
+      250,
+      scrollable: homeList,
+    );
+    expect(find.text('Your consents'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Revoked'),
+      250,
+      scrollable: homeList,
+    );
+    expect(find.text('Revoked'), findsOneWidget);
+    expect(find.text('Withdraw consent'), findsWidgets);
 
-    await tester.tap(find.text('Coop Bank of Oromia'));
+    tester.state<ScrollableState>(homeList).position.jumpTo(0);
+    await tester.pump();
+    await tester.tap(find.text('Review').first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Cooperative Bank of Oromia'), findsOneWidget);
-    expect(find.text('Income history'), findsOneWidget);
-    expect(find.text('2 of 3 granted'), findsOneWidget);
+    expect(find.text('Share your data?'), findsOneWidget);
     expect(
-      find.text('Grant Income history to unlock full loan eligibility.'),
+      find.text('Agricultural credit scoring & loan eligibility'),
       findsOneWidget,
     );
-
-    await tester.tap(find.text('Grant income history'));
+    expect(find.text('farmer_registry'), findsOneWidget);
+    expect(find.text('Farmer personal Details'), findsOneWidget);
+    await tester.tap(find.text('Grant consent'));
     await tester.pump();
-    expect(find.text('3 of 3 granted'), findsOneWidget);
-    expect(
-      find.text('Grant Income history to unlock full loan eligibility.'),
-      findsNothing,
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.byType(ConsentManagerPage), findsNothing);
+
+    await tester.scrollUntilVisible(
+      find.text('Withdraw consent'),
+      250,
+      scrollable: homeList,
     );
-
-    await _pop(tester, find.byType(ConsentProviderPage));
-    expect(find.text('3/3 · Active'), findsOneWidget);
-
-    await tester.tap(find.text('History'));
+    await tester.tap(find.text('Withdraw consent').first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Sharing History'), findsOneWidget);
-    expect(find.text('Granted · Farm profile'), findsOneWidget);
-    expect(find.text('Revoked · Transaction history'), findsOneWidget);
-    await _pop(tester, find.byType(SharingHistoryPage));
-
-    await tester.tap(find.text('Set up consents'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Choose what to share'), findsOneWidget);
-    expect(find.text('Off'), findsOneWidget);
-    await tester.tap(find.text('SMS alerts'));
-    await tester.pump();
-    expect(find.text('Off'), findsNothing);
-    expect(find.text('On'), findsNWidgets(3));
-    await tester.tap(find.text('Continue'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 700));
-    expect(find.byType(SetupConsentsPage), findsNothing);
-
-    await tester.tap(find.text('Awash Bank'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Grant Access'), findsOneWidget);
-    expect(find.text('Fayda ID verification'), findsOneWidget);
-    expect(find.text('CONFIRM WITH OTP'), findsOneWidget);
-    expect(find.text('Resend code in 00:24'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), '482915');
-    await tester.pump();
-    expect(find.text('4'), findsOneWidget);
-    expect(find.text('8'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
-    expect(find.text('9'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
-    expect(find.text('5'), findsOneWidget);
-    FocusManager.instance.primaryFocus?.unfocus();
-    await tester.pump();
-    await tester.tap(find.text('Grant access'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 700));
-    expect(find.byType(GrantAccessPage), findsNothing);
-    expect(find.text('2/2 · Active'), findsNWidgets(2));
-
-    await tester.tap(find.text('Coop Bank of Oromia'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.tap(find.text('Revoke all access'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Revoke CBO access?'), findsOneWidget);
+    expect(find.text('Revoke access?'), findsOneWidget);
+    expect(find.text('Active applications may be affected.'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.byType(RevokeAccessPage), findsNothing);
-    expect(find.text('3 of 3 granted'), findsOneWidget);
+    expect(find.text('Revoked'), findsOneWidget);
 
-    await tester.tap(find.text('Revoke all access'));
+    await tester.tap(find.text('Withdraw consent').first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Revoke access'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
-    expect(find.text('0 of 3 granted'), findsOneWidget);
-    expect(find.text('Inactive'), findsOneWidget);
-
-    await _pop(tester, find.byType(ConsentProviderPage));
     expect(find.byType(ConsentsHomePage), findsOneWidget);
-    expect(find.text('0/3 · Inactive'), findsOneWidget);
+    expect(find.text('Revoked'), findsWidgets);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);

@@ -10,7 +10,8 @@ abstract final class AppColors {
   static const Color hint = Color(0xFF374151);
   static const Color primary = Color(0xFF1E7A3C);
   static const Color primaryPressed = Color(0xFF052E16);
-  static const Color greenBackground = Color(0xFFE3EBE2);
+  static const Color greenBackground = Color(0xFFF4F5F0);
+  static const Color serviceBackground = Color(0xFFE3EBE2);
   static const Color body = Color(0xFF667085);
   static const Color toggleOff = Color(0xFFCBD5E1);
   static const Color toggleOnStart = Color(0xFF388F4D);
@@ -30,7 +31,7 @@ abstract final class AppColors {
     colors: <Color>[primary, toggleOnEnd],
   );
 
-  static const Color screenBackground = Color(0xFFFFFFFF);
+  static const Color screenBackground = Color(0xFFECEEE9);
   static const Color darkPage = Color(0xFF000000);
   static const Color darkCard = Color(0xFF111827);
   static const Color darkInk = Color(0xFFFFFFFF);

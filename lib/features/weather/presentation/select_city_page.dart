@@ -28,8 +28,13 @@ class _SelectCityPageState extends ConsumerState<SelectCityPage> {
     final AsyncValue<List<City>> catalog = ref.watch(cityCatalogProvider);
     final List<City> saved =
         ref.watch(savedCitiesProvider).value ?? const <City>[];
+    final Color background = AppTone.isDark
+        ? AppColors.darkPage
+        : AppColors.surface;
     return WeatherScaffold(
       title: l10n.selectCity,
+      light: true,
+      backgroundColor: background,
       body: Column(
         children: <Widget>[
           Padding(
@@ -159,7 +164,7 @@ class _HomeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OptionRow(title: city.name, selected: true);
+    return OptionRow(title: city.name, selected: true, plain: true);
   }
 }
 
@@ -178,6 +183,7 @@ class _SavedRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return OptionRow(
       title: city.name,
+      plain: true,
       trailing: AccessibleTapTarget(
         semanticLabel: removeLabel,
         onTap: onRemove,

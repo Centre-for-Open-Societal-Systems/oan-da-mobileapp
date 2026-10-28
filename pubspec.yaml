@@ -52,6 +52,7 @@ dependencies:
   webview_flutter_android: ^4.12.0
   webview_flutter_wkwebview: ^3.25.1
   file_picker: ^13.1.0
+  flutter_svg: ^2.3.0
 
 dev_dependencies:
   flutter_test:
@@ -82,4 +83,5 @@ flutter:
   assets:
     - assets/images/app_logo.png
     - assets/images/read_screen.png
+    - assets/icons/
     - assets/data/

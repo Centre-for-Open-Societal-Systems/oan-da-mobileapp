@@ -1868,6 +1868,42 @@ abstract class AppLocalizations {
   /// **'Help & support'**
   String get helpAndSupport;
 
+  /// No description provided for @homeScreenLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen layout'**
+  String get homeScreenLayout;
+
+  /// No description provided for @homeScreenLayoutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how your services appear on Home'**
+  String get homeScreenLayoutHint;
+
+  /// No description provided for @threePerRow.
+  ///
+  /// In en, this message translates to:
+  /// **'3 per row'**
+  String get threePerRow;
+
+  /// No description provided for @threePerRowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bigger icons, easier to read'**
+  String get threePerRowHint;
+
+  /// No description provided for @fourPerRow.
+  ///
+  /// In en, this message translates to:
+  /// **'4 per row'**
+  String get fourPerRow;
+
+  /// No description provided for @fourPerRowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'More services at a glance'**
+  String get fourPerRowHint;
+
   /// No description provided for @highContrast.
   ///
   /// In en, this message translates to:
@@ -2951,8 +2987,92 @@ abstract class AppLocalizations {
   /// No description provided for @consentHeroBody.
   ///
   /// In en, this message translates to:
-  /// **'Agricultural loans from Commercial Bank of Ethiopia. Explore loans, check eligibility and manage application'**
+  /// **'Every consent you have granted for sharing your data. You can withdraw an active consent at any time — sharing stops immediately and all parties are notified.'**
   String get consentHeroBody;
+
+  /// No description provided for @consentWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your access'**
+  String get consentWaiting;
+
+  /// No description provided for @consentReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get consentReview;
+
+  /// No description provided for @consentYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your consents'**
+  String get consentYours;
+
+  /// No description provided for @consentWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw consent'**
+  String get consentWithdraw;
+
+  /// No description provided for @consentRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get consentRevoked;
+
+  /// No description provided for @consentManagerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent manager'**
+  String get consentManagerTitle;
+
+  /// No description provided for @consentShareQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your data?'**
+  String get consentShareQuestion;
+
+  /// No description provided for @consentAccessBySource.
+  ///
+  /// In en, this message translates to:
+  /// **'They will be able to access by source'**
+  String get consentAccessBySource;
+
+  /// No description provided for @consentFarmerRegistry.
+  ///
+  /// In en, this message translates to:
+  /// **'farmer_registry'**
+  String get consentFarmerRegistry;
+
+  /// No description provided for @consentFarmerDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer personal Details'**
+  String get consentFarmerDetails;
+
+  /// No description provided for @consentGrantNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'By granting you allow this sharing under the stated purpose only. You can withdraw anytime from your consent dashboard.'**
+  String get consentGrantNotice;
+
+  /// No description provided for @consentGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant consent'**
+  String get consentGrant;
+
+  /// No description provided for @consentDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get consentDecline;
+
+  /// No description provided for @revokeAccessAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke access?'**
+  String get revokeAccessAsk;
 
   /// No description provided for @setUpConsents.
   ///
@@ -3065,7 +3185,7 @@ abstract class AppLocalizations {
   /// No description provided for @revokeAccessBody.
   ///
   /// In en, this message translates to:
-  /// **'They will no longer be able to score you for credit. Active applications may be affected.'**
+  /// **'Active applications may be affected.'**
   String get revokeAccessBody;
 
   /// No description provided for @revokeAccess.

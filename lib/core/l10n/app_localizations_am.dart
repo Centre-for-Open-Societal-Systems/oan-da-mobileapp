@@ -919,6 +919,24 @@ class AppLocalizationsAm extends AppLocalizations {
   String get helpAndSupport => 'እገዛ እና ድጋፍ';
 
   @override
+  String get homeScreenLayout => 'የመነሻ ማያ አቀማመጥ';
+
+  @override
+  String get homeScreenLayoutHint => 'አገልግሎቶች በመነሻ ማያ እንዴት እንደሚታዩ ይምረጡ';
+
+  @override
+  String get threePerRow => 'በረድፍ 3';
+
+  @override
+  String get threePerRowHint => 'ትልቅ ምልክቶች፣ ለማንበብ ቀላል';
+
+  @override
+  String get fourPerRow => 'በረድፍ 4';
+
+  @override
+  String get fourPerRowHint => 'በአንድ እይታ ተጨማሪ አገልግሎቶች';
+
+  @override
   String get highContrast => 'ከፍተኛ ንፅፅር';
 
   @override
@@ -1486,7 +1504,50 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get consentHeroBody =>
-      'ከኢትዮጵያ ንግድ ባንክ የግብርና ብድር። ብድሮችን ይመልከቱ፣ ብቁነት ያረጋግጡ እና ማመልከቻ ያስተዳድሩ';
+      'ለመረጃ ማጋራት የሰጡት እያንዳንዱ ፈቃድ። ንቁ ፈቃድን በማንኛውም ጊዜ መሻር ይችላሉ። ማጋራት ወዲያውኑ ይቆማል እና ሁሉም ወገኖች ይነገራሉ።';
+
+  @override
+  String get consentWaiting => 'መዳረሻዎን በመጠበቅ ላይ';
+
+  @override
+  String get consentReview => 'ይገምግሙ';
+
+  @override
+  String get consentYours => 'የእርስዎ ፈቃዶች';
+
+  @override
+  String get consentWithdraw => 'ፈቃድ ይሻሩ';
+
+  @override
+  String get consentRevoked => 'ተሽሯል';
+
+  @override
+  String get consentManagerTitle => 'የፈቃድ አስተዳዳሪ';
+
+  @override
+  String get consentShareQuestion => 'መረጃዎን ያጋሩ?';
+
+  @override
+  String get consentAccessBySource => 'በምንጭ መዳረሻ ያገኛሉ';
+
+  @override
+  String get consentFarmerRegistry => 'farmer_registry';
+
+  @override
+  String get consentFarmerDetails => 'የገበሬ የግል ዝርዝር';
+
+  @override
+  String get consentGrantNotice =>
+      'በመስጠት ይህን ማጋራት ለተገለጸው ዓላማ ብቻ ይፈቅዳሉ። ከፈቃድ ዳሽቦርድዎ በማንኛውም ጊዜ መሻር ይችላሉ።';
+
+  @override
+  String get consentGrant => 'ፈቃድ ይስጡ';
+
+  @override
+  String get consentDecline => 'አትቀበል';
+
+  @override
+  String get revokeAccessAsk => 'መዳረሻ ይሻር?';
 
   @override
   String get setUpConsents => 'ፈቃዶችን ያዘጋጁ';
@@ -1549,8 +1610,7 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get revokeAccessBody =>
-      'ከእንግዲህ ለብድር ሊመዝኑዎት አይችሉም። ንቁ ማመልከቻዎች ሊነኩ ይችላሉ።';
+  String get revokeAccessBody => 'ንቁ ማመልከቻዎች ሊነኩ ይችላሉ።';
 
   @override
   String get revokeAccess => 'መዳረሻ ይሻሩ';

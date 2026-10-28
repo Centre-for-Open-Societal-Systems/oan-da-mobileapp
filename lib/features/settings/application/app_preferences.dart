@@ -10,6 +10,7 @@ class AppPreferences {
     this.darkMode = false,
     this.notifications = true,
     this.readScreen = true,
+    this.homeColumns = 4,
   });
 
   final bool highContrast;
@@ -17,26 +18,32 @@ class AppPreferences {
   final bool notifications;
   final bool readScreen;
 
+  /// Services on Home. Only 3 or 4.
+  final int homeColumns;
+
   AppPreferences copyWith({
     bool? highContrast,
     bool? darkMode,
     bool? notifications,
     bool? readScreen,
+    int? homeColumns,
   }) {
     return AppPreferences(
       highContrast: highContrast ?? this.highContrast,
       darkMode: darkMode ?? this.darkMode,
       notifications: notifications ?? this.notifications,
       readScreen: readScreen ?? this.readScreen,
+      homeColumns: homeColumns ?? this.homeColumns,
     );
   }
 
   String encode() {
-    return jsonEncode(<String, bool>{
+    return jsonEncode(<String, Object>{
       'highContrast': highContrast,
       'darkMode': darkMode,
       'notifications': notifications,
       'readScreen': readScreen,
+      'homeColumns': homeColumns,
     });
   }
 
@@ -51,6 +58,7 @@ class AppPreferences {
         darkMode: decoded['darkMode'] == true,
         notifications: decoded['notifications'] != false,
         readScreen: decoded['readScreen'] != false,
+        homeColumns: decoded['homeColumns'] == 3 ? 3 : 4,
       );
     } on Object {
       return const AppPreferences();
@@ -88,6 +96,10 @@ class AppPreferencesNotifier extends Notifier<AppPreferences> {
 
   Future<void> setReadScreen(bool value) {
     return _update(state.copyWith(readScreen: value));
+  }
+
+  Future<void> setHomeColumns(int value) {
+    return _update(state.copyWith(homeColumns: value == 3 ? 3 : 4));
   }
 
   Future<void> _update(AppPreferences next) async {

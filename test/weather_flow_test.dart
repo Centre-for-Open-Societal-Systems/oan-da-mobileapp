@@ -186,6 +186,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Select City'), findsOneWidget);
       expect(find.text('Search 30 cities...'), findsOneWidget);
+      final ColoredBox cityBar = tester
+          .element(find.text('Select City'))
+          .findAncestorWidgetOfExactType<ColoredBox>()!;
+      expect(cityBar.color, AppColors.surface);
+      expect(
+        tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor,
+        AppColors.surface,
+      );
       expect(find.byIcon(Icons.check), findsOneWidget);
       expect(find.byIcon(Icons.delete_outline), findsNWidgets(2));
 
