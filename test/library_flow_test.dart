@@ -7,6 +7,7 @@ import 'package:open_agri_net/core/database/app_database.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/core/sync/remote_sync_client.dart';
 import 'package:open_agri_net/core/sync/sync_scheduler.dart';
+import 'package:open_agri_net/core/widgets/app_back_button.dart';
 import 'package:open_agri_net/core/widgets/app_choice_chip.dart';
 import 'package:open_agri_net/features/library/application/youtube_library.dart';
 import 'package:open_agri_net/features/library/data/youtube_catalog.dart';
@@ -28,6 +29,16 @@ class _UnusedRemote implements RemoteSyncClient {
   @override
   Future<List<SyncItemResult>?> pushBatch(List<OutboxEntry> batch) async {
     return null;
+  }
+}
+
+Future<void> _show(WidgetTester tester, Finder finder) async {
+  for (int attempt = 0; attempt < 8; attempt++) {
+    if (finder.hitTestable().evaluate().isNotEmpty) {
+      return;
+    }
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -320));
+    await tester.pump();
   }
 }
 
@@ -107,13 +118,17 @@ void main() {
     );
     await tester.pump();
 
-    await tester.scrollUntilVisible(find.text('Library'), 200);
-    await tester.tap(find.text('Library'));
+    await _show(tester, find.text('Knowledge'));
+    await tester.tap(find.text('Knowledge'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Resource Library'), findsOneWidget);
-    expect(find.widgetWithText(AppChoiceChip, 'Videos'), findsOneWidget);
-    expect(find.widgetWithText(AppChoiceChip, 'All'), findsNothing);
+    expect(find.text('Knowledge base'), findsOneWidget);
+    expect(find.byType(AppBackButton), findsOneWidget);
+    expect(find.text('Search by article...'), findsOneWidget);
+    expect(find.text('YouTube'), findsOneWidget);
+    expect(find.text('All'), findsOneWidget);
+    expect(find.text('Resource Library'), findsNothing);
+    expect(find.widgetWithText(AppChoiceChip, 'Videos'), findsNothing);
     expect(find.widgetWithText(AppChoiceChip, 'Guides'), findsNothing);
     expect(find.widgetWithText(AppChoiceChip, 'Tips'), findsNothing);
     expect(find.text('Teff Planting Guide'), findsNothing);
@@ -156,36 +171,18 @@ void main() {
     );
     await tester.pump();
 
-    await tester.scrollUntilVisible(find.text('Library'), 200);
-    await tester.tap(find.text('Library'));
+    await _show(tester, find.text('Knowledge'));
+    await tester.tap(find.text('Knowledge'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Ministry of Agriculture videos'), findsNothing);
-    expect(find.widgetWithText(AppChoiceChip, 'Videos'), findsOneWidget);
-    expect(find.widgetWithText(AppChoiceChip, 'All'), findsNothing);
-    expect(find.text('First ministry video'), findsOneWidget);
-    expect(find.text('Video · 6:17'), findsOneWidget);
-    expect(find.text('Second ministry video'), findsNothing);
-    expect(find.text('Load more videos'), findsOneWidget);
-
-    await tester.tap(find.text('Load more videos'));
+    await tester.tap(find.text('YouTube'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Second ministry video'), findsOneWidget);
+    expect(find.text('YouTube'), findsOneWidget);
+    expect(find.text('No videos'), findsOneWidget);
+    expect(find.text('First ministry video'), findsNothing);
     expect(find.text('Load more videos'), findsNothing);
-
-    await tester.tap(find.text('First ministry video'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Playing abcdefghijk'), findsOneWidget);
-    expect(find.text('Video · 6:17 · 3d ago'), findsOneWidget);
-    expect(find.text('More videos'), findsOneWidget);
-
-    await tester.tap(find.text('Second ministry video').hitTestable());
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Playing bbcdefghijk'), findsOneWidget);
-    expect(find.text('Video · 4:02 · 1w ago'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);

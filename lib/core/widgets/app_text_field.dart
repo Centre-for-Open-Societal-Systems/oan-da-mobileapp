@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_field_style.dart';
 import '../theme/app_text.dart';
 import '../theme/app_theme.dart';
 
@@ -19,6 +19,8 @@ class AppTextField extends StatelessWidget {
     this.prefixLabel,
     this.suffixIcon,
     this.onSuffix,
+    this.maxLines = 1,
+    this.readOnly = false,
   });
 
   final String label;
@@ -34,8 +36,8 @@ class AppTextField extends StatelessWidget {
   final String? prefixLabel;
   final IconData? suffixIcon;
   final VoidCallback? onSuffix;
-
-  static const double radius = 12;
+  final int maxLines;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -44,71 +46,53 @@ class AppTextField extends StatelessWidget {
       children: <Widget>[
         Text(label.toUpperCase(), style: AppText.meta),
         const SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction,
-          obscureText: obscureText,
-          style: const TextStyle(
-            fontFamily: AppTheme.fontFamily,
-            color: AppColors.textPrimary,
-            fontSize: 16,
-            fontWeight: FontWeight.w400,
-            height: 1.3,
-          ),
-          decoration: InputDecoration(
-            isDense: true,
-            filled: true,
-            fillColor: AppColors.statusFill,
-            prefixIcon: _prefix(),
-            prefixIconConstraints: BoxConstraints(
-              minWidth: prefixLabel == null ? 44 : 96,
-              minHeight: 48,
-            ),
-            suffixIcon: suffixIcon == null
-                ? null
-                : GestureDetector(
-                    onTap: onSuffix,
-                    behavior: HitTestBehavior.opaque,
-                    child: Icon(suffixIcon, color: AppColors.body, size: 20),
-                  ),
-            hintText: hint,
-            hintStyle: const TextStyle(
-              fontFamily: AppTheme.fontFamily,
-              color: AppColors.hint,
-              fontSize: 16,
-              fontWeight: FontWeight.w400,
-              height: 1.3,
-            ),
-            errorText: errorText,
-            errorStyle: const TextStyle(
-              color: AppColors.error,
-              fontSize: 12,
-              height: 1.2,
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 14,
-            ),
-            border: _border(BorderSide.none),
-            enabledBorder: _border(BorderSide.none),
-            focusedBorder: _border(const BorderSide(color: AppColors.primary)),
-            errorBorder: _border(const BorderSide(color: AppColors.error)),
-            focusedErrorBorder: _border(
-              const BorderSide(color: AppColors.error),
-            ),
-          ),
+        ListenableBuilder(
+          listenable: controller,
+          builder: (BuildContext context, Widget? _) {
+            final bool filled = AppFieldStyle.hasText(controller.text);
+            return TextFormField(
+              controller: controller,
+              keyboardType: keyboardType,
+              textInputAction: textInputAction,
+              obscureText: obscureText,
+              readOnly: readOnly,
+              maxLines: maxLines,
+              minLines: maxLines > 1 ? maxLines : null,
+              style: AppFieldStyle.textStyle(filled, fontSize: 16),
+              decoration: AppFieldStyle.decoration(
+                filled: filled,
+                hintText: hint,
+                errorText: errorText,
+                prefixIcon: _prefix(filled),
+                prefixIconConstraints: BoxConstraints(
+                  minWidth: prefixLabel == null ? 44 : 96,
+                  minHeight: 48,
+                ),
+                suffixIcon: suffixIcon == null
+                    ? null
+                    : GestureDetector(
+                        onTap: onSuffix,
+                        behavior: HitTestBehavior.opaque,
+                        child: Icon(
+                          suffixIcon,
+                          color: AppFieldStyle.caret,
+                          size: 20,
+                        ),
+                      ),
+              ),
+            );
+          },
         ),
       ],
     );
   }
 
-  Widget? _prefix() {
+  Widget? _prefix(bool filled) {
     if (prefixLabel == null) {
       if (icon == null) {
         return null;
       }
-      return Icon(icon, color: AppColors.body, size: 20);
+      return Icon(icon, color: AppFieldStyle.ink(filled), size: 20);
     }
     return Padding(
       padding: const EdgeInsets.only(left: 12),
@@ -117,23 +101,16 @@ class AppTextField extends StatelessWidget {
         children: <Widget>[
           Text(
             prefixLabel!,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AppTheme.fontFamily,
-              color: AppColors.textPrimary,
+              color: AppFieldStyle.ink(filled),
               fontSize: 16,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
               height: 1.2,
             ),
           ),
         ],
       ),
-    );
-  }
-
-  static OutlineInputBorder _border(BorderSide side) {
-    return OutlineInputBorder(
-      borderRadius: const BorderRadius.all(Radius.circular(radius)),
-      borderSide: side,
     );
   }
 }

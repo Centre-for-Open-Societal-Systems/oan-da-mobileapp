@@ -44,14 +44,17 @@ class _AllowAuth implements AuthGateway {
     required String password,
   }) async {
     return AuthAttempt.enter(
-      LocalAccount(
-        email: email,
-        fullName: '',
-        phone: '',
-        passwordHash: 'test',
-      ),
+      LocalAccount(email: email, fullName: '', phone: '', passwordHash: 'test'),
       localOnly: true,
     );
+  }
+
+  @override
+  Future<AuthAttempt> agentLogin({
+    required String email,
+    required String password,
+  }) {
+    return login(email: email, password: password);
   }
 
   @override
@@ -113,7 +116,7 @@ void main() {
     await tester.tap(find.widgetWithText(AppButton, 'Create Account'));
     await tester.pump();
     await tester.pump();
-    expect(find.text('Welcome back, Farmer!'), findsOneWidget);
+    expect(find.text('Farmer Test'), findsOneWidget);
   });
 
   testWidgets('logout and delete use the amber action color', (
@@ -125,7 +128,10 @@ void main() {
           body: Column(
             children: <Widget>[
               AppButton.warning(label: 'Log Out', onPressed: () {}),
-              AppButton.warningFilled(label: 'Delete Account', onPressed: () {}),
+              AppButton.warningFilled(
+                label: 'Delete Account',
+                onPressed: () {},
+              ),
             ],
           ),
         ),
@@ -224,7 +230,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     await _pump(tester, database, settle: false);
-    expect(find.text('Welcome back, Abebe!'), findsOneWidget);
+    expect(find.text('Tadesse Alemu'), findsOneWidget);
     expect(find.text('Welcome to OpenAgriNet'), findsNothing);
   });
 
@@ -309,7 +315,7 @@ Future<void> _signIn(WidgetTester tester) async {
   await tester.enterText(find.byType(TextFormField).at(1), 'secret');
   await tester.tap(find.widgetWithText(AppButton, 'Continue to Sign In'));
   await tester.pump();
-  expect(find.text('Welcome back, Abebe!'), findsOneWidget);
+  expect(find.text('Tadesse Alemu'), findsOneWidget);
 }
 
 void _expectGap(WidgetTester tester, Finder above, Finder below, double gap) {

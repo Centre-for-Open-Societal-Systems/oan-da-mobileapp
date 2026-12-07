@@ -70,7 +70,7 @@ class MenuRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: AppText.listTitle,
                         ),
-                        if (subtitle != null) ...<Widget>[
+                       /* if (subtitle != null) ...<Widget>[
                           const SizedBox(height: 2),
                           Text(
                             subtitle!,
@@ -78,7 +78,7 @@ class MenuRow extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppText.listSubtitle,
                           ),
-                        ],
+                        ],*/
                       ],
                     ),
                   ),

@@ -1860,7 +1860,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get grievanceStatusAssigned => 'ተመድቧል';
 
   @override
-  String get grievanceStatusSubmitted => 'ገብቷል';
+  String get grievanceStatusSubmitted => 'ተልኳል';
 
   @override
   String get grievanceStatusMoreInfo => 'ተጨማሪ መረጃ';
@@ -2207,7 +2207,7 @@ class AppLocalizationsAm extends AppLocalizations {
       'ይህ ቅሬታ ለመፍትሔ ወደ ተገቢው መምሪያ እንዲጋራ ፈቃዴን እሰጣለሁ። ከላይ ያለው መረጃ እውነት እና ትክክል መሆኑን በእውቀቴ አረጋግጣለሁ።';
 
   @override
-  String get grievanceSubmitFailed => 'ቅሬታውን ማስገባት አልተሳካም። እንደገና ይሞክሩ።';
+  String get grievanceSubmitFailed => 'መላክ አልተሳካም';
 
   @override
   String get grievanceSubmitterTitle => 'የአቅራቢ ዓይነት';
@@ -2631,6 +2631,18 @@ class AppLocalizationsAm extends AppLocalizations {
   String get authRejected => 'መግባት አልተቀበለም። ዝርዝሩን ይመልከቱ እና እንደገና ይሞክሩ።';
 
   @override
+  String get authSessionExpired => 'እንደገና ይግቡ፣ ከዚያ ይፈልጉ። የመዝገቡ ክፍለ ጊዜ አልተቀመጠም።';
+
+  @override
+  String get sessionExpiredTitle => 'ክፍለ ጊዜ አልፏል';
+
+  @override
+  String get sessionExpiredMessage => 'ክፍለ ጊዜዎ አልፏል። ለመቀጠል እባክዎ እንደገና ይግቡ።';
+
+  @override
+  String get sessionExpiredAction => 'እንደገና ይግቡ';
+
+  @override
   String get authUnavailable => 'አገልግሎቱ አሁን አይገኝም። መረጃዎ በዚህ ስልክ ላይ ይቆያል።';
 
   @override
@@ -2825,4 +2837,3650 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get confirmSubmitConsent => 'ስምምነቱን ያረጋግጡ እና ያስገቡ';
+
+  @override
+  String get searchHere => 'እዚህ ይፈልጉ';
+
+  @override
+  String get agentName => 'ታደሰ አለሙ';
+
+  @override
+  String get agentPlace => 'ባኮ ቲቤ';
+
+  @override
+  String get agentKebele => 'ባኮ ቲቤ ቀበሌ';
+
+  @override
+  String get agentRegion => 'ኦሮሚያ';
+
+  @override
+  String agentWelcome(String name) {
+    return 'እንኳን ደህና መጡ፣ $name';
+  }
+
+  @override
+  String placeKebele(String name) {
+    return '$name ቀበሌ';
+  }
+
+  @override
+  String placeWoreda(String name) {
+    return '$name ወረዳ';
+  }
+
+  @override
+  String agentRole(String place) {
+    return 'የልማት ወኪል · $place';
+  }
+
+  @override
+  String get meherSeason => 'የመኸር ወቅት';
+
+  @override
+  String get homeAttendance => 'የዛሬ መገኘት';
+
+  @override
+  String get homeAttendanceEmpty => 'እስካሁን የመገኘት መዝገብ የለም';
+
+  @override
+  String get homeNotStarted => 'አልተጀመረም';
+
+  @override
+  String get homeCheckIn => 'መግቢያ';
+
+  @override
+  String get homeCheckInHint => 'የዛሬውን የመስክ ስራ ሰዓት ይመዝግቡ';
+
+  @override
+  String get homeTimeSheet => 'የሰዓት ሰሌዳ';
+
+  @override
+  String get homeTimeSheetHint => 'የመገኘት ታሪክዎን ይመልከቱ';
+
+  @override
+  String get timesheetThisMonth => 'በዚህ ወር';
+
+  @override
+  String get timesheetWorkingDays => 'የስራ ቀናት';
+
+  @override
+  String get timesheetRecent => 'የቅርብ መዝገቦች';
+
+  @override
+  String timesheetCheckInAt(String time) {
+    return 'መግቢያ : $time';
+  }
+
+  @override
+  String timesheetCheckOutAt(String time) {
+    return 'መውጫ : $time';
+  }
+
+  @override
+  String get homeCheckInTitle => 'ለዛሬ መግቢያ?';
+
+  @override
+  String get homeCheckInBody => 'ቦታዎ ከመግቢያ ሰዓቱ ጋር ይያዛል';
+
+  @override
+  String get homeCheckedIn => 'ገብተዋል';
+
+  @override
+  String get homeWorkStarted => 'ስራ የተጀመረው';
+
+  @override
+  String get homeCheckOut => 'መውጫ';
+
+  @override
+  String get homeCheckOutHint => 'የመስክ ስራ ሲጨርሱ ይንኩ';
+
+  @override
+  String get homeCheckOutTitle => 'ለዛሬ መውጫ?';
+
+  @override
+  String get homeCheckOutBody => 'የስራ ሰዓቶችዎ በራስ-ሰር ይመዘገባሉ';
+
+  @override
+  String get homeAttendanceRecorded => 'መገኘት ተመዝግቧል';
+
+  @override
+  String get homeWorkedFor => 'ዛሬ የሰሩት';
+
+  @override
+  String get homeCheckInLabel => 'መግቢያ';
+
+  @override
+  String get homeCheckOutLabel => 'መውጫ';
+
+  @override
+  String get summaryLast30 => 'ማጠቃለያ · ያለፉ 30 ቀናት';
+
+  @override
+  String get summaryLast7 => 'ማጠቃለያ · ያለፉ 7 ቀናት';
+
+  @override
+  String get summaryLast90 => 'ማጠቃለያ · ያለፉ 90 ቀናት';
+
+  @override
+  String get summaryThisQuarter => 'ማጠቃለያ · ይህ ሩብ ዓመት';
+
+  @override
+  String get summaryThisYear => 'ማጠቃለያ · ይህ ዓመት';
+
+  @override
+  String get summaryRange7 => 'ያለፉ 7 ቀናት';
+
+  @override
+  String get summaryRange30 => 'ያለፉ 30 ቀናት';
+
+  @override
+  String get summaryRange90 => 'ያለፉ 90 ቀናት';
+
+  @override
+  String get summaryRangeQuarter => 'ይህ ሩብ ዓመት';
+
+  @override
+  String get summaryRangeYear => 'ይህ ዓመት';
+
+  @override
+  String get summaryApply => 'ተግብር';
+
+  @override
+  String visitsOfPlanned(int count) {
+    return 'ከ $count የታቀደ';
+  }
+
+  @override
+  String tasksOpenDone(int done) {
+    return 'ክፍት · $done ተጠናቋል';
+  }
+
+  @override
+  String get tasksAllClear => 'አስቸኳይ ወይም ለዛሬ የሚደርስ የለም';
+
+  @override
+  String tasksUrgentCount(int count) {
+    return '$count አስቸኳይ';
+  }
+
+  @override
+  String tasksDueCount(int count) {
+    return '$count ለዛሬ';
+  }
+
+  @override
+  String get syncAllClear => 'ሁሉም መረጃ ተመሳስሏል';
+
+  @override
+  String syncPendingCount(int count) {
+    return '$count በመጠባበቅ ላይ';
+  }
+
+  @override
+  String syncFailedCount(int count) {
+    return '$count አልተሳካም';
+  }
+
+  @override
+  String syncConflictCount(int count) {
+    return '$count ግጭት';
+  }
+
+  @override
+  String syncLastReceived(String when) {
+    return 'መጨረሻ የደረሰው $when';
+  }
+
+  @override
+  String get syncJustNow => 'አሁን';
+
+  @override
+  String syncMinutesAgo(int count) {
+    return 'ከ $count ደቂቃ በፊት';
+  }
+
+  @override
+  String syncHoursAgo(int count) {
+    return 'ከ $count ሰዓት በፊት';
+  }
+
+  @override
+  String syncDaysAgo(int count) {
+    return 'ከ $count ቀናት በፊት';
+  }
+
+  @override
+  String get farmVisits => 'ጉብኝቶች';
+
+  @override
+  String get tasksLabel => 'ተግባራት';
+
+  @override
+  String get syncStatus => 'የማመሳሰል ሁኔታ';
+
+  @override
+  String get todaysPlan => 'የዛሬ እቅድ';
+
+  @override
+  String get viewCalendar => 'ቀን መቁጠሪያ ይመልከቱ';
+
+  @override
+  String get nothingPlanned => 'ለዛሬ የታቀደ ነገር የለም';
+
+  @override
+  String get planEmptyBody => 'ለዛሬ የተያዙ ጉብኝቶች እና ተግባራት እዚህ ይታያሉ።';
+
+  @override
+  String get agentQuickActions => 'ፈጣን እርምጃዎች';
+
+  @override
+  String get yourServices => 'የእርስዎ አገልግሎቶች';
+
+  @override
+  String get submitCropReport => 'የተዘራ ሰብል ዳሰሳ';
+
+  @override
+  String get submitCropReportHint => 'ምርት እና የተባይ ዳሰሳ ይመዝግቡ';
+
+  @override
+  String get submitLivestockReport => 'የእንስሳት ዳሰሳ';
+
+  @override
+  String get submitLivestockReportHint => 'የመንጋ ብዛት እና ክትባቶችን ይመዝግቡ';
+
+  @override
+  String get startFarmVisit => 'የእርሻ ጉብኝት ይጀምሩ';
+
+  @override
+  String get startFarmVisitHint => 'የጂፒኤስ መስመሮችን እና የምርመራ መዝገቦችን ያንቁ';
+
+  @override
+  String get syncQueue => 'የማመሳሰል ወረፋ';
+
+  @override
+  String get syncQueueHint => 'ከመስመር ውጭ የተያዙ እና ግጭቶች';
+
+  @override
+  String get myFarmers => 'የእኔ ገበሬዎች';
+
+  @override
+  String get beneficiaries => 'ሞዴል ገበሬ';
+
+  @override
+  String get myTeams => 'የእኔ ቡድኖች';
+
+  @override
+  String get lifecycleMng => 'የዑደት አስተዳደር';
+
+  @override
+  String get myLeave => 'የእኔ ፈቃድ';
+
+  @override
+  String get teamLeave => 'የቡድን ፈቃድ';
+
+  @override
+  String get knowledge => 'እውቀት';
+
+  @override
+  String get knowledgeBase => 'የእውቀት ማዕከል';
+
+  @override
+  String get knowledgeSearch => 'በጽሑፍ ይፈልጉ...';
+
+  @override
+  String get knowledgeYoutube => 'YouTube';
+
+  @override
+  String get knowledgeNoVideos => 'ቪዲዮ የለም';
+
+  @override
+  String get knowledgeAll => 'ሁሉም';
+
+  @override
+  String knowledgeSends(int count) {
+    return '$count ተልኳል';
+  }
+
+  @override
+  String get knowledgeBack => 'ወደ እውቀት ማዕከል ተመለስ';
+
+  @override
+  String knowledgePublished(String date) {
+    return 'የታተመው $date';
+  }
+
+  @override
+  String get knowledgeSmsTitle => 'ለኤስኤምኤስ ዝግጁ ጽሑፍ';
+
+  @override
+  String knowledgeCharacters(int count) {
+    return '$count ቁምፊዎች';
+  }
+
+  @override
+  String knowledgeSegment(int count) {
+    return '$count ክፍል';
+  }
+
+  @override
+  String knowledgeSegments(int count) {
+    return '$count ክፍሎች';
+  }
+
+  @override
+  String knowledgeSmsSegment(int count) {
+    return '$count የኤስኤምኤስ ክፍል';
+  }
+
+  @override
+  String knowledgeSmsSegments(int count) {
+    return '$count የኤስኤምኤስ ክፍሎች';
+  }
+
+  @override
+  String get knowledgeSendFarmers => 'ለገበሬዎች ላክ';
+
+  @override
+  String get knowledgeDispatchedNote => 'በስርጭት ሞተር ተልኮ ተመዝግቧል።';
+
+  @override
+  String get knowledgeDissemination => 'ስርጭት';
+
+  @override
+  String get knowledgeTotalSends => 'ጠቅላላ ተልኳል';
+
+  @override
+  String get knowledgeLanguages => 'ቋንቋዎች';
+
+  @override
+  String get knowledgeAudience => 'ታዳሚ';
+
+  @override
+  String get knowledgeAllRegions => 'ሁሉም ክልሎች';
+
+  @override
+  String get knowledgeSendTitle => 'ለገበሬዎች ላክ';
+
+  @override
+  String get knowledgeMessage => 'መልዕክት';
+
+  @override
+  String get knowledgeLanguage => 'ቋንቋ';
+
+  @override
+  String get knowledgeChannels => 'ቻናሎች';
+
+  @override
+  String get knowledgeSms => 'ኤስኤምኤስ';
+
+  @override
+  String get knowledgeTelegram => 'ቴሌግራም';
+
+  @override
+  String get knowledgeLivePreview => 'የቀጥታ ኤስኤምኤስ ቅድመ እይታ';
+
+  @override
+  String get knowledgePreviewBrand => 'OPENAGRINET';
+
+  @override
+  String knowledgePreviewNow(String segments) {
+    return 'አሁን · $segments';
+  }
+
+  @override
+  String get knowledgeSend => 'ላክ';
+
+  @override
+  String get knowledgeDispatchedTitle => 'በስርጭት ሞተር ተልኳል';
+
+  @override
+  String get knowledgeDispatchedBody =>
+      'ጽሑፉ በኤስኤምኤስ ተልኳል። ስርጭቱ በታሪክ ይመዘገባል፤ ግንኙነት የሌላቸው ገበሬዎች በኤስኤምኤስ ይቀበሉታል።';
+
+  @override
+  String get profileMine => 'የእኔ መገለጫ';
+
+  @override
+  String get profileOwnRecord => 'የራስ መዝገብ';
+
+  @override
+  String get profileYears => 'የአገልግሎት ዓመታት';
+
+  @override
+  String profileSince(String when) {
+    return 'ከ $when ጀምሮ';
+  }
+
+  @override
+  String get profileKebeleAssigned => 'የተመደቡ ቀበሌዎች';
+
+  @override
+  String get profileCertification => 'ማረጋገጫዎች';
+
+  @override
+  String get profileDevelopmentAgent => 'የልማት ወኪል';
+
+  @override
+  String get profileDemographics => 'የስነ ሕዝብ እና የግል ዝርዝር';
+
+  @override
+  String get profileDemographicsBody => 'የማንነት ዝርዝርዎ በልማት ወኪል መዝገብ እንደተያዘ።';
+
+  @override
+  String get profileChangeRequests => 'የእኔ የለውጥ ጥያቄዎች';
+
+  @override
+  String get profileChangeRequestsBody => 'እያንዳንዱ ማሻሻያ ወደ ወረዳዎ ተቆጣጣሪ ይላካል።';
+
+  @override
+  String profileChangeRequestsLead(int count) {
+    return 'እያንዳንዱ ማሻሻያ ወደ ወረዳ ተቆጣጣሪ ከዚያም ወደ መዝገቡ ይላካል · $count ጥያቄዎች';
+  }
+
+  @override
+  String get profileChangeRequestsHint =>
+      'የመገናኛ ወይም የብቃት ለውጥ ለመጠየቅ \"መገለጫ አርትዕ\" ይጠቀሙ።';
+
+  @override
+  String get profileAllStatuses => 'ሁሉም ሁኔታዎች';
+
+  @override
+  String get profilePending => 'በመጠባበቅ ላይ';
+
+  @override
+  String get profileApproved => 'ጸድቋል';
+
+  @override
+  String get profileApplied => 'ተተግብሯል';
+
+  @override
+  String get profileChangesRequested => 'ለውጦች ተጠይቀዋል';
+
+  @override
+  String get profileRejected => 'ተቀባይነት አላገኘም';
+
+  @override
+  String get profileCancelled => 'ተሰርዟል';
+
+  @override
+  String profileRegistryBadge(String status) {
+    return 'መዝገብ: $status';
+  }
+
+  @override
+  String profileSubmittedLine(String name, String when) {
+    return '$name · የቀረበው $when';
+  }
+
+  @override
+  String get profileReason => 'ምክንያት';
+
+  @override
+  String get profileField => 'መስክ';
+
+  @override
+  String get profileCurrent => 'አሁን ያለው';
+
+  @override
+  String get profileRequested => 'የተጠየቀው';
+
+  @override
+  String get profileSupervisorDecision => 'የተቆጣጣሪ ውሳኔ';
+
+  @override
+  String get profileAppliedBy => 'የተገበረው በ';
+
+  @override
+  String profileOnDate(String when) {
+    return 'በ $when';
+  }
+
+  @override
+  String get profileSupervisorNote => 'የተቆጣጣሪ ማስታወሻ';
+
+  @override
+  String get profileDaRegistry => 'የልማት ወኪል መዝገብ';
+
+  @override
+  String get profileRegistryDecision => 'የመዝገብ ውሳኔ';
+
+  @override
+  String get profileFamily => 'የቤተሰብ አባላት / ጥገኞች';
+
+  @override
+  String get profileFamilyBody => 'ጥገኞችን ይጨምሩ ወይም ያዘምኑ። አዲስ ግቤት ማጽደቅ ይፈልጋል።';
+
+  @override
+  String get profileQualifications => 'ብቃት እና ትምህርት';
+
+  @override
+  String get profileQualificationsBody => 'የትምህርት ማጠናቀቅ ከመዝገቡ ይንጸባረቃል።';
+
+  @override
+  String get profileEditingNote => 'ማስተካከል — ለውጦች ወደ ወረዳ ተቆጣጣሪዎ ይላካሉ።';
+
+  @override
+  String get profilePhoto => 'የመገለጫ ፎቶ';
+
+  @override
+  String get profilePhotoDrop => 'ፎቶዎን እዚህ ይጎትቱ እና ይጣሉ';
+
+  @override
+  String get profilePhotoHint => 'JPG፣ PNG እስከ 5MB። ዝቅተኛ 200×200px።';
+
+  @override
+  String get profileSalutation => 'ማዕረግ';
+
+  @override
+  String get profileGivenName => 'ስም';
+
+  @override
+  String get profileFatherName => 'የአባት ስም';
+
+  @override
+  String get profileMarital => 'የጋብቻ ሁኔታ';
+
+  @override
+  String get profileBirthMonth => 'የልደት ወር (የኢትዮጵያ ዘመን አቆጣጠር)';
+
+  @override
+  String get profileBirthYear => 'የልደት ዓመት (የኢትዮጵያ ዘመን አቆጣጠር)';
+
+  @override
+  String get profileEducation => 'የትምህርት ደረጃ';
+
+  @override
+  String get profilePosition => 'የስራ መደብ';
+
+  @override
+  String get profileSpecialisation => 'ልዩ ሙያ';
+
+  @override
+  String get profileCountry => 'ሀገር';
+
+  @override
+  String get profileRegion => 'ክልል';
+
+  @override
+  String get profileNoChanges => 'የለውጥ ጥያቄ የለም';
+
+  @override
+  String get broadcast => 'ስርጭት';
+
+  @override
+  String get broadcastSignal => 'የምልክት ምንጭ';
+
+  @override
+  String get broadcastWoreda => 'ወረዳ';
+
+  @override
+  String get broadcastKebele => 'ቀበሌ';
+
+  @override
+  String get broadcastRecipients => 'ተቀባዮች';
+
+  @override
+  String get broadcastTitle => 'ርዕስ';
+
+  @override
+  String get broadcastTitleHint => 'የማሳወቂያ ርዕስ ሆኖ ይታያል (ከ3 እስከ 140 ቁምፊዎች)።';
+
+  @override
+  String get broadcastMessage => 'መልዕክት';
+
+  @override
+  String get broadcastAtLeast => 'ቢያንስ 5 ቁምፊዎች';
+
+  @override
+  String get broadcastLanguagesNote => 'አማርኛ + እንግሊዝኛ ይደገፋል';
+
+  @override
+  String get broadcastChannel => 'ቻናሎች';
+
+  @override
+  String get broadcastInApp => 'በመተግበሪያ';
+
+  @override
+  String get broadcastEvidence => 'ማስረጃ (አማራጭ)';
+
+  @override
+  String get broadcastEvidenceHint => 'ፋይል ይጫኑ PDF/ JPG/ PNG';
+
+  @override
+  String get broadcastCompose => 'አዘጋጅ';
+
+  @override
+  String get broadcastWeatherNote => 'የአየር ሁኔታ ለዚህ ሞተር ምንጭ ብቻ ነው።';
+
+  @override
+  String get broadcastOwnWoreda => 'ወደ የራስዎ ወረዳ ይልካሉ።';
+
+  @override
+  String broadcastAgentsIn(String woreda) {
+    return 'በ$woreda ወረዳ ያሉ የልማት ወኪሎች';
+  }
+
+  @override
+  String broadcastFarmersIn(String woreda) {
+    return 'በ$woreda ወረዳ ያሉ ገበሬዎች';
+  }
+
+  @override
+  String get broadcastTitlePlaceholder => 'ለምሳሌ የማዳበሪያ ስርጭት ሰኞ ይጀምራል';
+
+  @override
+  String get broadcastMessageHint => 'ገበሬዎች ወይም ወኪሎች የሚቀበሉትን መልዕክት ይጻፉ...';
+
+  @override
+  String get broadcastChannelsNote =>
+      'በመተግበሪያ መላክ የልማት ወኪሎችን የማሳወቂያ ደወል ይደርሳል። ኤስኤምኤስ / ቴሌግራም ገና አልተገናኙም።';
+
+  @override
+  String get broadcastEvidenceTitle => 'ማስረጃ ይጫኑ ወይም ይጎትቱ';
+
+  @override
+  String get broadcastEvidenceFiles =>
+      'የመስክ ፎቶዎች ወይም ሰነዶች · PDF፣ JPG ወይም PNG እስከ 5 ሜባ';
+
+  @override
+  String get broadcastComplete => 'ለመላክ በ * ምልክት የተደረጉ መስኮችን ይሙሉ።';
+
+  @override
+  String get broadcastClear => 'አጽዳ';
+
+  @override
+  String broadcastSendTo(int count) {
+    return 'ለ$count ላክ';
+  }
+
+  @override
+  String get broadcastReach => 'ስርጭት ሙሉ ወረዳ ይደርሳል።';
+
+  @override
+  String broadcastFarmerLine(String count, String woreda) {
+    return 'በ$woreda ወረዳ $count ገበሬዎች። በመተግበሪያ ማድረስ የልማት ወኪሎችን ብቻ ይደርሳል።';
+  }
+
+  @override
+  String get broadcastAgentsOnly => 'በመተግበሪያ ማድረስ የልማት ወኪሎችን ብቻ ይደርሳል።';
+
+  @override
+  String get broadcastPreviewPlaceholder => 'የመልዕክት ቅድመ እይታ';
+
+  @override
+  String broadcastPreviewPlace(String name) {
+    return '$name ቀበሌ';
+  }
+
+  @override
+  String broadcastPreviewNow(String segments) {
+    return 'አሁን · $segments';
+  }
+
+  @override
+  String get broadcastInformational => 'መረጃ';
+
+  @override
+  String get broadcastKnowledge => 'እውቀት';
+
+  @override
+  String get broadcastEmergency => 'አደጋ';
+
+  @override
+  String get broadcastWeather => 'የአየር ሁኔታ';
+
+  @override
+  String get broadcastAllFarmers => 'ሁሉም ገበሬዎች';
+
+  @override
+  String get broadcastAllAgents => 'ሁሉም የልማት ወኪሎች';
+
+  @override
+  String get broadcastRegion => 'ክልል';
+
+  @override
+  String get broadcastZone => 'ዞን';
+
+  @override
+  String get broadcastReachAll => 'ስርጭት ሁሉንም የልማት ወኪሎች ይደርሳል።';
+
+  @override
+  String get broadcastReachRegion => 'ስርጭት ይህን ክልል ይደርሳል።';
+
+  @override
+  String get broadcastReachZone => 'ስርጭት ይህን ዞን ይደርሳል።';
+
+  @override
+  String get broadcastPreviewAll => 'ሁሉም የልማት ወኪሎች';
+
+  @override
+  String broadcastPreviewRegion(String name) {
+    return '$name ክልል';
+  }
+
+  @override
+  String broadcastPreviewZone(String name) {
+    return '$name ዞን';
+  }
+
+  @override
+  String get broadcastSendAll => 'ለሁሉም የልማት ወኪሎች ላክ';
+
+  @override
+  String broadcastSent(int count) {
+    return 'ስርጭት ለ$count የልማት ወኪሎች ተልኳል።';
+  }
+
+  @override
+  String get broadcastChooseArea => 'ከመላክ በፊት አካባቢ ይምረጡ።';
+
+  @override
+  String get broadcastInvalid =>
+      'ከ3 እስከ 140 ቁምፊዎች ያለው ርዕስ እና ቢያንስ 5 ቁምፊዎች ያለው መልዕክት ያስገቡ።';
+
+  @override
+  String get broadcastReceived => 'የተቀበሉ ስርጭቶች';
+
+  @override
+  String get broadcastReceivedHint =>
+      'ወደ እርስዎ የተላኩ ስርጭቶች፣ አዲሱ መጀመሪያ። አንዱን ይክፈቱ እና እንደተነበበ ምልክት ያድርጉ።';
+
+  @override
+  String get broadcastSearch => 'ስርጭት፣ መልዕክት፣ ሁኔታ ይፈልጉ';
+
+  @override
+  String get broadcastNew => 'አዲስ';
+
+  @override
+  String get broadcastRead => 'ተነብቧል';
+
+  @override
+  String get broadcastShowing => 'በማሳየት ላይ';
+
+  @override
+  String broadcastOfCount(int count) {
+    return 'ከ$count ስርጭቶች';
+  }
+
+  @override
+  String get broadcastPrevious => 'ቀዳሚ';
+
+  @override
+  String get broadcastNext => 'ቀጣይ';
+
+  @override
+  String get broadcastEmpty => 'ስርጭት የለም';
+
+  @override
+  String get performance => 'አፈጻጸም';
+
+  @override
+  String get survey => 'ዳሰሳ';
+
+  @override
+  String get surveySearch => 'መስኮት፣ ዳሰሳ፣ ቋንቋ ይፈልጉ...';
+
+  @override
+  String surveyTemplate(String version) {
+    return 'ቴምፕሌት $version';
+  }
+
+  @override
+  String get surveyWindow => 'መስኮት';
+
+  @override
+  String get surveyLanguage => 'ቋንቋ';
+
+  @override
+  String get surveyResponses => 'ምላሾች';
+
+  @override
+  String surveyResponsesOf(int collected, int target) {
+    return '$collected ከ $target';
+  }
+
+  @override
+  String get surveyAction => 'እርምጃ';
+
+  @override
+  String get surveyCollect => 'ምላሽ ይሰብስቡ';
+
+  @override
+  String get surveyOpen => 'ክፍት';
+
+  @override
+  String get surveyClosing => 'ሊዘጋ ነው';
+
+  @override
+  String get surveyClosed => 'ተዘግቷል';
+
+  @override
+  String get surveyEmpty => 'ዳሰሳ የለም';
+
+  @override
+  String get surveySelectFarmer => 'ገበሬ ይምረጡ...';
+
+  @override
+  String get surveyBegin => 'ለመጀመር ገበሬ ይምረጡ';
+
+  @override
+  String surveyQuestionsConsent(int count) {
+    return '$count ጥያቄዎች · ፈቃድ መጀመሪያ ይወሰዳል።';
+  }
+
+  @override
+  String surveyResponseFor(String name) {
+    return 'ለ $name ምላሽ';
+  }
+
+  @override
+  String get surveyResponseHint =>
+      'ቀዳሚ / ቀጣይ ወይም የጥያቄ ቁጥሮችን ይጠቀሙ። በ * ምልክት የተደረጉ ጥያቄዎች መመለስ አለባቸው።';
+
+  @override
+  String surveyAnsweredOf(int answered, int total) {
+    return '$answered ከ $total ተመልሷል';
+  }
+
+  @override
+  String get surveyConsentContinue => 'ገበሬው ተስማምቷል — ይቀጥሉ';
+
+  @override
+  String get surveyConsentDecline => 'ገበሬው አልተስማማም — ምላሹን ያብቁ';
+
+  @override
+  String get surveyDeclinedNote =>
+      'ገበሬው አልተስማማም፣ ስለዚህ ሌሎች ጥያቄዎች አይጠየቁም። ማብቂያው ያልተሰጠውን ፈቃድ ብቻ ይመዘግባል።';
+
+  @override
+  String get surveyPrevious => 'ቀዳሚ';
+
+  @override
+  String get surveyNext => 'ቀጣይ';
+
+  @override
+  String get surveySubmit => 'ምላሽ ያስገቡ';
+
+  @override
+  String get surveyEnd => 'ምላሹን ያብቁ';
+
+  @override
+  String surveyQuestionOf(int current, int total) {
+    return 'ጥያቄ $current ከ $total';
+  }
+
+  @override
+  String surveyQuestionLabel(int number) {
+    return 'ጥያቄ $number:';
+  }
+
+  @override
+  String get surveyNeedsAnswer => 'ይህ ጥያቄ መልስ ያስፈልገዋል።';
+
+  @override
+  String get surveyMissingTitle => 'አንዳንድ ጥያቄዎች አሁንም መልስ ያስፈልጋቸዋል';
+
+  @override
+  String get surveyMissingOne =>
+      '1 አስፈላጊ ጥያቄ ገና አልተመለሰም። ቁጥሮቻቸው በቀይ ምልክት ተደርገዋል።';
+
+  @override
+  String surveyMissingMany(int count) {
+    return '$count አስፈላጊ ጥያቄዎች ገና አልተመለሱም። ቁጥሮቻቸው በቀይ ምልክት ተደርገዋል።';
+  }
+
+  @override
+  String surveyProgressFarmers(int collected, int total) {
+    return '$collected ከ $total ገበሬዎች';
+  }
+
+  @override
+  String surveyMinutes(int minutes) {
+    return '~$minutes ደቂቃ';
+  }
+
+  @override
+  String surveyTemplateChip(String version) {
+    return 'ቴምፕሌት $version';
+  }
+
+  @override
+  String get surveyLanguages => 'ቋንቋዎች';
+
+  @override
+  String get surveyProgress => 'ሂደት';
+
+  @override
+  String get surveySubmitted => 'ምላሽ ገብቷል';
+
+  @override
+  String get training => 'ስልጠና';
+
+  @override
+  String get homeSearchEmpty => 'ከዚህ ፍለጋ ጋር የሚዛመድ የለም';
+
+  @override
+  String get cropReportTitle => 'የተዘራ ሰብል ዳሰሳ';
+
+  @override
+  String get livestockReportTitle => 'የእንስሳት ዳሰሳ';
+
+  @override
+  String get submitCropReportTitle => 'የተዘራ ሰብል ዳሰሳ';
+
+  @override
+  String get submitLivestockReportTitle => 'የእንስሳት ዳሰሳ';
+
+  @override
+  String get cropReportIntro =>
+      'ገበሬውን በገበሬ መታወቂያ ያግኙ። የመዝገብ ዝርዝሮች በራስ-ሰር ይሞላሉ፤ እያንዳንዱን የተዘራ ሰብል ደረጃ ይሙሉ እና ያስገቡ።';
+
+  @override
+  String get livestockReportIntro =>
+      'ገበሬውን በገበሬ መታወቂያ ያግኙ። የመዝገብ ዝርዝሮች በራስ-ሰር ይሞላሉ፤ የመንጋ፣ ጤና፣ መኖ እና ምርት ለዚህ ወቅት ይመዝግቡ እና ያስገቡ።';
+
+  @override
+  String get findFarmer => 'ገበሬ ያግኙ';
+
+  @override
+  String get findFarmerHint => 'የተመደበ ቦታ፣ የቀበሌ ዝርዝር እና የክልል አቀማመጥ';
+
+  @override
+  String get farmerIdLabel => 'የገበሬ መታወቂያ';
+
+  @override
+  String get farmerIdHint => 'የገበሬ መታወቂያ ያስገቡ...';
+
+  @override
+  String get editAction => 'አርትዕ';
+
+  @override
+  String get changeAction => 'ቀይር';
+
+  @override
+  String get cropFarmerEdit => 'የሰብል ገበሬ አርትዕ';
+
+  @override
+  String get livestockFarmerEdit => 'የእንስሳት ገበሬ አርትዕ';
+
+  @override
+  String livestockAnimal(int number) {
+    return 'እንስሳ $number';
+  }
+
+  @override
+  String get livestockRemove => 'አስወግድ';
+
+  @override
+  String livestockSelect(String level) {
+    return '$level ይምረጡ';
+  }
+
+  @override
+  String get livestockRegion => 'ክልል';
+
+  @override
+  String get livestockZone => 'ዞን';
+
+  @override
+  String get livestockWoreda => 'ወረዳ';
+
+  @override
+  String get livestockKebele => 'ቀበሌ';
+
+  @override
+  String get livestockHoldingLatitude => 'የይዞታ ኬክሮስ';
+
+  @override
+  String get livestockHoldingLongitude => 'የይዞታ ኬንትሮስ';
+
+  @override
+  String livestockAge(String years, String months) {
+    return '$years ዓመት፣ $months ወር';
+  }
+
+  @override
+  String get farmerAutoAssigned => 'ከKPIዎች በማጠቃለያ ሞተር በራስ-ሰር ተመድቧል (ባክኤንድ)';
+
+  @override
+  String fieldsAutofilled(String name) {
+    return 'ለ$name 12 መስኮች በራስ-ሰር ተሞልተዋል';
+  }
+
+  @override
+  String get fieldsAutofilledBody =>
+      'ከገበሬው የመዝገብ መረጃ እና ካለፈው የእንስሳት ቆጠራ የተወሰደ (በራስ-ሰር የተሞላ፣ ለንባብ ብቻ)። የቀሩትን መስኮች ያስገቡ።';
+
+  @override
+  String get farmerIdRequired => 'የገበሬ መታወቂያ ያስገቡ።';
+
+  @override
+  String get farmerNotFound => 'ለዚህ መታወቂያ ገበሬ አልተገኘም።';
+
+  @override
+  String get cropRecords => 'የሰብል መዝገቦች';
+
+  @override
+  String get stagePlanning => 'እቅድ';
+
+  @override
+  String get stageCultivation => 'እርሻ / የመሬት ዝግጅት';
+
+  @override
+  String get stageSowing => 'መዝራት';
+
+  @override
+  String get stageHarvesting => 'መከር';
+
+  @override
+  String get cropSownTab => 'የተዘራ ሰብል';
+
+  @override
+  String get cropCultivationTab => 'እርሻ';
+
+  @override
+  String get cropAutoFilled => 'በራስ-ሰር የተሞላ';
+
+  @override
+  String get cropFarmerIdentity => 'የገበሬ ማንነት';
+
+  @override
+  String get cropAddressLocation => 'አድራሻ / ቦታ';
+
+  @override
+  String get cropPlanningDetails => 'የሰብል እቅድ ዝርዝር';
+
+  @override
+  String get cropFarmerName => 'የገበሬ ስም';
+
+  @override
+  String get cropFaydaId => 'የፋይዳ መታወቂያ (FAN)';
+
+  @override
+  String get cropYear => 'የሰብል ዓመት';
+
+  @override
+  String get cropYearHint => 'የሰብል ዓመት ያስገቡ';
+
+  @override
+  String get cropProductionSeason => 'የምርት ወቅት';
+
+  @override
+  String get cropSelectProductionSeason => 'የምርት ወቅት ይምረጡ';
+
+  @override
+  String get cropSelectSeason => 'ወቅት ይምረጡ';
+
+  @override
+  String get cropLocationHierarchy => 'የቦታ ተዋረድ';
+
+  @override
+  String get cropGeoLatitude => 'ኬክሮስ';
+
+  @override
+  String get cropGeoLongitude => 'ኬንትሮስ';
+
+  @override
+  String get cropEnterLatitude => 'ኬክሮስ ያስገቡ';
+
+  @override
+  String get cropEnterLongitude => 'ኬንትሮስ ያስገቡ';
+
+  @override
+  String get cropSeasonMeher => 'መኸር';
+
+  @override
+  String get cropSeasonBelg => 'በልግ';
+
+  @override
+  String get cropSeasonIrrigation => 'መስኖ';
+
+  @override
+  String get cropPlotNotRegistered => 'እርሻው አልተመዘገበም?';
+
+  @override
+  String get cropPlotRegistered => 'እርሻው ተመዝግቧል';
+
+  @override
+  String get cropSelectPlotRegistered => 'እርሻው የተመዘገበ መሆኑን ይምረጡ';
+
+  @override
+  String get cropSelectPlotCategory => 'የእርሻ ምድብ ይምረጡ';
+
+  @override
+  String get cropSelectOwnership => 'የባለቤትነት አይነት ይምረጡ';
+
+  @override
+  String get cropSelectSoil => 'የአፈር ለምነት ይምረጡ';
+
+  @override
+  String get cropSelectCrop => 'ሰብል ይምረጡ';
+
+  @override
+  String get cropSelectCategory => 'የሰብል ምድብ ይምረጡ';
+
+  @override
+  String get cropSelectVariety => 'ዝርያ ይምረጡ';
+
+  @override
+  String get cropSelectPrimary => 'ዋና ምርት ይምረጡ';
+
+  @override
+  String get cropSelectSecondary => 'ሁለተኛ ምርት ይምረጡ';
+
+  @override
+  String get cropSelectFpcType => 'የኤፍፒሲ አይነት ይምረጡ';
+
+  @override
+  String get cropSelectAgro => 'የግብርና ሥነ-ምህዳር ዞን ይምረጡ';
+
+  @override
+  String get cropSelectLeader => 'መሪ ይምረጡ';
+
+  @override
+  String get cropSelectCoLeader => 'ምክትል መሪ ይምረጡ';
+
+  @override
+  String get cropSelectCoordinator => 'አስተባባሪ ይምረጡ';
+
+  @override
+  String get cropSelectSecretary => 'ጸሐፊ ይምረጡ';
+
+  @override
+  String get cropCultivationDetails => 'የእርሻ / የመሬት ዝግጅት ዝርዝር';
+
+  @override
+  String get cropActualCultivationGc => 'ትክክለኛ የእርሻ ቀን (እ.ኤ.አ)';
+
+  @override
+  String get cropActualCultivationEc => 'ትክክለኛ የእርሻ ቀን (ኢት)';
+
+  @override
+  String get cropActualGrowth => 'ትክክለኛ የእድገት ጊዜ (ቀናት)';
+
+  @override
+  String get cropActualArea => 'ትክክለኛ የሰብል ስፋት (ሄክታር)';
+
+  @override
+  String get cropActualYield => 'ትክክለኛ ምርት (ኩንታል)';
+
+  @override
+  String get cropCultivationType => 'የእርሻ አይነት';
+
+  @override
+  String get cropSelectCultivationType => 'የእርሻ አይነት ይምረጡ';
+
+  @override
+  String get cropLandPrepMethod => 'የመሬት ዝግጅት ዘዴ';
+
+  @override
+  String get cropSelectLandPrep => 'የመሬት ዝግጅት ዘዴ ይምረጡ';
+
+  @override
+  String get cropActualSeedQty => 'ትክክለኛ የዘር መጠን (ኪ.ግ)';
+
+  @override
+  String get cropActualFertilizerType => 'ትክክለኛ የማዳበሪያ አይነት';
+
+  @override
+  String get cropSelectActualFertilizer => 'ትክክለኛ የማዳበሪያ አይነት ይምረጡ';
+
+  @override
+  String get cropActualFertilizerQty => 'ትክክለኛ የማዳበሪያ መጠን (ኪ.ግ)';
+
+  @override
+  String get cropCultivationCluster => 'የእርሻ ክላስተር መረጃ ዝርዝር';
+
+  @override
+  String get cropEnterLandId => 'የመሬት መታወቂያ ያስገቡ';
+
+  @override
+  String get cropEnterFpcName => 'የኤፍፒሲ ስም ያስገቡ';
+
+  @override
+  String get cropEnterDaName => 'የልማት ወኪል ስም ያስገቡ';
+
+  @override
+  String get cropEnterDaMobile => 'የልማት ወኪል ሞባይል ያስገቡ';
+
+  @override
+  String get cropEnterSupervisorName => 'የተቆጣጣሪ ስም ያስገቡ';
+
+  @override
+  String get cropEnterSupervisorMobile => 'የተቆጣጣሪ ሞባይል ያስገቡ';
+
+  @override
+  String get cropEnterPlotLat => 'የእርሻ ኬክሮስ ያስገቡ';
+
+  @override
+  String get cropEnterPlotLng => 'የእርሻ ኬንትሮስ ያስገቡ';
+
+  @override
+  String get cropEnterLocalName => 'የአካባቢ ስም ያስገቡ';
+
+  @override
+  String get cropEnterScientificName => 'ሳይንሳዊ ስም ያስገቡ';
+
+  @override
+  String get cropActualPlan => 'ትክክለኛ እቅድ (ሄክታር)';
+
+  @override
+  String get cropActualCollectedLand => 'ትክክለኛ የተሰበሰበ መሬት (ኩንታል)';
+
+  @override
+  String get cropActualCollectedQuintal => 'ትክክለኛ የተሰበሰበ ኩንታል';
+
+  @override
+  String get cropActualCollectedCombiner => 'በኮምባይነር የተሰበሰበ (ሄክታር)';
+
+  @override
+  String get cropSowingDetails => 'የዘር ዝርዝር';
+
+  @override
+  String get cropClusterStatus => 'የክላስተር / ክላስተር ያልሆነ ሁኔታ';
+
+  @override
+  String get cropSelectClusterStatus => 'የክላስተር ሁኔታ ይምረጡ';
+
+  @override
+  String get cropSeasonCluster => 'ወቅት (ክላስተር)';
+
+  @override
+  String get cropSelectSeasonCluster => 'የክላስተር ወቅት ይምረጡ';
+
+  @override
+  String get cropAreaSownCluster => 'የተዘራ ስፋት (ሄክታር) (ክላስተር)';
+
+  @override
+  String get cropPestOccurrence => 'ተባይ / በሽታ መኖር';
+
+  @override
+  String get cropYes => 'አዎ';
+
+  @override
+  String get cropNo => 'አይ';
+
+  @override
+  String get cropAreaSown => 'የተዘራ ስፋት (ሄክታር)';
+
+  @override
+  String get cropActualCropName => 'ትክክለኛ የሰብል ስም';
+
+  @override
+  String get cropSelectActualCrop => 'ትክክለኛ የሰብል ስም ይምረጡ';
+
+  @override
+  String get cropSowingDateGc => 'የዘር ቀን (እ.ኤ.አ)';
+
+  @override
+  String get cropSowingDateEc => 'የዘር ቀን (ኢት)';
+
+  @override
+  String get cropInfestationDetails => 'የተባይ ክስተት ዝርዝር';
+
+  @override
+  String get cropIncidentId => 'የክስተት መዝገብ መታወቂያ';
+
+  @override
+  String get cropEnterIncidentId => 'የክስተት መዝገብ መታወቂያ ያስገቡ';
+
+  @override
+  String get cropCropAffected => 'የተጎዳ የሰብል አይነት';
+
+  @override
+  String get cropSelectCropAffected => 'የተጎዳ የሰብል አይነት ይምረጡ';
+
+  @override
+  String get cropInfestationType => 'የተባይ አይነት';
+
+  @override
+  String get cropSelectInfestationType => 'የተባይ አይነት ይምረጡ';
+
+  @override
+  String get cropPestType => 'የተባይ ምድብ';
+
+  @override
+  String get cropSelectPestType => 'የተባይ ምድብ ይምረጡ';
+
+  @override
+  String get cropPestName => 'የተባይ ስም';
+
+  @override
+  String get cropSelectPestName => 'የተባይ ስም ይምረጡ';
+
+  @override
+  String get cropControlPest => 'የመቆጣጠሪያ ዘዴ (ተባይ)';
+
+  @override
+  String get cropSelectControlPest => 'የመቆጣጠሪያ ዘዴ (ተባይ) ይምረጡ';
+
+  @override
+  String get cropPesticideType => 'የፀረ-ተባይ አይነት';
+
+  @override
+  String get cropSelectPesticideType => 'የፀረ-ተባይ አይነት ይምረጡ';
+
+  @override
+  String get cropPesticideName => 'የፀረ-ተባይ ስም';
+
+  @override
+  String get cropEnterPesticideName => 'የፀረ-ተባይ ስም ያስገቡ';
+
+  @override
+  String get cropApplicationFrequency => 'የአጠቃቀም ድግግሞሽ';
+
+  @override
+  String get cropEnterApplicationFrequency => 'የአጠቃቀም ድግግሞሽ ያስገቡ';
+
+  @override
+  String get cropWeedType => 'የአረም አይነት';
+
+  @override
+  String get cropSelectWeedType => 'የአረም አይነት ይምረጡ';
+
+  @override
+  String get cropWeedName => 'የአረም ስም';
+
+  @override
+  String get cropEnterWeedName => 'የአረም ስም ያስገቡ';
+
+  @override
+  String get cropControlWeed => 'የመቆጣጠሪያ ዘዴ (አረም)';
+
+  @override
+  String get cropSelectControlWeed => 'የመቆጣጠሪያ ዘዴ (አረም) ይምረጡ';
+
+  @override
+  String get cropWeedicideType => 'የአረም መድኃኒት አይነት';
+
+  @override
+  String get cropSelectWeedicideType => 'የአረም መድኃኒት አይነት ይምረጡ';
+
+  @override
+  String get cropWeedicideName => 'የአረም መድኃኒት ስም';
+
+  @override
+  String get cropEnterWeedicideName => 'የአረም መድኃኒት ስም ያስገቡ';
+
+  @override
+  String get cropDiseaseType => 'የበሽታ አይነት';
+
+  @override
+  String get cropSelectDiseaseType => 'የበሽታ አይነት ይምረጡ';
+
+  @override
+  String get cropDiseaseName => 'የበሽታ ስም';
+
+  @override
+  String get cropEnterDiseaseName => 'የበሽታ ስም ያስገቡ';
+
+  @override
+  String get cropControlDisease => 'የመቆጣጠሪያ ዘዴ (በሽታ)';
+
+  @override
+  String get cropSelectControlDisease => 'የመቆጣጠሪያ ዘዴ (በሽታ) ይምረጡ';
+
+  @override
+  String get cropFungicideType => 'የፈንገስ / ባክቴሪያ መድኃኒት አይነት';
+
+  @override
+  String get cropSelectFungicideType => 'የፈንገስ / ባክቴሪያ መድኃኒት አይነት ይምረጡ';
+
+  @override
+  String get cropFungicideName => 'የፈንገስ / ባክቴሪያ መድኃኒት ስም';
+
+  @override
+  String get cropEnterFungicideName => 'የፈንገስ / ባክቴሪያ መድኃኒት ስም ያስገቡ';
+
+  @override
+  String get cropNutrientType => 'የንጥረ ነገር አይነት';
+
+  @override
+  String get cropSelectNutrientType => 'የንጥረ ነገር አይነት ይምረጡ';
+
+  @override
+  String get cropNutrientName => 'የንጥረ ነገር ስም';
+
+  @override
+  String get cropEnterNutrientName => 'የንጥረ ነገር ስም ያስገቡ';
+
+  @override
+  String get cropControlNutrient => 'የመቆጣጠሪያ ዘዴ (ንጥረ ነገር)';
+
+  @override
+  String get cropSelectControlNutrient => 'የመቆጣጠሪያ ዘዴ (ንጥረ ነገር) ይምረጡ';
+
+  @override
+  String get cropAmendmentType => 'የማዳበሪያ / ማሻሻያ አይነት';
+
+  @override
+  String get cropSelectAmendmentType => 'የማዳበሪያ / ማሻሻያ አይነት ይምረጡ';
+
+  @override
+  String get cropAmendmentName => 'የማዳበሪያ / ማሻሻያ ስም';
+
+  @override
+  String get cropEnterAmendmentName => 'የማዳበሪያ / ማሻሻያ ስም ያስገቡ';
+
+  @override
+  String get cropShockType => 'የድንጋጤ አይነት';
+
+  @override
+  String get cropSelectShockType => 'የድንጋጤ አይነት ይምረጡ';
+
+  @override
+  String get cropShockEvent => 'የድንጋጤ ክስተት ስም / መግለጫ';
+
+  @override
+  String get cropEnterShockEvent => 'የድንጋጤ ክስተት ስም / መግለጫ ያስገቡ';
+
+  @override
+  String get cropControlClimate => 'የመቆጣጠሪያ ዘዴ (የአየር ንብረት)';
+
+  @override
+  String get cropSelectControlClimate => 'የመቆጣጠሪያ ዘዴ (የአየር ንብረት) ይምረጡ';
+
+  @override
+  String get cropRecoveryType => 'የማገገሚያ ግብዓት አይነት';
+
+  @override
+  String get cropSelectRecoveryType => 'የማገገሚያ ግብዓት አይነት ይምረጡ';
+
+  @override
+  String get cropRecoveryName => 'የማገገሚያ ግብዓት ስም';
+
+  @override
+  String get cropEnterRecoveryName => 'የማገገሚያ ግብዓት ስም ያስገቡ';
+
+  @override
+  String get cropGrowthStage => 'የእድገት ደረጃ';
+
+  @override
+  String get cropSelectGrowthStage => 'የእድገት ደረጃ ይምረጡ';
+
+  @override
+  String get cropObservationGc => 'የምልከታ ቀን (እ.ኤ.አ)';
+
+  @override
+  String get cropObservationEc => 'የምልከታ ቀን (ኢት)';
+
+  @override
+  String get cropSeverity => 'የክብደት ደረጃ';
+
+  @override
+  String get cropSelectSeverity => 'የክብደት ደረጃ ይምረጡ';
+
+  @override
+  String get cropEstimatedDamage => 'የሚገመተው የሰብል ጉዳት (%) ወይም (ሄክታር)';
+
+  @override
+  String get cropEnterEstimatedDamage => 'የሚገመተው የሰብል ጉዳት ያስገቡ';
+
+  @override
+  String get cropHarvestDetails => 'የመኽር ዝርዝር';
+
+  @override
+  String get cropMaturity => 'የሰብል ብስለት ሁኔታ';
+
+  @override
+  String get cropSelectMaturity => 'የሰብል ብስለት ሁኔታ ይምረጡ';
+
+  @override
+  String get cropHarvestDate => 'የመኽር ቀን';
+
+  @override
+  String get cropAreaHarvested => 'የተሰበሰበ ስፋት (ሄክታር)';
+
+  @override
+  String get cropQuantityHarvested => 'የተሰበሰበ መጠን (ኩንታል)';
+
+  @override
+  String get cropPostHarvestLoss => 'ከመኽር በኋላ ኪሳራ (%)';
+
+  @override
+  String get cropQuantityStored => 'የተቀመጠ መጠን (ኩንታል)';
+
+  @override
+  String get cropQuantitySold => 'የተሸጠ መጠን (ኩንታል)';
+
+  @override
+  String get cropYieldKg => 'ምርት (ኪ.ግ/ሄክታር)';
+
+  @override
+  String get cropYieldPerformance => 'የምርት አፈጻጸም (%)';
+
+  @override
+  String get cropFertilizerEfficiency => 'የማዳበሪያ ብቃት';
+
+  @override
+  String get cropLandUtilization => 'የመሬት አጠቃቀም መጠን';
+
+  @override
+  String get cropSeedProductivity => 'የዘር ምርታማነት';
+
+  @override
+  String get cropSubmitStart => 'ጀምር';
+
+  @override
+  String cropSubmitTitle(String name) {
+    return 'የሰብል ሪፖርት ለ$name ይላክ?';
+  }
+
+  @override
+  String get cropSubmitIntro =>
+      'ከታች ያለውን ማጠቃለያ ይመልከቱ። በራስ የተሞላ የመዝገብ መረጃ እና ያስገቡት አብረው ይመዘገባሉ።';
+
+  @override
+  String get cropRequestSummary => 'የጥያቄ ማጠቃለያ';
+
+  @override
+  String get cropSubmitFarmer => 'ገበሬ';
+
+  @override
+  String get cropSubmitCrop => 'ሰብል';
+
+  @override
+  String get cropSubmitYearSeason => 'የሰብል ዓመት / ወቅት';
+
+  @override
+  String get cropSubmitRegistry => 'የመዝገብ መረጃ';
+
+  @override
+  String get cropSubmitRegistryValue =>
+      'ከገበሬ፣ ከመሬት እና ከክላስተር መዝገቦች በራስ የተሞላ (ለንባብ ብቻ)';
+
+  @override
+  String get cropSubmitEntered => 'ያስገቡት መስኮች';
+
+  @override
+  String get cropSubmitEnteredValue =>
+      'ለዚህ የሰብል ዑደት የእቅድ፣ የእርሻ፣ የዘር እና የመኽር ዝርዝር';
+
+  @override
+  String get cropSubmitDate => 'የማስገቢያ ቀን';
+
+  @override
+  String get cropSubmitNotice => 'ከተላከ በኋላ የወረዳ ጽሕፈት ቤት ማሳወቂያ ይደርሰዋል።';
+
+  @override
+  String get cropSubmitAction => 'ላክ';
+
+  @override
+  String get cropSubmitSuccess => 'የሰብል ሪፖርት ተልኳል!';
+
+  @override
+  String cropSubmitSuccessBody(
+    String name,
+    String id,
+    String crop,
+    String year,
+    String season,
+  ) {
+    return 'የ$name ($id) የተዘራ ሰብል ሪፖርት — $crop፣ $year $season ወቅት — ተልኮ ለወረዳ ጽሕፈት ቤት ግምገማ ቀርቧል።';
+  }
+
+  @override
+  String get cropSubmitPending => 'የወረዳ ግምገማ በመጠበቅ ላይ';
+
+  @override
+  String get cropSubmitDone => 'ተጠናቋል';
+
+  @override
+  String get cropClusterDetails => 'የክላስተር መረጃ ዝርዝር';
+
+  @override
+  String get cropEnterClusterId => 'የክላስተር መታወቂያ ያስገቡ';
+
+  @override
+  String get cropVarietyLabel => 'ዝርያ';
+
+  @override
+  String get cropDateSlash => 'dd/mm/yyyy';
+
+  @override
+  String get cropLandId => 'የመሬት መታወቂያ';
+
+  @override
+  String get cropPlotCategory => 'የእርሻ ምድብ';
+
+  @override
+  String get cropOwnershipType => 'የባለቤትነት አይነት';
+
+  @override
+  String get cropTotalLandArea => 'ጠቅላላ የመሬት ስፋት (ሄክ)';
+
+  @override
+  String get cropSoilFertility => 'የአፈር ለምነት';
+
+  @override
+  String get cropRegion => 'ክልል';
+
+  @override
+  String get cropWoreda => 'ወረዳ';
+
+  @override
+  String get cropGps => 'የጂፒኤስ መጋጠሚያ';
+
+  @override
+  String get cropSeason => 'ወቅት';
+
+  @override
+  String get cropStartGc => 'መጀመሪያ (GC)';
+
+  @override
+  String get cropEndGc => 'መጨረሻ (GC)';
+
+  @override
+  String get cropStartMonth => 'የመጀመሪያ ወር';
+
+  @override
+  String get cropStartDay => 'የመጀመሪያ ቀን';
+
+  @override
+  String get cropEndMonth => 'የመጨረሻ ወር';
+
+  @override
+  String get cropEndDay => 'የመጨረሻ ቀን';
+
+  @override
+  String get cropDateHint => 'dd-mm-yyyy';
+
+  @override
+  String get cropCrop => 'ሰብል';
+
+  @override
+  String get cropVariety => 'የሰብል ዝርያ';
+
+  @override
+  String get cropCategory => 'የሰብል ምድብ';
+
+  @override
+  String get cropLocalName => 'የአካባቢ ስም';
+
+  @override
+  String get cropScientificName => 'ሳይንሳዊ ስም';
+
+  @override
+  String get cropCroppingSystem => 'የአዝመራ ስርዓት';
+
+  @override
+  String get cropSelectCroppingSystem => 'የአዝመራ ስርዓት ይምረጡ';
+
+  @override
+  String get cropPlannedDateGc => 'የታቀደ ቀን (GC)';
+
+  @override
+  String get cropPlannedDateEc => 'የታቀደ ቀን (EC)';
+
+  @override
+  String get cropGrowthDuration => 'አማካይ የእድገት ጊዜ (ቀናት)';
+
+  @override
+  String get cropPlannedArea => 'የታቀደ የሰብል ስፋት (ሄክ)';
+
+  @override
+  String get cropExpectedYield => 'የሚጠበቅ ምርት (ኩንታል)';
+
+  @override
+  String get cropSeedType => 'የዘር አይነት';
+
+  @override
+  String get cropSelectSeedType => 'የዘር አይነት ይምረጡ';
+
+  @override
+  String get cropSeedSource => 'የዘር ምንጭ';
+
+  @override
+  String get cropSelectSeedSource => 'የዘር ምንጭ ይምረጡ';
+
+  @override
+  String get cropSeedVariety => 'የዘር ዝርያ';
+
+  @override
+  String get cropSelectSeedVariety => 'የዘር ዝርያ ይምረጡ';
+
+  @override
+  String get cropSeedQuantity => 'የታቀደ የዘር መጠን (ኪግ)';
+
+  @override
+  String get cropFertilizerType => 'የታቀደ የማዳበሪያ አይነት';
+
+  @override
+  String get cropSelectFertilizer => 'የማዳበሪያ አይነት ይምረጡ';
+
+  @override
+  String get cropFertilizerQuantity => 'የታቀደ የማዳበሪያ መጠን (ኪግ)';
+
+  @override
+  String get cropPlannedLabour => 'የታቀደ ጉልበት';
+
+  @override
+  String get cropWaterSource => 'የውሃ ምንጭ';
+
+  @override
+  String get cropSelectWater => 'የውሃ ምንጭ ይምረጡ';
+
+  @override
+  String get cropMethod => 'ዘዴ';
+
+  @override
+  String get cropSelectMethod => 'ዘዴ ይምረጡ';
+
+  @override
+  String get cropFrequency => 'ድግግሞሽ';
+
+  @override
+  String get cropSelectFrequency => 'ድግግሞሽ ይምረጡ';
+
+  @override
+  String get cropDaName => 'የልማት ወኪል ስም';
+
+  @override
+  String get cropDaMobile => 'የልማት ወኪል ስልክ';
+
+  @override
+  String get cropSupervisorName => 'የተቆጣጣሪ ስም';
+
+  @override
+  String get cropSupervisorMobile => 'የተቆጣጣሪ ስልክ';
+
+  @override
+  String get cropClusterId => 'የክላስተር መታወቂያ';
+
+  @override
+  String get cropFpcName => 'የኤፍፒሲ ስም';
+
+  @override
+  String get cropEstablishingGc => 'የተቋቋመበት ቀን (GC)';
+
+  @override
+  String get cropEstablishingEc => 'የተቋቋመበት ቀን (EC)';
+
+  @override
+  String get cropSubKebele => 'ንዑስ ቀበሌ';
+
+  @override
+  String get cropAgroZone => 'አግሮ-ኢኮሎጂ ዞን';
+
+  @override
+  String get cropPlotLatitude => 'የእርሻ ኬክሮስ';
+
+  @override
+  String get cropPlotLongitude => 'የእርሻ ኬንትሮስ';
+
+  @override
+  String get cropReference => 'ማጣቀሻ';
+
+  @override
+  String get cropReferenceHint => 'ማጣቀሻ ያስገቡ';
+
+  @override
+  String get cropPrimaryCommodity => 'ዋና ምርት';
+
+  @override
+  String get cropSecondaryCommodity => 'ሁለተኛ ምርት';
+
+  @override
+  String get cropFpcType => 'የኤፍፒሲ አይነት';
+
+  @override
+  String get cropLeader => 'መሪ';
+
+  @override
+  String get cropCoLeader => 'ምክትል መሪ';
+
+  @override
+  String get cropCoordinator => 'አስተባባሪ';
+
+  @override
+  String get cropSecretary => 'ጸሐፊ';
+
+  @override
+  String get cropAreaTimad => 'ጠቅላላ የታረሰ ስፋት (ትማድ)';
+
+  @override
+  String get cropAreaHa => 'ጠቅላላ የታረሰ ስፋት (ሄክ)';
+
+  @override
+  String get cropPlanHa => 'እቅድ (ሄክ)';
+
+  @override
+  String get cropCollectedLand => 'የተሰበሰበ መሬት (ኩንታል)';
+
+  @override
+  String get cropCollectedQuintal => 'የተሰበሰበ ኩንታል';
+
+  @override
+  String get cropCollectedCombiner => 'በኮምባይነር የተሰበሰበ (ሄክ)';
+
+  @override
+  String get cropSmallholders => 'የአነስተኛ ገበሬዎች ብዛት';
+
+  @override
+  String get cropSaveDraft => 'ረቂቅ አስቀምጥ';
+
+  @override
+  String get cropAutoSaved => 'በራስ-ሰር ተቀምጧል';
+
+  @override
+  String get cropPreviousStep => 'ቀዳሚ ደረጃ';
+
+  @override
+  String get cropSaveNext => 'አስቀምጥ እና ቀጥል';
+
+  @override
+  String get stageLivestockHolding => 'የእንስሳት ይዞታ';
+
+  @override
+  String get stageHerdComposition => 'የመንጋ ስብጥር';
+
+  @override
+  String get stageHealthVaccination => 'ጤና እና ክትባት';
+
+  @override
+  String get stageFeedingWater => 'መኖ እና ውሃ';
+
+  @override
+  String get stageProductionSales => 'ምርት እና ሽያጭ';
+
+  @override
+  String get reportFieldZone => 'ዞን';
+
+  @override
+  String get reportFieldKebele => 'ቀበሌ';
+
+  @override
+  String get reportFieldProvider => 'አገልግሎት ሰጪ';
+
+  @override
+  String get reportProviderHint => 'መደብር፣ ባንክ፣ ገበያ ያስገቡ...';
+
+  @override
+  String get visitPlanner => 'የጉብኝት እቅድ';
+
+  @override
+  String get logVisitOutcome => 'የጉብኝት ውጤት ይመዝግቡ';
+
+  @override
+  String get planVisit => 'ጉብኝት ያቅዱ';
+
+  @override
+  String get visitTime => 'ሰዓት';
+
+  @override
+  String get visitVisits => 'ጉብኝቶች';
+
+  @override
+  String get visitScheduled => 'የተያዘ';
+
+  @override
+  String get visitDueToday => 'ዛሬ የሚደርስ';
+
+  @override
+  String get visitCompleted => 'ተጠናቋል';
+
+  @override
+  String get todaysVisits => 'የዛሬ ጉብኝቶች';
+
+  @override
+  String get todaysVisitsHint => 'እቅድ ↔ ትክክለኛ የመከር መረጃ';
+
+  @override
+  String get priorityList => 'ቅድሚያ ዝርዝር';
+
+  @override
+  String get priorityListHint => 'ብድር · ከገበያ ጋር የተያያዙ ግብይቶች';
+
+  @override
+  String get visitNone => 'በዚህ ቀን ጉብኝት የለም።';
+
+  @override
+  String get visitOutcomeSubtitle => 'ጉብኝት · ሌሊሴ ጉደታ · ባኮ ቲቤ ቀበሌ · 24 ሰኔ 08:30';
+
+  @override
+  String get visitPurpose => 'የጉብኝት ዓላማ';
+
+  @override
+  String get visitPurposeValue => 'ምክር — የጤፍ ዝገት አያያዝ';
+
+  @override
+  String get farmerResponse => 'የገበሬ ምላሽ';
+
+  @override
+  String get farmerResponseValue => 'ተረድቷል — ይተገብራል';
+
+  @override
+  String get visitObserved => 'የታየው';
+
+  @override
+  String get visitObservedValue =>
+      'በጤፍ ማሳው ~15% ላይ የዝገት እብጠቶች፤ ገበሬው ገና አልረጨም። የአፈር እርጥበት በቂ ነው።';
+
+  @override
+  String get visitAdvice => 'የተሰጠ ምክር';
+
+  @override
+  String get visitAdviceValue =>
+      'ፕሮፒኮናዞልን በመለያ መጠን በ3 ቀናት ውስጥ ይጠቀሙ፤ መቀላቀል ታይቷል፤ በሚቀጥለው ወቅት የሚቋቋም ዝርያ ይመከራል።';
+
+  @override
+  String get visitInputs => 'የተመዘገቡ ግብዓቶች/እርምጃዎች';
+
+  @override
+  String get visitInputsValue => 'የፈንገስ መድኃኒት ምክር ተሰጥቷል · ማሳያ ተጠናቋል';
+
+  @override
+  String get visitNext => 'ቀጣይ እርምጃ እና ቀን';
+
+  @override
+  String get visitNextValue => 'ተከታይ ጉብኝት · 12 ነሐሴ 2026';
+
+  @override
+  String get visitPhotos => 'ፎቶዎች/ማስረጃ (ቦታ የተመዘገበ)';
+
+  @override
+  String get visitUpload => 'ፋይል ይጫኑ PDF/ JPG/ PNG';
+
+  @override
+  String get visitSaveDraft => 'ረቂቅ ያስቀምጡ';
+
+  @override
+  String get visitSubmit => 'የጉብኝት ሪፖርት ያስገቡ';
+
+  @override
+  String get visitView => 'ይመልከቱ';
+
+  @override
+  String get visitReplace => 'ይተኩ';
+
+  @override
+  String get visitDiploma => 'በእፅዋት ሳይንስ ዲፕሎማ';
+
+  @override
+  String get visitDiplomaMeta => 'ጅማ ዩኒቨርሲቲ · የተሰጠው 12 ሐምሌ 2018';
+
+  @override
+  String get visitClimate => 'የአየር ንብረት-ብልህ ግብርና';
+
+  @override
+  String get visitClimateMeta => 'አግሪለርን · የተጠናቀቀው 03 ሰኔ 2026';
+
+  @override
+  String get visitIpm => 'የተቀናጀ ተባይ አያያዝ';
+
+  @override
+  String get visitIpmMeta => 'የኢትዮጵያ የግብርና ለውጥ ተቋም';
+
+  @override
+  String get visitsCompletedCount => 'ተጠናቋል';
+
+  @override
+  String get visitsPlannedWeek => 'በዚህ ሳምንት የታቀደ';
+
+  @override
+  String get visitsMissed => 'ያመለጠ / የተቀየረ';
+
+  @override
+  String get visitsOnTime => 'በሰዓቱ የደረሰ መጠን';
+
+  @override
+  String get visitsAllDates => 'ሁሉም ቀናት';
+
+  @override
+  String get visitsSearchHint => 'ስም፣ የገበሬ መታወቂያ፣ ስልክ ይፈልጉ...';
+
+  @override
+  String get visitsDownload => 'አውርድ';
+
+  @override
+  String visitsListTotal(int count) {
+    return 'ጉብኝቶች $count በጠቅላላ';
+  }
+
+  @override
+  String get visitsAdvanced => 'ተጨማሪ ማጣሪያ';
+
+  @override
+  String get visitsStart => 'ጀምር';
+
+  @override
+  String get visitsReschedule => 'ቀን ይቀይሩ';
+
+  @override
+  String get visitsCancel => 'ይሰርዙ';
+
+  @override
+  String get visitsEmpty => 'በዚህ ቀን ጉብኝት የለም';
+
+  @override
+  String get visitsFarmer => 'ገበሬ';
+
+  @override
+  String get visitsKebele => 'ቀበሌ';
+
+  @override
+  String get visitsPurpose => 'ዓላማ';
+
+  @override
+  String get visitsStatus => 'ሁኔታ';
+
+  @override
+  String get visitsDash => '—';
+
+  @override
+  String get planFieldVisit => 'የእርሻ ጉብኝት ያቅዱ';
+
+  @override
+  String get planFieldVisitHint => 'የእርሻ ጉብኝት ያቅዱ እና ገበሬውን ያሳውቁ';
+
+  @override
+  String get planFarmerName => 'ሌሊሴ ጉደታ';
+
+  @override
+  String get planFarmerMeta => 'FR-88466 · ባኮ ቲቤ፣ ባኮ';
+
+  @override
+  String get planChange => 'ቀይር';
+
+  @override
+  String get planVisitType => 'የጉብኝት አይነት*';
+
+  @override
+  String get planTypeAdvisory => 'ምክር';
+
+  @override
+  String get planTypeCrop => 'የሰብል ዳሰሳ';
+
+  @override
+  String get planTypeServices => 'አገልግሎቶች';
+
+  @override
+  String get planTypeFollow => 'ክትትል';
+
+  @override
+  String get planPurpose => 'ዓላማ*';
+
+  @override
+  String get planPurposeValue =>
+      'የእቅድ ዙር የሰብል ዳሰሳ — የማሳ ወሰን እና የሰብል ክፍፍል ይመዝግቡ';
+
+  @override
+  String get planDate => 'ቀን*';
+
+  @override
+  String get planTime => 'ሰዓት*';
+
+  @override
+  String get planDuration => 'የቆይታ ጊዜ';
+
+  @override
+  String get planLocation => 'ቦታ';
+
+  @override
+  String get planLocationValue => 'አዲስ አበባ';
+
+  @override
+  String get planPriority => 'ቅድሚያ';
+
+  @override
+  String get planPriorityHigh => 'ከፍተኛ';
+
+  @override
+  String get planPriorityMedium => 'መካከለኛ';
+
+  @override
+  String get planPriorityLow => 'ዝቅተኛ';
+
+  @override
+  String get planAutoCompiled => 'ከገቡ የጉብኝት ውጤቶች በራስ ተጠናቅሯል';
+
+  @override
+  String get planCancel => 'ይሰርዙ';
+
+  @override
+  String get planVisitGathering => 'ጉብኝት / ስብሰባ ያቅዱ';
+
+  @override
+  String get planModeVisit => 'ጉብኝት ያቅዱ (እስከ 5)';
+
+  @override
+  String get planModeGathering => 'ስብሰባ (እስከ 20)';
+
+  @override
+  String get planGatheringTitle => 'ስብሰባ ያቅዱ';
+
+  @override
+  String get visitsLog => 'የጉብኝት መዝገብ';
+
+  @override
+  String dayVisitCount(int count) {
+    return '$count ጉብኝቶች';
+  }
+
+  @override
+  String get gatheringBadge => 'ስብሰባ';
+
+  @override
+  String get visitOverdue => 'ጊዜው ያለፈ';
+
+  @override
+  String get visitScheduledLabel => 'የታቀደ';
+
+  @override
+  String get visitDetailFailed => 'ጉብኝቱን መጫን አልተቻለም።';
+
+  @override
+  String get planInvitedFarmers => 'የተጋበዙ ገበሬዎች*';
+
+  @override
+  String get planFarmers => 'ገበሬዎች*';
+
+  @override
+  String get planGatheringName => 'ርዕስ*';
+
+  @override
+  String get planVenue => 'ቦታ*';
+
+  @override
+  String get planLandmark => 'ምልክት';
+
+  @override
+  String get planLatitude => 'ኬክሮስ';
+
+  @override
+  String get planLongitude => 'ኬንትሮስ';
+
+  @override
+  String get planRemove => 'አስወግድ';
+
+  @override
+  String get planGatheringAction => 'ስብሰባ ያቅዱ';
+
+  @override
+  String get gatheringPlannedTitle => 'ስብሰባ ታቅዷል';
+
+  @override
+  String get gatheringTime => 'ጊዜ';
+
+  @override
+  String get gatheringVenue => 'ቦታ';
+
+  @override
+  String get gatheringStatus => 'ሁኔታ';
+
+  @override
+  String gatheringAttendees(int count) {
+    return 'ተሳታፊዎች ($count)';
+  }
+
+  @override
+  String gatheringSmsStatus(String status) {
+    return 'SMS $status';
+  }
+
+  @override
+  String get gatheringMarkCompleted => 'እንደተጠናቀቀ ምልክት አድርግ';
+
+  @override
+  String get gatheringDetailFailed => 'ስብሰባውን መጫን አልተቻለም።';
+
+  @override
+  String planSelectedCount(int count, int limit) {
+    return '$count ከ $limit ተመርጧል · እስከ $limit ገበሬዎች መምረጥ ይችላሉ';
+  }
+
+  @override
+  String get activityReport => 'የእንቅስቃሴ ሪፖርት — 2026-W45';
+
+  @override
+  String get activityLog => 'የእንቅስቃሴ መዝገብ';
+
+  @override
+  String get exportReport => 'ሪፖርት ላክ';
+
+  @override
+  String get visitsCompletedStat => 'የተጠናቀቁ ጉብኝቶች';
+
+  @override
+  String get farmersReached => 'የተደረሱ ገበሬዎች';
+
+  @override
+  String get advisoriesIssued => 'የተሰጡ ምክሮች';
+
+  @override
+  String get issuesRaised => 'የተነሱ ጉዳዮች';
+
+  @override
+  String get followUps => 'ክትትሎች';
+
+  @override
+  String get visitPlannedTitle => 'ጉብኝት ታቅዷል';
+
+  @override
+  String get draftSavedTitle => 'ረቂቅ ተቀምጧል';
+
+  @override
+  String get visitSavedBody =>
+      'ከሌሊሴ ጉደታ ጋር የእንስሳት ዳሰሳ ጉብኝት በ25 ኦገስት 2026 ሰዓት 09:00 እንደ DA-VIS-2026-000129 ተቀምጧል። ገበሬው በኤስኤምኤስ ይሳወቃል።';
+
+  @override
+  String get exportCsv => 'የCSV ፋይል (.csv)';
+
+  @override
+  String get exportPdf => 'የPDF ሰነድ (.pdf)';
+
+  @override
+  String get exportExcel => 'የኤክሴል ሰንጠረዥ (.xlsx)';
+
+  @override
+  String get exportAction => 'ላክ';
+
+  @override
+  String get todaysVisitsScreen => 'የዛሬ ጉብኝቶች';
+
+  @override
+  String get todaysVisitsArranged => 'ከገበሬዎች ጋር ለሰኞ 24 ሰኔ ያዘጋጇቸው ጉብኝቶች';
+
+  @override
+  String todaysVisitsFor(String day) {
+    return 'ከገበሬዎች ጋር ለ$day ያዘጋጇቸው ጉብኝቶች';
+  }
+
+  @override
+  String get todaysVisitLocations => 'የዛሬ የጉብኝት ቦታዎች';
+
+  @override
+  String todaysVisitOrder(int count, String day) {
+    return '$count ጉብኝቶች · $day · በየዘረጋችሁት ቅደም ተከተል';
+  }
+
+  @override
+  String get visitsNotConfirmed => 'ገና አልተረጋገጠም';
+
+  @override
+  String get viewVisitLocations => 'የጉብኝት ቦታዎችን ይመልከቱ';
+
+  @override
+  String get visitsArrangeNote =>
+      'ጉብኝቶችን ከገበሬዎች መገኘት ጋር በቀጥታ ያዘጋጃሉ እና ይደራጃሉ - መተግበሪያው መንገድ አይመድብም ወይም አያመቻችም።';
+
+  @override
+  String plannedArrival(String time) {
+    return 'የታቀደ መድረሻ · $time';
+  }
+
+  @override
+  String get confirmedMorning => 'ተረጋግጧል · 8:00 ጠዋት';
+
+  @override
+  String get confirmedAfternoon => 'ተረጋግጧል · ከ2 ሰዓት በኋላ';
+
+  @override
+  String get tentativeSms => 'ጊዜያዊ · በኤስኤምኤስ ያረጋግጡ';
+
+  @override
+  String get visitCompletedLabel => 'ተጠናቋል';
+
+  @override
+  String get startVisitFarmer => 'ጉብኝት ጀምር · አበበ ከበደ';
+
+  @override
+  String get openInMaps => 'በካርታ ክፈት';
+
+  @override
+  String get visitPlaceBako => 'ባኮ ቲቤ፣ ባኮ ቲቤ';
+
+  @override
+  String get farmerBontu => 'ቦንቱ ሮባ';
+
+  @override
+  String get farmerChaltu => 'ቻልቱ ዲንኬሳ';
+
+  @override
+  String get farmerAbebe => 'አበበ ከበደ';
+
+  @override
+  String get farmerTadesse => 'ታደሰ አለሙ';
+
+  @override
+  String get priorityListScreen => 'ቅድሚያ ዝርዝር';
+
+  @override
+  String get priorityListDetail => 'ወሳኝ ጉዳይ የተመዘገበባቸው ገበሬዎች';
+
+  @override
+  String get prioritySchedule => 'ቀጠሮ';
+
+  @override
+  String get issueArmyworm => 'የሰራዊት ትል ወረርሽኝ';
+
+  @override
+  String get issueSalinity => 'የአፈር ጨዋማነት ምርመራ';
+
+  @override
+  String get issueIrrigation => 'የመስኖ ኦዲት';
+
+  @override
+  String get issueFertilizer => 'የማዳበሪያ አቅርቦት መዘግየት';
+
+  @override
+  String get syncAwaiting => 'ማመሳሰል በመጠበቅ ላይ';
+
+  @override
+  String get syncConflictsLabel => 'ግጭቶች';
+
+  @override
+  String get syncConflict => 'ግጭት';
+
+  @override
+  String get syncFailedLabel => 'አልተሳካም';
+
+  @override
+  String get syncDeviceStorage => 'የመሣሪያ ማከማቻ';
+
+  @override
+  String get syncStorageValue => '71%';
+
+  @override
+  String get syncDeviceQueue => 'የመሣሪያ ማመሳሰል ወረፋ';
+
+  @override
+  String get syncDeviceQueueHint => 'በዚህ መሣሪያ የተያዘ እና ወደ አገልጋዩ ያልደረሰ ሁሉ';
+
+  @override
+  String get syncSearchHint => 'እዚህ ይፈልጉ';
+
+  @override
+  String get syncAction => 'አመሳስል';
+
+  @override
+  String get syncFarmerUpdate => 'የገበሬ ማዘመኛ';
+
+  @override
+  String get syncFarmerDetail => 'አበበ ከበደ · abebe-kebede';
+
+  @override
+  String get syncVisitOutcome => 'የጉብኝት ውጤት';
+
+  @override
+  String get syncVisitDetail => 'ጉብኝት 16 መስከረም · ቻልቱ ዲንኬሳ';
+
+  @override
+  String get syncSurveyResponse => 'የዳሰሳ ምላሽ';
+
+  @override
+  String get syncSurveyDetail => 'የመኸር እርካታ · chaltu-dink';
+
+  @override
+  String get syncGrievanceItem => 'ቅሬታ';
+
+  @override
+  String get syncGrievanceDetail => 'በትግስት ወርቁ ስም';
+
+  @override
+  String get syncAwaitingCount => '4';
+
+  @override
+  String get syncConflictCountValue => '1';
+
+  @override
+  String get syncFailedCountValue => '1';
+
+  @override
+  String get farmersAssignments => 'ምደባዎች';
+
+  @override
+  String get farmersAdd => 'አዲስ ገበሬ ጨምር';
+
+  @override
+  String get farmersSearchHint => 'ስም፣ የገበሬ መታወቂያ፣ ስልክ ይፈልጉ ...';
+
+  @override
+  String get farmersPlanGathering => 'ጉብኝት / ስብሰባ ያቅዱ';
+
+  @override
+  String farmersPlanGatheringCount(int count) {
+    return 'ጉብኝት / ስብሰባ ያቅዱ ($count)';
+  }
+
+  @override
+  String farmersAddModel(int count) {
+    return 'ወደ ሞዴል ገበሬዎች ጨምር ($count)';
+  }
+
+  @override
+  String get farmersAddModelTitle => 'ወደ ሞዴል ገበሬዎች ጨምር';
+
+  @override
+  String get farmersSelectedOne => '1 ገበሬ ተመርጧል';
+
+  @override
+  String farmersSelectedMany(int count) {
+    return '$count ገበሬዎች ተመርጠዋል';
+  }
+
+  @override
+  String get farmersPackageRecord =>
+      'የገበሬው ቀበሌ፣ ወረዳ፣ ዞን እና ክልል ከገበሬ መዝገብ ይወሰዳሉ።';
+
+  @override
+  String get farmersLand => 'መሬት';
+
+  @override
+  String get farmersPlots => 'እርሻዎች';
+
+  @override
+  String get farmersApprovedDate => 'የጸደቀበት ቀን';
+
+  @override
+  String get farmersAction => 'እርምጃ';
+
+  @override
+  String get farmersView => 'ይመልከቱ';
+
+  @override
+  String get farmersEmptyTitle => 'በአካባቢዎ ገበሬ የለም';
+
+  @override
+  String get farmersEmptyBody => 'በስልጣንዎ ውስጥ የጸደቁ ገበሬዎች እዚህ ይታያሉ።';
+
+  @override
+  String get farmersPlannedWeek => 'በዚህ ሳምንት የታቀዱ';
+
+  @override
+  String get farmersCompleted => 'የተጠናቀቁ';
+
+  @override
+  String get farmersMissed => 'ያመለጡ / የተቀየሩ';
+
+  @override
+  String get farmersOnTime => 'በሰዓቱ የተጠናቀቀ';
+
+  @override
+  String get farmersPlanned => 'የታቀደ';
+
+  @override
+  String get farmersCancelled => 'ተሰርዟል';
+
+  @override
+  String get farmersCouldNotLoad => 'ይህን ዝርዝር መጫን አልተቻለም';
+
+  @override
+  String get farmersCouldNotLoadBody =>
+      'አገልግሎቱ ምላሽ አልሰጠም። እንደገና ይሞክሩ ወይም የማመሳሰል ወረፋውን ይመልከቱ።';
+
+  @override
+  String get farmersRetry => 'እንደገና ሞክር';
+
+  @override
+  String get farmersMyKebele => 'የእኔ ቀበሌ';
+
+  @override
+  String get farmersLinked => 'የተያያዙ ገበሬዎች';
+
+  @override
+  String get farmersEffective => 'የጀመረበት ቀን';
+
+  @override
+  String get farmersAssignedBy => 'የመደበው';
+
+  @override
+  String get farmersDash => '-';
+
+  @override
+  String farmersWoredaLine(String code) {
+    return '$code ወረዳ';
+  }
+
+  @override
+  String get farmersNoFarmers => 'ምንም ገበሬ አልተመደበም';
+
+  @override
+  String get farmersWoredaSupervisor => 'የወረዳ ተቆጣጣሪ';
+
+  @override
+  String get farmersAssignedEmpty => '—';
+
+  @override
+  String get farmersAssignmentHeading => 'ከተቆጣጣሪ የተሰጠኝ ምደባ';
+
+  @override
+  String get farmersAssignmentSearch => 'ወኪል፣ DA-ID፣ ወረዳ ይፈልጉ ...';
+
+  @override
+  String get farmersAdvancedFilters => 'የላቀ ማጣሪያ';
+
+  @override
+  String get farmersDaId => 'DA-ID';
+
+  @override
+  String get farmersWoreda => 'ወረዳ';
+
+  @override
+  String get farmersKebele => 'ቀበሌ';
+
+  @override
+  String get farmersFarmers => 'ገበሬዎች';
+
+  @override
+  String farmersSince(String date) {
+    return 'ከ $date ጀምሮ';
+  }
+
+  @override
+  String get farmersStartTitle => 'ጉብኝት ጀምር';
+
+  @override
+  String get farmersStartBody =>
+      'ጉብኝት መጀመር በእርሻው ላይ መግባትዎን ይመዘግባል። የመድረሻ ሰዓት እና ቦታ ከጉብኝቱ ጋር ይቀመጣሉ።';
+
+  @override
+  String get farmersArrival => 'የመድረሻ ሰዓት';
+
+  @override
+  String get farmersArrivalValue => '05:08 ከሰዓት';
+
+  @override
+  String get farmersGps => 'የጂፒኤስ ቦታ';
+
+  @override
+  String get farmersGpsValue => 'XXXX';
+
+  @override
+  String get farmersVisitLabel => 'ጉብኝት';
+
+  @override
+  String get farmersCheckIn => 'ይግቡ';
+
+  @override
+  String farmersPresent(String id) {
+    return 'በእርሻው ላይ ነኝ እና $id ለዚህ ጉብኝት ተገኝቷል።';
+  }
+
+  @override
+  String farmersPlannedOn(String id) {
+    return '$id · የታቀደ ኅዳር 05፣ 2026';
+  }
+
+  @override
+  String get farmersVisitWhen => 'ኅዳር 05፣ 2026';
+
+  @override
+  String get farmersVisitClock => '11:30';
+
+  @override
+  String get visitsToday => 'ዛሬ';
+
+  @override
+  String get farmersInProgress => 'በሂደት ላይ';
+
+  @override
+  String get farmersMissedStatus => 'ያመለጠ';
+
+  @override
+  String get farmersLogOutcome => 'ውጤት ይመዝግቡ';
+
+  @override
+  String farmersVisitsTotal(int count) {
+    return 'ጉብኝቶች $count ጠቅላላ';
+  }
+
+  @override
+  String get farmersAnyDate => 'ማንኛውም ቀን';
+
+  @override
+  String get visitDetailsTitle => 'የጉብኝት ዝርዝር';
+
+  @override
+  String get visitInformation => 'የጉብኝት መረጃ';
+
+  @override
+  String get visitAgent => 'ወኪል';
+
+  @override
+  String get visitWhen => 'ቀን እና ሰዓት';
+
+  @override
+  String get visitPlot => 'የእርሻ ማጣቀሻ';
+
+  @override
+  String get visitDuration => 'የሚገመተው ቆይታ';
+
+  @override
+  String get visitTimeline => 'የሁኔታ ታሪክ';
+
+  @override
+  String get visitEvidence => 'ማስረጃ';
+
+  @override
+  String visitFarmerPlace(String place) {
+    return 'ገበሬ : $place ቀበሌ';
+  }
+
+  @override
+  String visitMinutes(int count) {
+    return '$count ደቂቃ';
+  }
+
+  @override
+  String visitGeoTag(String lat, String lng) {
+    return 'ጂኦ-ታግ $lat, $lng';
+  }
+
+  @override
+  String get rescheduleSelect => 'ምክንያት ይምረጡ';
+
+  @override
+  String get beneficiariesAdd => 'ሞዴል ገበሬ ጨምር';
+
+  @override
+  String get beneficiariesAddSubtitle => 'ገበሬዎችን ከዝርዝርዎ ወደ ጥቅል ያገናኙ';
+
+  @override
+  String get beneficiariesEmptyTitle => 'ከተመረጡት ማጣሪያዎች ጋር የሚዛመድ ገበሬ የለም';
+
+  @override
+  String get beneficiariesEmptyBody => 'ማጣሪያ ያጥፉ ወይም ሌላ ፍለጋ ይሞክሩ።';
+
+  @override
+  String beneficiariesRule(String crops) {
+    return 'primary crop =${crops}AND land>0.5 ha';
+  }
+
+  @override
+  String get beneficiariesSubsidyTitle => 'ጥቅል 1';
+
+  @override
+  String get beneficiariesSubsidyBody => 'የእርሻ ሚኒስቴር የግብአት ቫውቸር 2026/27';
+
+  @override
+  String get beneficiariesPackageCrops => 'ጤፍ፣ ስንዴ';
+
+  @override
+  String get beneficiariesPackageKebeles => 'ገዶ፣ አደአ';
+
+  @override
+  String beneficiariesSubsidyRule(String crops) {
+    return 'ዋና ሰብል ∈ $crops እና መሬት ≥ 0.5 ሄ';
+  }
+
+  @override
+  String get beneficiariesSubsidyCount => '142';
+
+  @override
+  String get beneficiariesCreditTitle => 'ጥቅል 2';
+
+  @override
+  String get beneficiariesCreditBody => 'የብድር ተደራሽነት (አጋር ባንኮች)';
+
+  @override
+  String get beneficiariesCreditRule => 'ፋይዳ የተረጋገጠ እና ክፍት የብድር ማመልከቻ የለም';
+
+  @override
+  String get beneficiariesCreditCount => '123';
+
+  @override
+  String get beneficiariesDroughtTitle => 'ጥቅል 3';
+
+  @override
+  String get beneficiariesDroughtBody => 'የአደጋ ጊዜ ዘር ስርጭት';
+
+  @override
+  String beneficiariesDroughtRule(String kebeles) {
+    return 'ቀበሌ ∈ $kebeles';
+  }
+
+  @override
+  String get beneficiariesDroughtCount => '118';
+
+  @override
+  String get beneficiariesWomenTitle => 'ጥቅል 4';
+
+  @override
+  String get beneficiariesWomenBody => 'የኑሮ ድጋፍ (ATI)';
+
+  @override
+  String get beneficiariesWomenRule => 'የቤተሰብ ራስ = ሴት';
+
+  @override
+  String get beneficiariesWomenCount => '64';
+
+  @override
+  String get beneficiariesFarmer => 'ገበሬዎች';
+
+  @override
+  String get beneficiariesSelectFarmers => 'ገበሬዎችን ይምረጡ';
+
+  @override
+  String get beneficiariesSelectAll => 'ሁሉንም ይምረጡ';
+
+  @override
+  String get beneficiariesClearAll => 'ሁሉንም አጽዳ';
+
+  @override
+  String get beneficiariesApply => 'ተግብር';
+
+  @override
+  String get beneficiariesLinked => 'የተገናኘ';
+
+  @override
+  String get beneficiariesAddedBy => 'የጨመረው';
+
+  @override
+  String get beneficiariesAllFarmers => 'ሁሉም ገበሬዎች';
+
+  @override
+  String beneficiariesFarmersChosen(int count) {
+    return '$count ገበሬዎች ተመርጠዋል';
+  }
+
+  @override
+  String get beneficiariesFarmerHint =>
+      'እዚህ የሚታዩት ከእርስዎ ጋር የተገናኙ ገበሬዎች ብቻ ናቸው (የገበሬ መዝገብ የመዝገቦቹ ምንጭ ነው)።';
+
+  @override
+  String get beneficiariesSegment => 'ጥቅል';
+
+  @override
+  String get beneficiariesSelectSegment => 'ከዝርዝር ይምረጡ';
+
+  @override
+  String get beneficiariesSegmentHint => 'አባልነት ከምዝገባ በፊት በጥቅሉ ህግ ይረጋገጣል።';
+
+  @override
+  String get beneficiariesAddAction => 'ጨምር';
+
+  @override
+  String get beneficiariesPendingStatus => 'ማረጋገጫ በመጠባበቅ ላይ';
+
+  @override
+  String get beneficiariesLinkedJustNow => 'አሁን';
+
+  @override
+  String get farmerProfileBar => 'የገበሬ መገለጫ';
+
+  @override
+  String farmerProfileTitle(String name) {
+    return 'የገበሬ መገለጫ - $name';
+  }
+
+  @override
+  String get farmerProfileActive => 'ንቁ';
+
+  @override
+  String get farmerProfileSource => 'ከገበሬ መዝገብ የተወሰደ · ለንባብ ብቻ';
+
+  @override
+  String get farmerProfileEmailNa => 'የለም';
+
+  @override
+  String get farmerProfilePlanVisitBody => 'የመስክ ጉብኝት ያቅዱ';
+
+  @override
+  String get farmerProfileServices => 'አገልግሎቶች';
+
+  @override
+  String get farmerProfileServicesBody => 'ብድር እና ገበያ';
+
+  @override
+  String get farmerServicesIntro =>
+      'ከአጋር ባንክ ጋር ያሉ የገበሬው የብድር ማመልከቻዎች። ግምገማ እና ክፍያ በአበዳሪው ይቆያል።';
+
+  @override
+  String get farmerServicesCredit => 'የብድር ማመልከቻዎች';
+
+  @override
+  String farmerServicesCount(int count, String id) {
+    return '$count ለ $id';
+  }
+
+  @override
+  String get farmerServicesNew => '+ አዲስ የብድር ማመልከቻ';
+
+  @override
+  String get farmerServicesProduct => 'ምርት';
+
+  @override
+  String get farmerServicesAmount => 'መጠን';
+
+  @override
+  String get farmerServicesBank => 'ባንክ';
+
+  @override
+  String farmerServicesApplication(String id) {
+    return 'ማመልከቻ $id';
+  }
+
+  @override
+  String get farmerServicesApplicant => 'አመልካች';
+
+  @override
+  String get farmerServicesStatus => 'ሁኔታ';
+
+  @override
+  String get farmerServicesStage => 'ደረጃ';
+
+  @override
+  String get farmerServicesWoreda => 'ወረዳ';
+
+  @override
+  String get farmerServicesKebele => 'ቀበሌ';
+
+  @override
+  String get farmerServicesSupportingDoc => 'ደጋፊ ሰነድ';
+
+  @override
+  String get farmerServicesMore => 'ተጨማሪ ዝርዝር';
+
+  @override
+  String get farmerServicesMobile => 'ሞባይል';
+
+  @override
+  String get farmerServicesGender => 'ጾታ';
+
+  @override
+  String get farmerServicesLandSize => 'የመሬት መጠን';
+
+  @override
+  String get farmerServicesMainCrop => 'ዋና ሰብል';
+
+  @override
+  String get farmerServicesRepayment => 'የመክፈያ ጊዜ';
+
+  @override
+  String get farmerServicesInterest => 'የወለድ መጠን';
+
+  @override
+  String get farmerServicesSubmittedOn => 'የገባበት ቀን';
+
+  @override
+  String get farmerServicesLead => 'የመሪ ብድር መረጃ';
+
+  @override
+  String get farmerServicesLoanType => 'የብድር ዓይነት';
+
+  @override
+  String get farmerServicesPurpose => 'ዓላማ';
+
+  @override
+  String get farmerServicesStatusDocument => 'የሰነድ ማረጋገጫ';
+
+  @override
+  String get farmerServicesStatusDisbursement => 'ክፍያ';
+
+  @override
+  String get farmerServicesStatusClosed => 'ተዘግቷል';
+
+  @override
+  String get farmerProfileRaiseBody => 'በቅሬታ አገልግሎት';
+
+  @override
+  String get farmerProfileRequestUpdate => 'ማሻሻያ ይጠይቁ';
+
+  @override
+  String get farmerProfileRequestUpdateBody => 'ወደ ወረዳ ይላካል';
+
+  @override
+  String get farmerProfileConsent => 'ስምምነት';
+
+  @override
+  String get farmerProfileConsentBody => 'ይመልከቱ ወይም ያንሱ';
+
+  @override
+  String get farmerProfileTotalPlots => 'ጠቅላላ እርሻዎች';
+
+  @override
+  String get farmerProfileTotalLand => 'ጠቅላላ መሬት';
+
+  @override
+  String get farmerProfileVisits => 'ጉብኝቶች';
+
+  @override
+  String get farmerProfileLastVisit => 'የመጨረሻ ጉብኝት';
+
+  @override
+  String farmerProfileLandValue(String area) {
+    return '$area ሄክታር';
+  }
+
+  @override
+  String farmerProfilePending(int count) {
+    return '$count ማሻሻያዎች በመጠባበቅ ላይ';
+  }
+
+  @override
+  String get farmerProfileHoldings => 'ይዞታዎች';
+
+  @override
+  String get farmerProfileCropSown => 'የሰብል ዝርዝር';
+
+  @override
+  String get farmerProfileLivestock => 'የከብት ዝርዝር';
+
+  @override
+  String get farmerProfileVisitHistory => 'የጉብኝት ታሪክ';
+
+  @override
+  String get farmerProfileDocuments => 'ሰነዶች';
+
+  @override
+  String get farmerProfileAdvisory => 'ምክር';
+
+  @override
+  String get farmerProfileHoldingsTitle => 'ይዞታዎች እና እርሻዎች';
+
+  @override
+  String get farmerProfileNoPlots => 'በገበሬ መዝገብ ላይ የተመዘገበ እርሻ የለም።';
+
+  @override
+  String get farmerProfilePlot => 'እርሻ';
+
+  @override
+  String get farmerProfileLandUse => 'የመሬት አጠቃቀም';
+
+  @override
+  String get farmerProfileArea => 'ስፋት';
+
+  @override
+  String get farmerProfileSoil => 'የአፈር ለምነት';
+
+  @override
+  String get farmerProfileKebele => 'ቀበሌ';
+
+  @override
+  String get farmerProfileOwnership => 'ባለቤትነት';
+
+  @override
+  String get farmerProfileCropSownTab => 'የተዘራ ሰብል';
+
+  @override
+  String get farmerProfilePlanning => 'እቅድ';
+
+  @override
+  String get farmerProfileCultivation => 'እርሻ / የመሬት ዝግጅት';
+
+  @override
+  String get farmerProfileSowing => 'መዝራት';
+
+  @override
+  String get farmerProfileHarvest => 'መከር';
+
+  @override
+  String get farmerProfileIdentity => 'የገበሬ ማንነት';
+
+  @override
+  String get farmerProfileFarmerId => 'የገበሬ መታወቂያ';
+
+  @override
+  String get farmerProfileFarmerName => 'የገበሬ ስም';
+
+  @override
+  String get farmerProfileFayda => 'የፋይዳ መታወቂያ (FAN)';
+
+  @override
+  String get farmerProfileCropYear => 'የሰብል ዓመት';
+
+  @override
+  String get farmerProfileSeason => 'የምርት ወቅት';
+
+  @override
+  String get farmerProfileAddress => 'አድራሻ / ቦታ';
+
+  @override
+  String get farmerProfileHierarchy => 'የቦታ ተዋረድ';
+
+  @override
+  String get farmerProfileLatitude => 'ጂኦ ኬክሮስ';
+
+  @override
+  String get farmerProfileNoAdvisoryTitle => 'እስካሁን የምክር ጥያቄ የለም';
+
+  @override
+  String get farmerProfileNoAdvisoryBody =>
+      'ጉብኝት ያቅዱ እና የምክር ጉብኝት አይነት ይምረጡ የገበሬውን ጥያቄ እና መልስዎን ለመመዝገብ።';
+
+  @override
+  String get farmerProfileNoDocuments => 'ሰነድ የለም';
+
+  @override
+  String get farmerProfileNoLivestockTitle => 'የተመዘገበ ከብት የለም';
+
+  @override
+  String farmerProfileNoLivestockBody(String id) {
+    return 'መዝገቡ ለ $id የከብት ማስረከቢያ ወይም መዝገብ አልመለሰም። የቀረበ የከብት ጥናት እዚህ ይታያል።';
+  }
+
+  @override
+  String get farmerProfileLivestockRecord => 'የከብት መዝገብ';
+
+  @override
+  String get farmerProfileLivestockId => 'የከብት መታወቂያ';
+
+  @override
+  String get farmerProfileStatus => 'ሁኔታ';
+
+  @override
+  String get farmerProfileNoRecords => 'መዝገብ የለም';
+
+  @override
+  String get farmerProfileHeadCount => 'የቁጥር ብዛት (በሕይወት)';
+
+  @override
+  String get farmerProfileSurveyPersonnel => 'የጥናት ሰራተኞች';
+
+  @override
+  String get farmerProfileDaName => 'የልማት ወኪል ስም';
+
+  @override
+  String get farmerProfileDaMobile => 'የልማት ወኪል ሞባይል';
+
+  @override
+  String get farmerProfileSupervisor => 'የተቆጣጣሪ ስም';
+
+  @override
+  String get farmerProfileSupervisorMobile => 'የተቆጣጣሪ ሞባይል';
+
+  @override
+  String get farmerProfileLocation => 'ቦታ';
+
+  @override
+  String get farmerProfileZone => 'ዞን';
+
+  @override
+  String get farmerProfileWoreda => 'ወረዳ';
+
+  @override
+  String get farmerProfileTabFarmer => 'ገበሬ';
+
+  @override
+  String get farmerProfileTabLivestock => 'ከብት';
+
+  @override
+  String get farmerProfileTabHealth => 'ጤና እና ክትባት';
+
+  @override
+  String get farmerProfileTabBreeding => 'መራባት እና ወሳኝ ክስተቶች';
+
+  @override
+  String get farmerProfileVisitHistoryTitle => 'የጉብኝት ታሪክ';
+
+  @override
+  String get farmerProfileDash => '—';
+
+  @override
+  String get grievanceRaise => 'ቅሬታ አቅርብ';
+
+  @override
+  String get grievanceRaiseTitle => 'ቅሬታ አቅርብ';
+
+  @override
+  String get grievanceRaiseBody =>
+      'ወደ ውጫዊው የOAN የቅሬታ አገልግሎት ይላካል — ምደባ እና መዝጋት እዚያው ይከናወናሉ።';
+
+  @override
+  String get grievanceReopened => 'እንደገና የተከፈተ';
+
+  @override
+  String get grievanceDuplicates => 'የተደጋገሙ';
+
+  @override
+  String get grievanceRejected => 'ውድቅ የተደረገ';
+
+  @override
+  String get grievanceResolved => 'የተፈታ';
+
+  @override
+  String get grievanceAllCount => '45';
+
+  @override
+  String get grievanceSubmittedCount => '0';
+
+  @override
+  String get grievanceAssignedCount => '34';
+
+  @override
+  String get grievanceReopenedCount => '1';
+
+  @override
+  String get grievanceProgressCount => '5';
+
+  @override
+  String get grievanceDuplicatesCount => '0';
+
+  @override
+  String get grievanceRejectedCount => '2';
+
+  @override
+  String get grievanceResolvedCount => '1';
+
+  @override
+  String get grievanceClosedCount => '2';
+
+  @override
+  String get grievanceTicketId => 'የቲኬት መታወቂያ';
+
+  @override
+  String get grievanceTicketValue => '0-004-0002-0';
+
+  @override
+  String get grievancePlanned => 'የታቀደ';
+
+  @override
+  String get grievanceDetails => 'ዝርዝር';
+
+  @override
+  String get grievanceCategory => 'ምድብ';
+
+  @override
+  String get grievanceDetailsValue => 'xxx';
+
+  @override
+  String get grievanceLocation => 'ቦታ';
+
+  @override
+  String get grievanceSubmittedOn => 'የገባበት';
+
+  @override
+  String get grievanceAction => 'እርምጃ';
+
+  @override
+  String get grievanceUpload => 'ስቀላ';
+
+  @override
+  String get grievanceUploadTitle => 'የማስረጃ ስቀላ';
+
+  @override
+  String grievanceUploadHint(String ticketId) {
+    return 'ለቅሬታ $ticketId ደጋፊ ሰነዶችን ያያይዙ';
+  }
+
+  @override
+  String get grievanceEvidenceDocuments => 'የማስረጃ ሰነዶች';
+
+  @override
+  String grievanceEvidenceCount(int count) {
+    return 'የማስረጃ ሰነዶች ($count/10)';
+  }
+
+  @override
+  String get grievanceVoiceRecording => 'የድምጽ ቅጂ';
+
+  @override
+  String get grievanceVoiceTitle => 'የድምጽ ቅሬታ';
+
+  @override
+  String get grievanceVoiceHint => 'እባክዎ የተያያዘውን የድምጽ ቅጂ ያዳምጡ።';
+
+  @override
+  String get grievanceDownload => 'አውርድ';
+
+  @override
+  String get grievancePlaybackSpeed => 'የመልሶ ማጫወት ፍጥነት';
+
+  @override
+  String get grievanceReady => 'ዝግጁ';
+
+  @override
+  String get grievanceOpen => 'ክፈት';
+
+  @override
+  String get grievanceRefresh => 'አድስ';
+
+  @override
+  String grievanceSavedFile(String name) {
+    return '$name ተቀምጧል';
+  }
+
+  @override
+  String get grievanceSaveFailed => 'ፋይሉ አልተቀመጠም።';
+
+  @override
+  String get grievanceOpenFailed => 'ፋይሉ አልተከፈተም።';
+
+  @override
+  String get grievanceUploadFile => 'PDF/ JPG/ PNG ፋይል ይስቀሉ';
+
+  @override
+  String grievanceUploadRoom(int count) {
+    return 'ተጨማሪ $count ሰነዶች ማከል ይችላሉ። እያንዳንዱ ሰነድ ከ10 ሜባ መብለጥ የለበትም።';
+  }
+
+  @override
+  String grievanceUploadAttach(String ticketId) {
+    return 'የተመረጡ ሰነዶች ሲላኩ ከ$ticketId ጋር ይያያዛሉ።';
+  }
+
+  @override
+  String get grievanceRemove => 'አስወግድ';
+
+  @override
+  String get grievanceUploadResult => 'የማስረጃ ስቀላ ውጤት';
+
+  @override
+  String grievanceUploadSaved(int count) {
+    return '$count ሰነዶች በተሳካ ሁኔታ ተልከዋል';
+  }
+
+  @override
+  String grievanceUploadFailedLine(int count) {
+    return '$count ሰነድ መላክ አልተሳካም። ያልተሳካውን ሰነድ እንደገና መሞከር ይችላሉ።';
+  }
+
+  @override
+  String grievanceSubmissionResults(int count) {
+    return 'የመላኪያ ውጤቶች ($count ሰነዶች)';
+  }
+
+  @override
+  String get grievanceSubmittedOk => 'በተሳካ ሁኔታ ተልኳል';
+
+  @override
+  String get grievanceStatusFailed => 'አልተሳካም';
+
+  @override
+  String grievanceRetryNote(int count) {
+    return 'የተላኩት $count ሰነዶች ተቀምጠዋል። እንደገና መሞከር ያልተሳካውን ሰነድ ብቻ ይልካል።';
+  }
+
+  @override
+  String grievanceRetryFailed(int count) {
+    return 'ያልተሳካውን እንደገና ሞክር($count)';
+  }
+
+  @override
+  String get grievanceDocumentsUploaded => 'ሰነዶች ተስቀለዋል';
+
+  @override
+  String grievanceDocumentsUploadedBody(String ticketId) {
+    return 'ለቅሬታ $ticketId የተያያዙ ሰነዶች ተቀምጠዋል። ገበሬው በኤስኤምኤስ ይነገረዋል።';
+  }
+
+  @override
+  String get grievanceViewDetails => 'ዝርዝር ይመልከቱ';
+
+  @override
+  String get grievanceLoanTitle => 'የብድር መጠን ከፍተኛ ነው';
+
+  @override
+  String get grievanceMark => 'XXXX';
+
+  @override
+  String get grievanceSubmittedBy => 'ያስገባው';
+
+  @override
+  String get grievanceSlaDue => 'የSLA ጊዜ';
+
+  @override
+  String get grievanceStatusLabel => 'ሁኔታ';
+
+  @override
+  String get grievanceBadgeSubmitted => 'ገብቷል';
+
+  @override
+  String get grievanceBadgeEscalation => 'ማባባስ';
+
+  @override
+  String get grievanceBadgePartial => 'በከፊል ተፈቷል';
+
+  @override
+  String get grievanceBadgeNote => 'ማስታወሻ';
+
+  @override
+  String get grievanceActorFarmer => 'sanat Farmer Testest (Indi';
+
+  @override
+  String get grievanceActorAdmin => 'አስተዳዳሪ';
+
+  @override
+  String get grievanceActorAlmaz => 'Almaz Worku';
+
+  @override
+  String get grievanceNoteHigh => 'loan amount is high d';
+
+  @override
+  String get grievanceNoteEscalated => 'Case escalated to Senior Nod';
+
+  @override
+  String get grievanceNoteAction => 'Action taken: The depar';
+
+  @override
+  String get grievanceNoteLower => 'loan amount is not higher';
+
+  @override
+  String get grievanceVisitShort => 'DA-VIS-2026-0000145';
+
+  @override
+  String get raiseOnBehalf => 'በገበሬ ስም';
+
+  @override
+  String get raiseForMyself => 'ለራሴ';
+
+  @override
+  String get raiseFarmerId => 'የገበሬ መታወቂያ';
+
+  @override
+  String get raiseFarmerIdHint => 'FR-...';
+
+  @override
+  String get raiseFarmerIdRule => 'ያስፈልጋል፣ ለምሳሌ FR-675618129549.';
+
+  @override
+  String get raiseNameHint => 'ሙሉ ስም';
+
+  @override
+  String get raiseNameRule => 'ቢያንስ 2 ቁምፊዎች።';
+
+  @override
+  String get raiseMobileHint => '09xxxxxxxxx';
+
+  @override
+  String get raiseMobileRule => 'ቢያንስ 6 ቁምፊዎች።';
+
+  @override
+  String get raiseSelectRegion => 'ክልል ይምረጡ';
+
+  @override
+  String get raiseSelectZone => 'ዞን ይምረጡ';
+
+  @override
+  String get raiseSelectWoreda => 'ወረዳ ይምረጡ';
+
+  @override
+  String get raiseSelectKebele => 'ቀበሌ ይምረጡ';
+
+  @override
+  String get raiseOutcomeHint => 'አቅራቢው የሚፈልገው መፍትሄ';
+
+  @override
+  String get raiseRequiredNote => 'ለመላክ በ* የተመለከቱትን ሁሉ ይሙሉ።';
+
+  @override
+  String get raiseSubmitterHint => '09:00AM';
+
+  @override
+  String get raiseSubmitterName => 'የአቅራቢ ስም';
+
+  @override
+  String get raiseMark => 'XXXXX';
+
+  @override
+  String get raiseMobile => 'የመገኛ ሞባይል';
+
+  @override
+  String get raiseServiceCategory => 'የአገልግሎት ምድብ';
+
+  @override
+  String get raiseGrievanceType => 'የቅሬታ ዓይነት';
+
+  @override
+  String get raiseZone => 'ዞን';
+
+  @override
+  String get raiseWoreda => 'ወረዳ';
+
+  @override
+  String get raiseKebele => 'ቀበሌ';
+
+  @override
+  String get raiseSubject => 'ርዕስ';
+
+  @override
+  String get raiseSubjectHint => 'አጭር ርዕስ';
+
+  @override
+  String get raiseSubjectRule => 'ቢያንስ 3 ቁምፊዎች።';
+
+  @override
+  String get raiseDescriptionRule => 'ቢያንስ 20 ቁምፊዎች።';
+
+  @override
+  String get raiseRecord => 'ቅዳ';
+
+  @override
+  String get raiseRecording => 'በመቅዳት ላይ';
+
+  @override
+  String get raiseStop => 'አቁም';
+
+  @override
+  String get raiseDelete => 'ሰርዝ';
+
+  @override
+  String get raiseSelect => 'ይምረጡ...';
+
+  @override
+  String get raiseFromRecord => 'ከእርስዎ የልማት ወኪል መዝገብ።';
+
+  @override
+  String get raiseKebeleCode => 'የቀበሌ ኮድ';
+
+  @override
+  String get raiseKebeleName => 'የቀበሌ ስም';
+
+  @override
+  String get raiseIssueHint => 'ምን እንደተከሰተ፣ የት እና መቼ';
+
+  @override
+  String get raiseVoiceNote => 'የድምጽ ማስታወሻ';
+
+  @override
+  String get raiseVoiceHint => 'ለጊዜው በዚህ መሣሪያ ላይ ይቆያል፤ ከቅሬታው ጋር እስካሁን አይላክም።';
+
+  @override
+  String get raiseAttachments => 'አባሪዎች';
+
+  @override
+  String get raiseAttachTitle => 'ፎቶዎችን፣ የድምጽ ቅጂዎችን ወይም ሰነዶችን ያያይዙ';
+
+  @override
+  String get raiseAttachRule => 'ከፍተኛ 10 ሜባ · PDF, PNG, JPG, MP3 · እስከ 10 ፋይሎች';
+
+  @override
+  String get raiseBrowseFiles => '+ ፋይሎችን ይምረጡ';
+
+  @override
+  String get raiseAttachTooLarge => 'እያንዳንዱ ፋይል ከ10 ሜባ መብለጥ የለበትም።';
+
+  @override
+  String get raiseConsentShare => 'አቅራቢው ይህን ቅሬታ ለቅሬታ አገልግሎቱ ማጋራት ይፈቅዳል።';
+
+  @override
+  String get raiseAnonymous => 'ስም ሳይገለጽ አስገባ (የአቅራቢውን ማንነት በሪፖርቶች ደብቅ)።';
+
+  @override
+  String get raiseSaveDraft => 'ረቂቅ አስቀምጥ';
+
+  @override
+  String get rescheduleVisit => 'ጉብኝት ቀይር';
+
+  @override
+  String get rescheduleDate => 'ቀን';
+
+  @override
+  String get rescheduleTime => 'ሰዓት';
+
+  @override
+  String get rescheduleReason => 'የመቀየሪያ ምክንያት';
+
+  @override
+  String get rescheduleReasonValue => 'XXXXX';
+
+  @override
+  String rescheduleNotice(String id) {
+    return '$id አዲሱ ሰዓት ከተረጋገጠ በኋላ በኤስኤምኤስ ይሳወቃል።';
+  }
+
+  @override
+  String get rescheduleConfirm => 'አረጋግጥ';
+
+  @override
+  String get cancelVisitTitle => 'ጉብኝት ሰርዝ';
+
+  @override
+  String get cancelReason => 'የመሰረዣ ምክንያት';
+
+  @override
+  String get cancelRequired => 'ያስፈልጋል። በጉብኝት መዝገብ ላይ ይቆያል።';
+
+  @override
+  String get cancelStays =>
+      'ጉብኝቱ በመዝገብ ላይ እንደተሰረዘ ይቆያል። አሁንም ከተፈለገ አዲስ ጉብኝት ያቅዱ።';
+
+  @override
+  String get cancelKeep => 'ጉብኝቱን አቆይ';
+
+  @override
+  String get cancelVisitAction => 'ጉብኝት ሰርዝ';
+
+  @override
+  String get teamTitle => 'የእኔ ቡድን';
+
+  @override
+  String get teamAdvisors => 'አማካሪዎች';
+
+  @override
+  String get teamEmptyTitle => 'እስካሁን የቡድን አባላት የሉም';
+
+  @override
+  String get teamEmptyBody =>
+      'የልማት ወኪል መዝገብ በወረዳዎ ውስጥ ከዘረዘራቸው በኋላ የቀበሌ ባልደረቦችዎን እዚህ ያያሉ።';
+
+  @override
+  String get teamMoaUnit => 'የሚኒስቴር ክፍል';
+
+  @override
+  String get teamRegion => 'ክልል';
+
+  @override
+  String get teamContact => 'መገኛ';
+
+  @override
+  String get teamLastUpdated => 'መጨረሻ የተዘመነው';
+
+  @override
+  String get teamAction => 'እርምጃ';
+
+  @override
+  String get teamMark => 'xxx';
+
+  @override
+  String get teamViewDetails => 'ዝርዝር ይመልከቱ';
+
+  @override
+  String get teamActive => 'ንቁ';
+
+  @override
+  String get teamExpertise => 'የብቃት መስክ';
+
+  @override
+  String get teamExpertiseValue => 'የእንስሳት ጤና';
+
+  @override
+  String get teamUnitValue => 'የእንስሳት ጤና ዳይሬክቶሬት';
+
+  @override
+  String get teamRegionValue => 'ኦሮሚያ';
+
+  @override
+  String get teamKebele => 'ቀበሌ';
+
+  @override
+  String get teamWoreda => 'ወረዳ';
+
+  @override
+  String get teamWoredaValue => 'አምቦ';
+
+  @override
+  String get teamStatus => 'ሁኔታ';
+
+  @override
+  String get teamStatusValue => 'ንቁ • በማውጫ ውስጥ ይገኛል';
+
+  @override
+  String get teamLastUpdate => 'መጨረሻ ዝማኔ';
+
+  @override
+  String get teamLastUpdateValue => '11 Sep 2026, 10:15 EAT';
+
+  @override
+  String get teamContactChannels => 'የመገኛ መንገዶች';
+
+  @override
+  String get teamPhone => 'ስልክ';
+
+  @override
+  String get teamPhoneValue => '+251 91 245 6630';
+
+  @override
+  String get teamEmail => 'ኢሜይል';
+
+  @override
+  String get teamEmailValue => 'getachew.t@moa.gov.et';
+
+  @override
+  String get teamCall => 'አማካሪውን ደውል';
+
+  @override
+  String get teamEmailAction => 'ለአማካሪው ኢሜይል ላክ';
+
+  @override
+  String get teamAbout => 'ስለዚህ ማውጫ';
+
+  @override
+  String get teamAboutBody =>
+      'የልማት ወኪሎች የባለሙያውን ልዩ ሙያ እና የቦታ ሽፋን ማየት ይችላሉ። መዝገቦቹ ከዚህ እይታ ውጭ ይያዛሉ፤ ይህ የልማት ወኪል መዝገብም የሚኒስቴር የሰራተኛ መዝገብም አይደለም።';
+
+  @override
+  String get teamInitials => 'TA';
+
+  @override
+  String get teamAdvisorName => 'Dr. Alemayehu Bekele';
+
+  @override
+  String get teamAdvisorCode => 'ADV-0101';
+
+  @override
+  String get teamCrop => 'የሰብል ጥበቃ';
+
+  @override
+  String get teamSoil => 'የአፈር ለምነት';
+
+  @override
+  String get teamLivestock => 'የእንስሳት ጤና';
+
+  @override
+  String get teamIrrigation => 'መስኖ';
+
+  @override
+  String get teamHorticulture => 'የአትክልት ልማት';
+
+  @override
+  String get advisorAllSpecialisations => 'ሁሉም ልዩ ሙያዎች';
+
+  @override
+  String get advisorAllSpecialisationsMenu => 'ሁሉም ልዩ ሙያዎች';
+
+  @override
+  String get advisorAllStatus => 'ሁሉም ሁኔታ';
+
+  @override
+  String get advisorSearchSpecialisation => 'ልዩ ሙያ ፈልግ...';
+
+  @override
+  String get advisorSearchStatus => 'ሁኔታ ፈልግ...';
+
+  @override
+  String get advisorResetFilters => 'ማጣሪያዎችን አጽዳ';
+
+  @override
+  String get advisorApplyFilters => 'ማጣሪያዎችን ተግብር';
+
+  @override
+  String get advisorOnLeave => 'በእረፍት ላይ';
+
+  @override
+  String get advisorAllWoredas => 'ሁሉም ወረዳዎች';
+
+  @override
+  String get advisorSearchWoreda => 'ወረዳ ፈልግ...';
 }

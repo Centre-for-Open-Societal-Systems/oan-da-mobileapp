@@ -11,6 +11,7 @@ import 'package:open_agri_net/features/weather/application/weather_providers.dar
 import 'package:open_agri_net/features/weather/data/weather_cities.dart';
 import 'package:open_agri_net/features/weather/data/weather_models.dart';
 import 'package:open_agri_net/features/weather/data/weather_service.dart';
+import 'package:open_agri_net/core/widgets/app_back_button.dart';
 import 'package:open_agri_net/features/home/presentation/dashboard_page.dart';
 import 'package:open_agri_net/features/weather/presentation/city_forecast_page.dart';
 import 'package:open_agri_net/features/weather/presentation/select_city_page.dart';
@@ -150,7 +151,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(CityForecastPage),
-          matching: find.byIcon(Icons.arrow_back),
+          matching: find.byType(AppBackButton),
         ),
       );
       await tester.pumpAndSettle();
@@ -178,7 +179,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(WeatherAlertsPage),
-          matching: find.byIcon(Icons.arrow_back),
+          matching: find.byType(AppBackButton),
         ),
       );
       await tester.pumpAndSettle();
@@ -209,7 +210,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(SelectCityPage),
-          matching: find.byIcon(Icons.arrow_back),
+          matching: find.byType(AppBackButton),
         ),
       );
       await tester.pumpAndSettle();
@@ -223,7 +224,7 @@ void main() {
     }
   });
 
-  testWidgets('home weather card opens my location', (WidgetTester tester) async {
+  testWidgets('home shows the agent dashboard', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -259,15 +260,11 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.text('Addis Ababa'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-
-    expect(find.byType(CityForecastPage), findsOneWidget);
-    expect(find.text('My Location'), findsOneWidget);
-    expect(find.text('Addis Ababa · Home'), findsOneWidget);
-    expect(find.text('7-Days Forecast'), findsOneWidget);
-    expect(find.text('9AM'), findsOneWidget);
-    expect(find.text('Monday'), findsOneWidget);
+    expect(find.text('Tadesse Alemu'), findsOneWidget);
+    expect(find.text("Today's Plan"), findsOneWidget);
+    expect(find.text('Crop sown survey'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('My farmers'), 200);
+    expect(find.text('My farmers'), findsOneWidget);
+    expect(find.text('Addis Ababa'), findsNothing);
   });
 }

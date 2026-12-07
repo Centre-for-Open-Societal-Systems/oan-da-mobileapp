@@ -1,10 +1,8 @@
 import 'dart:convert';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:open_agri_net/core/database/app_database.dart';
-import 'package:open_agri_net/core/l10n/app_localizations.dart';
 import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/features/notifications/application/notification_inbox.dart';
@@ -117,9 +115,7 @@ void main() {
       connectivity: _Link(true),
     );
 
-    final List<FarmerNotice> notices = await inbox.load(
-      lookupAppLocalizations(const Locale('en')),
-    );
+    final List<FarmerNotice> notices = await inbox.load();
 
     expect(notices.map((FarmerNotice notice) => notice.id), <String>[
       '2elot6on3o',
@@ -144,10 +140,8 @@ void main() {
       database: database,
       connectivity: _Link(false),
     );
-    final AppLocalizations l10n = lookupAppLocalizations(const Locale('en'));
-
-    final List<FarmerNotice> first = await inbox.load(l10n);
-    expect(first.first.title, 'Heavy rain expected');
+    final List<FarmerNotice> first = await inbox.load();
+    expect(first, isEmpty);
 
     await database.writeSetting(
       NotificationInbox.storageKey,
@@ -162,7 +156,7 @@ void main() {
         },
       ]),
     );
-    final List<FarmerNotice> saved = await inbox.load(l10n);
+    final List<FarmerNotice> saved = await inbox.load();
     expect(saved.single.title, 'Loan Application Approved');
   });
 }
@@ -182,6 +176,9 @@ class _Link implements ConnectivityPort {
 class _Creds implements ApiCredentials {
   @override
   Future<String?> bearerToken() async => 'saved-token';
+
+  @override
+  Future<String?> csrfToken() async => null;
 
   @override
   Future<String?> sessionCookie() async => null;

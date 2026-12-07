@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/busy_overlay.dart';
 import '../../../core/widgets/detail_line.dart';
@@ -72,32 +72,31 @@ class _TrackGrievancePageState extends ConsumerState<TrackGrievancePage> {
                     style: AppText.section,
                   ),
                   const SizedBox(height: 16),
-                  TextField(
-                    controller: _reference,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: (_) => _track(),
-                    style: const TextStyle(
-                      fontFamily: AppTheme.fontFamily,
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: l10n.trackIdHint,
-                      hintStyle: AppText.listSubtitle.copyWith(fontSize: 16),
-                      prefixIcon: const Icon(
-                        Icons.search,
-                        color: AppColors.body,
-                        size: 22,
-                      ),
-                      filled: true,
-                      fillColor: AppColors.statusFill,
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                      border: _border,
-                      enabledBorder: _border,
-                      focusedBorder: _border,
-                      disabledBorder: _border,
-                    ),
+                  ListenableBuilder(
+                    listenable: _reference,
+                    builder: (BuildContext context, Widget? _) {
+                      final bool filled = AppFieldStyle.hasText(
+                        _reference.text,
+                      );
+                      return TextField(
+                        controller: _reference,
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: (_) => _track(),
+                        style: AppFieldStyle.textStyle(filled, fontSize: 16),
+                        decoration: AppFieldStyle.decoration(
+                          filled: filled,
+                          hintText: l10n.trackIdHint,
+                          prefixIcon: Icon(
+                            Icons.search,
+                            color: AppFieldStyle.ink(filled),
+                            size: 22,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 14,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 16),
                   AppButton(label: l10n.trackAction, onPressed: _track),
@@ -196,8 +195,3 @@ class _TrackGrievancePageState extends ConsumerState<TrackGrievancePage> {
     }
   }
 }
-
-const OutlineInputBorder _border = OutlineInputBorder(
-  borderRadius: BorderRadius.all(Radius.circular(12)),
-  borderSide: BorderSide.none,
-);

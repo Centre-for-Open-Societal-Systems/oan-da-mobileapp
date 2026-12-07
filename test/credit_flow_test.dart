@@ -20,6 +20,7 @@ import 'package:open_agri_net/features/credit/presentation/application_history_p
 import 'package:open_agri_net/features/credit/presentation/application_status_page.dart';
 import 'package:open_agri_net/features/credit/presentation/consent_details_page.dart';
 import 'package:open_agri_net/features/credit/presentation/credit_home_page.dart';
+import 'package:open_agri_net/features/home/presentation/dashboard_page.dart';
 import 'package:open_agri_net/features/credit/presentation/loan_detail_page.dart';
 import 'package:open_agri_net/features/onboarding/application/onboarding_status.dart';
 
@@ -109,7 +110,14 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.text('Credit'));
+    final BuildContext home = tester.element(find.byType(DashboardPage));
+    Navigator.of(home).push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: CreditHomePage.routeName),
+        builder: (_) => const CreditHomePage(),
+      ),
+    );
+    await tester.pump();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Need Loans?'), findsOneWidget);
@@ -172,6 +180,7 @@ void main() {
     );
 
     await _scrollTo(tester, find.byType(LoanDetailPage), find.text('Send OTP'));
+    expect(find.text('Verify now with the OTP sent.'), findsNothing);
     await tester.tap(find.text('Send OTP'));
     await _flush(tester);
     expect(

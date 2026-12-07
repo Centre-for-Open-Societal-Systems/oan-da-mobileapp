@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
 import '../../../core/database/app_database.dart';
-import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/sync/connectivity_port.dart';
 import '../../auth/application/auth_providers.dart';
@@ -25,14 +24,14 @@ class NotificationInbox {
   final AppDatabase database;
   final ConnectivityPort connectivity;
 
-  Future<List<FarmerNotice>> load(AppLocalizations l10n) async {
+  Future<List<FarmerNotice>> load() async {
     final List<FarmerNotice>? cached = await _read();
     if (!await connectivity.isOnline) {
-      return cached ?? farmerNotices(l10n);
+      return cached ?? const <FarmerNotice>[];
     }
     final ApiResult result = await api.list();
     if (!result.ok) {
-      return cached ?? farmerNotices(l10n);
+      return cached ?? const <FarmerNotice>[];
     }
     final List<FarmerNotice> remote = noticesFromResponse(result.json);
     await _write(remote);

@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/settings/application/app_preferences.dart';
 import '../constants/app_images.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import 'accessible_tap_target.dart';
-import 'read_screen_button.dart';
+import 'app_back_button.dart';
 
-class BrandHeader extends ConsumerWidget {
+class BrandHeader extends StatelessWidget {
   const BrandHeader({
     super.key,
     required this.mark,
@@ -30,14 +28,12 @@ class BrandHeader extends ConsumerWidget {
   final VoidCallback? onProfile;
   final VoidCallback? onBack;
 
-  /// When set, the bar shows the logo and Read Screen.
+  /// Kept so existing screens still compile. The Read Screen control is gone.
   final String? readScreenLabel;
   final String? spoken;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final bool readScreen =
-        readScreenLabel != null && ref.watch(appPreferencesProvider).readScreen;
+  Widget build(BuildContext context) {
     return ColoredBox(
       color: AppColors.primary,
       child: SafeArea(
@@ -47,15 +43,7 @@ class BrandHeader extends ConsumerWidget {
           child: Row(
             children: <Widget>[
               if (onBack != null)
-                AccessibleTapTarget(
-                  semanticLabel: MaterialLocalizations.of(context)
-                      .backButtonTooltip,
-                  onTap: onBack,
-                  child: const Icon(
-                    Icons.arrow_back,
-                    color: AppColors.onFilled,
-                  ),
-                ),
+                AppBackButton(onPressed: onBack, color: AppColors.onFilled),
               Semantics(
                 label: mark,
                 image: true,
@@ -90,16 +78,8 @@ class BrandHeader extends ConsumerWidget {
                     color: AppColors.onFilled,
                   ),
                 ),
-              ] else ...<Widget>[
+              ] else
                 const Spacer(),
-                if (readScreen)
-                  ReadScreenButton(
-                    label: readScreenLabel!,
-                    spoken: (spoken == null || spoken!.trim().isEmpty)
-                        ? title
-                        : spoken!.trim(),
-                  ),
-              ],
             ],
           ),
         ),

@@ -20,8 +20,13 @@ class LocalAccount {
     this.sessionId = '',
     this.authToken = '',
     this.refreshToken = '',
+    this.csrfToken = '',
     this.pending = true,
     this.serverBody = '',
+    this.kebele = '',
+    this.woreda = '',
+    this.region = '',
+    this.daId = '',
   });
 
   static const String farmerRole = 'A2C Farmer';
@@ -35,8 +40,15 @@ class LocalAccount {
   final String sessionId;
   final String authToken;
   final String refreshToken;
+
+  /// Registry `csrf_token` from the latest development-agent sign-in.
+  final String csrfToken;
   final bool pending;
   final String serverBody;
+  final String kebele;
+  final String woreda;
+  final String region;
+  final String daId;
 
   LocalAccount copyWith({
     String? email,
@@ -48,8 +60,13 @@ class LocalAccount {
     String? sessionId,
     String? authToken,
     String? refreshToken,
+    String? csrfToken,
     bool? pending,
     String? serverBody,
+    String? kebele,
+    String? woreda,
+    String? region,
+    String? daId,
   }) {
     return LocalAccount(
       email: email ?? this.email,
@@ -61,8 +78,13 @@ class LocalAccount {
       sessionId: sessionId ?? this.sessionId,
       authToken: authToken ?? this.authToken,
       refreshToken: refreshToken ?? this.refreshToken,
+      csrfToken: csrfToken ?? this.csrfToken,
       pending: pending ?? this.pending,
       serverBody: serverBody ?? this.serverBody,
+      kebele: kebele ?? this.kebele,
+      woreda: woreda ?? this.woreda,
+      region: region ?? this.region,
+      daId: daId ?? this.daId,
     );
   }
 
@@ -77,8 +99,13 @@ class LocalAccount {
       'sessionId': sessionId,
       'authToken': authToken,
       'refreshToken': refreshToken,
+      'csrfToken': csrfToken,
       'pending': pending,
       'serverBody': serverBody,
+      'kebele': kebele,
+      'woreda': woreda,
+      'region': region,
+      'daId': daId,
     });
   }
 
@@ -107,8 +134,13 @@ class LocalAccount {
         sessionId: _text(json['sessionId']) ?? '',
         authToken: _text(json['authToken']) ?? '',
         refreshToken: _text(json['refreshToken']) ?? '',
+        csrfToken: _text(json['csrfToken']) ?? '',
         pending: json['pending'] != false,
         serverBody: _text(json['serverBody']) ?? '',
+        kebele: _text(json['kebele']) ?? '',
+        woreda: _text(json['woreda']) ?? '',
+        region: _text(json['region']) ?? '',
+        daId: _text(json['daId']) ?? '',
       );
     } on Object {
       return null;
@@ -142,6 +174,9 @@ class AccountStore implements ApiCredentials {
 
   final AppDatabase database;
 
+  /// Runs after the saved account changes so listeners can reload.
+  void Function()? onChanged;
+
   Future<LocalAccount?> read() async {
     final String? raw = await database.readSetting(storageKey);
     if (raw == null || raw.trim().isEmpty) {
@@ -150,12 +185,14 @@ class AccountStore implements ApiCredentials {
     return LocalAccount.decode(raw);
   }
 
-  Future<void> save(LocalAccount account) {
-    return database.writeSetting(storageKey, account.encode());
+  Future<void> save(LocalAccount account) async {
+    await database.writeSetting(storageKey, account.encode());
+    onChanged?.call();
   }
 
-  Future<void> clear() {
-    return database.writeSetting(storageKey, '');
+  Future<void> clear() async {
+    await database.writeSetting(storageKey, '');
+    onChanged?.call();
   }
 
   /// Drops the server session and keeps the account for the next offline sign-in.
@@ -170,6 +207,7 @@ class AccountStore implements ApiCredentials {
         sessionId: '',
         authToken: '',
         refreshToken: '',
+        csrfToken: '',
       ),
     );
   }
@@ -194,6 +232,15 @@ class AccountStore implements ApiCredentials {
             : refreshToken,
       ),
     );
+  }
+
+  @override
+  Future<String?> csrfToken() async {
+    final String token = (await read())?.csrfToken ?? '';
+    if (token.isEmpty) {
+      return null;
+    }
+    return token;
   }
 
   @override
@@ -230,14 +277,59 @@ class AccountStore implements ApiCredentials {
   }
 }
 
+/// Bumps after the saved account changes so readers reload the session.
+class AccountRevision extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final accountRevisionProvider = NotifierProvider<AccountRevision, int>(
+  AccountRevision.new,
+);
+
 final accountStoreProvider = Provider<AccountStore>((Ref ref) {
-  return AccountStore(ref.watch(appDatabaseProvider));
+  final AccountStore store = AccountStore(ref.watch(appDatabaseProvider));
+  store.onChanged = () => ref.read(accountRevisionProvider.notifier).bump();
+  return store;
 });
 
 /// Farmer account saved on this phone, including the name from sign-in.
 final localAccountProvider = FutureProvider<LocalAccount?>((Ref ref) {
+  ref.watch(accountRevisionProvider);
   return ref.watch(accountStoreProvider).read();
 });
+
+/// True when [token] is a JWT whose `exp` is not still in the future.
+///
+/// Opaque test tokens are treated as still usable.
+bool accessTokenExpired(String token, [DateTime? now]) {
+  final List<String> parts = token.split('.');
+  if (parts.length < 2) {
+    return false;
+  }
+  try {
+    final String payload = utf8.decode(
+      base64Url.decode(base64Url.normalize(parts[1])),
+    );
+    final Object? decoded = jsonDecode(payload);
+    if (decoded is! Map) {
+      return false;
+    }
+    final Object? exp = decoded['exp'];
+    if (exp is! num) {
+      return false;
+    }
+    final DateTime expiry = DateTime.fromMillisecondsSinceEpoch(
+      exp.toInt() * 1000,
+      isUtc: true,
+    );
+    return !expiry.isAfter(now ?? DateTime.now().toUtc());
+  } on Object {
+    return false;
+  }
+}
 
 String? _text(Object? value) {
   if (value is! String) {

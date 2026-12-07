@@ -17,11 +17,9 @@ void main() {
   });
 
   test('every theme pair meets WCAG 2.1 AA contrast', () {
-    for (final (Color foreground, Color background) in AppColors.contrastPairs) {
-      expect(
-        contrastRatio(foreground, background),
-        greaterThanOrEqualTo(4.5),
-      );
+    for (final (Color foreground, Color background)
+        in AppColors.contrastPairs) {
+      expect(contrastRatio(foreground, background), greaterThanOrEqualTo(4.5));
     }
   });
 
@@ -90,10 +88,17 @@ void main() {
     expect(buttons, findsNWidgets(2));
     expect(tester.getSize(buttons.at(0)).height, AppButton.height);
     expect(tester.getSize(buttons.at(1)).height, AppButton.height);
-    expect(tester.getSize(buttons.at(0)).width, tester.getSize(buttons.at(1)).width);
+    expect(
+      tester.getSize(buttons.at(0)).width,
+      tester.getSize(buttons.at(1)).width,
+    );
 
-    final ButtonStyle primary = tester.widget<FilledButton>(buttons.at(0)).style!;
-    final ButtonStyle secondary = tester.widget<FilledButton>(buttons.at(1)).style!;
+    final ButtonStyle primary = tester
+        .widget<FilledButton>(buttons.at(0))
+        .style!;
+    final ButtonStyle secondary = tester
+        .widget<FilledButton>(buttons.at(1))
+        .style!;
     expect(
       primary.backgroundColor!.resolve(<WidgetState>{}),
       AppColors.buttonFill,
@@ -104,11 +109,11 @@ void main() {
     );
     expect(
       secondary.backgroundColor!.resolve(<WidgetState>{}),
-      AppColors.surface,
+      AppColors.screenBackground,
     );
     expect(
       secondary.foregroundColor!.resolve(<WidgetState>{}),
-      AppColors.buttonFill,
+      AppColors.outlinedLabel,
     );
     expect(
       secondary.foregroundColor!.resolve(<WidgetState>{WidgetState.disabled}),
@@ -145,12 +150,16 @@ void main() {
     expect(tester.getSize(track), const Size(44, 26));
 
     BoxDecoration decoration() {
-      return tester.widget<AnimatedContainer>(track).decoration! as BoxDecoration;
+      return tester.widget<AnimatedContainer>(track).decoration!
+          as BoxDecoration;
     }
 
     expect(decoration().color, AppColors.toggleOff);
     expect(decoration().gradient, isNull);
-    expect(decoration().borderRadius, const BorderRadius.all(Radius.circular(20)));
+    expect(
+      decoration().borderRadius,
+      const BorderRadius.all(Radius.circular(20)),
+    );
 
     final Rect rect = tester.getRect(find.byType(AppToggle));
     await tester.tapAt(rect.topLeft + const Offset(1, 1));

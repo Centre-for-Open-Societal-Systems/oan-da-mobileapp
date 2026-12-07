@@ -494,7 +494,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldLandSize => 'Land size';
 
   @override
-  String get fieldId => 'Id';
+  String get fieldId => 'ID';
 
   @override
   String get fieldLoanProduct => 'Loan product';
@@ -2237,8 +2237,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'I consent to this grievance being shared with the relevant department for resolution. I confirm the information above is true and accurate to the best of my knowledge.';
 
   @override
-  String get grievanceSubmitFailed =>
-      'The grievance could not be submitted. Try again.';
+  String get grievanceSubmitFailed => 'Failed to submit';
 
   @override
   String get grievanceSubmitterTitle => 'Submitter Type';
@@ -2673,6 +2672,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign-in was not accepted. Check the details and try again.';
 
   @override
+  String get authSessionExpired =>
+      'Sign in again, then search. The registry session was not saved.';
+
+  @override
+  String get sessionExpiredTitle => 'Session expired';
+
+  @override
+  String get sessionExpiredMessage =>
+      'Your session has expired. Please sign in again to continue.';
+
+  @override
+  String get sessionExpiredAction => 'Sign in again';
+
+  @override
   String get authUnavailable =>
       'The service is unavailable. Your details stay on this phone.';
 
@@ -2875,4 +2888,3688 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmSubmitConsent => 'Confirm and Submit consent';
+
+  @override
+  String get searchHere => 'Search here';
+
+  @override
+  String get agentName => 'Tadesse Alemu';
+
+  @override
+  String get agentPlace => 'Bako Tibe';
+
+  @override
+  String get agentKebele => 'Bako Tibe kebele';
+
+  @override
+  String get agentRegion => 'Oromia';
+
+  @override
+  String agentWelcome(String name) {
+    return 'Welcome back, $name';
+  }
+
+  @override
+  String placeKebele(String name) {
+    return '$name kebele';
+  }
+
+  @override
+  String placeWoreda(String name) {
+    return '$name woreda';
+  }
+
+  @override
+  String agentRole(String place) {
+    return 'Development Agent · $place';
+  }
+
+  @override
+  String get meherSeason => 'Meher season';
+
+  @override
+  String get homeAttendance => 'Today\'s Attendance';
+
+  @override
+  String get homeAttendanceEmpty => 'No attendance record yet';
+
+  @override
+  String get homeNotStarted => 'Not started';
+
+  @override
+  String get homeCheckIn => 'Check-In';
+
+  @override
+  String get homeCheckInHint => 'Record your time for today\'s field work';
+
+  @override
+  String get homeTimeSheet => 'Timesheet';
+
+  @override
+  String get homeTimeSheetHint => 'View your attendance history';
+
+  @override
+  String get timesheetThisMonth => 'This month';
+
+  @override
+  String get timesheetWorkingDays => 'working days';
+
+  @override
+  String get timesheetRecent => 'RECENT RECORDS';
+
+  @override
+  String timesheetCheckInAt(String time) {
+    return 'Check-In : $time';
+  }
+
+  @override
+  String timesheetCheckOutAt(String time) {
+    return 'Check-Out : $time';
+  }
+
+  @override
+  String get homeCheckInTitle => 'Check-In for today?';
+
+  @override
+  String get homeCheckInBody =>
+      'Your location will be captured with the check-in time';
+
+  @override
+  String get homeCheckedIn => 'Checked-In';
+
+  @override
+  String get homeWorkStarted => 'Work started at';
+
+  @override
+  String get homeCheckOut => 'Check-Out';
+
+  @override
+  String get homeCheckOutHint => 'Tap when you finish field work';
+
+  @override
+  String get homeCheckOutTitle => 'Check-Out for today?';
+
+  @override
+  String get homeCheckOutBody =>
+      'Your working hours will be recorded automatically';
+
+  @override
+  String get homeAttendanceRecorded => 'Attendance recorded';
+
+  @override
+  String get homeWorkedFor => 'Today you worked for';
+
+  @override
+  String get homeCheckInLabel => 'CHECK-IN';
+
+  @override
+  String get homeCheckOutLabel => 'CHECK-OUT';
+
+  @override
+  String get summaryLast30 => 'Summary · Last 30 days';
+
+  @override
+  String get summaryLast7 => 'Summary · Last 7 days';
+
+  @override
+  String get summaryLast90 => 'Summary · Last 90 days';
+
+  @override
+  String get summaryThisQuarter => 'Summary · This quarter';
+
+  @override
+  String get summaryThisYear => 'Summary · This year';
+
+  @override
+  String get summaryRange7 => 'Last 7 days';
+
+  @override
+  String get summaryRange30 => 'Last 30 days';
+
+  @override
+  String get summaryRange90 => 'Last 90 days';
+
+  @override
+  String get summaryRangeQuarter => 'This quarter';
+
+  @override
+  String get summaryRangeYear => 'This year';
+
+  @override
+  String get summaryApply => 'Apply';
+
+  @override
+  String visitsOfPlanned(int count) {
+    return 'of $count planned';
+  }
+
+  @override
+  String tasksOpenDone(int done) {
+    return 'Open · $done done';
+  }
+
+  @override
+  String get tasksAllClear => 'Nothing urgent or due today';
+
+  @override
+  String tasksUrgentCount(int count) {
+    return '$count urgent';
+  }
+
+  @override
+  String tasksDueCount(int count) {
+    return '$count due today';
+  }
+
+  @override
+  String get syncAllClear => 'All data synced';
+
+  @override
+  String syncPendingCount(int count) {
+    return '$count pending';
+  }
+
+  @override
+  String syncFailedCount(int count) {
+    return '$count failed';
+  }
+
+  @override
+  String syncConflictCount(int count) {
+    return '$count conflicts';
+  }
+
+  @override
+  String syncLastReceived(String when) {
+    return 'Last received $when';
+  }
+
+  @override
+  String get syncJustNow => 'just now';
+
+  @override
+  String syncMinutesAgo(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String syncHoursAgo(int count) {
+    return '$count hr ago';
+  }
+
+  @override
+  String syncDaysAgo(int count) {
+    return '$count days ago';
+  }
+
+  @override
+  String get farmVisits => 'Visits';
+
+  @override
+  String get tasksLabel => 'Tasks';
+
+  @override
+  String get syncStatus => 'Sync status';
+
+  @override
+  String get todaysPlan => 'Today\'s Plan';
+
+  @override
+  String get viewCalendar => 'View calendar';
+
+  @override
+  String get nothingPlanned => 'Nothing planned for today';
+
+  @override
+  String get planEmptyBody =>
+      'Visits and tasks scheduled for today will show up here.';
+
+  @override
+  String get agentQuickActions => 'Quick actions';
+
+  @override
+  String get yourServices => 'Your services';
+
+  @override
+  String get submitCropReport => 'Crop sown survey';
+
+  @override
+  String get submitCropReportHint => 'Log yield and pest survey';
+
+  @override
+  String get submitLivestockReport => 'Livestock survey';
+
+  @override
+  String get submitLivestockReportHint => 'Log herd counts and vaccinations';
+
+  @override
+  String get startFarmVisit => 'Start farm visit';
+
+  @override
+  String get startFarmVisitHint => 'Activate GPS routes and inspection logs';
+
+  @override
+  String get syncQueue => 'Sync queue';
+
+  @override
+  String get syncQueueHint => 'Offline captures and conflicts';
+
+  @override
+  String get myFarmers => 'My farmers';
+
+  @override
+  String get beneficiaries => 'Model farmer';
+
+  @override
+  String get myTeams => 'My teams';
+
+  @override
+  String get lifecycleMng => 'Lifecycle management';
+
+  @override
+  String get myLeave => 'My leave';
+
+  @override
+  String get teamLeave => 'Team leave';
+
+  @override
+  String get knowledge => 'Knowledge';
+
+  @override
+  String get knowledgeBase => 'Knowledge base';
+
+  @override
+  String get knowledgeSearch => 'Search by article...';
+
+  @override
+  String get knowledgeYoutube => 'YouTube';
+
+  @override
+  String get knowledgeNoVideos => 'No videos';
+
+  @override
+  String get knowledgeAll => 'All';
+
+  @override
+  String knowledgeSends(int count) {
+    return '$count sends';
+  }
+
+  @override
+  String get knowledgeBack => 'Back to Knowledge Base';
+
+  @override
+  String knowledgePublished(String date) {
+    return 'Published $date';
+  }
+
+  @override
+  String get knowledgeSmsTitle => 'SMS-ready snippet';
+
+  @override
+  String knowledgeCharacters(int count) {
+    return '$count characters';
+  }
+
+  @override
+  String knowledgeSegment(int count) {
+    return '$count segment';
+  }
+
+  @override
+  String knowledgeSegments(int count) {
+    return '$count segments';
+  }
+
+  @override
+  String knowledgeSmsSegment(int count) {
+    return '$count SMS segment';
+  }
+
+  @override
+  String knowledgeSmsSegments(int count) {
+    return '$count SMS segments';
+  }
+
+  @override
+  String get knowledgeSendFarmers => 'Send to farmers';
+
+  @override
+  String get knowledgeDispatchedNote =>
+      'Dispatched via the Broadcast engine and logged.';
+
+  @override
+  String get knowledgeDissemination => 'Dissemination';
+
+  @override
+  String get knowledgeTotalSends => 'Total sends';
+
+  @override
+  String get knowledgeLanguages => 'Languages';
+
+  @override
+  String get knowledgeAudience => 'Audience';
+
+  @override
+  String get knowledgeAllRegions => 'All regions';
+
+  @override
+  String get knowledgeSendTitle => 'Send to Farmers';
+
+  @override
+  String get knowledgeMessage => 'Message';
+
+  @override
+  String get knowledgeLanguage => 'Language';
+
+  @override
+  String get knowledgeChannels => 'Channels';
+
+  @override
+  String get knowledgeSms => 'SMS';
+
+  @override
+  String get knowledgeTelegram => 'Telegram';
+
+  @override
+  String get knowledgeLivePreview => 'Live SMS preview';
+
+  @override
+  String get knowledgePreviewBrand => 'OPENAGRINET';
+
+  @override
+  String knowledgePreviewNow(String segments) {
+    return 'now · $segments';
+  }
+
+  @override
+  String get knowledgeSend => 'Send';
+
+  @override
+  String get knowledgeDispatchedTitle =>
+      'Dispatched through the Broadcast engine';
+
+  @override
+  String get knowledgeDispatchedBody =>
+      'Snippet sent via SMS. The dispatch is logged to broadcast history with per-channel delivery outcomes; farmers without connectivity receive it by SMS.';
+
+  @override
+  String get profileMine => 'My profile';
+
+  @override
+  String get profileOwnRecord => 'Own record';
+
+  @override
+  String get profileYears => 'Years of service';
+
+  @override
+  String profileSince(String when) {
+    return 'Since $when';
+  }
+
+  @override
+  String get profileKebeleAssigned => 'Kebeles assigned';
+
+  @override
+  String get profileCertification => 'Certifications';
+
+  @override
+  String get profileDevelopmentAgent => 'Development Agent';
+
+  @override
+  String get profileDemographics => 'Demographics & personal details';
+
+  @override
+  String get profileDemographicsBody =>
+      'Your identity details, as the DA Registry holds them.';
+
+  @override
+  String get profileChangeRequests => 'My change requests';
+
+  @override
+  String get profileChangeRequestsBody =>
+      'Each edit you submit goes to your Woreda supervisor.';
+
+  @override
+  String profileChangeRequestsLead(int count) {
+    return 'Each edit you submit goes to your Woreda supervisor, then to the DA Registry · $count requests';
+  }
+
+  @override
+  String get profileChangeRequestsHint =>
+      'Use \"Edit profile\" to request a change to your contact details or qualifications.';
+
+  @override
+  String get profileAllStatuses => 'All statuses';
+
+  @override
+  String get profilePending => 'Pending';
+
+  @override
+  String get profileApproved => 'Approved';
+
+  @override
+  String get profileApplied => 'Applied';
+
+  @override
+  String get profileChangesRequested => 'Changes requested';
+
+  @override
+  String get profileRejected => 'Rejected';
+
+  @override
+  String get profileCancelled => 'Cancelled';
+
+  @override
+  String profileRegistryBadge(String status) {
+    return 'Registry: $status';
+  }
+
+  @override
+  String profileSubmittedLine(String name, String when) {
+    return '$name · submitted $when';
+  }
+
+  @override
+  String get profileReason => 'Reason';
+
+  @override
+  String get profileField => 'Field';
+
+  @override
+  String get profileCurrent => 'Current';
+
+  @override
+  String get profileRequested => 'Requested';
+
+  @override
+  String get profileSupervisorDecision => 'Supervisor decision';
+
+  @override
+  String get profileAppliedBy => 'Applied by';
+
+  @override
+  String profileOnDate(String when) {
+    return 'on $when';
+  }
+
+  @override
+  String get profileSupervisorNote => 'Supervisor note';
+
+  @override
+  String get profileDaRegistry => 'DA Registry';
+
+  @override
+  String get profileRegistryDecision => 'Registry decision';
+
+  @override
+  String get profileFamily => 'Family members / dependents';
+
+  @override
+  String get profileFamilyBody =>
+      'Add or update dependents; new entries need approval.';
+
+  @override
+  String get profileQualifications => 'Qualifications & learning';
+
+  @override
+  String get profileQualificationsBody =>
+      'Learning completion is reflected from the registry.';
+
+  @override
+  String get profileEditingNote =>
+      'Editing — changes are sent to your Woreda supervisor.';
+
+  @override
+  String get profilePhoto => 'Profile Photo';
+
+  @override
+  String get profilePhotoDrop => 'Drag & drop your photo here';
+
+  @override
+  String get profilePhotoHint =>
+      'Supports JPG, PNG up to 5MB. Minimum 200×200px.';
+
+  @override
+  String get profileSalutation => 'Salutation';
+
+  @override
+  String get profileGivenName => 'Name';
+
+  @override
+  String get profileFatherName => 'Father\'s name';
+
+  @override
+  String get profileMarital => 'Marital status';
+
+  @override
+  String get profileBirthMonth => 'Month of birth (Ethiopian calendar)';
+
+  @override
+  String get profileBirthYear => 'Year of birth (Ethiopian calendar)';
+
+  @override
+  String get profileEducation => 'Education level';
+
+  @override
+  String get profilePosition => 'Position';
+
+  @override
+  String get profileSpecialisation => 'Specialisation';
+
+  @override
+  String get profileCountry => 'Country';
+
+  @override
+  String get profileRegion => 'Region';
+
+  @override
+  String get profileNoChanges => 'No change requests';
+
+  @override
+  String get broadcast => 'Broadcast';
+
+  @override
+  String get broadcastSignal => 'Signal source';
+
+  @override
+  String get broadcastWoreda => 'Woreda';
+
+  @override
+  String get broadcastKebele => 'Kebele';
+
+  @override
+  String get broadcastRecipients => 'Recipients';
+
+  @override
+  String get broadcastTitle => 'Title';
+
+  @override
+  String get broadcastTitleHint =>
+      'Shown as the notification heading (3 to 140 characters).';
+
+  @override
+  String get broadcastMessage => 'Message';
+
+  @override
+  String get broadcastAtLeast => 'At least 5 characters';
+
+  @override
+  String get broadcastLanguagesNote => 'Amharic + English supported';
+
+  @override
+  String get broadcastChannel => 'Channels';
+
+  @override
+  String get broadcastInApp => 'In-app';
+
+  @override
+  String get broadcastEvidence => 'Evidence (optional)';
+
+  @override
+  String get broadcastEvidenceHint => 'Upload a PDF, JPG, or PNG file';
+
+  @override
+  String get broadcastCompose => 'Compose';
+
+  @override
+  String get broadcastWeatherNote =>
+      'Weather appears only as a source feeding this engine.';
+
+  @override
+  String get broadcastOwnWoreda => 'You broadcast to your own Woreda.';
+
+  @override
+  String broadcastAgentsIn(String woreda) {
+    return 'Development Agents in $woreda Woreda';
+  }
+
+  @override
+  String broadcastFarmersIn(String woreda) {
+    return 'Farmers in $woreda Woreda';
+  }
+
+  @override
+  String get broadcastTitlePlaceholder =>
+      'e.g. Fertiliser distribution starts Monday';
+
+  @override
+  String get broadcastMessageHint =>
+      'Write the message farmers or DAs will receive...';
+
+  @override
+  String get broadcastChannelsNote =>
+      'In-app delivers to the Development Agents\' notification bell (live). SMS / Telegram are not wired yet.';
+
+  @override
+  String get broadcastEvidenceTitle => 'Upload evidence or drag and drop';
+
+  @override
+  String get broadcastEvidenceFiles =>
+      'Field photos or documents · PDF, JPG or PNG up to 5 MB each';
+
+  @override
+  String get broadcastComplete =>
+      'Complete every field marked * to enable Send.';
+
+  @override
+  String get broadcastClear => 'Clear';
+
+  @override
+  String broadcastSendTo(int count) {
+    return 'Send to $count';
+  }
+
+  @override
+  String get broadcastReach => 'Broadcasts reach a whole Woreda.';
+
+  @override
+  String broadcastFarmerLine(String count, String woreda) {
+    return '$count farmers in $woreda Woreda. In-app delivery reaches Development Agents only.';
+  }
+
+  @override
+  String get broadcastAgentsOnly =>
+      'In-app delivery reaches Development Agents only.';
+
+  @override
+  String get broadcastPreviewPlaceholder => 'message preview';
+
+  @override
+  String broadcastPreviewPlace(String name) {
+    return '$name KEBELE';
+  }
+
+  @override
+  String broadcastPreviewNow(String segments) {
+    return 'Now · $segments';
+  }
+
+  @override
+  String get broadcastInformational => 'Informational';
+
+  @override
+  String get broadcastKnowledge => 'Knowledge';
+
+  @override
+  String get broadcastEmergency => 'Emergency';
+
+  @override
+  String get broadcastWeather => 'Weather';
+
+  @override
+  String get broadcastAllFarmers => 'All farmers';
+
+  @override
+  String get broadcastAllAgents => 'All Development Agents';
+
+  @override
+  String get broadcastRegion => 'Region';
+
+  @override
+  String get broadcastZone => 'Zone';
+
+  @override
+  String get broadcastReachAll => 'Broadcasts reach every Development Agent.';
+
+  @override
+  String get broadcastReachRegion => 'Broadcasts reach this region.';
+
+  @override
+  String get broadcastReachZone => 'Broadcasts reach this zone.';
+
+  @override
+  String get broadcastPreviewAll => 'ALL DEVELOPMENT AGENTS';
+
+  @override
+  String broadcastPreviewRegion(String name) {
+    return '$name REGION';
+  }
+
+  @override
+  String broadcastPreviewZone(String name) {
+    return '$name ZONE';
+  }
+
+  @override
+  String get broadcastSendAll => 'Send to all DAs';
+
+  @override
+  String broadcastSent(int count) {
+    return 'Broadcast sent to $count DA(s).';
+  }
+
+  @override
+  String get broadcastChooseArea => 'Choose an area before sending.';
+
+  @override
+  String get broadcastInvalid =>
+      'Add a title of 3 to 140 characters and a message of at least 5 characters.';
+
+  @override
+  String get broadcastReceived => 'Received broadcasts';
+
+  @override
+  String get broadcastReceivedHint =>
+      'Broadcasts sent to you, newest first. Select one to open it and mark it read.';
+
+  @override
+  String get broadcastSearch => 'Search Broadcast, Message, Status';
+
+  @override
+  String get broadcastNew => 'New';
+
+  @override
+  String get broadcastRead => 'Read';
+
+  @override
+  String get broadcastShowing => 'Showing';
+
+  @override
+  String broadcastOfCount(int count) {
+    return 'of $count broadcasts';
+  }
+
+  @override
+  String get broadcastPrevious => 'Previous';
+
+  @override
+  String get broadcastNext => 'Next';
+
+  @override
+  String get broadcastEmpty => 'No broadcasts';
+
+  @override
+  String get performance => 'Performance';
+
+  @override
+  String get survey => 'Survey';
+
+  @override
+  String get surveySearch => 'Search window, survey, lang...';
+
+  @override
+  String surveyTemplate(String version) {
+    return 'template $version';
+  }
+
+  @override
+  String get surveyWindow => 'Window';
+
+  @override
+  String get surveyLanguage => 'Language';
+
+  @override
+  String get surveyResponses => 'Responses';
+
+  @override
+  String surveyResponsesOf(int collected, int target) {
+    return '$collected of $target';
+  }
+
+  @override
+  String get surveyAction => 'Action';
+
+  @override
+  String get surveyCollect => 'Collect response';
+
+  @override
+  String get surveyOpen => 'Open';
+
+  @override
+  String get surveyClosing => 'Closing soon';
+
+  @override
+  String get surveyClosed => 'Closed';
+
+  @override
+  String get surveyEmpty => 'No surveys';
+
+  @override
+  String get surveySelectFarmer => 'Select farmer...';
+
+  @override
+  String get surveyBegin => 'Select a farmer to begin';
+
+  @override
+  String surveyQuestionsConsent(int count) {
+    return '$count questions · consent is taken first.';
+  }
+
+  @override
+  String surveyResponseFor(String name) {
+    return 'Response for $name';
+  }
+
+  @override
+  String get surveyResponseHint =>
+      'Use Previous / Next or the question numbers. Questions marked * must be answered.';
+
+  @override
+  String surveyAnsweredOf(int answered, int total) {
+    return '$answered of $total answered';
+  }
+
+  @override
+  String get surveyConsentContinue => 'Farmer consents — continue';
+
+  @override
+  String get surveyConsentDecline => 'Farmer declines — end response';
+
+  @override
+  String get surveyDeclinedNote =>
+      'The farmer declined, so the other questions are not asked. Ending records only the declined consent.';
+
+  @override
+  String get surveyPrevious => 'Previous';
+
+  @override
+  String get surveyNext => 'Next';
+
+  @override
+  String get surveySubmit => 'Submit response';
+
+  @override
+  String get surveyEnd => 'End response';
+
+  @override
+  String surveyQuestionOf(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String surveyQuestionLabel(int number) {
+    return 'Question $number:';
+  }
+
+  @override
+  String get surveyNeedsAnswer => 'This question needs an answer.';
+
+  @override
+  String get surveyMissingTitle => 'Some questions still need an answer';
+
+  @override
+  String get surveyMissingOne =>
+      '1 required question is not answered yet. Their numbers are marked in red.';
+
+  @override
+  String surveyMissingMany(int count) {
+    return '$count required questions are not answered yet. Their numbers are marked in red.';
+  }
+
+  @override
+  String surveyProgressFarmers(int collected, int total) {
+    return '$collected of $total farmers';
+  }
+
+  @override
+  String surveyMinutes(int minutes) {
+    return '~$minutes min';
+  }
+
+  @override
+  String surveyTemplateChip(String version) {
+    return 'Template $version';
+  }
+
+  @override
+  String get surveyLanguages => 'Languages';
+
+  @override
+  String get surveyProgress => 'Progress';
+
+  @override
+  String get surveySubmitted => 'Response submitted';
+
+  @override
+  String get training => 'Training';
+
+  @override
+  String get homeSearchEmpty => 'Nothing matches that search';
+
+  @override
+  String get cropReportTitle => 'Crop sown survey';
+
+  @override
+  String get livestockReportTitle => 'Livestock survey';
+
+  @override
+  String get submitCropReportTitle => 'Crop sown survey';
+
+  @override
+  String get submitLivestockReportTitle => 'Livestock survey';
+
+  @override
+  String get cropReportIntro =>
+      'Find the farmer by Farmer ID. Their registry details fill in automatically; complete each Crop Sown stage and submit.';
+
+  @override
+  String get livestockReportIntro =>
+      'Find the farmer by Farmer ID. Their registry details fill in automatically; record herd, health, feeding and production for this season and submit.';
+
+  @override
+  String get findFarmer => 'Find Farmer';
+
+  @override
+  String get findFarmerHint =>
+      'Assigned location, kebele details, and regional placement info';
+
+  @override
+  String get farmerIdLabel => 'Farmer ID';
+
+  @override
+  String get farmerIdHint => 'Enter farmer ID...';
+
+  @override
+  String get editAction => 'Edit';
+
+  @override
+  String get changeAction => 'Change';
+
+  @override
+  String get cropFarmerEdit => 'Crop farmer edit';
+
+  @override
+  String get livestockFarmerEdit => 'Livestock farmer edit';
+
+  @override
+  String livestockAnimal(int number) {
+    return 'Animal $number';
+  }
+
+  @override
+  String get livestockRemove => 'Remove';
+
+  @override
+  String livestockSelect(String level) {
+    return 'Select $level';
+  }
+
+  @override
+  String get livestockRegion => 'Region';
+
+  @override
+  String get livestockZone => 'Zone';
+
+  @override
+  String get livestockWoreda => 'Woreda';
+
+  @override
+  String get livestockKebele => 'Kebele';
+
+  @override
+  String get livestockHoldingLatitude => 'Holding latitude';
+
+  @override
+  String get livestockHoldingLongitude => 'Holding longitude';
+
+  @override
+  String livestockAge(String years, String months) {
+    return '$years Years, $months Months';
+  }
+
+  @override
+  String get farmerAutoAssigned =>
+      'Auto-assigned from KPIs by the aggregation engine (backend)';
+
+  @override
+  String fieldsAutofilled(String name) {
+    return '12 fields auto-filled for $name';
+  }
+
+  @override
+  String get fieldsAutofilledBody =>
+      'Taken from the farmer\'s Farmer Registry record and last livestock census (marked Auto-filled, read-only). Enter the remaining fields.';
+
+  @override
+  String get farmerIdRequired => 'Enter a farmer ID.';
+
+  @override
+  String get farmerNotFound => 'No farmer was found for this ID.';
+
+  @override
+  String get cropRecords => 'Crop records';
+
+  @override
+  String get stagePlanning => 'Planning';
+
+  @override
+  String get stageCultivation => 'Cultivation/ Land prep';
+
+  @override
+  String get stageSowing => 'Sowing';
+
+  @override
+  String get stageHarvesting => 'Harvesting';
+
+  @override
+  String get cropSownTab => 'Crop Sown';
+
+  @override
+  String get cropCultivationTab => 'Cultivation';
+
+  @override
+  String get cropAutoFilled => 'Auto-filled';
+
+  @override
+  String get cropFarmerIdentity => 'Farmer Identity';
+
+  @override
+  String get cropAddressLocation => 'Address / Location';
+
+  @override
+  String get cropPlanningDetails => 'Crop Planning Details';
+
+  @override
+  String get cropFarmerName => 'Farmer Name';
+
+  @override
+  String get cropFaydaId => 'Fayda ID (FAN)';
+
+  @override
+  String get cropYear => 'Crop Year';
+
+  @override
+  String get cropYearHint => 'Enter crop year';
+
+  @override
+  String get cropProductionSeason => 'Production Season';
+
+  @override
+  String get cropSelectProductionSeason => 'Select production season';
+
+  @override
+  String get cropSelectSeason => 'Select season';
+
+  @override
+  String get cropLocationHierarchy => 'Location Hierarchy';
+
+  @override
+  String get cropGeoLatitude => 'Geo Latitude';
+
+  @override
+  String get cropGeoLongitude => 'Geo Longitude';
+
+  @override
+  String get cropEnterLatitude => 'Enter geo latitude';
+
+  @override
+  String get cropEnterLongitude => 'Enter geo longitude';
+
+  @override
+  String get cropSeasonMeher => 'Meher';
+
+  @override
+  String get cropSeasonBelg => 'Belg';
+
+  @override
+  String get cropSeasonIrrigation => 'Irrigation';
+
+  @override
+  String get cropPlotNotRegistered => 'Is Plot Not Registered?';
+
+  @override
+  String get cropPlotRegistered => 'Is Plot registered';
+
+  @override
+  String get cropSelectPlotRegistered => 'Select is plot registered';
+
+  @override
+  String get cropSelectPlotCategory => 'Select plot category';
+
+  @override
+  String get cropSelectOwnership => 'Select ownership type';
+
+  @override
+  String get cropSelectSoil => 'Select soil fertility';
+
+  @override
+  String get cropSelectCrop => 'Select crop';
+
+  @override
+  String get cropSelectCategory => 'Select crop category';
+
+  @override
+  String get cropSelectVariety => 'Select variety';
+
+  @override
+  String get cropSelectPrimary => 'Select primary commodity';
+
+  @override
+  String get cropSelectSecondary => 'Select secondary commodity';
+
+  @override
+  String get cropSelectFpcType => 'Select fpc type';
+
+  @override
+  String get cropSelectAgro => 'Select agro-ecological zone';
+
+  @override
+  String get cropSelectLeader => 'Select leader';
+
+  @override
+  String get cropSelectCoLeader => 'Select co-leader';
+
+  @override
+  String get cropSelectCoordinator => 'Select coordinator';
+
+  @override
+  String get cropSelectSecretary => 'Select secretary';
+
+  @override
+  String get cropCultivationDetails => 'Cultivation / Land Preparation Details';
+
+  @override
+  String get cropActualCultivationGc => 'Actual Cultivation Date (GC)';
+
+  @override
+  String get cropActualCultivationEc => 'Actual Cultivation Date (EC)';
+
+  @override
+  String get cropActualGrowth => 'Actual Growth Duration (days)';
+
+  @override
+  String get cropActualArea => 'Actual Crop Area (ha)';
+
+  @override
+  String get cropActualYield => 'Actual Yield (quintal)';
+
+  @override
+  String get cropCultivationType => 'Cultivation Type';
+
+  @override
+  String get cropSelectCultivationType => 'Select cultivation type';
+
+  @override
+  String get cropLandPrepMethod => 'Land Preparation Method';
+
+  @override
+  String get cropSelectLandPrep => 'Select Land Preparation Method';
+
+  @override
+  String get cropActualSeedQty => 'Actual Seed Quantity (kg)';
+
+  @override
+  String get cropActualFertilizerType => 'Actual Fertilizer Type';
+
+  @override
+  String get cropSelectActualFertilizer => 'Select actual fertilizer type';
+
+  @override
+  String get cropActualFertilizerQty => 'Actual Fertilizer Quantity (kg)';
+
+  @override
+  String get cropCultivationCluster =>
+      'Cultivation Cluster Information Details';
+
+  @override
+  String get cropEnterLandId => 'Enter land id';
+
+  @override
+  String get cropEnterFpcName => 'Enter fpc name';
+
+  @override
+  String get cropEnterDaName => 'Enter da name';
+
+  @override
+  String get cropEnterDaMobile => 'Enter da mobile number';
+
+  @override
+  String get cropEnterSupervisorName => 'Enter supervisor name';
+
+  @override
+  String get cropEnterSupervisorMobile => 'Enter supervisor mobile number';
+
+  @override
+  String get cropEnterPlotLat => 'Enter plot latitude';
+
+  @override
+  String get cropEnterPlotLng => 'Enter plot longitude';
+
+  @override
+  String get cropEnterLocalName => 'Enter local name';
+
+  @override
+  String get cropEnterScientificName => 'Enter scientific name';
+
+  @override
+  String get cropActualPlan => 'Actual Plan (ha)';
+
+  @override
+  String get cropActualCollectedLand => 'Actual Collected Land (Quintal)';
+
+  @override
+  String get cropActualCollectedQuintal => 'Actual Collected Quintal';
+
+  @override
+  String get cropActualCollectedCombiner => 'Actual Collected by Combiner (ha)';
+
+  @override
+  String get cropSowingDetails => 'Sowing Details';
+
+  @override
+  String get cropClusterStatus => 'Cluster / Non Cluster Status';
+
+  @override
+  String get cropSelectClusterStatus => 'Select Cluster / Non Cluster Status';
+
+  @override
+  String get cropSeasonCluster => 'Season (Cluster)';
+
+  @override
+  String get cropSelectSeasonCluster => 'Select season (cluster)';
+
+  @override
+  String get cropAreaSownCluster => 'Area Sown (ha) (Cluster)';
+
+  @override
+  String get cropPestOccurrence => 'Pest / Disease Occurrence';
+
+  @override
+  String get cropYes => 'Yes';
+
+  @override
+  String get cropNo => 'No';
+
+  @override
+  String get cropAreaSown => 'Area Sown (ha)';
+
+  @override
+  String get cropActualCropName => 'Actual Crop Name';
+
+  @override
+  String get cropSelectActualCrop => 'Select actual crop name';
+
+  @override
+  String get cropSowingDateGc => 'Sowing Date (GC)';
+
+  @override
+  String get cropSowingDateEc => 'Sowing Date (EC)';
+
+  @override
+  String get cropInfestationDetails => 'Infestation Incident Details';
+
+  @override
+  String get cropIncidentId => 'Incident Record ID';
+
+  @override
+  String get cropEnterIncidentId => 'Enter incident record id';
+
+  @override
+  String get cropCropAffected => 'Crop type affected';
+
+  @override
+  String get cropSelectCropAffected => 'Select crop type affected';
+
+  @override
+  String get cropInfestationType => 'Type of Infestation';
+
+  @override
+  String get cropSelectInfestationType => 'Select type of infestation';
+
+  @override
+  String get cropPestType => 'Pest Type';
+
+  @override
+  String get cropSelectPestType => 'Select pest type';
+
+  @override
+  String get cropPestName => 'Pest Name';
+
+  @override
+  String get cropSelectPestName => 'Select pest name';
+
+  @override
+  String get cropControlPest => 'Method of Control (Pest)';
+
+  @override
+  String get cropSelectControlPest => 'Select method of control (pest)';
+
+  @override
+  String get cropPesticideType => 'Pesticide Type';
+
+  @override
+  String get cropSelectPesticideType => 'Select pesticide type';
+
+  @override
+  String get cropPesticideName => 'Pesticide Name';
+
+  @override
+  String get cropEnterPesticideName => 'Enter pesticide name';
+
+  @override
+  String get cropApplicationFrequency => 'Frequency of Application';
+
+  @override
+  String get cropEnterApplicationFrequency => 'Enter frequency of application';
+
+  @override
+  String get cropWeedType => 'Weed Type';
+
+  @override
+  String get cropSelectWeedType => 'Select weed type';
+
+  @override
+  String get cropWeedName => 'Weed Name';
+
+  @override
+  String get cropEnterWeedName => 'Enter weed name';
+
+  @override
+  String get cropControlWeed => 'Method of Control (Weed)';
+
+  @override
+  String get cropSelectControlWeed => 'Select method of control (weed)';
+
+  @override
+  String get cropWeedicideType => 'Weedicides Type';
+
+  @override
+  String get cropSelectWeedicideType => 'Select weedicides type';
+
+  @override
+  String get cropWeedicideName => 'Weedicides Name';
+
+  @override
+  String get cropEnterWeedicideName => 'Enter weedicides name';
+
+  @override
+  String get cropDiseaseType => 'Disease Type';
+
+  @override
+  String get cropSelectDiseaseType => 'Select disease type';
+
+  @override
+  String get cropDiseaseName => 'Disease Name';
+
+  @override
+  String get cropEnterDiseaseName => 'Enter disease name';
+
+  @override
+  String get cropControlDisease => 'Method of Control (Disease)';
+
+  @override
+  String get cropSelectControlDisease => 'Select method of control (disease)';
+
+  @override
+  String get cropFungicideType => 'Fungicide/Bactericide Type';
+
+  @override
+  String get cropSelectFungicideType => 'Select fungicide/bactericide type';
+
+  @override
+  String get cropFungicideName => 'Fungicide/Bactericide Name';
+
+  @override
+  String get cropEnterFungicideName => 'Enter fungicide/bactericide name';
+
+  @override
+  String get cropNutrientType => 'Nutrient Type';
+
+  @override
+  String get cropSelectNutrientType => 'Select nutrient type';
+
+  @override
+  String get cropNutrientName => 'Nutrient Name';
+
+  @override
+  String get cropEnterNutrientName => 'Enter nutrient name';
+
+  @override
+  String get cropControlNutrient => 'Method of Control (Nutrient)';
+
+  @override
+  String get cropSelectControlNutrient => 'Select method of control (nutrient)';
+
+  @override
+  String get cropAmendmentType => 'Fertilizer/Amendment Type';
+
+  @override
+  String get cropSelectAmendmentType => 'Select fertilizer/amendment type';
+
+  @override
+  String get cropAmendmentName => 'Fertilizer/Amendment Name';
+
+  @override
+  String get cropEnterAmendmentName => 'Enter fertilizer/amendment name';
+
+  @override
+  String get cropShockType => 'Shock Type';
+
+  @override
+  String get cropSelectShockType => 'Select shock type';
+
+  @override
+  String get cropShockEvent => 'Shock Event Name/Description';
+
+  @override
+  String get cropEnterShockEvent => 'Enter shock event name/description';
+
+  @override
+  String get cropControlClimate => 'Method of Control (Climate)';
+
+  @override
+  String get cropSelectControlClimate => 'Select method of control (climate)';
+
+  @override
+  String get cropRecoveryType => 'Recovery Input Type';
+
+  @override
+  String get cropSelectRecoveryType => 'Select recovery input type';
+
+  @override
+  String get cropRecoveryName => 'Recovery Input Name';
+
+  @override
+  String get cropEnterRecoveryName => 'Enter recovery input name';
+
+  @override
+  String get cropGrowthStage => 'Growth Stage';
+
+  @override
+  String get cropSelectGrowthStage => 'Select growth stage';
+
+  @override
+  String get cropObservationGc => 'Date of Observation(GC)';
+
+  @override
+  String get cropObservationEc => 'Date of Observation(EC)';
+
+  @override
+  String get cropSeverity => 'Severity Level';
+
+  @override
+  String get cropSelectSeverity => 'Select severity level';
+
+  @override
+  String get cropEstimatedDamage => 'Estimated Crop Damage (%) or (ha)';
+
+  @override
+  String get cropEnterEstimatedDamage =>
+      'Enter estimated crop damage (%) or (ha)';
+
+  @override
+  String get cropHarvestDetails => 'Harvest Details';
+
+  @override
+  String get cropMaturity => 'Crop Maturity Status';
+
+  @override
+  String get cropSelectMaturity => 'Select crop maturity status';
+
+  @override
+  String get cropHarvestDate => 'Harvest Date';
+
+  @override
+  String get cropAreaHarvested => 'Area Harvested (ha)';
+
+  @override
+  String get cropQuantityHarvested => 'Quantity Harvested (quintal)';
+
+  @override
+  String get cropPostHarvestLoss => 'Post-harvest Loss (%)';
+
+  @override
+  String get cropQuantityStored => 'Quantity Stored (quintal)';
+
+  @override
+  String get cropQuantitySold => 'Quantity Sold (quintal)';
+
+  @override
+  String get cropYieldKg => 'Yield (kg/ha)';
+
+  @override
+  String get cropYieldPerformance => 'Yield Performance (%)';
+
+  @override
+  String get cropFertilizerEfficiency => 'Fertilizer Efficiency';
+
+  @override
+  String get cropLandUtilization => 'Land Utilization Rate';
+
+  @override
+  String get cropSeedProductivity => 'Seed Productivity';
+
+  @override
+  String get cropSubmitStart => 'Start';
+
+  @override
+  String cropSubmitTitle(String name) {
+    return 'Submit crop report for $name?';
+  }
+
+  @override
+  String get cropSubmitIntro =>
+      'Review the summary below. Auto-filled registry data and your entries will be recorded together.';
+
+  @override
+  String get cropRequestSummary => 'REQUEST SUMMARY';
+
+  @override
+  String get cropSubmitFarmer => 'Farmer';
+
+  @override
+  String get cropSubmitCrop => 'Crop';
+
+  @override
+  String get cropSubmitYearSeason => 'Crop year / season';
+
+  @override
+  String get cropSubmitRegistry => 'Registry data';
+
+  @override
+  String get cropSubmitRegistryValue =>
+      'Auto-filled (read-only) from Farmer, Land and Cluster records';
+
+  @override
+  String get cropSubmitEntered => 'Fields you entered';
+
+  @override
+  String get cropSubmitEnteredValue =>
+      'Planning, Cultivation, Sowing and Harvesting details for this crop cycle';
+
+  @override
+  String get cropSubmitDate => 'Submission date';
+
+  @override
+  String get cropSubmitNotice =>
+      'The Woreda office is notified once submitted.';
+
+  @override
+  String get cropSubmitAction => 'Submit';
+
+  @override
+  String get cropSubmitSuccess => 'Crop report submitted!';
+
+  @override
+  String cropSubmitSuccessBody(
+    String name,
+    String id,
+    String crop,
+    String year,
+    String season,
+  ) {
+    return 'The Crop Sown report for $name ($id) — $crop, $year $season season — has been submitted and sent to the Woreda office for review.';
+  }
+
+  @override
+  String get cropSubmitPending => 'Pending Woreda review';
+
+  @override
+  String get cropSubmitDone => 'Done';
+
+  @override
+  String get cropClusterDetails => 'Cluster Information Details';
+
+  @override
+  String get cropEnterClusterId => 'Enter cluster id';
+
+  @override
+  String get cropVarietyLabel => 'Variety';
+
+  @override
+  String get cropDateSlash => 'dd/mm/yyyy';
+
+  @override
+  String get cropLandId => 'Land ID';
+
+  @override
+  String get cropPlotCategory => 'Plot Category';
+
+  @override
+  String get cropOwnershipType => 'Ownership Type';
+
+  @override
+  String get cropTotalLandArea => 'Total Land Area (ha)';
+
+  @override
+  String get cropSoilFertility => 'Soil Fertility';
+
+  @override
+  String get cropRegion => 'Region';
+
+  @override
+  String get cropWoreda => 'Woreda';
+
+  @override
+  String get cropGps => 'GPS Coordinate';
+
+  @override
+  String get cropSeason => 'Season';
+
+  @override
+  String get cropStartGc => 'Start GC';
+
+  @override
+  String get cropEndGc => 'End GC';
+
+  @override
+  String get cropStartMonth => 'Start Month';
+
+  @override
+  String get cropStartDay => 'Start Day';
+
+  @override
+  String get cropEndMonth => 'End Month';
+
+  @override
+  String get cropEndDay => 'End Day';
+
+  @override
+  String get cropDateHint => 'dd-mm-yyyy';
+
+  @override
+  String get cropCrop => 'Crop';
+
+  @override
+  String get cropVariety => 'Crop Variety';
+
+  @override
+  String get cropCategory => 'Crop Category';
+
+  @override
+  String get cropLocalName => 'Local Name';
+
+  @override
+  String get cropScientificName => 'Scientific Name';
+
+  @override
+  String get cropCroppingSystem => 'Cropping System';
+
+  @override
+  String get cropSelectCroppingSystem => 'Select cropping system';
+
+  @override
+  String get cropPlannedDateGc => 'Planned Date (GC)';
+
+  @override
+  String get cropPlannedDateEc => 'Planned Date (EC)';
+
+  @override
+  String get cropGrowthDuration => 'Average Growth Duration (days)';
+
+  @override
+  String get cropPlannedArea => 'Planned Crop Area (ha)';
+
+  @override
+  String get cropExpectedYield => 'Expected Yield (quintals)';
+
+  @override
+  String get cropSeedType => 'Seed Type';
+
+  @override
+  String get cropSelectSeedType => 'Select seed type';
+
+  @override
+  String get cropSeedSource => 'Seed Source';
+
+  @override
+  String get cropSelectSeedSource => 'Select seed source';
+
+  @override
+  String get cropSeedVariety => 'Seed Variety';
+
+  @override
+  String get cropSelectSeedVariety => 'Select seed variety';
+
+  @override
+  String get cropSeedQuantity => 'Planned Seed Quantity (kg)';
+
+  @override
+  String get cropFertilizerType => 'Planned Fertilizer Type';
+
+  @override
+  String get cropSelectFertilizer => 'Select planned fertilizer type';
+
+  @override
+  String get cropFertilizerQuantity => 'Planned Fertilizer Quantity (kg)';
+
+  @override
+  String get cropPlannedLabour => 'Planned Labour';
+
+  @override
+  String get cropWaterSource => 'Water Source';
+
+  @override
+  String get cropSelectWater => 'Select water source';
+
+  @override
+  String get cropMethod => 'Method';
+
+  @override
+  String get cropSelectMethod => 'Select method';
+
+  @override
+  String get cropFrequency => 'Frequency';
+
+  @override
+  String get cropSelectFrequency => 'Select frequency';
+
+  @override
+  String get cropDaName => 'DA Name';
+
+  @override
+  String get cropDaMobile => 'DA Mobile Number';
+
+  @override
+  String get cropSupervisorName => 'Supervisor Name';
+
+  @override
+  String get cropSupervisorMobile => 'Supervisor Mobile Number';
+
+  @override
+  String get cropClusterId => 'Cluster ID';
+
+  @override
+  String get cropFpcName => 'FPC Name';
+
+  @override
+  String get cropEstablishingGc => 'Establishing Date (GC)';
+
+  @override
+  String get cropEstablishingEc => 'Establishing Date (EC)';
+
+  @override
+  String get cropSubKebele => 'Sub Kebele';
+
+  @override
+  String get cropAgroZone => 'Agro-ecological Zone';
+
+  @override
+  String get cropPlotLatitude => 'Plot Latitude';
+
+  @override
+  String get cropPlotLongitude => 'Plot Longitude';
+
+  @override
+  String get cropReference => 'Reference';
+
+  @override
+  String get cropReferenceHint => 'Enter reference';
+
+  @override
+  String get cropPrimaryCommodity => 'Primary Commodity';
+
+  @override
+  String get cropSecondaryCommodity => 'Secondary Commodity';
+
+  @override
+  String get cropFpcType => 'FPC Type';
+
+  @override
+  String get cropLeader => 'Leader';
+
+  @override
+  String get cropCoLeader => 'Co-Leader';
+
+  @override
+  String get cropCoordinator => 'Coordinator';
+
+  @override
+  String get cropSecretary => 'Secretary';
+
+  @override
+  String get cropAreaTimad => 'Total Cultivated Area (Timad)';
+
+  @override
+  String get cropAreaHa => 'Total Cultivated Area (ha)';
+
+  @override
+  String get cropPlanHa => 'Plan (ha)';
+
+  @override
+  String get cropCollectedLand => 'Collected Land (Quintial)';
+
+  @override
+  String get cropCollectedQuintal => 'Collected Quintal';
+
+  @override
+  String get cropCollectedCombiner => 'Collected by Combiner (ha)';
+
+  @override
+  String get cropSmallholders => 'Number of Smallholders';
+
+  @override
+  String get cropSaveDraft => 'Save Draft';
+
+  @override
+  String get cropAutoSaved => 'Auto-saved';
+
+  @override
+  String get cropPreviousStep => 'Previous Step';
+
+  @override
+  String get cropSaveNext => 'Save & Next';
+
+  @override
+  String get stageLivestockHolding => 'Livestock Holding';
+
+  @override
+  String get stageHerdComposition => 'Herd Composition';
+
+  @override
+  String get stageHealthVaccination => 'Health & Vaccination';
+
+  @override
+  String get stageFeedingWater => 'Feeding & Water';
+
+  @override
+  String get stageProductionSales => 'Production and Sales';
+
+  @override
+  String get reportFieldZone => 'Zone';
+
+  @override
+  String get reportFieldKebele => 'Kebele';
+
+  @override
+  String get reportFieldProvider => 'Service provider';
+
+  @override
+  String get reportProviderHint => 'Enter store, bank, market ...';
+
+  @override
+  String get visitPlanner => 'Visit Planner';
+
+  @override
+  String get logVisitOutcome => 'Log visit outcome';
+
+  @override
+  String get planVisit => 'Plan visit';
+
+  @override
+  String get visitTime => 'Time';
+
+  @override
+  String get visitVisits => 'Visits';
+
+  @override
+  String get visitScheduled => 'SCHEDULED';
+
+  @override
+  String get visitDueToday => 'DUE TODAY';
+
+  @override
+  String get visitCompleted => 'COMPLETED';
+
+  @override
+  String get todaysVisits => 'Today\'s Visits';
+
+  @override
+  String get todaysVisitsHint => 'Planning ↔ actual harvest data';
+
+  @override
+  String get priorityList => 'Priority List';
+
+  @override
+  String get priorityListHint => 'Credit · Market-linked transactions';
+
+  @override
+  String get visitNone => 'No visits on this day.';
+
+  @override
+  String get visitOutcomeSubtitle =>
+      'Visit · Lelise Gudeta · Bako Tibe kebele · 24 Jun 08:30';
+
+  @override
+  String get visitPurpose => 'Visit purpose';
+
+  @override
+  String get visitPurposeValue => 'Advisory — teff rust management';
+
+  @override
+  String get farmerResponse => 'Farmer response';
+
+  @override
+  String get farmerResponseValue => 'Understood — will apply';
+
+  @override
+  String get visitObserved => 'What was observed';
+
+  @override
+  String get visitObservedValue =>
+      'Rust pustules on ~15% of the teff plot; farmer had not yet sprayed. Soil moisture adequate.';
+
+  @override
+  String get visitAdvice => 'Advice given';
+
+  @override
+  String get visitAdviceValue =>
+      'Recommended propiconazole at label rate within 3 days; demonstrated mixing; advised resistant variety next season.';
+
+  @override
+  String get visitInputs => 'Inputs/actions logged';
+
+  @override
+  String get visitInputsValue => 'Fungicide advisory issued · demo done';
+
+  @override
+  String get visitNext => 'Next action & date';
+
+  @override
+  String get visitNextValue => 'Follow-up visit · 12 Aug 2026';
+
+  @override
+  String get visitPhotos => 'PHOTOS/EVIDENCE (geo-tagged)';
+
+  @override
+  String get visitUpload => 'Upload a PDF, JPG, or PNG file';
+
+  @override
+  String get visitSaveDraft => 'Save draft';
+
+  @override
+  String get visitSubmit => 'Submit visit report';
+
+  @override
+  String get visitView => 'View';
+
+  @override
+  String get visitReplace => 'Replace';
+
+  @override
+  String get visitDiploma => 'Diploma in Plant Science';
+
+  @override
+  String get visitDiplomaMeta => 'Jimma University · issued 12 Jul 2018';
+
+  @override
+  String get visitClimate => 'Climate-Smart Agriculture';
+
+  @override
+  String get visitClimateMeta => 'Agrilearn · completed 03 Jun 2026';
+
+  @override
+  String get visitIpm => 'Integrated Pest Management';
+
+  @override
+  String get visitIpmMeta => 'Ethiopian Agricultural Transformation Institute';
+
+  @override
+  String get visitsCompletedCount => 'Completed';
+
+  @override
+  String get visitsPlannedWeek => 'Planned this week';
+
+  @override
+  String get visitsMissed => 'Missed / rescheduled';
+
+  @override
+  String get visitsOnTime => 'On-time rate';
+
+  @override
+  String get visitsAllDates => 'All dates';
+
+  @override
+  String get visitsSearchHint => 'Search name, farmer ID, phone ...';
+
+  @override
+  String get visitsDownload => 'Download';
+
+  @override
+  String visitsListTotal(int count) {
+    return 'Visits $count total';
+  }
+
+  @override
+  String get visitsAdvanced => 'Advanced Filters';
+
+  @override
+  String get visitsStart => 'Start';
+
+  @override
+  String get visitsReschedule => 'Reschedule';
+
+  @override
+  String get visitsCancel => 'Cancel';
+
+  @override
+  String get visitsEmpty => 'No visits for this date';
+
+  @override
+  String get visitsFarmer => 'Farmer';
+
+  @override
+  String get visitsKebele => 'Kebele';
+
+  @override
+  String get visitsPurpose => 'Purpose';
+
+  @override
+  String get visitsStatus => 'Status';
+
+  @override
+  String get visitsDash => '—';
+
+  @override
+  String get planFieldVisit => 'Plan a field visit';
+
+  @override
+  String get planFieldVisitHint => 'Plan a field visit and notify the farmer';
+
+  @override
+  String get planFarmerName => 'Lelise Gudeta';
+
+  @override
+  String get planFarmerMeta => 'FR-88466 · Bako Tibe, Bako';
+
+  @override
+  String get planChange => 'Change';
+
+  @override
+  String get planVisitType => 'Visit type*';
+
+  @override
+  String get planTypeAdvisory => 'Advisory';
+
+  @override
+  String get planTypeCrop => 'Crop survey';
+
+  @override
+  String get planTypeServices => 'Services';
+
+  @override
+  String get planTypeFollow => 'Follow-up';
+
+  @override
+  String get planPurpose => 'Purpose/objective*';
+
+  @override
+  String get planPurposeValue =>
+      'Planning-round crop survey — record plot boundary and crop split';
+
+  @override
+  String get planDate => 'Date*';
+
+  @override
+  String get planTime => 'Time*';
+
+  @override
+  String get planDuration => 'Duration';
+
+  @override
+  String get planLocation => 'Location';
+
+  @override
+  String get planLocationValue => 'Addis Ababa';
+
+  @override
+  String get planPriority => 'Priority';
+
+  @override
+  String get planPriorityHigh => 'High';
+
+  @override
+  String get planPriorityMedium => 'Medium';
+
+  @override
+  String get planPriorityLow => 'Low';
+
+  @override
+  String get planAutoCompiled => 'Auto-compiled from submitted visit outcomes';
+
+  @override
+  String get planCancel => 'Cancel';
+
+  @override
+  String get planVisitGathering => 'Plan visit / gathering';
+
+  @override
+  String get planModeVisit => 'Plan a visit (upto 5)';
+
+  @override
+  String get planModeGathering => 'Gathering (upto 20)';
+
+  @override
+  String get planGatheringTitle => 'Plan a gathering';
+
+  @override
+  String get visitsLog => 'Visits log';
+
+  @override
+  String dayVisitCount(int count) {
+    return '$count visits';
+  }
+
+  @override
+  String get gatheringBadge => 'GATHERING';
+
+  @override
+  String get visitOverdue => 'Overdue';
+
+  @override
+  String get visitScheduledLabel => 'Scheduled';
+
+  @override
+  String get visitDetailFailed => 'This visit could not be loaded.';
+
+  @override
+  String get planInvitedFarmers => 'Invited farmers*';
+
+  @override
+  String get planFarmers => 'Farmers*';
+
+  @override
+  String get planGatheringName => 'Title*';
+
+  @override
+  String get planVenue => 'Venue*';
+
+  @override
+  String get planLandmark => 'Landmark';
+
+  @override
+  String get planLatitude => 'Latitude';
+
+  @override
+  String get planLongitude => 'Longitude';
+
+  @override
+  String get planRemove => 'Remove';
+
+  @override
+  String get planGatheringAction => 'Plan gathering';
+
+  @override
+  String get gatheringPlannedTitle => 'Gathering planned';
+
+  @override
+  String get gatheringTime => 'Time';
+
+  @override
+  String get gatheringVenue => 'Venue';
+
+  @override
+  String get gatheringStatus => 'Status';
+
+  @override
+  String gatheringAttendees(int count) {
+    return 'Attendees ($count)';
+  }
+
+  @override
+  String gatheringSmsStatus(String status) {
+    return 'SMS $status';
+  }
+
+  @override
+  String get gatheringMarkCompleted => 'Mark completed';
+
+  @override
+  String get gatheringDetailFailed => 'This gathering could not be loaded.';
+
+  @override
+  String planSelectedCount(int count, int limit) {
+    return '$count of $limit selected · You can select up to $limit farmers';
+  }
+
+  @override
+  String get activityReport => 'Activity report — 2026-W45';
+
+  @override
+  String get activityLog => 'Activity log';
+
+  @override
+  String get exportReport => 'Export report';
+
+  @override
+  String get visitsCompletedStat => 'Visits completed';
+
+  @override
+  String get farmersReached => 'Farmers reached';
+
+  @override
+  String get advisoriesIssued => 'Advisories issued';
+
+  @override
+  String get issuesRaised => 'Issues raised';
+
+  @override
+  String get followUps => 'Follow-ups';
+
+  @override
+  String get visitPlannedTitle => 'Visit Planned';
+
+  @override
+  String get draftSavedTitle => 'Draft Saved';
+
+  @override
+  String get visitSavedBody =>
+      'Livestock survey visit with Lelise Gudeta on 25 Aug 2026 at 09:00 is saved as DA-VIS-2026-000129. The farmer is notified by SMS.';
+
+  @override
+  String get exportCsv => 'CSV file (.csv)';
+
+  @override
+  String get exportPdf => 'PDF document (.pdf)';
+
+  @override
+  String get exportExcel => 'Excel spreadsheet (.xlsx)';
+
+  @override
+  String get exportAction => 'Export';
+
+  @override
+  String get todaysVisitsScreen => 'Today\'s visits';
+
+  @override
+  String get todaysVisitsArranged =>
+      'Visits you\'ve arranged with farmers for Mon 24 June';
+
+  @override
+  String todaysVisitsFor(String day) {
+    return 'Visits you\'ve arranged with farmers for $day';
+  }
+
+  @override
+  String get todaysVisitLocations => 'Today\'s Visit Locations';
+
+  @override
+  String todaysVisitOrder(int count, String day) {
+    return '$count visits · $day · in the order you arranged them';
+  }
+
+  @override
+  String get visitsNotConfirmed => 'Not yet confirmed';
+
+  @override
+  String get viewVisitLocations => 'View visit locations';
+
+  @override
+  String get visitsArrangeNote =>
+      'You arrange and order visits directly with farmers based on their availability - the app does not assign or optimise routes.';
+
+  @override
+  String plannedArrival(String time) {
+    return 'Planned arrival · $time';
+  }
+
+  @override
+  String get confirmedMorning => 'Confirmed · 8:00am';
+
+  @override
+  String get confirmedAfternoon => 'Confirmed · after 2 pm';
+
+  @override
+  String get tentativeSms => 'Tentative · reconfirm by SMS';
+
+  @override
+  String get visitCompletedLabel => 'Completed';
+
+  @override
+  String get startVisitFarmer => 'Start visit · Abebe Kebede';
+
+  @override
+  String get openInMaps => 'Open in maps';
+
+  @override
+  String get visitPlaceBako => 'Bako Tibe, Bako Tibe';
+
+  @override
+  String get farmerBontu => 'Bontu Roba';
+
+  @override
+  String get farmerChaltu => 'Chaltu Dinkesa';
+
+  @override
+  String get farmerAbebe => 'Abebe Kebede';
+
+  @override
+  String get farmerTadesse => 'Tadesse Alemu';
+
+  @override
+  String get priorityListScreen => 'Priority list';
+
+  @override
+  String get priorityListDetail =>
+      'Farmers with critical issues flagged for attention';
+
+  @override
+  String get prioritySchedule => 'Schedule';
+
+  @override
+  String get issueArmyworm => 'Armyworm infestation';
+
+  @override
+  String get issueSalinity => 'Soil salinity test';
+
+  @override
+  String get issueIrrigation => 'Irrigation audit';
+
+  @override
+  String get issueFertilizer => 'Fertilizer delivery delay';
+
+  @override
+  String get syncAwaiting => 'Awaiting sync';
+
+  @override
+  String get syncConflictsLabel => 'Conflicts';
+
+  @override
+  String get syncConflict => 'Conflict';
+
+  @override
+  String get syncFailedLabel => 'Failed';
+
+  @override
+  String get syncDeviceStorage => 'Device storage';
+
+  @override
+  String get syncStorageValue => '71%';
+
+  @override
+  String get syncDeviceQueue => 'Device sync queue';
+
+  @override
+  String get syncDeviceQueueHint =>
+      'Everything captured on this device that hasn\'t reached the server';
+
+  @override
+  String get syncSearchHint => 'Search here';
+
+  @override
+  String get syncAction => 'Sync';
+
+  @override
+  String get syncFarmerUpdate => 'Farmer update';
+
+  @override
+  String get syncFarmerDetail => 'Abebe Kebede · abebe-kebede';
+
+  @override
+  String get syncVisitOutcome => 'Visit outcome';
+
+  @override
+  String get syncVisitDetail => 'Visit 16 Sep · Chaltu Dinkesa';
+
+  @override
+  String get syncSurveyResponse => 'Survey response';
+
+  @override
+  String get syncSurveyDetail => 'Meher satisfaction · chaltu-dink';
+
+  @override
+  String get syncGrievanceItem => 'Grievance';
+
+  @override
+  String get syncGrievanceDetail => 'On behalf of Tigist Worku';
+
+  @override
+  String get syncAwaitingCount => '4';
+
+  @override
+  String get syncConflictCountValue => '1';
+
+  @override
+  String get syncFailedCountValue => '1';
+
+  @override
+  String get farmersAssignments => 'Assignments';
+
+  @override
+  String get farmersAdd => 'Add new farmer';
+
+  @override
+  String get farmersSearchHint => 'Search name, farmer ID, phone ...';
+
+  @override
+  String get farmersPlanGathering => 'Plan a visit / gathering';
+
+  @override
+  String farmersPlanGatheringCount(int count) {
+    return 'Plan a visit / gathering ($count)';
+  }
+
+  @override
+  String farmersAddModel(int count) {
+    return 'Add to Model Farmers ($count)';
+  }
+
+  @override
+  String get farmersAddModelTitle => 'Add to Model Farmers';
+
+  @override
+  String get farmersSelectedOne => '1 farmer selected';
+
+  @override
+  String farmersSelectedMany(int count) {
+    return '$count farmers selected';
+  }
+
+  @override
+  String get farmersPackageRecord =>
+      'The farmer\'s kebele, woreda, zone and region are taken from their Farmer Registry record.';
+
+  @override
+  String get farmersLand => 'Land';
+
+  @override
+  String get farmersPlots => 'Plots';
+
+  @override
+  String get farmersApprovedDate => 'Approved date';
+
+  @override
+  String get farmersAction => 'Action';
+
+  @override
+  String get farmersView => 'View';
+
+  @override
+  String get farmersEmptyTitle => 'No farmers in your area yet';
+
+  @override
+  String get farmersEmptyBody => 'Approved farmers in your scope appear here.';
+
+  @override
+  String get farmersPlannedWeek => 'Planned this week';
+
+  @override
+  String get farmersCompleted => 'Completed';
+
+  @override
+  String get farmersMissed => 'Missed /rescheduled';
+
+  @override
+  String get farmersOnTime => 'On-time rate';
+
+  @override
+  String get farmersPlanned => 'Planned';
+
+  @override
+  String get farmersCancelled => 'Cancelled';
+
+  @override
+  String get farmersCouldNotLoad => 'Couldn\'t load this list';
+
+  @override
+  String get farmersCouldNotLoadBody =>
+      'The service did not respond. Retry, or check the sync queue.';
+
+  @override
+  String get farmersRetry => 'Retry';
+
+  @override
+  String get farmersMyKebele => 'My kebele';
+
+  @override
+  String get farmersLinked => 'Linked farmers';
+
+  @override
+  String get farmersEffective => 'Effective since';
+
+  @override
+  String get farmersAssignedBy => 'Assigned by';
+
+  @override
+  String get farmersDash => '-';
+
+  @override
+  String farmersWoredaLine(String code) {
+    return '$code woreda';
+  }
+
+  @override
+  String get farmersNoFarmers => 'No farmer assigned';
+
+  @override
+  String get farmersWoredaSupervisor => 'Woreda supervisor';
+
+  @override
+  String get farmersAssignedEmpty => '—';
+
+  @override
+  String get farmersAssignmentHeading => 'My assignment from supervisor';
+
+  @override
+  String get farmersAssignmentSearch => 'Search Agent, DA-ID, Woreda, ...';
+
+  @override
+  String get farmersAdvancedFilters => 'Advanced Filters';
+
+  @override
+  String get farmersDaId => 'DA-ID';
+
+  @override
+  String get farmersWoreda => 'Woreda';
+
+  @override
+  String get farmersKebele => 'Kebele';
+
+  @override
+  String get farmersFarmers => 'Farmers';
+
+  @override
+  String farmersSince(String date) {
+    return 'since $date';
+  }
+
+  @override
+  String get farmersStartTitle => 'Start visit';
+
+  @override
+  String get farmersStartBody =>
+      'Starting a visit checks you in at the farm. The arrival time and location are saved with the visit.';
+
+  @override
+  String get farmersArrival => 'Arrival time';
+
+  @override
+  String get farmersArrivalValue => '05:08 PM';
+
+  @override
+  String get farmersGps => 'GPS location';
+
+  @override
+  String get farmersGpsValue => 'XXXX';
+
+  @override
+  String get farmersVisitLabel => 'Visit';
+
+  @override
+  String get farmersCheckIn => 'Check in';
+
+  @override
+  String farmersPresent(String id) {
+    return 'I am at the farm and $id is present for this visit.';
+  }
+
+  @override
+  String farmersPlannedOn(String id) {
+    return '$id · planned Nov 05, 2026';
+  }
+
+  @override
+  String get farmersVisitWhen => 'Nov 05, 2026';
+
+  @override
+  String get farmersVisitClock => '11:30';
+
+  @override
+  String get visitsToday => 'Today';
+
+  @override
+  String get farmersInProgress => 'In progress';
+
+  @override
+  String get farmersMissedStatus => 'Missed';
+
+  @override
+  String get farmersLogOutcome => 'Log outcome';
+
+  @override
+  String farmersVisitsTotal(int count) {
+    return 'Visits $count total';
+  }
+
+  @override
+  String get farmersAnyDate => 'Any date';
+
+  @override
+  String get visitDetailsTitle => 'Visit Details';
+
+  @override
+  String get visitInformation => 'Visit Information';
+
+  @override
+  String get visitAgent => 'Agent';
+
+  @override
+  String get visitWhen => 'Date & time';
+
+  @override
+  String get visitPlot => 'Plot reference';
+
+  @override
+  String get visitDuration => 'Estimated duration';
+
+  @override
+  String get visitTimeline => 'Status timeline';
+
+  @override
+  String get visitEvidence => 'Evidence';
+
+  @override
+  String visitFarmerPlace(String place) {
+    return 'Farmer : $place kebele';
+  }
+
+  @override
+  String visitMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String visitGeoTag(String lat, String lng) {
+    return 'Geo-tag $lat, $lng';
+  }
+
+  @override
+  String get rescheduleSelect => 'Select a reason';
+
+  @override
+  String get beneficiariesAdd => 'Add Model farmer';
+
+  @override
+  String get beneficiariesAddSubtitle =>
+      'Link farmers from your list to a package';
+
+  @override
+  String get beneficiariesEmptyTitle => 'No farmers match the selected filters';
+
+  @override
+  String get beneficiariesEmptyBody =>
+      'Clear a filter or try a different search.';
+
+  @override
+  String beneficiariesRule(String crops) {
+    return 'primary crop =${crops}AND land>0.5 ha';
+  }
+
+  @override
+  String get beneficiariesSubsidyTitle => 'Package 1';
+
+  @override
+  String get beneficiariesSubsidyBody => 'MoA input voucher 2026/27';
+
+  @override
+  String get beneficiariesPackageCrops => 'Teff, Wheat';
+
+  @override
+  String get beneficiariesPackageKebeles => 'Gedo, Adea';
+
+  @override
+  String beneficiariesSubsidyRule(String crops) {
+    return 'primary crop ∈ $crops AND land ≥ 0.5 ha';
+  }
+
+  @override
+  String get beneficiariesSubsidyCount => '142';
+
+  @override
+  String get beneficiariesCreditTitle => 'Package 2';
+
+  @override
+  String get beneficiariesCreditBody => 'Access to Credit (partner banks)';
+
+  @override
+  String get beneficiariesCreditRule =>
+      'Fayda verified AND no open credit application';
+
+  @override
+  String get beneficiariesCreditCount => '123';
+
+  @override
+  String get beneficiariesDroughtTitle => 'Package 3';
+
+  @override
+  String get beneficiariesDroughtBody => 'Emergency seed distribution';
+
+  @override
+  String beneficiariesDroughtRule(String kebeles) {
+    return 'kebele ∈ $kebeles';
+  }
+
+  @override
+  String get beneficiariesDroughtCount => '118';
+
+  @override
+  String get beneficiariesWomenTitle => 'Package 4';
+
+  @override
+  String get beneficiariesWomenBody => 'Livelihood grant (ATI)';
+
+  @override
+  String get beneficiariesWomenRule => 'household head = female';
+
+  @override
+  String get beneficiariesWomenCount => '64';
+
+  @override
+  String get beneficiariesFarmer => 'Farmers';
+
+  @override
+  String get beneficiariesSelectFarmers => 'Select farmers';
+
+  @override
+  String get beneficiariesSelectAll => 'Select all';
+
+  @override
+  String get beneficiariesClearAll => 'Clear all';
+
+  @override
+  String get beneficiariesApply => 'Apply';
+
+  @override
+  String get beneficiariesLinked => 'Linked';
+
+  @override
+  String get beneficiariesAddedBy => 'Added by';
+
+  @override
+  String get beneficiariesAllFarmers => 'All farmers';
+
+  @override
+  String beneficiariesFarmersChosen(int count) {
+    return '$count farmers selected';
+  }
+
+  @override
+  String get beneficiariesFarmerHint =>
+      'Only farmers linked to you appear here (Farmer Registry is the source of records).';
+
+  @override
+  String get beneficiariesSegment => 'Package';
+
+  @override
+  String get beneficiariesSelectSegment => 'Select from dropdown';
+
+  @override
+  String get beneficiariesSegmentHint =>
+      'Membership is verified against the package rule before enrolment.';
+
+  @override
+  String get beneficiariesAddAction => 'Add';
+
+  @override
+  String get beneficiariesPendingStatus => 'Pending verification';
+
+  @override
+  String get beneficiariesLinkedJustNow => 'Just now';
+
+  @override
+  String get farmerProfileBar => 'Farmer profile';
+
+  @override
+  String farmerProfileTitle(String name) {
+    return 'Farmer profile - $name';
+  }
+
+  @override
+  String get farmerProfileActive => 'Active';
+
+  @override
+  String get farmerProfileSource => 'Sourced from Farmer Registry · read-only';
+
+  @override
+  String get farmerProfileEmailNa => 'NA';
+
+  @override
+  String get farmerProfilePlanVisitBody => 'Schedule a field visit';
+
+  @override
+  String get farmerProfileServices => 'Services';
+
+  @override
+  String get farmerProfileServicesBody => 'Credit & marketplace';
+
+  @override
+  String get farmerServicesIntro =>
+      'The farmer\'s credit applications with the partner bank. Assessment and disbursement stay with the lender.';
+
+  @override
+  String get farmerServicesCredit => 'Credit applications';
+
+  @override
+  String farmerServicesCount(int count, String id) {
+    return '$count for $id';
+  }
+
+  @override
+  String get farmerServicesNew => '+ New Credit Application';
+
+  @override
+  String get farmerServicesProduct => 'Product';
+
+  @override
+  String get farmerServicesAmount => 'Amount';
+
+  @override
+  String get farmerServicesBank => 'Bank';
+
+  @override
+  String farmerServicesApplication(String id) {
+    return 'Application $id';
+  }
+
+  @override
+  String get farmerServicesApplicant => 'Applicant';
+
+  @override
+  String get farmerServicesStatus => 'Status';
+
+  @override
+  String get farmerServicesStage => 'Stage';
+
+  @override
+  String get farmerServicesWoreda => 'Woreda';
+
+  @override
+  String get farmerServicesKebele => 'Kebele';
+
+  @override
+  String get farmerServicesSupportingDoc => 'Supporting doc';
+
+  @override
+  String get farmerServicesMore => 'More details';
+
+  @override
+  String get farmerServicesMobile => 'Mobile';
+
+  @override
+  String get farmerServicesGender => 'Gender';
+
+  @override
+  String get farmerServicesLandSize => 'Land size';
+
+  @override
+  String get farmerServicesMainCrop => 'Main crop';
+
+  @override
+  String get farmerServicesRepayment => 'Repayment period';
+
+  @override
+  String get farmerServicesInterest => 'Interest rate';
+
+  @override
+  String get farmerServicesSubmittedOn => 'Submitted on';
+
+  @override
+  String get farmerServicesLead => 'Lead credit information';
+
+  @override
+  String get farmerServicesLoanType => 'Loan type';
+
+  @override
+  String get farmerServicesPurpose => 'Purpose';
+
+  @override
+  String get farmerServicesStatusDocument => 'Document verification';
+
+  @override
+  String get farmerServicesStatusDisbursement => 'Disbursement';
+
+  @override
+  String get farmerServicesStatusClosed => 'Closed';
+
+  @override
+  String get farmerProfileRaiseBody => 'Via Grievance Service';
+
+  @override
+  String get farmerProfileRequestUpdate => 'Request update';
+
+  @override
+  String get farmerProfileRequestUpdateBody => 'Routed to Woreda';
+
+  @override
+  String get farmerProfileConsent => 'Consent';
+
+  @override
+  String get farmerProfileConsentBody => 'View or withdraw';
+
+  @override
+  String get farmerProfileTotalPlots => 'Total plots';
+
+  @override
+  String get farmerProfileTotalLand => 'Total land';
+
+  @override
+  String get farmerProfileVisits => 'Visits';
+
+  @override
+  String get farmerProfileLastVisit => 'Last visit';
+
+  @override
+  String farmerProfileLandValue(String area) {
+    return '$area ha';
+  }
+
+  @override
+  String farmerProfilePending(int count) {
+    return '$count pending updates';
+  }
+
+  @override
+  String get farmerProfileHoldings => 'Holdings';
+
+  @override
+  String get farmerProfileCropSown => 'Crop details';
+
+  @override
+  String get farmerProfileLivestock => 'Livestock details';
+
+  @override
+  String get farmerProfileVisitHistory => 'Visit history';
+
+  @override
+  String get farmerProfileDocuments => 'Documents';
+
+  @override
+  String get farmerProfileAdvisory => 'Advisory';
+
+  @override
+  String get farmerProfileHoldingsTitle => 'Holdings and Plots';
+
+  @override
+  String get farmerProfileNoPlots =>
+      'No plots recorded in the Farmer Registry.';
+
+  @override
+  String get farmerProfilePlot => 'Plot';
+
+  @override
+  String get farmerProfileLandUse => 'Land Use';
+
+  @override
+  String get farmerProfileArea => 'Area';
+
+  @override
+  String get farmerProfileSoil => 'Soil Fertility';
+
+  @override
+  String get farmerProfileKebele => 'Kebele';
+
+  @override
+  String get farmerProfileOwnership => 'Ownership';
+
+  @override
+  String get farmerProfileCropSownTab => 'Crop Sown';
+
+  @override
+  String get farmerProfilePlanning => 'Planning';
+
+  @override
+  String get farmerProfileCultivation => 'Cultivation / Land Preparation';
+
+  @override
+  String get farmerProfileSowing => 'Sowing';
+
+  @override
+  String get farmerProfileHarvest => 'Harvest';
+
+  @override
+  String get farmerProfileIdentity => 'Farmer Identity';
+
+  @override
+  String get farmerProfileFarmerId => 'Farmer ID';
+
+  @override
+  String get farmerProfileFarmerName => 'Farmer name';
+
+  @override
+  String get farmerProfileFayda => 'Fayda ID (FAN)';
+
+  @override
+  String get farmerProfileCropYear => 'Crop year';
+
+  @override
+  String get farmerProfileSeason => 'Production season';
+
+  @override
+  String get farmerProfileAddress => 'Address / Location';
+
+  @override
+  String get farmerProfileHierarchy => 'Location hierarchy';
+
+  @override
+  String get farmerProfileLatitude => 'Geo latitude';
+
+  @override
+  String get farmerProfileNoAdvisoryTitle => 'No advisory questions yet';
+
+  @override
+  String get farmerProfileNoAdvisoryBody =>
+      'Use Plan a visit and choose the Advisory visit type to record the farmer\'s questions and your answers.';
+
+  @override
+  String get farmerProfileNoDocuments => 'No documents';
+
+  @override
+  String get farmerProfileNoLivestockTitle => 'No livestock on record';
+
+  @override
+  String farmerProfileNoLivestockBody(String id) {
+    return 'The registry returned no livestock submissions or records for $id. A submitted Livestock survey shows here.';
+  }
+
+  @override
+  String get farmerProfileLivestockRecord => 'Livestock Record';
+
+  @override
+  String get farmerProfileLivestockId => 'Livestock ID';
+
+  @override
+  String get farmerProfileStatus => 'Status';
+
+  @override
+  String get farmerProfileNoRecords => 'No records';
+
+  @override
+  String get farmerProfileHeadCount => 'Head count (alive)';
+
+  @override
+  String get farmerProfileSurveyPersonnel => 'Survey Personnel';
+
+  @override
+  String get farmerProfileDaName => 'DA Name';
+
+  @override
+  String get farmerProfileDaMobile => 'DA Mobile Number';
+
+  @override
+  String get farmerProfileSupervisor => 'Supervisor Name';
+
+  @override
+  String get farmerProfileSupervisorMobile => 'Supervisor Mobile Number';
+
+  @override
+  String get farmerProfileLocation => 'Location';
+
+  @override
+  String get farmerProfileZone => 'Zone';
+
+  @override
+  String get farmerProfileWoreda => 'Woreda';
+
+  @override
+  String get farmerProfileTabFarmer => 'Farmer';
+
+  @override
+  String get farmerProfileTabLivestock => 'Livestock';
+
+  @override
+  String get farmerProfileTabHealth => 'Health & Vaccination';
+
+  @override
+  String get farmerProfileTabBreeding => 'Breeding & Vital Events';
+
+  @override
+  String get farmerProfileVisitHistoryTitle => 'Visit History';
+
+  @override
+  String get farmerProfileDash => '—';
+
+  @override
+  String get grievanceRaise => 'Raise grievance';
+
+  @override
+  String get grievanceRaiseTitle => 'Raise a Grievance';
+
+  @override
+  String get grievanceRaiseBody =>
+      'Submitted to the external OAN Grievance Service — triage, re closure happen there.';
+
+  @override
+  String get grievanceReopened => 'Reopened';
+
+  @override
+  String get grievanceDuplicates => 'Duplicates';
+
+  @override
+  String get grievanceRejected => 'Rejected';
+
+  @override
+  String get grievanceResolved => 'Resolved';
+
+  @override
+  String get grievanceAllCount => '45';
+
+  @override
+  String get grievanceSubmittedCount => '0';
+
+  @override
+  String get grievanceAssignedCount => '34';
+
+  @override
+  String get grievanceReopenedCount => '1';
+
+  @override
+  String get grievanceProgressCount => '5';
+
+  @override
+  String get grievanceDuplicatesCount => '0';
+
+  @override
+  String get grievanceRejectedCount => '2';
+
+  @override
+  String get grievanceResolvedCount => '1';
+
+  @override
+  String get grievanceClosedCount => '2';
+
+  @override
+  String get grievanceTicketId => 'Ticket ID';
+
+  @override
+  String get grievanceTicketValue => '0-004-0002-0';
+
+  @override
+  String get grievancePlanned => 'Planned';
+
+  @override
+  String get grievanceDetails => 'Details';
+
+  @override
+  String get grievanceCategory => 'Category';
+
+  @override
+  String get grievanceDetailsValue => 'xxx';
+
+  @override
+  String get grievanceLocation => 'Location';
+
+  @override
+  String get grievanceSubmittedOn => 'Submitted';
+
+  @override
+  String get grievanceAction => 'Action';
+
+  @override
+  String get grievanceUpload => 'Upload';
+
+  @override
+  String get grievanceUploadTitle => 'Upload evidence';
+
+  @override
+  String grievanceUploadHint(String ticketId) {
+    return 'Attach supporting documents to grievance $ticketId';
+  }
+
+  @override
+  String get grievanceEvidenceDocuments => 'Evidence documents';
+
+  @override
+  String grievanceEvidenceCount(int count) {
+    return 'Evidence documents ($count/10)';
+  }
+
+  @override
+  String get grievanceVoiceRecording => 'Voice recording';
+
+  @override
+  String get grievanceVoiceTitle => 'Voice grievance';
+
+  @override
+  String get grievanceVoiceHint =>
+      'please listen to the attached audio recording.';
+
+  @override
+  String get grievanceDownload => 'Download';
+
+  @override
+  String get grievancePlaybackSpeed => 'Playback speed';
+
+  @override
+  String get grievanceReady => 'Ready';
+
+  @override
+  String get grievanceOpen => 'Open';
+
+  @override
+  String get grievanceRefresh => 'Refresh';
+
+  @override
+  String grievanceSavedFile(String name) {
+    return 'Saved $name';
+  }
+
+  @override
+  String get grievanceSaveFailed => 'Could not save this file.';
+
+  @override
+  String get grievanceOpenFailed => 'Could not open this file.';
+
+  @override
+  String get grievanceUploadFile => 'Upload a file PDF/ JPG/ PNG';
+
+  @override
+  String grievanceUploadRoom(int count) {
+    return 'You can add $count more documents. Each document must be 10 MB or smaller.';
+  }
+
+  @override
+  String grievanceUploadAttach(String ticketId) {
+    return 'Selected documents will be attached to $ticketId on submission.';
+  }
+
+  @override
+  String get grievanceRemove => 'Remove';
+
+  @override
+  String get grievanceUploadResult => 'Upload evidence result';
+
+  @override
+  String grievanceUploadSaved(int count) {
+    return '$count documents successfully submitted';
+  }
+
+  @override
+  String grievanceUploadFailedLine(int count) {
+    return '$count document failed to submit. You can retry the failed document.';
+  }
+
+  @override
+  String grievanceSubmissionResults(int count) {
+    return 'Submission results ($count documents)';
+  }
+
+  @override
+  String get grievanceSubmittedOk => 'Successfully submitted';
+
+  @override
+  String get grievanceStatusFailed => 'Failed';
+
+  @override
+  String grievanceRetryNote(int count) {
+    return 'The $count submitted documents are saved. Retrying will only resubmit the failed document; successful submissions will not be duplicated.';
+  }
+
+  @override
+  String grievanceRetryFailed(int count) {
+    return 'Retry failed($count)';
+  }
+
+  @override
+  String get grievanceDocumentsUploaded => 'Documents uploaded';
+
+  @override
+  String grievanceDocumentsUploadedBody(String ticketId) {
+    return 'Supporting documents for grievance $ticketId are saved. The farmer is notified by SMS.';
+  }
+
+  @override
+  String get grievanceViewDetails => 'View details';
+
+  @override
+  String get grievanceLoanTitle => 'Loan amount is high';
+
+  @override
+  String get grievanceMark => 'XXXX';
+
+  @override
+  String get grievanceSubmittedBy => 'Submitted by';
+
+  @override
+  String get grievanceSlaDue => 'SLA due';
+
+  @override
+  String get grievanceStatusLabel => 'Status';
+
+  @override
+  String get grievanceBadgeSubmitted => 'submitted';
+
+  @override
+  String get grievanceBadgeEscalation => 'escalation';
+
+  @override
+  String get grievanceBadgePartial => 'Partially resolved';
+
+  @override
+  String get grievanceBadgeNote => 'note';
+
+  @override
+  String get grievanceActorFarmer => 'sanat Farmer Testest (Indi';
+
+  @override
+  String get grievanceActorAdmin => 'Administrator';
+
+  @override
+  String get grievanceActorAlmaz => 'Almaz Worku';
+
+  @override
+  String get grievanceNoteHigh => 'loan amount is high d';
+
+  @override
+  String get grievanceNoteEscalated => 'Case escalated to Senior Nod';
+
+  @override
+  String get grievanceNoteAction => 'Action taken: The depar';
+
+  @override
+  String get grievanceNoteLower => 'loan amount is not higher';
+
+  @override
+  String get grievanceVisitShort => 'DA-VIS-2026-0000145';
+
+  @override
+  String get raiseOnBehalf => 'On behalf of a farmer';
+
+  @override
+  String get raiseForMyself => 'For myself';
+
+  @override
+  String get raiseFarmerId => 'Farmer ID';
+
+  @override
+  String get raiseFarmerIdHint => 'FR-...';
+
+  @override
+  String get raiseFarmerIdRule => 'Required, e.g. FR-675618129549.';
+
+  @override
+  String get raiseNameHint => 'Full name';
+
+  @override
+  String get raiseNameRule => 'At least 2 characters.';
+
+  @override
+  String get raiseMobileHint => '09xxxxxxxxx';
+
+  @override
+  String get raiseMobileRule => 'At least 6 characters.';
+
+  @override
+  String get raiseSelectRegion => 'Select region';
+
+  @override
+  String get raiseSelectZone => 'Select zone';
+
+  @override
+  String get raiseSelectWoreda => 'Select woreda';
+
+  @override
+  String get raiseSelectKebele => 'Select kebele';
+
+  @override
+  String get raiseOutcomeHint => 'What resolution the submitter is seeking';
+
+  @override
+  String get raiseRequiredNote =>
+      'Complete every field marked * to enable Submit.';
+
+  @override
+  String get raiseSubmitterHint => '09:00AM';
+
+  @override
+  String get raiseSubmitterName => 'Submitter name';
+
+  @override
+  String get raiseMark => 'XXXXX';
+
+  @override
+  String get raiseMobile => 'Contact mobile';
+
+  @override
+  String get raiseServiceCategory => 'Service category';
+
+  @override
+  String get raiseGrievanceType => 'Grievance type';
+
+  @override
+  String get raiseZone => 'Zone';
+
+  @override
+  String get raiseWoreda => 'Woreda';
+
+  @override
+  String get raiseKebele => 'Kebele';
+
+  @override
+  String get raiseSubject => 'Subject';
+
+  @override
+  String get raiseSubjectHint => 'Short title';
+
+  @override
+  String get raiseSubjectRule => 'At least 3 characters.';
+
+  @override
+  String get raiseDescriptionRule => 'At least 20 characters.';
+
+  @override
+  String get raiseRecord => 'Record';
+
+  @override
+  String get raiseRecording => 'Recording';
+
+  @override
+  String get raiseStop => 'Stop';
+
+  @override
+  String get raiseDelete => 'Delete';
+
+  @override
+  String get raiseSelect => 'Select...';
+
+  @override
+  String get raiseFromRecord => 'From your DA record.';
+
+  @override
+  String get raiseKebeleCode => 'Kebele code';
+
+  @override
+  String get raiseKebeleName => 'Kebele name';
+
+  @override
+  String get raiseIssueHint => 'What happened, where, and when';
+
+  @override
+  String get raiseVoiceNote => 'Voice note';
+
+  @override
+  String get raiseVoiceHint =>
+      'Stays on this device for now; it is not sent with the grievance yet.';
+
+  @override
+  String get raiseAttachments => 'Attachments';
+
+  @override
+  String get raiseAttachTitle =>
+      'Attach photos, voice recordings, or documents';
+
+  @override
+  String get raiseAttachRule =>
+      'Max 10 MB · PDF, PNG, JPG, MP3 Audio · Up to 10 files';
+
+  @override
+  String get raiseBrowseFiles => '+ Browse Files';
+
+  @override
+  String get raiseAttachTooLarge => 'Each file must be 10 MB or smaller.';
+
+  @override
+  String get raiseConsentShare =>
+      'The submitter consents to sharing this grievance with the Grievance Service.';
+
+  @override
+  String get raiseAnonymous =>
+      'Submit anonymously (hide the submitter\'s identity in reports).';
+
+  @override
+  String get raiseSaveDraft => 'Save draft';
+
+  @override
+  String get rescheduleVisit => 'Reschedule visit';
+
+  @override
+  String get rescheduleDate => 'Date';
+
+  @override
+  String get rescheduleTime => 'Time';
+
+  @override
+  String get rescheduleReason => 'Reason of reschedule';
+
+  @override
+  String get rescheduleReasonValue => 'XXXXX';
+
+  @override
+  String rescheduleNotice(String id) {
+    return '$id will be notified of the new time by SMS once confirmed.';
+  }
+
+  @override
+  String get rescheduleConfirm => 'Confirm';
+
+  @override
+  String get cancelVisitTitle => 'Cancel Visit';
+
+  @override
+  String get cancelReason => 'Reason for cancel';
+
+  @override
+  String get cancelRequired => 'Required. Kept on the visit record.';
+
+  @override
+  String get cancelStays =>
+      'The visit stays in the record as Cancelled. Plan a new visit if it is still needed.';
+
+  @override
+  String get cancelKeep => 'Keep visit';
+
+  @override
+  String get cancelVisitAction => 'Cancel visit';
+
+  @override
+  String get teamTitle => 'My team';
+
+  @override
+  String get teamAdvisors => 'Advisors';
+
+  @override
+  String get teamEmptyTitle => 'No team members yet';
+
+  @override
+  String get teamEmptyBody =>
+      'You will see your Kebele colleagues here once the DA Registry lists them in your Woreda.';
+
+  @override
+  String get teamMoaUnit => 'MoA unit';
+
+  @override
+  String get teamRegion => 'Region';
+
+  @override
+  String get teamContact => 'Contact';
+
+  @override
+  String get teamLastUpdated => 'Last updated';
+
+  @override
+  String get teamAction => 'Action';
+
+  @override
+  String get teamMark => 'xxx';
+
+  @override
+  String get teamViewDetails => 'View details';
+
+  @override
+  String get teamActive => 'Active';
+
+  @override
+  String get teamExpertise => 'Expertise area';
+
+  @override
+  String get teamExpertiseValue => 'Livestock health';
+
+  @override
+  String get teamUnitValue => 'Animal Health Directorate';
+
+  @override
+  String get teamRegionValue => 'Oromia';
+
+  @override
+  String get teamKebele => 'Kebele';
+
+  @override
+  String get teamWoreda => 'Woreda';
+
+  @override
+  String get teamWoredaValue => 'Ambo';
+
+  @override
+  String get teamStatus => 'Status';
+
+  @override
+  String get teamStatusValue => 'Active • available in directory';
+
+  @override
+  String get teamLastUpdate => 'Last update';
+
+  @override
+  String get teamLastUpdateValue => '11 Sep 2026, 10:15 EAT';
+
+  @override
+  String get teamContactChannels => 'Contact Channels';
+
+  @override
+  String get teamPhone => 'Phone';
+
+  @override
+  String get teamPhoneValue => '+251 91 245 6630';
+
+  @override
+  String get teamEmail => 'Email';
+
+  @override
+  String get teamEmailValue => 'getachew.t@moa.gov.et';
+
+  @override
+  String get teamCall => 'Call advisor';
+
+  @override
+  String get teamEmailAction => 'Email advisor';
+
+  @override
+  String get teamAbout => 'About This Directory';
+
+  @override
+  String get teamAboutBody =>
+      'DAs can reference the expert\'s specialism and geographic coverage. Records are maintained outside this DA view; this is neither the DA registry nor a MoA staff HR record.';
+
+  @override
+  String get teamInitials => 'TA';
+
+  @override
+  String get teamAdvisorName => 'Dr. Alemayehu Bekele';
+
+  @override
+  String get teamAdvisorCode => 'ADV-0101';
+
+  @override
+  String get teamCrop => 'Crop protection';
+
+  @override
+  String get teamSoil => 'Soil fertility';
+
+  @override
+  String get teamLivestock => 'Livestock health';
+
+  @override
+  String get teamIrrigation => 'Irrigation';
+
+  @override
+  String get teamHorticulture => 'Horticulture';
+
+  @override
+  String get advisorAllSpecialisations => 'All Specialisations';
+
+  @override
+  String get advisorAllSpecialisationsMenu => 'All specialisations';
+
+  @override
+  String get advisorAllStatus => 'All Status';
+
+  @override
+  String get advisorSearchSpecialisation => 'Search specialisation...';
+
+  @override
+  String get advisorSearchStatus => 'Search status...';
+
+  @override
+  String get advisorResetFilters => 'Reset Filters';
+
+  @override
+  String get advisorApplyFilters => 'Apply Filters';
+
+  @override
+  String get advisorOnLeave => 'On leave';
+
+  @override
+  String get advisorAllWoredas => 'All woredas';
+
+  @override
+  String get advisorSearchWoreda => 'Search woreda...';
 }

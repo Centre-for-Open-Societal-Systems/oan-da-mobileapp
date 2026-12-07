@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_field_style.dart';
 import '../theme/app_text.dart';
-import '../theme/app_theme.dart';
 
 /// Tappable form row that opens a picker. Shares the label style of
 /// [AppTextField].
@@ -26,7 +25,7 @@ class PickerField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool filled = value != null && value!.trim().isNotEmpty;
+    final bool filled = AppFieldStyle.hasText(value);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -39,18 +38,15 @@ class PickerField extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: onTap,
             child: DecoratedBox(
-              decoration: const BoxDecoration(
-                color: AppColors.statusFill,
-                borderRadius: BorderRadius.all(Radius.circular(12)),
-              ),
+              decoration: AppFieldStyle.box(filled),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
                   child: Row(
                     children: <Widget>[
                       if (icon != null) ...<Widget>[
-                        Icon(icon, color: AppColors.body, size: 20),
+                        Icon(icon, color: AppFieldStyle.ink(filled), size: 20),
                         const SizedBox(width: 10),
                       ],
                       Expanded(
@@ -58,19 +54,11 @@ class PickerField extends StatelessWidget {
                           filled ? value! : hint,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: AppTheme.fontFamily,
-                            color: filled
-                                ? AppColors.textPrimary
-                                : AppColors.hint,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w400,
-                            height: 1.3,
-                          ),
+                          style: AppFieldStyle.textStyle(filled, fontSize: 16),
                         ),
                       ),
                       if (trailing != null)
-                        Icon(trailing, color: AppColors.body, size: 22),
+                        Icon(trailing, color: AppFieldStyle.caret, size: 22),
                     ],
                   ),
                 ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/accessible_tap_target.dart';
 import '../../../core/widgets/option_row.dart';
@@ -40,22 +41,16 @@ class _SelectCityPageState extends ConsumerState<SelectCityPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: TextField(
-              decoration: InputDecoration(
+              style: AppFieldStyle.textStyle(AppFieldStyle.hasText(_query)),
+              decoration: AppFieldStyle.decoration(
+                filled: AppFieldStyle.hasText(_query),
                 hintText: l10n.searchCities,
-                hintStyle: AppText.listSubtitle.copyWith(fontSize: 15),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search,
-                  color: AppColors.body,
+                  color: AppFieldStyle.ink(AppFieldStyle.hasText(_query)),
                   size: 22,
                 ),
-                filled: true,
-                fillColor: AppColors.statusFill,
-                isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                border: _searchBorder,
-                enabledBorder: _searchBorder,
-                focusedBorder: _searchBorder,
-                disabledBorder: _searchBorder,
               ),
               onChanged: (String value) => setState(() => _query = value),
             ),
@@ -86,11 +81,6 @@ class _SelectCityPageState extends ConsumerState<SelectCityPage> {
     );
   }
 }
-
-const OutlineInputBorder _searchBorder = OutlineInputBorder(
-  borderRadius: BorderRadius.all(Radius.circular(12)),
-  borderSide: BorderSide.none,
-);
 
 class _CityList extends StatelessWidget {
   const _CityList({

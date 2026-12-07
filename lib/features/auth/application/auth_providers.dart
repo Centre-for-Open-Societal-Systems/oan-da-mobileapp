@@ -7,6 +7,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/io_json_client.dart';
 import '../data/auth_api.dart';
 import '../data/local_account.dart';
+import '../presentation/session_expired_dialog.dart';
 import 'auth_repository.dart';
 
 final apiClientProvider = Provider<ApiClient>((Ref ref) {
@@ -17,6 +18,7 @@ final apiClientProvider = Provider<ApiClient>((Ref ref) {
     client: client,
     baseUrl: ApiEndpoints.baseUrl,
     credentials: ref.watch(accountStoreProvider),
+    onUnauthorized: SessionPrompt.show,
   );
 });
 

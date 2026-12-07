@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
@@ -93,56 +94,47 @@ class _AssistantChatPageState extends ConsumerState<AssistantChatPage> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: Column(
                 children: <Widget>[
-                  TextField(
-                    controller: _question,
-                    focusNode: _focus,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _send(l10n),
-                    style: const TextStyle(
-                      fontFamily: AppTheme.fontFamily,
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                      height: 1.3,
-                    ),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      filled: true,
-                      fillColor: AppColors.statusFill,
-                      hintText: l10n.askQuestionHint,
-                      hintStyle: const TextStyle(
-                        fontFamily: AppTheme.fontFamily,
-                        color: AppColors.hint,
-                        fontSize: 16,
-                        height: 1.3,
-                      ),
-                      prefixIcon: Icon(
-                        composing
-                            ? Icons.photo_camera_outlined
-                            : Icons.chat_bubble_outline,
-                        color: AppColors.body,
-                        size: 20,
-                      ),
-                      prefixIconConstraints: const BoxConstraints(
-                        minWidth: 44,
-                        minHeight: 48,
-                      ),
-                      suffixIcon: composing
-                          ? const Icon(
-                              Icons.mic_none_outlined,
-                              color: AppColors.body,
-                              size: 20,
-                            )
-                          : null,
-                      suffixIconConstraints: const BoxConstraints(
-                        minWidth: 44,
-                        minHeight: 48,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                      border: _fieldBorder,
-                      enabledBorder: _fieldBorder,
-                      focusedBorder: _fieldBorder,
-                      disabledBorder: _fieldBorder,
-                    ),
+                  ListenableBuilder(
+                    listenable: _question,
+                    builder: (BuildContext context, Widget? _) {
+                      final bool filled = AppFieldStyle.hasText(_question.text);
+                      return TextField(
+                        controller: _question,
+                        focusNode: _focus,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _send(l10n),
+                        style: AppFieldStyle.textStyle(filled, fontSize: 16),
+                        decoration: AppFieldStyle.decoration(
+                          filled: filled,
+                          hintText: l10n.askQuestionHint,
+                          prefixIcon: Icon(
+                            composing
+                                ? Icons.photo_camera_outlined
+                                : Icons.chat_bubble_outline,
+                            color: AppFieldStyle.ink(filled),
+                            size: 20,
+                          ),
+                          prefixIconConstraints: const BoxConstraints(
+                            minWidth: 44,
+                            minHeight: 48,
+                          ),
+                          suffixIcon: composing
+                              ? Icon(
+                                  Icons.mic_none_outlined,
+                                  color: AppFieldStyle.caret,
+                                  size: 20,
+                                )
+                              : null,
+                          suffixIconConstraints: const BoxConstraints(
+                            minWidth: 44,
+                            minHeight: 48,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 14,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 12),
                   AppButton(
@@ -193,13 +185,7 @@ class _AssistantChatPageState extends ConsumerState<AssistantChatPage> {
       );
     });
   }
-
 }
-
-const OutlineInputBorder _fieldBorder = OutlineInputBorder(
-  borderRadius: BorderRadius.all(Radius.circular(12)),
-  borderSide: BorderSide.none,
-);
 
 class _MessageBubble extends StatelessWidget {
   const _MessageBubble({required this.message});

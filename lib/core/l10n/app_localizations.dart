@@ -1037,7 +1037,7 @@ abstract class AppLocalizations {
   /// No description provided for @fieldId.
   ///
   /// In en, this message translates to:
-  /// **'Id'**
+  /// **'ID'**
   String get fieldId;
 
   /// No description provided for @fieldLoanProduct.
@@ -4349,7 +4349,7 @@ abstract class AppLocalizations {
   /// No description provided for @grievanceSubmitFailed.
   ///
   /// In en, this message translates to:
-  /// **'The grievance could not be submitted. Try again.'**
+  /// **'Failed to submit'**
   String get grievanceSubmitFailed;
 
   /// No description provided for @grievanceSubmitterTitle.
@@ -5144,6 +5144,30 @@ abstract class AppLocalizations {
   /// **'Sign-in was not accepted. Check the details and try again.'**
   String get authRejected;
 
+  /// No description provided for @authSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again, then search. The registry session was not saved.'**
+  String get authSessionExpired;
+
+  /// No description provided for @sessionExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session expired'**
+  String get sessionExpiredTitle;
+
+  /// No description provided for @sessionExpiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again to continue.'**
+  String get sessionExpiredMessage;
+
+  /// No description provided for @sessionExpiredAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get sessionExpiredAction;
+
   /// No description provided for @authUnavailable.
   ///
   /// In en, this message translates to:
@@ -5515,6 +5539,6840 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm and Submit consent'**
   String get confirmSubmitConsent;
+
+  /// No description provided for @searchHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Search here'**
+  String get searchHere;
+
+  /// No description provided for @agentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tadesse Alemu'**
+  String get agentName;
+
+  /// No description provided for @agentPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Bako Tibe'**
+  String get agentPlace;
+
+  /// No description provided for @agentKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'Bako Tibe kebele'**
+  String get agentKebele;
+
+  /// No description provided for @agentRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Oromia'**
+  String get agentRegion;
+
+  /// No description provided for @agentWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back, {name}'**
+  String agentWelcome(String name);
+
+  /// No description provided for @placeKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} kebele'**
+  String placeKebele(String name);
+
+  /// No description provided for @placeWoreda.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} woreda'**
+  String placeWoreda(String name);
+
+  /// No description provided for @agentRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Development Agent · {place}'**
+  String agentRole(String place);
+
+  /// No description provided for @meherSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'Meher season'**
+  String get meherSeason;
+
+  /// No description provided for @homeAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Attendance'**
+  String get homeAttendance;
+
+  /// No description provided for @homeAttendanceEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No attendance record yet'**
+  String get homeAttendanceEmpty;
+
+  /// No description provided for @homeNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get homeNotStarted;
+
+  /// No description provided for @homeCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-In'**
+  String get homeCheckIn;
+
+  /// No description provided for @homeCheckInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Record your time for today\'s field work'**
+  String get homeCheckInHint;
+
+  /// No description provided for @homeTimeSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Timesheet'**
+  String get homeTimeSheet;
+
+  /// No description provided for @homeTimeSheetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'View your attendance history'**
+  String get homeTimeSheetHint;
+
+  /// No description provided for @timesheetThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get timesheetThisMonth;
+
+  /// No description provided for @timesheetWorkingDays.
+  ///
+  /// In en, this message translates to:
+  /// **'working days'**
+  String get timesheetWorkingDays;
+
+  /// No description provided for @timesheetRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'RECENT RECORDS'**
+  String get timesheetRecent;
+
+  /// No description provided for @timesheetCheckInAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-In : {time}'**
+  String timesheetCheckInAt(String time);
+
+  /// No description provided for @timesheetCheckOutAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-Out : {time}'**
+  String timesheetCheckOutAt(String time);
+
+  /// No description provided for @homeCheckInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-In for today?'**
+  String get homeCheckInTitle;
+
+  /// No description provided for @homeCheckInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location will be captured with the check-in time'**
+  String get homeCheckInBody;
+
+  /// No description provided for @homeCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked-In'**
+  String get homeCheckedIn;
+
+  /// No description provided for @homeWorkStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Work started at'**
+  String get homeWorkStarted;
+
+  /// No description provided for @homeCheckOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-Out'**
+  String get homeCheckOut;
+
+  /// No description provided for @homeCheckOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap when you finish field work'**
+  String get homeCheckOutHint;
+
+  /// No description provided for @homeCheckOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-Out for today?'**
+  String get homeCheckOutTitle;
+
+  /// No description provided for @homeCheckOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your working hours will be recorded automatically'**
+  String get homeCheckOutBody;
+
+  /// No description provided for @homeAttendanceRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance recorded'**
+  String get homeAttendanceRecorded;
+
+  /// No description provided for @homeWorkedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Today you worked for'**
+  String get homeWorkedFor;
+
+  /// No description provided for @homeCheckInLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'CHECK-IN'**
+  String get homeCheckInLabel;
+
+  /// No description provided for @homeCheckOutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'CHECK-OUT'**
+  String get homeCheckOutLabel;
+
+  /// No description provided for @summaryLast30.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary · Last 30 days'**
+  String get summaryLast30;
+
+  /// No description provided for @summaryLast7.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary · Last 7 days'**
+  String get summaryLast7;
+
+  /// No description provided for @summaryLast90.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary · Last 90 days'**
+  String get summaryLast90;
+
+  /// No description provided for @summaryThisQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary · This quarter'**
+  String get summaryThisQuarter;
+
+  /// No description provided for @summaryThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary · This year'**
+  String get summaryThisYear;
+
+  /// No description provided for @summaryRange7.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get summaryRange7;
+
+  /// No description provided for @summaryRange30.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get summaryRange30;
+
+  /// No description provided for @summaryRange90.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 90 days'**
+  String get summaryRange90;
+
+  /// No description provided for @summaryRangeQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'This quarter'**
+  String get summaryRangeQuarter;
+
+  /// No description provided for @summaryRangeYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get summaryRangeYear;
+
+  /// No description provided for @summaryApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get summaryApply;
+
+  /// No description provided for @visitsOfPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'of {count} planned'**
+  String visitsOfPlanned(int count);
+
+  /// No description provided for @tasksOpenDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Open · {done} done'**
+  String tasksOpenDone(int done);
+
+  /// No description provided for @tasksAllClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing urgent or due today'**
+  String get tasksAllClear;
+
+  /// No description provided for @tasksUrgentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} urgent'**
+  String tasksUrgentCount(int count);
+
+  /// No description provided for @tasksDueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} due today'**
+  String tasksDueCount(int count);
+
+  /// No description provided for @syncAllClear.
+  ///
+  /// In en, this message translates to:
+  /// **'All data synced'**
+  String get syncAllClear;
+
+  /// No description provided for @syncPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending'**
+  String syncPendingCount(int count);
+
+  /// No description provided for @syncFailedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed'**
+  String syncFailedCount(int count);
+
+  /// No description provided for @syncConflictCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} conflicts'**
+  String syncConflictCount(int count);
+
+  /// No description provided for @syncLastReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Last received {when}'**
+  String syncLastReceived(String when);
+
+  /// No description provided for @syncJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get syncJustNow;
+
+  /// No description provided for @syncMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String syncMinutesAgo(int count);
+
+  /// No description provided for @syncHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hr ago'**
+  String syncHoursAgo(int count);
+
+  /// No description provided for @syncDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days ago'**
+  String syncDaysAgo(int count);
+
+  /// No description provided for @farmVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits'**
+  String get farmVisits;
+
+  /// No description provided for @tasksLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get tasksLabel;
+
+  /// No description provided for @syncStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync status'**
+  String get syncStatus;
+
+  /// No description provided for @todaysPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Plan'**
+  String get todaysPlan;
+
+  /// No description provided for @viewCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'View calendar'**
+  String get viewCalendar;
+
+  /// No description provided for @nothingPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for today'**
+  String get nothingPlanned;
+
+  /// No description provided for @planEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits and tasks scheduled for today will show up here.'**
+  String get planEmptyBody;
+
+  /// No description provided for @agentQuickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get agentQuickActions;
+
+  /// No description provided for @yourServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Your services'**
+  String get yourServices;
+
+  /// No description provided for @submitCropReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop sown survey'**
+  String get submitCropReport;
+
+  /// No description provided for @submitCropReportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Log yield and pest survey'**
+  String get submitCropReportHint;
+
+  /// No description provided for @submitLivestockReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock survey'**
+  String get submitLivestockReport;
+
+  /// No description provided for @submitLivestockReportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Log herd counts and vaccinations'**
+  String get submitLivestockReportHint;
+
+  /// No description provided for @startFarmVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Start farm visit'**
+  String get startFarmVisit;
+
+  /// No description provided for @startFarmVisitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate GPS routes and inspection logs'**
+  String get startFarmVisitHint;
+
+  /// No description provided for @syncQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync queue'**
+  String get syncQueue;
+
+  /// No description provided for @syncQueueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline captures and conflicts'**
+  String get syncQueueHint;
+
+  /// No description provided for @myFarmers.
+  ///
+  /// In en, this message translates to:
+  /// **'My farmers'**
+  String get myFarmers;
+
+  /// No description provided for @beneficiaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Model farmer'**
+  String get beneficiaries;
+
+  /// No description provided for @myTeams.
+  ///
+  /// In en, this message translates to:
+  /// **'My teams'**
+  String get myTeams;
+
+  /// No description provided for @lifecycleMng.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifecycle management'**
+  String get lifecycleMng;
+
+  /// No description provided for @myLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'My leave'**
+  String get myLeave;
+
+  /// No description provided for @teamLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Team leave'**
+  String get teamLeave;
+
+  /// No description provided for @knowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge'**
+  String get knowledge;
+
+  /// No description provided for @knowledgeBase.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge base'**
+  String get knowledgeBase;
+
+  /// No description provided for @knowledgeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by article...'**
+  String get knowledgeSearch;
+
+  /// No description provided for @knowledgeYoutube.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube'**
+  String get knowledgeYoutube;
+
+  /// No description provided for @knowledgeNoVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'No videos'**
+  String get knowledgeNoVideos;
+
+  /// No description provided for @knowledgeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get knowledgeAll;
+
+  /// No description provided for @knowledgeSends.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sends'**
+  String knowledgeSends(int count);
+
+  /// No description provided for @knowledgeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Knowledge Base'**
+  String get knowledgeBack;
+
+  /// No description provided for @knowledgePublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published {date}'**
+  String knowledgePublished(String date);
+
+  /// No description provided for @knowledgeSmsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS-ready snippet'**
+  String get knowledgeSmsTitle;
+
+  /// No description provided for @knowledgeCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} characters'**
+  String knowledgeCharacters(int count);
+
+  /// No description provided for @knowledgeSegment.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} segment'**
+  String knowledgeSegment(int count);
+
+  /// No description provided for @knowledgeSegments.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} segments'**
+  String knowledgeSegments(int count);
+
+  /// No description provided for @knowledgeSmsSegment.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} SMS segment'**
+  String knowledgeSmsSegment(int count);
+
+  /// No description provided for @knowledgeSmsSegments.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} SMS segments'**
+  String knowledgeSmsSegments(int count);
+
+  /// No description provided for @knowledgeSendFarmers.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to farmers'**
+  String get knowledgeSendFarmers;
+
+  /// No description provided for @knowledgeDispatchedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatched via the Broadcast engine and logged.'**
+  String get knowledgeDispatchedNote;
+
+  /// No description provided for @knowledgeDissemination.
+  ///
+  /// In en, this message translates to:
+  /// **'Dissemination'**
+  String get knowledgeDissemination;
+
+  /// No description provided for @knowledgeTotalSends.
+  ///
+  /// In en, this message translates to:
+  /// **'Total sends'**
+  String get knowledgeTotalSends;
+
+  /// No description provided for @knowledgeLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get knowledgeLanguages;
+
+  /// No description provided for @knowledgeAudience.
+  ///
+  /// In en, this message translates to:
+  /// **'Audience'**
+  String get knowledgeAudience;
+
+  /// No description provided for @knowledgeAllRegions.
+  ///
+  /// In en, this message translates to:
+  /// **'All regions'**
+  String get knowledgeAllRegions;
+
+  /// No description provided for @knowledgeSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to Farmers'**
+  String get knowledgeSendTitle;
+
+  /// No description provided for @knowledgeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get knowledgeMessage;
+
+  /// No description provided for @knowledgeLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get knowledgeLanguage;
+
+  /// No description provided for @knowledgeChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Channels'**
+  String get knowledgeChannels;
+
+  /// No description provided for @knowledgeSms.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS'**
+  String get knowledgeSms;
+
+  /// No description provided for @knowledgeTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram'**
+  String get knowledgeTelegram;
+
+  /// No description provided for @knowledgeLivePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Live SMS preview'**
+  String get knowledgeLivePreview;
+
+  /// No description provided for @knowledgePreviewBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'OPENAGRINET'**
+  String get knowledgePreviewBrand;
+
+  /// No description provided for @knowledgePreviewNow.
+  ///
+  /// In en, this message translates to:
+  /// **'now · {segments}'**
+  String knowledgePreviewNow(String segments);
+
+  /// No description provided for @knowledgeSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get knowledgeSend;
+
+  /// No description provided for @knowledgeDispatchedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatched through the Broadcast engine'**
+  String get knowledgeDispatchedTitle;
+
+  /// No description provided for @knowledgeDispatchedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Snippet sent via SMS. The dispatch is logged to broadcast history with per-channel delivery outcomes; farmers without connectivity receive it by SMS.'**
+  String get knowledgeDispatchedBody;
+
+  /// No description provided for @profileMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My profile'**
+  String get profileMine;
+
+  /// No description provided for @profileOwnRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Own record'**
+  String get profileOwnRecord;
+
+  /// No description provided for @profileYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Years of service'**
+  String get profileYears;
+
+  /// No description provided for @profileSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {when}'**
+  String profileSince(String when);
+
+  /// No description provided for @profileKebeleAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebeles assigned'**
+  String get profileKebeleAssigned;
+
+  /// No description provided for @profileCertification.
+  ///
+  /// In en, this message translates to:
+  /// **'Certifications'**
+  String get profileCertification;
+
+  /// No description provided for @profileDevelopmentAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Development Agent'**
+  String get profileDevelopmentAgent;
+
+  /// No description provided for @profileDemographics.
+  ///
+  /// In en, this message translates to:
+  /// **'Demographics & personal details'**
+  String get profileDemographics;
+
+  /// No description provided for @profileDemographicsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your identity details, as the DA Registry holds them.'**
+  String get profileDemographicsBody;
+
+  /// No description provided for @profileChangeRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'My change requests'**
+  String get profileChangeRequests;
+
+  /// No description provided for @profileChangeRequestsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each edit you submit goes to your Woreda supervisor.'**
+  String get profileChangeRequestsBody;
+
+  /// No description provided for @profileChangeRequestsLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Each edit you submit goes to your Woreda supervisor, then to the DA Registry · {count} requests'**
+  String profileChangeRequestsLead(int count);
+
+  /// No description provided for @profileChangeRequestsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use \"Edit profile\" to request a change to your contact details or qualifications.'**
+  String get profileChangeRequestsHint;
+
+  /// No description provided for @profileAllStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All statuses'**
+  String get profileAllStatuses;
+
+  /// No description provided for @profilePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get profilePending;
+
+  /// No description provided for @profileApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get profileApproved;
+
+  /// No description provided for @profileApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get profileApplied;
+
+  /// No description provided for @profileChangesRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes requested'**
+  String get profileChangesRequested;
+
+  /// No description provided for @profileRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get profileRejected;
+
+  /// No description provided for @profileCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get profileCancelled;
+
+  /// No description provided for @profileRegistryBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Registry: {status}'**
+  String profileRegistryBadge(String status);
+
+  /// No description provided for @profileSubmittedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · submitted {when}'**
+  String profileSubmittedLine(String name, String when);
+
+  /// No description provided for @profileReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get profileReason;
+
+  /// No description provided for @profileField.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get profileField;
+
+  /// No description provided for @profileCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get profileCurrent;
+
+  /// No description provided for @profileRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get profileRequested;
+
+  /// No description provided for @profileSupervisorDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Supervisor decision'**
+  String get profileSupervisorDecision;
+
+  /// No description provided for @profileAppliedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied by'**
+  String get profileAppliedBy;
+
+  /// No description provided for @profileOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'on {when}'**
+  String profileOnDate(String when);
+
+  /// No description provided for @profileSupervisorNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Supervisor note'**
+  String get profileSupervisorNote;
+
+  /// No description provided for @profileDaRegistry.
+  ///
+  /// In en, this message translates to:
+  /// **'DA Registry'**
+  String get profileDaRegistry;
+
+  /// No description provided for @profileRegistryDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Registry decision'**
+  String get profileRegistryDecision;
+
+  /// No description provided for @profileFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family members / dependents'**
+  String get profileFamily;
+
+  /// No description provided for @profileFamilyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add or update dependents; new entries need approval.'**
+  String get profileFamilyBody;
+
+  /// No description provided for @profileQualifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualifications & learning'**
+  String get profileQualifications;
+
+  /// No description provided for @profileQualificationsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning completion is reflected from the registry.'**
+  String get profileQualificationsBody;
+
+  /// No description provided for @profileEditingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing — changes are sent to your Woreda supervisor.'**
+  String get profileEditingNote;
+
+  /// No description provided for @profilePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile Photo'**
+  String get profilePhoto;
+
+  /// No description provided for @profilePhotoDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag & drop your photo here'**
+  String get profilePhotoDrop;
+
+  /// No description provided for @profilePhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Supports JPG, PNG up to 5MB. Minimum 200×200px.'**
+  String get profilePhotoHint;
+
+  /// No description provided for @profileSalutation.
+  ///
+  /// In en, this message translates to:
+  /// **'Salutation'**
+  String get profileSalutation;
+
+  /// No description provided for @profileGivenName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get profileGivenName;
+
+  /// No description provided for @profileFatherName.
+  ///
+  /// In en, this message translates to:
+  /// **'Father\'s name'**
+  String get profileFatherName;
+
+  /// No description provided for @profileMarital.
+  ///
+  /// In en, this message translates to:
+  /// **'Marital status'**
+  String get profileMarital;
+
+  /// No description provided for @profileBirthMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month of birth (Ethiopian calendar)'**
+  String get profileBirthMonth;
+
+  /// No description provided for @profileBirthYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year of birth (Ethiopian calendar)'**
+  String get profileBirthYear;
+
+  /// No description provided for @profileEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education level'**
+  String get profileEducation;
+
+  /// No description provided for @profilePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get profilePosition;
+
+  /// No description provided for @profileSpecialisation.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialisation'**
+  String get profileSpecialisation;
+
+  /// No description provided for @profileCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get profileCountry;
+
+  /// No description provided for @profileRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get profileRegion;
+
+  /// No description provided for @profileNoChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'No change requests'**
+  String get profileNoChanges;
+
+  /// No description provided for @broadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast'**
+  String get broadcast;
+
+  /// No description provided for @broadcastSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal source'**
+  String get broadcastSignal;
+
+  /// No description provided for @broadcastWoreda.
+  ///
+  /// In en, this message translates to:
+  /// **'Woreda'**
+  String get broadcastWoreda;
+
+  /// No description provided for @broadcastKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele'**
+  String get broadcastKebele;
+
+  /// No description provided for @broadcastRecipients.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipients'**
+  String get broadcastRecipients;
+
+  /// No description provided for @broadcastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get broadcastTitle;
+
+  /// No description provided for @broadcastTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown as the notification heading (3 to 140 characters).'**
+  String get broadcastTitleHint;
+
+  /// No description provided for @broadcastMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get broadcastMessage;
+
+  /// No description provided for @broadcastAtLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 5 characters'**
+  String get broadcastAtLeast;
+
+  /// No description provided for @broadcastLanguagesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Amharic + English supported'**
+  String get broadcastLanguagesNote;
+
+  /// No description provided for @broadcastChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channels'**
+  String get broadcastChannel;
+
+  /// No description provided for @broadcastInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'In-app'**
+  String get broadcastInApp;
+
+  /// No description provided for @broadcastEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence (optional)'**
+  String get broadcastEvidence;
+
+  /// No description provided for @broadcastEvidenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a PDF, JPG, or PNG file'**
+  String get broadcastEvidenceHint;
+
+  /// No description provided for @broadcastCompose.
+  ///
+  /// In en, this message translates to:
+  /// **'Compose'**
+  String get broadcastCompose;
+
+  /// No description provided for @broadcastWeatherNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather appears only as a source feeding this engine.'**
+  String get broadcastWeatherNote;
+
+  /// No description provided for @broadcastOwnWoreda.
+  ///
+  /// In en, this message translates to:
+  /// **'You broadcast to your own Woreda.'**
+  String get broadcastOwnWoreda;
+
+  /// No description provided for @broadcastAgentsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Development Agents in {woreda} Woreda'**
+  String broadcastAgentsIn(String woreda);
+
+  /// No description provided for @broadcastFarmersIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmers in {woreda} Woreda'**
+  String broadcastFarmersIn(String woreda);
+
+  /// No description provided for @broadcastTitlePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Fertiliser distribution starts Monday'**
+  String get broadcastTitlePlaceholder;
+
+  /// No description provided for @broadcastMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the message farmers or DAs will receive...'**
+  String get broadcastMessageHint;
+
+  /// No description provided for @broadcastChannelsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'In-app delivers to the Development Agents\' notification bell (live). SMS / Telegram are not wired yet.'**
+  String get broadcastChannelsNote;
+
+  /// No description provided for @broadcastEvidenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload evidence or drag and drop'**
+  String get broadcastEvidenceTitle;
+
+  /// No description provided for @broadcastEvidenceFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Field photos or documents · PDF, JPG or PNG up to 5 MB each'**
+  String get broadcastEvidenceFiles;
+
+  /// No description provided for @broadcastComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete every field marked * to enable Send.'**
+  String get broadcastComplete;
+
+  /// No description provided for @broadcastClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get broadcastClear;
+
+  /// No description provided for @broadcastSendTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to {count}'**
+  String broadcastSendTo(int count);
+
+  /// No description provided for @broadcastReach.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcasts reach a whole Woreda.'**
+  String get broadcastReach;
+
+  /// No description provided for @broadcastFarmerLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} farmers in {woreda} Woreda. In-app delivery reaches Development Agents only.'**
+  String broadcastFarmerLine(String count, String woreda);
+
+  /// No description provided for @broadcastAgentsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'In-app delivery reaches Development Agents only.'**
+  String get broadcastAgentsOnly;
+
+  /// No description provided for @broadcastPreviewPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'message preview'**
+  String get broadcastPreviewPlaceholder;
+
+  /// No description provided for @broadcastPreviewPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} KEBELE'**
+  String broadcastPreviewPlace(String name);
+
+  /// No description provided for @broadcastPreviewNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now · {segments}'**
+  String broadcastPreviewNow(String segments);
+
+  /// No description provided for @broadcastInformational.
+  ///
+  /// In en, this message translates to:
+  /// **'Informational'**
+  String get broadcastInformational;
+
+  /// No description provided for @broadcastKnowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge'**
+  String get broadcastKnowledge;
+
+  /// No description provided for @broadcastEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get broadcastEmergency;
+
+  /// No description provided for @broadcastWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get broadcastWeather;
+
+  /// No description provided for @broadcastAllFarmers.
+  ///
+  /// In en, this message translates to:
+  /// **'All farmers'**
+  String get broadcastAllFarmers;
+
+  /// No description provided for @broadcastAllAgents.
+  ///
+  /// In en, this message translates to:
+  /// **'All Development Agents'**
+  String get broadcastAllAgents;
+
+  /// No description provided for @broadcastRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get broadcastRegion;
+
+  /// No description provided for @broadcastZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone'**
+  String get broadcastZone;
+
+  /// No description provided for @broadcastReachAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcasts reach every Development Agent.'**
+  String get broadcastReachAll;
+
+  /// No description provided for @broadcastReachRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcasts reach this region.'**
+  String get broadcastReachRegion;
+
+  /// No description provided for @broadcastReachZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcasts reach this zone.'**
+  String get broadcastReachZone;
+
+  /// No description provided for @broadcastPreviewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'ALL DEVELOPMENT AGENTS'**
+  String get broadcastPreviewAll;
+
+  /// No description provided for @broadcastPreviewRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} REGION'**
+  String broadcastPreviewRegion(String name);
+
+  /// No description provided for @broadcastPreviewZone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ZONE'**
+  String broadcastPreviewZone(String name);
+
+  /// No description provided for @broadcastSendAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to all DAs'**
+  String get broadcastSendAll;
+
+  /// No description provided for @broadcastSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast sent to {count} DA(s).'**
+  String broadcastSent(int count);
+
+  /// No description provided for @broadcastChooseArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an area before sending.'**
+  String get broadcastChooseArea;
+
+  /// No description provided for @broadcastInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a title of 3 to 140 characters and a message of at least 5 characters.'**
+  String get broadcastInvalid;
+
+  /// No description provided for @broadcastReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received broadcasts'**
+  String get broadcastReceived;
+
+  /// No description provided for @broadcastReceivedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcasts sent to you, newest first. Select one to open it and mark it read.'**
+  String get broadcastReceivedHint;
+
+  /// No description provided for @broadcastSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Broadcast, Message, Status'**
+  String get broadcastSearch;
+
+  /// No description provided for @broadcastNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get broadcastNew;
+
+  /// No description provided for @broadcastRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get broadcastRead;
+
+  /// No description provided for @broadcastShowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing'**
+  String get broadcastShowing;
+
+  /// No description provided for @broadcastOfCount.
+  ///
+  /// In en, this message translates to:
+  /// **'of {count} broadcasts'**
+  String broadcastOfCount(int count);
+
+  /// No description provided for @broadcastPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get broadcastPrevious;
+
+  /// No description provided for @broadcastNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get broadcastNext;
+
+  /// No description provided for @broadcastEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No broadcasts'**
+  String get broadcastEmpty;
+
+  /// No description provided for @performance.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance'**
+  String get performance;
+
+  /// No description provided for @survey.
+  ///
+  /// In en, this message translates to:
+  /// **'Survey'**
+  String get survey;
+
+  /// No description provided for @surveySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search window, survey, lang...'**
+  String get surveySearch;
+
+  /// No description provided for @surveyTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'template {version}'**
+  String surveyTemplate(String version);
+
+  /// No description provided for @surveyWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get surveyWindow;
+
+  /// No description provided for @surveyLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get surveyLanguage;
+
+  /// No description provided for @surveyResponses.
+  ///
+  /// In en, this message translates to:
+  /// **'Responses'**
+  String get surveyResponses;
+
+  /// No description provided for @surveyResponsesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{collected} of {target}'**
+  String surveyResponsesOf(int collected, int target);
+
+  /// No description provided for @surveyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get surveyAction;
+
+  /// No description provided for @surveyCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect response'**
+  String get surveyCollect;
+
+  /// No description provided for @surveyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get surveyOpen;
+
+  /// No description provided for @surveyClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing soon'**
+  String get surveyClosing;
+
+  /// No description provided for @surveyClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get surveyClosed;
+
+  /// No description provided for @surveyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No surveys'**
+  String get surveyEmpty;
+
+  /// No description provided for @surveySelectFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Select farmer...'**
+  String get surveySelectFarmer;
+
+  /// No description provided for @surveyBegin.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a farmer to begin'**
+  String get surveyBegin;
+
+  /// No description provided for @surveyQuestionsConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} questions · consent is taken first.'**
+  String surveyQuestionsConsent(int count);
+
+  /// No description provided for @surveyResponseFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Response for {name}'**
+  String surveyResponseFor(String name);
+
+  /// No description provided for @surveyResponseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Previous / Next or the question numbers. Questions marked * must be answered.'**
+  String get surveyResponseHint;
+
+  /// No description provided for @surveyAnsweredOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{answered} of {total} answered'**
+  String surveyAnsweredOf(int answered, int total);
+
+  /// No description provided for @surveyConsentContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer consents — continue'**
+  String get surveyConsentContinue;
+
+  /// No description provided for @surveyConsentDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer declines — end response'**
+  String get surveyConsentDecline;
+
+  /// No description provided for @surveyDeclinedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The farmer declined, so the other questions are not asked. Ending records only the declined consent.'**
+  String get surveyDeclinedNote;
+
+  /// No description provided for @surveyPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get surveyPrevious;
+
+  /// No description provided for @surveyNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get surveyNext;
+
+  /// No description provided for @surveySubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit response'**
+  String get surveySubmit;
+
+  /// No description provided for @surveyEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End response'**
+  String get surveyEnd;
+
+  /// No description provided for @surveyQuestionOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
+  String surveyQuestionOf(int current, int total);
+
+  /// No description provided for @surveyQuestionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {number}:'**
+  String surveyQuestionLabel(int number);
+
+  /// No description provided for @surveyNeedsAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'This question needs an answer.'**
+  String get surveyNeedsAnswer;
+
+  /// No description provided for @surveyMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Some questions still need an answer'**
+  String get surveyMissingTitle;
+
+  /// No description provided for @surveyMissingOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 required question is not answered yet. Their numbers are marked in red.'**
+  String get surveyMissingOne;
+
+  /// No description provided for @surveyMissingMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} required questions are not answered yet. Their numbers are marked in red.'**
+  String surveyMissingMany(int count);
+
+  /// No description provided for @surveyProgressFarmers.
+  ///
+  /// In en, this message translates to:
+  /// **'{collected} of {total} farmers'**
+  String surveyProgressFarmers(int collected, int total);
+
+  /// No description provided for @surveyMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'~{minutes} min'**
+  String surveyMinutes(int minutes);
+
+  /// No description provided for @surveyTemplateChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Template {version}'**
+  String surveyTemplateChip(String version);
+
+  /// No description provided for @surveyLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get surveyLanguages;
+
+  /// No description provided for @surveyProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get surveyProgress;
+
+  /// No description provided for @surveySubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Response submitted'**
+  String get surveySubmitted;
+
+  /// No description provided for @training.
+  ///
+  /// In en, this message translates to:
+  /// **'Training'**
+  String get training;
+
+  /// No description provided for @homeSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches that search'**
+  String get homeSearchEmpty;
+
+  /// No description provided for @cropReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop sown survey'**
+  String get cropReportTitle;
+
+  /// No description provided for @livestockReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock survey'**
+  String get livestockReportTitle;
+
+  /// No description provided for @submitCropReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop sown survey'**
+  String get submitCropReportTitle;
+
+  /// No description provided for @submitLivestockReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock survey'**
+  String get submitLivestockReportTitle;
+
+  /// No description provided for @cropReportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the farmer by Farmer ID. Their registry details fill in automatically; complete each Crop Sown stage and submit.'**
+  String get cropReportIntro;
+
+  /// No description provided for @livestockReportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the farmer by Farmer ID. Their registry details fill in automatically; record herd, health, feeding and production for this season and submit.'**
+  String get livestockReportIntro;
+
+  /// No description provided for @findFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Find Farmer'**
+  String get findFarmer;
+
+  /// No description provided for @findFarmerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned location, kebele details, and regional placement info'**
+  String get findFarmerHint;
+
+  /// No description provided for @farmerIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer ID'**
+  String get farmerIdLabel;
+
+  /// No description provided for @farmerIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter farmer ID...'**
+  String get farmerIdHint;
+
+  /// No description provided for @editAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editAction;
+
+  /// No description provided for @changeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeAction;
+
+  /// No description provided for @cropFarmerEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop farmer edit'**
+  String get cropFarmerEdit;
+
+  /// No description provided for @livestockFarmerEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock farmer edit'**
+  String get livestockFarmerEdit;
+
+  /// No description provided for @livestockAnimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal {number}'**
+  String livestockAnimal(int number);
+
+  /// No description provided for @livestockRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get livestockRemove;
+
+  /// No description provided for @livestockSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select {level}'**
+  String livestockSelect(String level);
+
+  /// No description provided for @livestockRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get livestockRegion;
+
+  /// No description provided for @livestockZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone'**
+  String get livestockZone;
+
+  /// No description provided for @livestockWoreda.
+  ///
+  /// In en, this message translates to:
+  /// **'Woreda'**
+  String get livestockWoreda;
+
+  /// No description provided for @livestockKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele'**
+  String get livestockKebele;
+
+  /// No description provided for @livestockHoldingLatitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding latitude'**
+  String get livestockHoldingLatitude;
+
+  /// No description provided for @livestockHoldingLongitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding longitude'**
+  String get livestockHoldingLongitude;
+
+  /// No description provided for @livestockAge.
+  ///
+  /// In en, this message translates to:
+  /// **'{years} Years, {months} Months'**
+  String livestockAge(String years, String months);
+
+  /// No description provided for @farmerAutoAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-assigned from KPIs by the aggregation engine (backend)'**
+  String get farmerAutoAssigned;
+
+  /// No description provided for @fieldsAutofilled.
+  ///
+  /// In en, this message translates to:
+  /// **'12 fields auto-filled for {name}'**
+  String fieldsAutofilled(String name);
+
+  /// No description provided for @fieldsAutofilledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken from the farmer\'s Farmer Registry record and last livestock census (marked Auto-filled, read-only). Enter the remaining fields.'**
+  String get fieldsAutofilledBody;
+
+  /// No description provided for @farmerIdRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a farmer ID.'**
+  String get farmerIdRequired;
+
+  /// No description provided for @farmerNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No farmer was found for this ID.'**
+  String get farmerNotFound;
+
+  /// No description provided for @cropRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop records'**
+  String get cropRecords;
+
+  /// No description provided for @stagePlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning'**
+  String get stagePlanning;
+
+  /// No description provided for @stageCultivation.
+  ///
+  /// In en, this message translates to:
+  /// **'Cultivation/ Land prep'**
+  String get stageCultivation;
+
+  /// No description provided for @stageSowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sowing'**
+  String get stageSowing;
+
+  /// No description provided for @stageHarvesting.
+  ///
+  /// In en, this message translates to:
+  /// **'Harvesting'**
+  String get stageHarvesting;
+
+  /// No description provided for @cropSownTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Sown'**
+  String get cropSownTab;
+
+  /// No description provided for @cropCultivationTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Cultivation'**
+  String get cropCultivationTab;
+
+  /// No description provided for @cropAutoFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-filled'**
+  String get cropAutoFilled;
+
+  /// No description provided for @cropFarmerIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer Identity'**
+  String get cropFarmerIdentity;
+
+  /// No description provided for @cropAddressLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Address / Location'**
+  String get cropAddressLocation;
+
+  /// No description provided for @cropPlanningDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Planning Details'**
+  String get cropPlanningDetails;
+
+  /// No description provided for @cropFarmerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer Name'**
+  String get cropFarmerName;
+
+  /// No description provided for @cropFaydaId.
+  ///
+  /// In en, this message translates to:
+  /// **'Fayda ID (FAN)'**
+  String get cropFaydaId;
+
+  /// No description provided for @cropYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Year'**
+  String get cropYear;
+
+  /// No description provided for @cropYearHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter crop year'**
+  String get cropYearHint;
+
+  /// No description provided for @cropProductionSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'Production Season'**
+  String get cropProductionSeason;
+
+  /// No description provided for @cropSelectProductionSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'Select production season'**
+  String get cropSelectProductionSeason;
+
+  /// No description provided for @cropSelectSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'Select season'**
+  String get cropSelectSeason;
+
+  /// No description provided for @cropLocationHierarchy.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Hierarchy'**
+  String get cropLocationHierarchy;
+
+  /// No description provided for @cropGeoLatitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Geo Latitude'**
+  String get cropGeoLatitude;
+
+  /// No description provided for @cropGeoLongitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Geo Longitude'**
+  String get cropGeoLongitude;
+
+  /// No description provided for @cropEnterLatitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter geo latitude'**
+  String get cropEnterLatitude;
+
+  /// No description provided for @cropEnterLongitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter geo longitude'**
+  String get cropEnterLongitude;
+
+  /// No description provided for @cropSeasonMeher.
+  ///
+  /// In en, this message translates to:
+  /// **'Meher'**
+  String get cropSeasonMeher;
+
+  /// No description provided for @cropSeasonBelg.
+  ///
+  /// In en, this message translates to:
+  /// **'Belg'**
+  String get cropSeasonBelg;
+
+  /// No description provided for @cropSeasonIrrigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Irrigation'**
+  String get cropSeasonIrrigation;
+
+  /// No description provided for @cropPlotNotRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Is Plot Not Registered?'**
+  String get cropPlotNotRegistered;
+
+  /// No description provided for @cropPlotRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Is Plot registered'**
+  String get cropPlotRegistered;
+
+  /// No description provided for @cropSelectPlotRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Select is plot registered'**
+  String get cropSelectPlotRegistered;
+
+  /// No description provided for @cropSelectPlotCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Select plot category'**
+  String get cropSelectPlotCategory;
+
+  /// No description provided for @cropSelectOwnership.
+  ///
+  /// In en, this message translates to:
+  /// **'Select ownership type'**
+  String get cropSelectOwnership;
+
+  /// No description provided for @cropSelectSoil.
+  ///
+  /// In en, this message translates to:
+  /// **'Select soil fertility'**
+  String get cropSelectSoil;
+
+  /// No description provided for @cropSelectCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Select crop'**
+  String get cropSelectCrop;
+
+  /// No description provided for @cropSelectCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Select crop category'**
+  String get cropSelectCategory;
+
+  /// No description provided for @cropSelectVariety.
+  ///
+  /// In en, this message translates to:
+  /// **'Select variety'**
+  String get cropSelectVariety;
+
+  /// No description provided for @cropSelectPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Select primary commodity'**
+  String get cropSelectPrimary;
+
+  /// No description provided for @cropSelectSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'Select secondary commodity'**
+  String get cropSelectSecondary;
+
+  /// No description provided for @cropSelectFpcType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select fpc type'**
+  String get cropSelectFpcType;
+
+  /// No description provided for @cropSelectAgro.
+  ///
+  /// In en, this message translates to:
+  /// **'Select agro-ecological zone'**
+  String get cropSelectAgro;
+
+  /// No description provided for @cropSelectLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Select leader'**
+  String get cropSelectLeader;
+
+  /// No description provided for @cropSelectCoLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Select co-leader'**
+  String get cropSelectCoLeader;
+
+  /// No description provided for @cropSelectCoordinator.
+  ///
+  /// In en, this message translates to:
+  /// **'Select coordinator'**
+  String get cropSelectCoordinator;
+
+  /// No description provided for @cropSelectSecretary.
+  ///
+  /// In en, this message translates to:
+  /// **'Select secretary'**
+  String get cropSelectSecretary;
+
+  /// No description provided for @cropCultivationDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Cultivation / Land Preparation Details'**
+  String get cropCultivationDetails;
+
+  /// No description provided for @cropActualCultivationGc.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual Cultivation Date (GC)'**
+  String get cropActualCultivationGc;
+
+  /// No description provided for @cropActualCultivationEc.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual Cultivation Date (EC)'**
+  String get cropActualCultivationEc;
+
+  /// No description provided for @cropActualGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual Growth Duration (days)'**
+  String get cropActualGrowth;
+
+  /// No description provided for @cropActualArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual Crop Area (ha)'**
+  String get cropActualArea;
+
+  /// No description provided for @cropActualYield.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual Yield (quintal)'**
+  String get cropActualYield;
+
+  /// No description provided for @cropCultivationType.
+  ///
+  /// In en, this message translates to:
+  /// **'Cultivation Type'**
+  String get cropCultivationType;
+
+  /// No description provided for @cropSelectCultivationType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select cultivation type'**
+  String get cropSelectCultivationType;
+
+  /// No description provided for @cropLandPrepMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Land Preparation Method'**
+  String get cropLandPrepMethod;
+
+  /// No description provided for @cropSelectLandPrep.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Land Preparation Method'**
+  String get cropSelectLandPrep;
+
+  /// No description provided for @cropActualSeedQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual Seed Quantity (kg)'**
+  String get cropActualSeedQty;
+
+  /// No description provided for @cropActualFertilizerType.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual Fertilizer Type'**
+  String get cropActualFertilizerType;
+
+  /// No description provided for @cropSelectActualFertilizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Select actual fertilizer type'**
+  String get cropSelectActualFertilizer;
+
+  /// No description provided for @cropActualFertilizerQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual Fertilizer Quantity (kg)'**
+  String get cropActualFertilizerQty;
+
+  /// No description provided for @cropCultivationCluster.
+  ///
+  /// In en, this message translates to:
+  /// **'Cultivation Cluster Information Details'**
+  String get cropCultivationCluster;
+
+  /// No description provided for @cropEnterLandId.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter land id'**
+  String get cropEnterLandId;
+
+  /// No description provided for @cropEnterFpcName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter fpc name'**
+  String get cropEnterFpcName;
+
+  /// No description provided for @cropEnterDaName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter da name'**
+  String get cropEnterDaName;
+
+  /// No description provided for @cropEnterDaMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter da mobile number'**
+  String get cropEnterDaMobile;
+
+  /// No description provided for @cropEnterSupervisorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter supervisor name'**
+  String get cropEnterSupervisorName;
+
+  /// No description provided for @cropEnterSupervisorMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter supervisor mobile number'**
+  String get cropEnterSupervisorMobile;
+
+  /// No description provided for @cropEnterPlotLat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter plot latitude'**
+  String get cropEnterPlotLat;
+
+  /// No description provided for @cropEnterPlotLng.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter plot longitude'**
+  String get cropEnterPlotLng;
+
+  /// No description provided for @cropEnterLocalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter local name'**
+  String get cropEnterLocalName;
+
+  /// No description provided for @cropEnterScientificName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter scientific name'**
+  String get cropEnterScientificName;
+
+  /// No description provided for @cropActualPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual Plan (ha)'**
+  String get cropActualPlan;
+
+  /// No description provided for @cropActualCollectedLand.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual Collected Land (Quintal)'**
+  String get cropActualCollectedLand;
+
+  /// No description provided for @cropActualCollectedQuintal.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual Collected Quintal'**
+  String get cropActualCollectedQuintal;
+
+  /// No description provided for @cropActualCollectedCombiner.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual Collected by Combiner (ha)'**
+  String get cropActualCollectedCombiner;
+
+  /// No description provided for @cropSowingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Sowing Details'**
+  String get cropSowingDetails;
+
+  /// No description provided for @cropClusterStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Cluster / Non Cluster Status'**
+  String get cropClusterStatus;
+
+  /// No description provided for @cropSelectClusterStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Cluster / Non Cluster Status'**
+  String get cropSelectClusterStatus;
+
+  /// No description provided for @cropSeasonCluster.
+  ///
+  /// In en, this message translates to:
+  /// **'Season (Cluster)'**
+  String get cropSeasonCluster;
+
+  /// No description provided for @cropSelectSeasonCluster.
+  ///
+  /// In en, this message translates to:
+  /// **'Select season (cluster)'**
+  String get cropSelectSeasonCluster;
+
+  /// No description provided for @cropAreaSownCluster.
+  ///
+  /// In en, this message translates to:
+  /// **'Area Sown (ha) (Cluster)'**
+  String get cropAreaSownCluster;
+
+  /// No description provided for @cropPestOccurrence.
+  ///
+  /// In en, this message translates to:
+  /// **'Pest / Disease Occurrence'**
+  String get cropPestOccurrence;
+
+  /// No description provided for @cropYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get cropYes;
+
+  /// No description provided for @cropNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get cropNo;
+
+  /// No description provided for @cropAreaSown.
+  ///
+  /// In en, this message translates to:
+  /// **'Area Sown (ha)'**
+  String get cropAreaSown;
+
+  /// No description provided for @cropActualCropName.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual Crop Name'**
+  String get cropActualCropName;
+
+  /// No description provided for @cropSelectActualCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Select actual crop name'**
+  String get cropSelectActualCrop;
+
+  /// No description provided for @cropSowingDateGc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sowing Date (GC)'**
+  String get cropSowingDateGc;
+
+  /// No description provided for @cropSowingDateEc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sowing Date (EC)'**
+  String get cropSowingDateEc;
+
+  /// No description provided for @cropInfestationDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Infestation Incident Details'**
+  String get cropInfestationDetails;
+
+  /// No description provided for @cropIncidentId.
+  ///
+  /// In en, this message translates to:
+  /// **'Incident Record ID'**
+  String get cropIncidentId;
+
+  /// No description provided for @cropEnterIncidentId.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter incident record id'**
+  String get cropEnterIncidentId;
+
+  /// No description provided for @cropCropAffected.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop type affected'**
+  String get cropCropAffected;
+
+  /// No description provided for @cropSelectCropAffected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select crop type affected'**
+  String get cropSelectCropAffected;
+
+  /// No description provided for @cropInfestationType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type of Infestation'**
+  String get cropInfestationType;
+
+  /// No description provided for @cropSelectInfestationType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select type of infestation'**
+  String get cropSelectInfestationType;
+
+  /// No description provided for @cropPestType.
+  ///
+  /// In en, this message translates to:
+  /// **'Pest Type'**
+  String get cropPestType;
+
+  /// No description provided for @cropSelectPestType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select pest type'**
+  String get cropSelectPestType;
+
+  /// No description provided for @cropPestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pest Name'**
+  String get cropPestName;
+
+  /// No description provided for @cropSelectPestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Select pest name'**
+  String get cropSelectPestName;
+
+  /// No description provided for @cropControlPest.
+  ///
+  /// In en, this message translates to:
+  /// **'Method of Control (Pest)'**
+  String get cropControlPest;
+
+  /// No description provided for @cropSelectControlPest.
+  ///
+  /// In en, this message translates to:
+  /// **'Select method of control (pest)'**
+  String get cropSelectControlPest;
+
+  /// No description provided for @cropPesticideType.
+  ///
+  /// In en, this message translates to:
+  /// **'Pesticide Type'**
+  String get cropPesticideType;
+
+  /// No description provided for @cropSelectPesticideType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select pesticide type'**
+  String get cropSelectPesticideType;
+
+  /// No description provided for @cropPesticideName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pesticide Name'**
+  String get cropPesticideName;
+
+  /// No description provided for @cropEnterPesticideName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter pesticide name'**
+  String get cropEnterPesticideName;
+
+  /// No description provided for @cropApplicationFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency of Application'**
+  String get cropApplicationFrequency;
+
+  /// No description provided for @cropEnterApplicationFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter frequency of application'**
+  String get cropEnterApplicationFrequency;
+
+  /// No description provided for @cropWeedType.
+  ///
+  /// In en, this message translates to:
+  /// **'Weed Type'**
+  String get cropWeedType;
+
+  /// No description provided for @cropSelectWeedType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select weed type'**
+  String get cropSelectWeedType;
+
+  /// No description provided for @cropWeedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Weed Name'**
+  String get cropWeedName;
+
+  /// No description provided for @cropEnterWeedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter weed name'**
+  String get cropEnterWeedName;
+
+  /// No description provided for @cropControlWeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Method of Control (Weed)'**
+  String get cropControlWeed;
+
+  /// No description provided for @cropSelectControlWeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Select method of control (weed)'**
+  String get cropSelectControlWeed;
+
+  /// No description provided for @cropWeedicideType.
+  ///
+  /// In en, this message translates to:
+  /// **'Weedicides Type'**
+  String get cropWeedicideType;
+
+  /// No description provided for @cropSelectWeedicideType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select weedicides type'**
+  String get cropSelectWeedicideType;
+
+  /// No description provided for @cropWeedicideName.
+  ///
+  /// In en, this message translates to:
+  /// **'Weedicides Name'**
+  String get cropWeedicideName;
+
+  /// No description provided for @cropEnterWeedicideName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter weedicides name'**
+  String get cropEnterWeedicideName;
+
+  /// No description provided for @cropDiseaseType.
+  ///
+  /// In en, this message translates to:
+  /// **'Disease Type'**
+  String get cropDiseaseType;
+
+  /// No description provided for @cropSelectDiseaseType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select disease type'**
+  String get cropSelectDiseaseType;
+
+  /// No description provided for @cropDiseaseName.
+  ///
+  /// In en, this message translates to:
+  /// **'Disease Name'**
+  String get cropDiseaseName;
+
+  /// No description provided for @cropEnterDiseaseName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter disease name'**
+  String get cropEnterDiseaseName;
+
+  /// No description provided for @cropControlDisease.
+  ///
+  /// In en, this message translates to:
+  /// **'Method of Control (Disease)'**
+  String get cropControlDisease;
+
+  /// No description provided for @cropSelectControlDisease.
+  ///
+  /// In en, this message translates to:
+  /// **'Select method of control (disease)'**
+  String get cropSelectControlDisease;
+
+  /// No description provided for @cropFungicideType.
+  ///
+  /// In en, this message translates to:
+  /// **'Fungicide/Bactericide Type'**
+  String get cropFungicideType;
+
+  /// No description provided for @cropSelectFungicideType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select fungicide/bactericide type'**
+  String get cropSelectFungicideType;
+
+  /// No description provided for @cropFungicideName.
+  ///
+  /// In en, this message translates to:
+  /// **'Fungicide/Bactericide Name'**
+  String get cropFungicideName;
+
+  /// No description provided for @cropEnterFungicideName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter fungicide/bactericide name'**
+  String get cropEnterFungicideName;
+
+  /// No description provided for @cropNutrientType.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrient Type'**
+  String get cropNutrientType;
+
+  /// No description provided for @cropSelectNutrientType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select nutrient type'**
+  String get cropSelectNutrientType;
+
+  /// No description provided for @cropNutrientName.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrient Name'**
+  String get cropNutrientName;
+
+  /// No description provided for @cropEnterNutrientName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter nutrient name'**
+  String get cropEnterNutrientName;
+
+  /// No description provided for @cropControlNutrient.
+  ///
+  /// In en, this message translates to:
+  /// **'Method of Control (Nutrient)'**
+  String get cropControlNutrient;
+
+  /// No description provided for @cropSelectControlNutrient.
+  ///
+  /// In en, this message translates to:
+  /// **'Select method of control (nutrient)'**
+  String get cropSelectControlNutrient;
+
+  /// No description provided for @cropAmendmentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Fertilizer/Amendment Type'**
+  String get cropAmendmentType;
+
+  /// No description provided for @cropSelectAmendmentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select fertilizer/amendment type'**
+  String get cropSelectAmendmentType;
+
+  /// No description provided for @cropAmendmentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Fertilizer/Amendment Name'**
+  String get cropAmendmentName;
+
+  /// No description provided for @cropEnterAmendmentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter fertilizer/amendment name'**
+  String get cropEnterAmendmentName;
+
+  /// No description provided for @cropShockType.
+  ///
+  /// In en, this message translates to:
+  /// **'Shock Type'**
+  String get cropShockType;
+
+  /// No description provided for @cropSelectShockType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select shock type'**
+  String get cropSelectShockType;
+
+  /// No description provided for @cropShockEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Shock Event Name/Description'**
+  String get cropShockEvent;
+
+  /// No description provided for @cropEnterShockEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter shock event name/description'**
+  String get cropEnterShockEvent;
+
+  /// No description provided for @cropControlClimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Method of Control (Climate)'**
+  String get cropControlClimate;
+
+  /// No description provided for @cropSelectControlClimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select method of control (climate)'**
+  String get cropSelectControlClimate;
+
+  /// No description provided for @cropRecoveryType.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery Input Type'**
+  String get cropRecoveryType;
+
+  /// No description provided for @cropSelectRecoveryType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select recovery input type'**
+  String get cropSelectRecoveryType;
+
+  /// No description provided for @cropRecoveryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery Input Name'**
+  String get cropRecoveryName;
+
+  /// No description provided for @cropEnterRecoveryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter recovery input name'**
+  String get cropEnterRecoveryName;
+
+  /// No description provided for @cropGrowthStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth Stage'**
+  String get cropGrowthStage;
+
+  /// No description provided for @cropSelectGrowthStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select growth stage'**
+  String get cropSelectGrowthStage;
+
+  /// No description provided for @cropObservationGc.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of Observation(GC)'**
+  String get cropObservationGc;
+
+  /// No description provided for @cropObservationEc.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of Observation(EC)'**
+  String get cropObservationEc;
+
+  /// No description provided for @cropSeverity.
+  ///
+  /// In en, this message translates to:
+  /// **'Severity Level'**
+  String get cropSeverity;
+
+  /// No description provided for @cropSelectSeverity.
+  ///
+  /// In en, this message translates to:
+  /// **'Select severity level'**
+  String get cropSelectSeverity;
+
+  /// No description provided for @cropEstimatedDamage.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated Crop Damage (%) or (ha)'**
+  String get cropEstimatedDamage;
+
+  /// No description provided for @cropEnterEstimatedDamage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter estimated crop damage (%) or (ha)'**
+  String get cropEnterEstimatedDamage;
+
+  /// No description provided for @cropHarvestDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Harvest Details'**
+  String get cropHarvestDetails;
+
+  /// No description provided for @cropMaturity.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Maturity Status'**
+  String get cropMaturity;
+
+  /// No description provided for @cropSelectMaturity.
+  ///
+  /// In en, this message translates to:
+  /// **'Select crop maturity status'**
+  String get cropSelectMaturity;
+
+  /// No description provided for @cropHarvestDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Harvest Date'**
+  String get cropHarvestDate;
+
+  /// No description provided for @cropAreaHarvested.
+  ///
+  /// In en, this message translates to:
+  /// **'Area Harvested (ha)'**
+  String get cropAreaHarvested;
+
+  /// No description provided for @cropQuantityHarvested.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity Harvested (quintal)'**
+  String get cropQuantityHarvested;
+
+  /// No description provided for @cropPostHarvestLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Post-harvest Loss (%)'**
+  String get cropPostHarvestLoss;
+
+  /// No description provided for @cropQuantityStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity Stored (quintal)'**
+  String get cropQuantityStored;
+
+  /// No description provided for @cropQuantitySold.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity Sold (quintal)'**
+  String get cropQuantitySold;
+
+  /// No description provided for @cropYieldKg.
+  ///
+  /// In en, this message translates to:
+  /// **'Yield (kg/ha)'**
+  String get cropYieldKg;
+
+  /// No description provided for @cropYieldPerformance.
+  ///
+  /// In en, this message translates to:
+  /// **'Yield Performance (%)'**
+  String get cropYieldPerformance;
+
+  /// No description provided for @cropFertilizerEfficiency.
+  ///
+  /// In en, this message translates to:
+  /// **'Fertilizer Efficiency'**
+  String get cropFertilizerEfficiency;
+
+  /// No description provided for @cropLandUtilization.
+  ///
+  /// In en, this message translates to:
+  /// **'Land Utilization Rate'**
+  String get cropLandUtilization;
+
+  /// No description provided for @cropSeedProductivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed Productivity'**
+  String get cropSeedProductivity;
+
+  /// No description provided for @cropSubmitStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get cropSubmitStart;
+
+  /// No description provided for @cropSubmitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit crop report for {name}?'**
+  String cropSubmitTitle(String name);
+
+  /// No description provided for @cropSubmitIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the summary below. Auto-filled registry data and your entries will be recorded together.'**
+  String get cropSubmitIntro;
+
+  /// No description provided for @cropRequestSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'REQUEST SUMMARY'**
+  String get cropRequestSummary;
+
+  /// No description provided for @cropSubmitFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer'**
+  String get cropSubmitFarmer;
+
+  /// No description provided for @cropSubmitCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get cropSubmitCrop;
+
+  /// No description provided for @cropSubmitYearSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop year / season'**
+  String get cropSubmitYearSeason;
+
+  /// No description provided for @cropSubmitRegistry.
+  ///
+  /// In en, this message translates to:
+  /// **'Registry data'**
+  String get cropSubmitRegistry;
+
+  /// No description provided for @cropSubmitRegistryValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-filled (read-only) from Farmer, Land and Cluster records'**
+  String get cropSubmitRegistryValue;
+
+  /// No description provided for @cropSubmitEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields you entered'**
+  String get cropSubmitEntered;
+
+  /// No description provided for @cropSubmitEnteredValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning, Cultivation, Sowing and Harvesting details for this crop cycle'**
+  String get cropSubmitEnteredValue;
+
+  /// No description provided for @cropSubmitDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Submission date'**
+  String get cropSubmitDate;
+
+  /// No description provided for @cropSubmitNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'The Woreda office is notified once submitted.'**
+  String get cropSubmitNotice;
+
+  /// No description provided for @cropSubmitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get cropSubmitAction;
+
+  /// No description provided for @cropSubmitSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop report submitted!'**
+  String get cropSubmitSuccess;
+
+  /// No description provided for @cropSubmitSuccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The Crop Sown report for {name} ({id}) — {crop}, {year} {season} season — has been submitted and sent to the Woreda office for review.'**
+  String cropSubmitSuccessBody(
+    String name,
+    String id,
+    String crop,
+    String year,
+    String season,
+  );
+
+  /// No description provided for @cropSubmitPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Woreda review'**
+  String get cropSubmitPending;
+
+  /// No description provided for @cropSubmitDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get cropSubmitDone;
+
+  /// No description provided for @cropClusterDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Cluster Information Details'**
+  String get cropClusterDetails;
+
+  /// No description provided for @cropEnterClusterId.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter cluster id'**
+  String get cropEnterClusterId;
+
+  /// No description provided for @cropVarietyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Variety'**
+  String get cropVarietyLabel;
+
+  /// No description provided for @cropDateSlash.
+  ///
+  /// In en, this message translates to:
+  /// **'dd/mm/yyyy'**
+  String get cropDateSlash;
+
+  /// No description provided for @cropLandId.
+  ///
+  /// In en, this message translates to:
+  /// **'Land ID'**
+  String get cropLandId;
+
+  /// No description provided for @cropPlotCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Plot Category'**
+  String get cropPlotCategory;
+
+  /// No description provided for @cropOwnershipType.
+  ///
+  /// In en, this message translates to:
+  /// **'Ownership Type'**
+  String get cropOwnershipType;
+
+  /// No description provided for @cropTotalLandArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Land Area (ha)'**
+  String get cropTotalLandArea;
+
+  /// No description provided for @cropSoilFertility.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil Fertility'**
+  String get cropSoilFertility;
+
+  /// No description provided for @cropRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get cropRegion;
+
+  /// No description provided for @cropWoreda.
+  ///
+  /// In en, this message translates to:
+  /// **'Woreda'**
+  String get cropWoreda;
+
+  /// No description provided for @cropGps.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS Coordinate'**
+  String get cropGps;
+
+  /// No description provided for @cropSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'Season'**
+  String get cropSeason;
+
+  /// No description provided for @cropStartGc.
+  ///
+  /// In en, this message translates to:
+  /// **'Start GC'**
+  String get cropStartGc;
+
+  /// No description provided for @cropEndGc.
+  ///
+  /// In en, this message translates to:
+  /// **'End GC'**
+  String get cropEndGc;
+
+  /// No description provided for @cropStartMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Month'**
+  String get cropStartMonth;
+
+  /// No description provided for @cropStartDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Day'**
+  String get cropStartDay;
+
+  /// No description provided for @cropEndMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'End Month'**
+  String get cropEndMonth;
+
+  /// No description provided for @cropEndDay.
+  ///
+  /// In en, this message translates to:
+  /// **'End Day'**
+  String get cropEndDay;
+
+  /// No description provided for @cropDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'dd-mm-yyyy'**
+  String get cropDateHint;
+
+  /// No description provided for @cropCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get cropCrop;
+
+  /// No description provided for @cropVariety.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Variety'**
+  String get cropVariety;
+
+  /// No description provided for @cropCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Category'**
+  String get cropCategory;
+
+  /// No description provided for @cropLocalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Name'**
+  String get cropLocalName;
+
+  /// No description provided for @cropScientificName.
+  ///
+  /// In en, this message translates to:
+  /// **'Scientific Name'**
+  String get cropScientificName;
+
+  /// No description provided for @cropCroppingSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Cropping System'**
+  String get cropCroppingSystem;
+
+  /// No description provided for @cropSelectCroppingSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Select cropping system'**
+  String get cropSelectCroppingSystem;
+
+  /// No description provided for @cropPlannedDateGc.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned Date (GC)'**
+  String get cropPlannedDateGc;
+
+  /// No description provided for @cropPlannedDateEc.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned Date (EC)'**
+  String get cropPlannedDateEc;
+
+  /// No description provided for @cropGrowthDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Average Growth Duration (days)'**
+  String get cropGrowthDuration;
+
+  /// No description provided for @cropPlannedArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned Crop Area (ha)'**
+  String get cropPlannedArea;
+
+  /// No description provided for @cropExpectedYield.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected Yield (quintals)'**
+  String get cropExpectedYield;
+
+  /// No description provided for @cropSeedType.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed Type'**
+  String get cropSeedType;
+
+  /// No description provided for @cropSelectSeedType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select seed type'**
+  String get cropSelectSeedType;
+
+  /// No description provided for @cropSeedSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed Source'**
+  String get cropSeedSource;
+
+  /// No description provided for @cropSelectSeedSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Select seed source'**
+  String get cropSelectSeedSource;
+
+  /// No description provided for @cropSeedVariety.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed Variety'**
+  String get cropSeedVariety;
+
+  /// No description provided for @cropSelectSeedVariety.
+  ///
+  /// In en, this message translates to:
+  /// **'Select seed variety'**
+  String get cropSelectSeedVariety;
+
+  /// No description provided for @cropSeedQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned Seed Quantity (kg)'**
+  String get cropSeedQuantity;
+
+  /// No description provided for @cropFertilizerType.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned Fertilizer Type'**
+  String get cropFertilizerType;
+
+  /// No description provided for @cropSelectFertilizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Select planned fertilizer type'**
+  String get cropSelectFertilizer;
+
+  /// No description provided for @cropFertilizerQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned Fertilizer Quantity (kg)'**
+  String get cropFertilizerQuantity;
+
+  /// No description provided for @cropPlannedLabour.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned Labour'**
+  String get cropPlannedLabour;
+
+  /// No description provided for @cropWaterSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Source'**
+  String get cropWaterSource;
+
+  /// No description provided for @cropSelectWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Select water source'**
+  String get cropSelectWater;
+
+  /// No description provided for @cropMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get cropMethod;
+
+  /// No description provided for @cropSelectMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Select method'**
+  String get cropSelectMethod;
+
+  /// No description provided for @cropFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get cropFrequency;
+
+  /// No description provided for @cropSelectFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Select frequency'**
+  String get cropSelectFrequency;
+
+  /// No description provided for @cropDaName.
+  ///
+  /// In en, this message translates to:
+  /// **'DA Name'**
+  String get cropDaName;
+
+  /// No description provided for @cropDaMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'DA Mobile Number'**
+  String get cropDaMobile;
+
+  /// No description provided for @cropSupervisorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Supervisor Name'**
+  String get cropSupervisorName;
+
+  /// No description provided for @cropSupervisorMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Supervisor Mobile Number'**
+  String get cropSupervisorMobile;
+
+  /// No description provided for @cropClusterId.
+  ///
+  /// In en, this message translates to:
+  /// **'Cluster ID'**
+  String get cropClusterId;
+
+  /// No description provided for @cropFpcName.
+  ///
+  /// In en, this message translates to:
+  /// **'FPC Name'**
+  String get cropFpcName;
+
+  /// No description provided for @cropEstablishingGc.
+  ///
+  /// In en, this message translates to:
+  /// **'Establishing Date (GC)'**
+  String get cropEstablishingGc;
+
+  /// No description provided for @cropEstablishingEc.
+  ///
+  /// In en, this message translates to:
+  /// **'Establishing Date (EC)'**
+  String get cropEstablishingEc;
+
+  /// No description provided for @cropSubKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub Kebele'**
+  String get cropSubKebele;
+
+  /// No description provided for @cropAgroZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Agro-ecological Zone'**
+  String get cropAgroZone;
+
+  /// No description provided for @cropPlotLatitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Plot Latitude'**
+  String get cropPlotLatitude;
+
+  /// No description provided for @cropPlotLongitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Plot Longitude'**
+  String get cropPlotLongitude;
+
+  /// No description provided for @cropReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get cropReference;
+
+  /// No description provided for @cropReferenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter reference'**
+  String get cropReferenceHint;
+
+  /// No description provided for @cropPrimaryCommodity.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Commodity'**
+  String get cropPrimaryCommodity;
+
+  /// No description provided for @cropSecondaryCommodity.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary Commodity'**
+  String get cropSecondaryCommodity;
+
+  /// No description provided for @cropFpcType.
+  ///
+  /// In en, this message translates to:
+  /// **'FPC Type'**
+  String get cropFpcType;
+
+  /// No description provided for @cropLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Leader'**
+  String get cropLeader;
+
+  /// No description provided for @cropCoLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Co-Leader'**
+  String get cropCoLeader;
+
+  /// No description provided for @cropCoordinator.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinator'**
+  String get cropCoordinator;
+
+  /// No description provided for @cropSecretary.
+  ///
+  /// In en, this message translates to:
+  /// **'Secretary'**
+  String get cropSecretary;
+
+  /// No description provided for @cropAreaTimad.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Cultivated Area (Timad)'**
+  String get cropAreaTimad;
+
+  /// No description provided for @cropAreaHa.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Cultivated Area (ha)'**
+  String get cropAreaHa;
+
+  /// No description provided for @cropPlanHa.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan (ha)'**
+  String get cropPlanHa;
+
+  /// No description provided for @cropCollectedLand.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected Land (Quintial)'**
+  String get cropCollectedLand;
+
+  /// No description provided for @cropCollectedQuintal.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected Quintal'**
+  String get cropCollectedQuintal;
+
+  /// No description provided for @cropCollectedCombiner.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected by Combiner (ha)'**
+  String get cropCollectedCombiner;
+
+  /// No description provided for @cropSmallholders.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of Smallholders'**
+  String get cropSmallholders;
+
+  /// No description provided for @cropSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Draft'**
+  String get cropSaveDraft;
+
+  /// No description provided for @cropAutoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-saved'**
+  String get cropAutoSaved;
+
+  /// No description provided for @cropPreviousStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous Step'**
+  String get cropPreviousStep;
+
+  /// No description provided for @cropSaveNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Next'**
+  String get cropSaveNext;
+
+  /// No description provided for @stageLivestockHolding.
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock Holding'**
+  String get stageLivestockHolding;
+
+  /// No description provided for @stageHerdComposition.
+  ///
+  /// In en, this message translates to:
+  /// **'Herd Composition'**
+  String get stageHerdComposition;
+
+  /// No description provided for @stageHealthVaccination.
+  ///
+  /// In en, this message translates to:
+  /// **'Health & Vaccination'**
+  String get stageHealthVaccination;
+
+  /// No description provided for @stageFeedingWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Feeding & Water'**
+  String get stageFeedingWater;
+
+  /// No description provided for @stageProductionSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Production and Sales'**
+  String get stageProductionSales;
+
+  /// No description provided for @reportFieldZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone'**
+  String get reportFieldZone;
+
+  /// No description provided for @reportFieldKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele'**
+  String get reportFieldKebele;
+
+  /// No description provided for @reportFieldProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Service provider'**
+  String get reportFieldProvider;
+
+  /// No description provided for @reportProviderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter store, bank, market ...'**
+  String get reportProviderHint;
+
+  /// No description provided for @visitPlanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit Planner'**
+  String get visitPlanner;
+
+  /// No description provided for @logVisitOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Log visit outcome'**
+  String get logVisitOutcome;
+
+  /// No description provided for @planVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan visit'**
+  String get planVisit;
+
+  /// No description provided for @visitTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get visitTime;
+
+  /// No description provided for @visitVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits'**
+  String get visitVisits;
+
+  /// No description provided for @visitScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'SCHEDULED'**
+  String get visitScheduled;
+
+  /// No description provided for @visitDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'DUE TODAY'**
+  String get visitDueToday;
+
+  /// No description provided for @visitCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'COMPLETED'**
+  String get visitCompleted;
+
+  /// No description provided for @todaysVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Visits'**
+  String get todaysVisits;
+
+  /// No description provided for @todaysVisitsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning ↔ actual harvest data'**
+  String get todaysVisitsHint;
+
+  /// No description provided for @priorityList.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority List'**
+  String get priorityList;
+
+  /// No description provided for @priorityListHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit · Market-linked transactions'**
+  String get priorityListHint;
+
+  /// No description provided for @visitNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits on this day.'**
+  String get visitNone;
+
+  /// No description provided for @visitOutcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit · Lelise Gudeta · Bako Tibe kebele · 24 Jun 08:30'**
+  String get visitOutcomeSubtitle;
+
+  /// No description provided for @visitPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit purpose'**
+  String get visitPurpose;
+
+  /// No description provided for @visitPurposeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Advisory — teff rust management'**
+  String get visitPurposeValue;
+
+  /// No description provided for @farmerResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer response'**
+  String get farmerResponse;
+
+  /// No description provided for @farmerResponseValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Understood — will apply'**
+  String get farmerResponseValue;
+
+  /// No description provided for @visitObserved.
+  ///
+  /// In en, this message translates to:
+  /// **'What was observed'**
+  String get visitObserved;
+
+  /// No description provided for @visitObservedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Rust pustules on ~15% of the teff plot; farmer had not yet sprayed. Soil moisture adequate.'**
+  String get visitObservedValue;
+
+  /// No description provided for @visitAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Advice given'**
+  String get visitAdvice;
+
+  /// No description provided for @visitAdviceValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended propiconazole at label rate within 3 days; demonstrated mixing; advised resistant variety next season.'**
+  String get visitAdviceValue;
+
+  /// No description provided for @visitInputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Inputs/actions logged'**
+  String get visitInputs;
+
+  /// No description provided for @visitInputsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Fungicide advisory issued · demo done'**
+  String get visitInputsValue;
+
+  /// No description provided for @visitNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next action & date'**
+  String get visitNext;
+
+  /// No description provided for @visitNextValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up visit · 12 Aug 2026'**
+  String get visitNextValue;
+
+  /// No description provided for @visitPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'PHOTOS/EVIDENCE (geo-tagged)'**
+  String get visitPhotos;
+
+  /// No description provided for @visitUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a PDF, JPG, or PNG file'**
+  String get visitUpload;
+
+  /// No description provided for @visitSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get visitSaveDraft;
+
+  /// No description provided for @visitSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit visit report'**
+  String get visitSubmit;
+
+  /// No description provided for @visitView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get visitView;
+
+  /// No description provided for @visitReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get visitReplace;
+
+  /// No description provided for @visitDiploma.
+  ///
+  /// In en, this message translates to:
+  /// **'Diploma in Plant Science'**
+  String get visitDiploma;
+
+  /// No description provided for @visitDiplomaMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Jimma University · issued 12 Jul 2018'**
+  String get visitDiplomaMeta;
+
+  /// No description provided for @visitClimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Climate-Smart Agriculture'**
+  String get visitClimate;
+
+  /// No description provided for @visitClimateMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Agrilearn · completed 03 Jun 2026'**
+  String get visitClimateMeta;
+
+  /// No description provided for @visitIpm.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrated Pest Management'**
+  String get visitIpm;
+
+  /// No description provided for @visitIpmMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Ethiopian Agricultural Transformation Institute'**
+  String get visitIpmMeta;
+
+  /// No description provided for @visitsCompletedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get visitsCompletedCount;
+
+  /// No description provided for @visitsPlannedWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned this week'**
+  String get visitsPlannedWeek;
+
+  /// No description provided for @visitsMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed / rescheduled'**
+  String get visitsMissed;
+
+  /// No description provided for @visitsOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On-time rate'**
+  String get visitsOnTime;
+
+  /// No description provided for @visitsAllDates.
+  ///
+  /// In en, this message translates to:
+  /// **'All dates'**
+  String get visitsAllDates;
+
+  /// No description provided for @visitsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, farmer ID, phone ...'**
+  String get visitsSearchHint;
+
+  /// No description provided for @visitsDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get visitsDownload;
+
+  /// No description provided for @visitsListTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits {count} total'**
+  String visitsListTotal(int count);
+
+  /// No description provided for @visitsAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced Filters'**
+  String get visitsAdvanced;
+
+  /// No description provided for @visitsStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get visitsStart;
+
+  /// No description provided for @visitsReschedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule'**
+  String get visitsReschedule;
+
+  /// No description provided for @visitsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get visitsCancel;
+
+  /// No description provided for @visitsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits for this date'**
+  String get visitsEmpty;
+
+  /// No description provided for @visitsFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer'**
+  String get visitsFarmer;
+
+  /// No description provided for @visitsKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele'**
+  String get visitsKebele;
+
+  /// No description provided for @visitsPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose'**
+  String get visitsPurpose;
+
+  /// No description provided for @visitsStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get visitsStatus;
+
+  /// No description provided for @visitsDash.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get visitsDash;
+
+  /// No description provided for @planFieldVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a field visit'**
+  String get planFieldVisit;
+
+  /// No description provided for @planFieldVisitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a field visit and notify the farmer'**
+  String get planFieldVisitHint;
+
+  /// No description provided for @planFarmerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Lelise Gudeta'**
+  String get planFarmerName;
+
+  /// No description provided for @planFarmerMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'FR-88466 · Bako Tibe, Bako'**
+  String get planFarmerMeta;
+
+  /// No description provided for @planChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get planChange;
+
+  /// No description provided for @planVisitType.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit type*'**
+  String get planVisitType;
+
+  /// No description provided for @planTypeAdvisory.
+  ///
+  /// In en, this message translates to:
+  /// **'Advisory'**
+  String get planTypeAdvisory;
+
+  /// No description provided for @planTypeCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop survey'**
+  String get planTypeCrop;
+
+  /// No description provided for @planTypeServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get planTypeServices;
+
+  /// No description provided for @planTypeFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up'**
+  String get planTypeFollow;
+
+  /// No description provided for @planPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose/objective*'**
+  String get planPurpose;
+
+  /// No description provided for @planPurposeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning-round crop survey — record plot boundary and crop split'**
+  String get planPurposeValue;
+
+  /// No description provided for @planDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date*'**
+  String get planDate;
+
+  /// No description provided for @planTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time*'**
+  String get planTime;
+
+  /// No description provided for @planDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get planDuration;
+
+  /// No description provided for @planLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get planLocation;
+
+  /// No description provided for @planLocationValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Addis Ababa'**
+  String get planLocationValue;
+
+  /// No description provided for @planPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get planPriority;
+
+  /// No description provided for @planPriorityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get planPriorityHigh;
+
+  /// No description provided for @planPriorityMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get planPriorityMedium;
+
+  /// No description provided for @planPriorityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get planPriorityLow;
+
+  /// No description provided for @planAutoCompiled.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-compiled from submitted visit outcomes'**
+  String get planAutoCompiled;
+
+  /// No description provided for @planCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get planCancel;
+
+  /// No description provided for @planVisitGathering.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan visit / gathering'**
+  String get planVisitGathering;
+
+  /// No description provided for @planModeVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a visit (upto 5)'**
+  String get planModeVisit;
+
+  /// No description provided for @planModeGathering.
+  ///
+  /// In en, this message translates to:
+  /// **'Gathering (upto 20)'**
+  String get planModeGathering;
+
+  /// No description provided for @planGatheringTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a gathering'**
+  String get planGatheringTitle;
+
+  /// No description provided for @visitsLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits log'**
+  String get visitsLog;
+
+  /// No description provided for @dayVisitCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} visits'**
+  String dayVisitCount(int count);
+
+  /// No description provided for @gatheringBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'GATHERING'**
+  String get gatheringBadge;
+
+  /// No description provided for @visitOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get visitOverdue;
+
+  /// No description provided for @visitScheduledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get visitScheduledLabel;
+
+  /// No description provided for @visitDetailFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This visit could not be loaded.'**
+  String get visitDetailFailed;
+
+  /// No description provided for @planInvitedFarmers.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited farmers*'**
+  String get planInvitedFarmers;
+
+  /// No description provided for @planFarmers.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmers*'**
+  String get planFarmers;
+
+  /// No description provided for @planGatheringName.
+  ///
+  /// In en, this message translates to:
+  /// **'Title*'**
+  String get planGatheringName;
+
+  /// No description provided for @planVenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue*'**
+  String get planVenue;
+
+  /// No description provided for @planLandmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Landmark'**
+  String get planLandmark;
+
+  /// No description provided for @planLatitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Latitude'**
+  String get planLatitude;
+
+  /// No description provided for @planLongitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Longitude'**
+  String get planLongitude;
+
+  /// No description provided for @planRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get planRemove;
+
+  /// No description provided for @planGatheringAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan gathering'**
+  String get planGatheringAction;
+
+  /// No description provided for @gatheringPlannedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gathering planned'**
+  String get gatheringPlannedTitle;
+
+  /// No description provided for @gatheringTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get gatheringTime;
+
+  /// No description provided for @gatheringVenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue'**
+  String get gatheringVenue;
+
+  /// No description provided for @gatheringStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get gatheringStatus;
+
+  /// No description provided for @gatheringAttendees.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendees ({count})'**
+  String gatheringAttendees(int count);
+
+  /// No description provided for @gatheringSmsStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS {status}'**
+  String gatheringSmsStatus(String status);
+
+  /// No description provided for @gatheringMarkCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark completed'**
+  String get gatheringMarkCompleted;
+
+  /// No description provided for @gatheringDetailFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This gathering could not be loaded.'**
+  String get gatheringDetailFailed;
+
+  /// No description provided for @planSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {limit} selected · You can select up to {limit} farmers'**
+  String planSelectedCount(int count, int limit);
+
+  /// No description provided for @activityReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity report — 2026-W45'**
+  String get activityReport;
+
+  /// No description provided for @activityLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity log'**
+  String get activityLog;
+
+  /// No description provided for @exportReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export report'**
+  String get exportReport;
+
+  /// No description provided for @visitsCompletedStat.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits completed'**
+  String get visitsCompletedStat;
+
+  /// No description provided for @farmersReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmers reached'**
+  String get farmersReached;
+
+  /// No description provided for @advisoriesIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'Advisories issued'**
+  String get advisoriesIssued;
+
+  /// No description provided for @issuesRaised.
+  ///
+  /// In en, this message translates to:
+  /// **'Issues raised'**
+  String get issuesRaised;
+
+  /// No description provided for @followUps.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-ups'**
+  String get followUps;
+
+  /// No description provided for @visitPlannedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit Planned'**
+  String get visitPlannedTitle;
+
+  /// No description provided for @draftSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft Saved'**
+  String get draftSavedTitle;
+
+  /// No description provided for @visitSavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock survey visit with Lelise Gudeta on 25 Aug 2026 at 09:00 is saved as DA-VIS-2026-000129. The farmer is notified by SMS.'**
+  String get visitSavedBody;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV file (.csv)'**
+  String get exportCsv;
+
+  /// No description provided for @exportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF document (.pdf)'**
+  String get exportPdf;
+
+  /// No description provided for @exportExcel.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel spreadsheet (.xlsx)'**
+  String get exportExcel;
+
+  /// No description provided for @exportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportAction;
+
+  /// No description provided for @todaysVisitsScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s visits'**
+  String get todaysVisitsScreen;
+
+  /// No description provided for @todaysVisitsArranged.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits you\'ve arranged with farmers for Mon 24 June'**
+  String get todaysVisitsArranged;
+
+  /// No description provided for @todaysVisitsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits you\'ve arranged with farmers for {day}'**
+  String todaysVisitsFor(String day);
+
+  /// No description provided for @todaysVisitLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Visit Locations'**
+  String get todaysVisitLocations;
+
+  /// No description provided for @todaysVisitOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} visits · {day} · in the order you arranged them'**
+  String todaysVisitOrder(int count, String day);
+
+  /// No description provided for @visitsNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet confirmed'**
+  String get visitsNotConfirmed;
+
+  /// No description provided for @viewVisitLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'View visit locations'**
+  String get viewVisitLocations;
+
+  /// No description provided for @visitsArrangeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You arrange and order visits directly with farmers based on their availability - the app does not assign or optimise routes.'**
+  String get visitsArrangeNote;
+
+  /// No description provided for @plannedArrival.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned arrival · {time}'**
+  String plannedArrival(String time);
+
+  /// No description provided for @confirmedMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed · 8:00am'**
+  String get confirmedMorning;
+
+  /// No description provided for @confirmedAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed · after 2 pm'**
+  String get confirmedAfternoon;
+
+  /// No description provided for @tentativeSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Tentative · reconfirm by SMS'**
+  String get tentativeSms;
+
+  /// No description provided for @visitCompletedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get visitCompletedLabel;
+
+  /// No description provided for @startVisitFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Start visit · Abebe Kebede'**
+  String get startVisitFarmer;
+
+  /// No description provided for @openInMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in maps'**
+  String get openInMaps;
+
+  /// No description provided for @visitPlaceBako.
+  ///
+  /// In en, this message translates to:
+  /// **'Bako Tibe, Bako Tibe'**
+  String get visitPlaceBako;
+
+  /// No description provided for @farmerBontu.
+  ///
+  /// In en, this message translates to:
+  /// **'Bontu Roba'**
+  String get farmerBontu;
+
+  /// No description provided for @farmerChaltu.
+  ///
+  /// In en, this message translates to:
+  /// **'Chaltu Dinkesa'**
+  String get farmerChaltu;
+
+  /// No description provided for @farmerAbebe.
+  ///
+  /// In en, this message translates to:
+  /// **'Abebe Kebede'**
+  String get farmerAbebe;
+
+  /// No description provided for @farmerTadesse.
+  ///
+  /// In en, this message translates to:
+  /// **'Tadesse Alemu'**
+  String get farmerTadesse;
+
+  /// No description provided for @priorityListScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority list'**
+  String get priorityListScreen;
+
+  /// No description provided for @priorityListDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmers with critical issues flagged for attention'**
+  String get priorityListDetail;
+
+  /// No description provided for @prioritySchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get prioritySchedule;
+
+  /// No description provided for @issueArmyworm.
+  ///
+  /// In en, this message translates to:
+  /// **'Armyworm infestation'**
+  String get issueArmyworm;
+
+  /// No description provided for @issueSalinity.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil salinity test'**
+  String get issueSalinity;
+
+  /// No description provided for @issueIrrigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Irrigation audit'**
+  String get issueIrrigation;
+
+  /// No description provided for @issueFertilizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fertilizer delivery delay'**
+  String get issueFertilizer;
+
+  /// No description provided for @syncAwaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting sync'**
+  String get syncAwaiting;
+
+  /// No description provided for @syncConflictsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicts'**
+  String get syncConflictsLabel;
+
+  /// No description provided for @syncConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflict'**
+  String get syncConflict;
+
+  /// No description provided for @syncFailedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get syncFailedLabel;
+
+  /// No description provided for @syncDeviceStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Device storage'**
+  String get syncDeviceStorage;
+
+  /// No description provided for @syncStorageValue.
+  ///
+  /// In en, this message translates to:
+  /// **'71%'**
+  String get syncStorageValue;
+
+  /// No description provided for @syncDeviceQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Device sync queue'**
+  String get syncDeviceQueue;
+
+  /// No description provided for @syncDeviceQueueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything captured on this device that hasn\'t reached the server'**
+  String get syncDeviceQueueHint;
+
+  /// No description provided for @syncSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search here'**
+  String get syncSearchHint;
+
+  /// No description provided for @syncAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncAction;
+
+  /// No description provided for @syncFarmerUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer update'**
+  String get syncFarmerUpdate;
+
+  /// No description provided for @syncFarmerDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Abebe Kebede · abebe-kebede'**
+  String get syncFarmerDetail;
+
+  /// No description provided for @syncVisitOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit outcome'**
+  String get syncVisitOutcome;
+
+  /// No description provided for @syncVisitDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit 16 Sep · Chaltu Dinkesa'**
+  String get syncVisitDetail;
+
+  /// No description provided for @syncSurveyResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Survey response'**
+  String get syncSurveyResponse;
+
+  /// No description provided for @syncSurveyDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Meher satisfaction · chaltu-dink'**
+  String get syncSurveyDetail;
+
+  /// No description provided for @syncGrievanceItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Grievance'**
+  String get syncGrievanceItem;
+
+  /// No description provided for @syncGrievanceDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'On behalf of Tigist Worku'**
+  String get syncGrievanceDetail;
+
+  /// No description provided for @syncAwaitingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'4'**
+  String get syncAwaitingCount;
+
+  /// No description provided for @syncConflictCountValue.
+  ///
+  /// In en, this message translates to:
+  /// **'1'**
+  String get syncConflictCountValue;
+
+  /// No description provided for @syncFailedCountValue.
+  ///
+  /// In en, this message translates to:
+  /// **'1'**
+  String get syncFailedCountValue;
+
+  /// No description provided for @farmersAssignments.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignments'**
+  String get farmersAssignments;
+
+  /// No description provided for @farmersAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new farmer'**
+  String get farmersAdd;
+
+  /// No description provided for @farmersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, farmer ID, phone ...'**
+  String get farmersSearchHint;
+
+  /// No description provided for @farmersPlanGathering.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a visit / gathering'**
+  String get farmersPlanGathering;
+
+  /// No description provided for @farmersPlanGatheringCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a visit / gathering ({count})'**
+  String farmersPlanGatheringCount(int count);
+
+  /// No description provided for @farmersAddModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Model Farmers ({count})'**
+  String farmersAddModel(int count);
+
+  /// No description provided for @farmersAddModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Model Farmers'**
+  String get farmersAddModelTitle;
+
+  /// No description provided for @farmersSelectedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 farmer selected'**
+  String get farmersSelectedOne;
+
+  /// No description provided for @farmersSelectedMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} farmers selected'**
+  String farmersSelectedMany(int count);
+
+  /// No description provided for @farmersPackageRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'The farmer\'s kebele, woreda, zone and region are taken from their Farmer Registry record.'**
+  String get farmersPackageRecord;
+
+  /// No description provided for @farmersLand.
+  ///
+  /// In en, this message translates to:
+  /// **'Land'**
+  String get farmersLand;
+
+  /// No description provided for @farmersPlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Plots'**
+  String get farmersPlots;
+
+  /// No description provided for @farmersApprovedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved date'**
+  String get farmersApprovedDate;
+
+  /// No description provided for @farmersAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get farmersAction;
+
+  /// No description provided for @farmersView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get farmersView;
+
+  /// No description provided for @farmersEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No farmers in your area yet'**
+  String get farmersEmptyTitle;
+
+  /// No description provided for @farmersEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved farmers in your scope appear here.'**
+  String get farmersEmptyBody;
+
+  /// No description provided for @farmersPlannedWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned this week'**
+  String get farmersPlannedWeek;
+
+  /// No description provided for @farmersCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get farmersCompleted;
+
+  /// No description provided for @farmersMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed /rescheduled'**
+  String get farmersMissed;
+
+  /// No description provided for @farmersOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On-time rate'**
+  String get farmersOnTime;
+
+  /// No description provided for @farmersPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get farmersPlanned;
+
+  /// No description provided for @farmersCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get farmersCancelled;
+
+  /// No description provided for @farmersCouldNotLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this list'**
+  String get farmersCouldNotLoad;
+
+  /// No description provided for @farmersCouldNotLoadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The service did not respond. Retry, or check the sync queue.'**
+  String get farmersCouldNotLoadBody;
+
+  /// No description provided for @farmersRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get farmersRetry;
+
+  /// No description provided for @farmersMyKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'My kebele'**
+  String get farmersMyKebele;
+
+  /// No description provided for @farmersLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked farmers'**
+  String get farmersLinked;
+
+  /// No description provided for @farmersEffective.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective since'**
+  String get farmersEffective;
+
+  /// No description provided for @farmersAssignedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned by'**
+  String get farmersAssignedBy;
+
+  /// No description provided for @farmersDash.
+  ///
+  /// In en, this message translates to:
+  /// **'-'**
+  String get farmersDash;
+
+  /// No description provided for @farmersWoredaLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{code} woreda'**
+  String farmersWoredaLine(String code);
+
+  /// No description provided for @farmersNoFarmers.
+  ///
+  /// In en, this message translates to:
+  /// **'No farmer assigned'**
+  String get farmersNoFarmers;
+
+  /// No description provided for @farmersWoredaSupervisor.
+  ///
+  /// In en, this message translates to:
+  /// **'Woreda supervisor'**
+  String get farmersWoredaSupervisor;
+
+  /// No description provided for @farmersAssignedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get farmersAssignedEmpty;
+
+  /// No description provided for @farmersAssignmentHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'My assignment from supervisor'**
+  String get farmersAssignmentHeading;
+
+  /// No description provided for @farmersAssignmentSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Agent, DA-ID, Woreda, ...'**
+  String get farmersAssignmentSearch;
+
+  /// No description provided for @farmersAdvancedFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced Filters'**
+  String get farmersAdvancedFilters;
+
+  /// No description provided for @farmersDaId.
+  ///
+  /// In en, this message translates to:
+  /// **'DA-ID'**
+  String get farmersDaId;
+
+  /// No description provided for @farmersWoreda.
+  ///
+  /// In en, this message translates to:
+  /// **'Woreda'**
+  String get farmersWoreda;
+
+  /// No description provided for @farmersKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele'**
+  String get farmersKebele;
+
+  /// No description provided for @farmersFarmers.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmers'**
+  String get farmersFarmers;
+
+  /// No description provided for @farmersSince.
+  ///
+  /// In en, this message translates to:
+  /// **'since {date}'**
+  String farmersSince(String date);
+
+  /// No description provided for @farmersStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start visit'**
+  String get farmersStartTitle;
+
+  /// No description provided for @farmersStartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting a visit checks you in at the farm. The arrival time and location are saved with the visit.'**
+  String get farmersStartBody;
+
+  /// No description provided for @farmersArrival.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrival time'**
+  String get farmersArrival;
+
+  /// No description provided for @farmersArrivalValue.
+  ///
+  /// In en, this message translates to:
+  /// **'05:08 PM'**
+  String get farmersArrivalValue;
+
+  /// No description provided for @farmersGps.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS location'**
+  String get farmersGps;
+
+  /// No description provided for @farmersGpsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'XXXX'**
+  String get farmersGpsValue;
+
+  /// No description provided for @farmersVisitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit'**
+  String get farmersVisitLabel;
+
+  /// No description provided for @farmersCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get farmersCheckIn;
+
+  /// No description provided for @farmersPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'I am at the farm and {id} is present for this visit.'**
+  String farmersPresent(String id);
+
+  /// No description provided for @farmersPlannedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{id} · planned Nov 05, 2026'**
+  String farmersPlannedOn(String id);
+
+  /// No description provided for @farmersVisitWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Nov 05, 2026'**
+  String get farmersVisitWhen;
+
+  /// No description provided for @farmersVisitClock.
+  ///
+  /// In en, this message translates to:
+  /// **'11:30'**
+  String get farmersVisitClock;
+
+  /// No description provided for @visitsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get visitsToday;
+
+  /// No description provided for @farmersInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get farmersInProgress;
+
+  /// No description provided for @farmersMissedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get farmersMissedStatus;
+
+  /// No description provided for @farmersLogOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Log outcome'**
+  String get farmersLogOutcome;
+
+  /// No description provided for @farmersVisitsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits {count} total'**
+  String farmersVisitsTotal(int count);
+
+  /// No description provided for @farmersAnyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Any date'**
+  String get farmersAnyDate;
+
+  /// No description provided for @visitDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit Details'**
+  String get visitDetailsTitle;
+
+  /// No description provided for @visitInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit Information'**
+  String get visitInformation;
+
+  /// No description provided for @visitAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent'**
+  String get visitAgent;
+
+  /// No description provided for @visitWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Date & time'**
+  String get visitWhen;
+
+  /// No description provided for @visitPlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Plot reference'**
+  String get visitPlot;
+
+  /// No description provided for @visitDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated duration'**
+  String get visitDuration;
+
+  /// No description provided for @visitTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Status timeline'**
+  String get visitTimeline;
+
+  /// No description provided for @visitEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence'**
+  String get visitEvidence;
+
+  /// No description provided for @visitFarmerPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer : {place} kebele'**
+  String visitFarmerPlace(String place);
+
+  /// No description provided for @visitMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String visitMinutes(int count);
+
+  /// No description provided for @visitGeoTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Geo-tag {lat}, {lng}'**
+  String visitGeoTag(String lat, String lng);
+
+  /// No description provided for @rescheduleSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a reason'**
+  String get rescheduleSelect;
+
+  /// No description provided for @beneficiariesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Model farmer'**
+  String get beneficiariesAdd;
+
+  /// No description provided for @beneficiariesAddSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link farmers from your list to a package'**
+  String get beneficiariesAddSubtitle;
+
+  /// No description provided for @beneficiariesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No farmers match the selected filters'**
+  String get beneficiariesEmptyTitle;
+
+  /// No description provided for @beneficiariesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear a filter or try a different search.'**
+  String get beneficiariesEmptyBody;
+
+  /// No description provided for @beneficiariesRule.
+  ///
+  /// In en, this message translates to:
+  /// **'primary crop ={crops}AND land>0.5 ha'**
+  String beneficiariesRule(String crops);
+
+  /// No description provided for @beneficiariesSubsidyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Package 1'**
+  String get beneficiariesSubsidyTitle;
+
+  /// No description provided for @beneficiariesSubsidyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'MoA input voucher 2026/27'**
+  String get beneficiariesSubsidyBody;
+
+  /// No description provided for @beneficiariesPackageCrops.
+  ///
+  /// In en, this message translates to:
+  /// **'Teff, Wheat'**
+  String get beneficiariesPackageCrops;
+
+  /// No description provided for @beneficiariesPackageKebeles.
+  ///
+  /// In en, this message translates to:
+  /// **'Gedo, Adea'**
+  String get beneficiariesPackageKebeles;
+
+  /// No description provided for @beneficiariesSubsidyRule.
+  ///
+  /// In en, this message translates to:
+  /// **'primary crop ∈ {crops} AND land ≥ 0.5 ha'**
+  String beneficiariesSubsidyRule(String crops);
+
+  /// No description provided for @beneficiariesSubsidyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'142'**
+  String get beneficiariesSubsidyCount;
+
+  /// No description provided for @beneficiariesCreditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Package 2'**
+  String get beneficiariesCreditTitle;
+
+  /// No description provided for @beneficiariesCreditBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Access to Credit (partner banks)'**
+  String get beneficiariesCreditBody;
+
+  /// No description provided for @beneficiariesCreditRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Fayda verified AND no open credit application'**
+  String get beneficiariesCreditRule;
+
+  /// No description provided for @beneficiariesCreditCount.
+  ///
+  /// In en, this message translates to:
+  /// **'123'**
+  String get beneficiariesCreditCount;
+
+  /// No description provided for @beneficiariesDroughtTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Package 3'**
+  String get beneficiariesDroughtTitle;
+
+  /// No description provided for @beneficiariesDroughtBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency seed distribution'**
+  String get beneficiariesDroughtBody;
+
+  /// No description provided for @beneficiariesDroughtRule.
+  ///
+  /// In en, this message translates to:
+  /// **'kebele ∈ {kebeles}'**
+  String beneficiariesDroughtRule(String kebeles);
+
+  /// No description provided for @beneficiariesDroughtCount.
+  ///
+  /// In en, this message translates to:
+  /// **'118'**
+  String get beneficiariesDroughtCount;
+
+  /// No description provided for @beneficiariesWomenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Package 4'**
+  String get beneficiariesWomenTitle;
+
+  /// No description provided for @beneficiariesWomenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Livelihood grant (ATI)'**
+  String get beneficiariesWomenBody;
+
+  /// No description provided for @beneficiariesWomenRule.
+  ///
+  /// In en, this message translates to:
+  /// **'household head = female'**
+  String get beneficiariesWomenRule;
+
+  /// No description provided for @beneficiariesWomenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'64'**
+  String get beneficiariesWomenCount;
+
+  /// No description provided for @beneficiariesFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmers'**
+  String get beneficiariesFarmer;
+
+  /// No description provided for @beneficiariesSelectFarmers.
+  ///
+  /// In en, this message translates to:
+  /// **'Select farmers'**
+  String get beneficiariesSelectFarmers;
+
+  /// No description provided for @beneficiariesSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get beneficiariesSelectAll;
+
+  /// No description provided for @beneficiariesClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get beneficiariesClearAll;
+
+  /// No description provided for @beneficiariesApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get beneficiariesApply;
+
+  /// No description provided for @beneficiariesLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked'**
+  String get beneficiariesLinked;
+
+  /// No description provided for @beneficiariesAddedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by'**
+  String get beneficiariesAddedBy;
+
+  /// No description provided for @beneficiariesAllFarmers.
+  ///
+  /// In en, this message translates to:
+  /// **'All farmers'**
+  String get beneficiariesAllFarmers;
+
+  /// No description provided for @beneficiariesFarmersChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} farmers selected'**
+  String beneficiariesFarmersChosen(int count);
+
+  /// No description provided for @beneficiariesFarmerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only farmers linked to you appear here (Farmer Registry is the source of records).'**
+  String get beneficiariesFarmerHint;
+
+  /// No description provided for @beneficiariesSegment.
+  ///
+  /// In en, this message translates to:
+  /// **'Package'**
+  String get beneficiariesSegment;
+
+  /// No description provided for @beneficiariesSelectSegment.
+  ///
+  /// In en, this message translates to:
+  /// **'Select from dropdown'**
+  String get beneficiariesSelectSegment;
+
+  /// No description provided for @beneficiariesSegmentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership is verified against the package rule before enrolment.'**
+  String get beneficiariesSegmentHint;
+
+  /// No description provided for @beneficiariesAddAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get beneficiariesAddAction;
+
+  /// No description provided for @beneficiariesPendingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending verification'**
+  String get beneficiariesPendingStatus;
+
+  /// No description provided for @beneficiariesLinkedJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get beneficiariesLinkedJustNow;
+
+  /// No description provided for @farmerProfileBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer profile'**
+  String get farmerProfileBar;
+
+  /// No description provided for @farmerProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer profile - {name}'**
+  String farmerProfileTitle(String name);
+
+  /// No description provided for @farmerProfileActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get farmerProfileActive;
+
+  /// No description provided for @farmerProfileSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Sourced from Farmer Registry · read-only'**
+  String get farmerProfileSource;
+
+  /// No description provided for @farmerProfileEmailNa.
+  ///
+  /// In en, this message translates to:
+  /// **'NA'**
+  String get farmerProfileEmailNa;
+
+  /// No description provided for @farmerProfilePlanVisitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule a field visit'**
+  String get farmerProfilePlanVisitBody;
+
+  /// No description provided for @farmerProfileServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get farmerProfileServices;
+
+  /// No description provided for @farmerProfileServicesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit & marketplace'**
+  String get farmerProfileServicesBody;
+
+  /// No description provided for @farmerServicesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The farmer\'s credit applications with the partner bank. Assessment and disbursement stay with the lender.'**
+  String get farmerServicesIntro;
+
+  /// No description provided for @farmerServicesCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit applications'**
+  String get farmerServicesCredit;
+
+  /// No description provided for @farmerServicesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} for {id}'**
+  String farmerServicesCount(int count, String id);
+
+  /// No description provided for @farmerServicesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'+ New Credit Application'**
+  String get farmerServicesNew;
+
+  /// No description provided for @farmerServicesProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get farmerServicesProduct;
+
+  /// No description provided for @farmerServicesAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get farmerServicesAmount;
+
+  /// No description provided for @farmerServicesBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get farmerServicesBank;
+
+  /// No description provided for @farmerServicesApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Application {id}'**
+  String farmerServicesApplication(String id);
+
+  /// No description provided for @farmerServicesApplicant.
+  ///
+  /// In en, this message translates to:
+  /// **'Applicant'**
+  String get farmerServicesApplicant;
+
+  /// No description provided for @farmerServicesStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get farmerServicesStatus;
+
+  /// No description provided for @farmerServicesStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage'**
+  String get farmerServicesStage;
+
+  /// No description provided for @farmerServicesWoreda.
+  ///
+  /// In en, this message translates to:
+  /// **'Woreda'**
+  String get farmerServicesWoreda;
+
+  /// No description provided for @farmerServicesKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele'**
+  String get farmerServicesKebele;
+
+  /// No description provided for @farmerServicesSupportingDoc.
+  ///
+  /// In en, this message translates to:
+  /// **'Supporting doc'**
+  String get farmerServicesSupportingDoc;
+
+  /// No description provided for @farmerServicesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get farmerServicesMore;
+
+  /// No description provided for @farmerServicesMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get farmerServicesMobile;
+
+  /// No description provided for @farmerServicesGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get farmerServicesGender;
+
+  /// No description provided for @farmerServicesLandSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Land size'**
+  String get farmerServicesLandSize;
+
+  /// No description provided for @farmerServicesMainCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Main crop'**
+  String get farmerServicesMainCrop;
+
+  /// No description provided for @farmerServicesRepayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Repayment period'**
+  String get farmerServicesRepayment;
+
+  /// No description provided for @farmerServicesInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest rate'**
+  String get farmerServicesInterest;
+
+  /// No description provided for @farmerServicesSubmittedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted on'**
+  String get farmerServicesSubmittedOn;
+
+  /// No description provided for @farmerServicesLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Lead credit information'**
+  String get farmerServicesLead;
+
+  /// No description provided for @farmerServicesLoanType.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan type'**
+  String get farmerServicesLoanType;
+
+  /// No description provided for @farmerServicesPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose'**
+  String get farmerServicesPurpose;
+
+  /// No description provided for @farmerServicesStatusDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document verification'**
+  String get farmerServicesStatusDocument;
+
+  /// No description provided for @farmerServicesStatusDisbursement.
+  ///
+  /// In en, this message translates to:
+  /// **'Disbursement'**
+  String get farmerServicesStatusDisbursement;
+
+  /// No description provided for @farmerServicesStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get farmerServicesStatusClosed;
+
+  /// No description provided for @farmerProfileRaiseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Via Grievance Service'**
+  String get farmerProfileRaiseBody;
+
+  /// No description provided for @farmerProfileRequestUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Request update'**
+  String get farmerProfileRequestUpdate;
+
+  /// No description provided for @farmerProfileRequestUpdateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Routed to Woreda'**
+  String get farmerProfileRequestUpdateBody;
+
+  /// No description provided for @farmerProfileConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent'**
+  String get farmerProfileConsent;
+
+  /// No description provided for @farmerProfileConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'View or withdraw'**
+  String get farmerProfileConsentBody;
+
+  /// No description provided for @farmerProfileTotalPlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Total plots'**
+  String get farmerProfileTotalPlots;
+
+  /// No description provided for @farmerProfileTotalLand.
+  ///
+  /// In en, this message translates to:
+  /// **'Total land'**
+  String get farmerProfileTotalLand;
+
+  /// No description provided for @farmerProfileVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits'**
+  String get farmerProfileVisits;
+
+  /// No description provided for @farmerProfileLastVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Last visit'**
+  String get farmerProfileLastVisit;
+
+  /// No description provided for @farmerProfileLandValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{area} ha'**
+  String farmerProfileLandValue(String area);
+
+  /// No description provided for @farmerProfilePending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending updates'**
+  String farmerProfilePending(int count);
+
+  /// No description provided for @farmerProfileHoldings.
+  ///
+  /// In en, this message translates to:
+  /// **'Holdings'**
+  String get farmerProfileHoldings;
+
+  /// No description provided for @farmerProfileCropSown.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop details'**
+  String get farmerProfileCropSown;
+
+  /// No description provided for @farmerProfileLivestock.
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock details'**
+  String get farmerProfileLivestock;
+
+  /// No description provided for @farmerProfileVisitHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit history'**
+  String get farmerProfileVisitHistory;
+
+  /// No description provided for @farmerProfileDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get farmerProfileDocuments;
+
+  /// No description provided for @farmerProfileAdvisory.
+  ///
+  /// In en, this message translates to:
+  /// **'Advisory'**
+  String get farmerProfileAdvisory;
+
+  /// No description provided for @farmerProfileHoldingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Holdings and Plots'**
+  String get farmerProfileHoldingsTitle;
+
+  /// No description provided for @farmerProfileNoPlots.
+  ///
+  /// In en, this message translates to:
+  /// **'No plots recorded in the Farmer Registry.'**
+  String get farmerProfileNoPlots;
+
+  /// No description provided for @farmerProfilePlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Plot'**
+  String get farmerProfilePlot;
+
+  /// No description provided for @farmerProfileLandUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Land Use'**
+  String get farmerProfileLandUse;
+
+  /// No description provided for @farmerProfileArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get farmerProfileArea;
+
+  /// No description provided for @farmerProfileSoil.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil Fertility'**
+  String get farmerProfileSoil;
+
+  /// No description provided for @farmerProfileKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele'**
+  String get farmerProfileKebele;
+
+  /// No description provided for @farmerProfileOwnership.
+  ///
+  /// In en, this message translates to:
+  /// **'Ownership'**
+  String get farmerProfileOwnership;
+
+  /// No description provided for @farmerProfileCropSownTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Sown'**
+  String get farmerProfileCropSownTab;
+
+  /// No description provided for @farmerProfilePlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning'**
+  String get farmerProfilePlanning;
+
+  /// No description provided for @farmerProfileCultivation.
+  ///
+  /// In en, this message translates to:
+  /// **'Cultivation / Land Preparation'**
+  String get farmerProfileCultivation;
+
+  /// No description provided for @farmerProfileSowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sowing'**
+  String get farmerProfileSowing;
+
+  /// No description provided for @farmerProfileHarvest.
+  ///
+  /// In en, this message translates to:
+  /// **'Harvest'**
+  String get farmerProfileHarvest;
+
+  /// No description provided for @farmerProfileIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer Identity'**
+  String get farmerProfileIdentity;
+
+  /// No description provided for @farmerProfileFarmerId.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer ID'**
+  String get farmerProfileFarmerId;
+
+  /// No description provided for @farmerProfileFarmerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer name'**
+  String get farmerProfileFarmerName;
+
+  /// No description provided for @farmerProfileFayda.
+  ///
+  /// In en, this message translates to:
+  /// **'Fayda ID (FAN)'**
+  String get farmerProfileFayda;
+
+  /// No description provided for @farmerProfileCropYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop year'**
+  String get farmerProfileCropYear;
+
+  /// No description provided for @farmerProfileSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'Production season'**
+  String get farmerProfileSeason;
+
+  /// No description provided for @farmerProfileAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address / Location'**
+  String get farmerProfileAddress;
+
+  /// No description provided for @farmerProfileHierarchy.
+  ///
+  /// In en, this message translates to:
+  /// **'Location hierarchy'**
+  String get farmerProfileHierarchy;
+
+  /// No description provided for @farmerProfileLatitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Geo latitude'**
+  String get farmerProfileLatitude;
+
+  /// No description provided for @farmerProfileNoAdvisoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No advisory questions yet'**
+  String get farmerProfileNoAdvisoryTitle;
+
+  /// No description provided for @farmerProfileNoAdvisoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Plan a visit and choose the Advisory visit type to record the farmer\'s questions and your answers.'**
+  String get farmerProfileNoAdvisoryBody;
+
+  /// No description provided for @farmerProfileNoDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents'**
+  String get farmerProfileNoDocuments;
+
+  /// No description provided for @farmerProfileNoLivestockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No livestock on record'**
+  String get farmerProfileNoLivestockTitle;
+
+  /// No description provided for @farmerProfileNoLivestockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The registry returned no livestock submissions or records for {id}. A submitted Livestock survey shows here.'**
+  String farmerProfileNoLivestockBody(String id);
+
+  /// No description provided for @farmerProfileLivestockRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock Record'**
+  String get farmerProfileLivestockRecord;
+
+  /// No description provided for @farmerProfileLivestockId.
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock ID'**
+  String get farmerProfileLivestockId;
+
+  /// No description provided for @farmerProfileStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get farmerProfileStatus;
+
+  /// No description provided for @farmerProfileNoRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'No records'**
+  String get farmerProfileNoRecords;
+
+  /// No description provided for @farmerProfileHeadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Head count (alive)'**
+  String get farmerProfileHeadCount;
+
+  /// No description provided for @farmerProfileSurveyPersonnel.
+  ///
+  /// In en, this message translates to:
+  /// **'Survey Personnel'**
+  String get farmerProfileSurveyPersonnel;
+
+  /// No description provided for @farmerProfileDaName.
+  ///
+  /// In en, this message translates to:
+  /// **'DA Name'**
+  String get farmerProfileDaName;
+
+  /// No description provided for @farmerProfileDaMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'DA Mobile Number'**
+  String get farmerProfileDaMobile;
+
+  /// No description provided for @farmerProfileSupervisor.
+  ///
+  /// In en, this message translates to:
+  /// **'Supervisor Name'**
+  String get farmerProfileSupervisor;
+
+  /// No description provided for @farmerProfileSupervisorMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Supervisor Mobile Number'**
+  String get farmerProfileSupervisorMobile;
+
+  /// No description provided for @farmerProfileLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get farmerProfileLocation;
+
+  /// No description provided for @farmerProfileZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone'**
+  String get farmerProfileZone;
+
+  /// No description provided for @farmerProfileWoreda.
+  ///
+  /// In en, this message translates to:
+  /// **'Woreda'**
+  String get farmerProfileWoreda;
+
+  /// No description provided for @farmerProfileTabFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer'**
+  String get farmerProfileTabFarmer;
+
+  /// No description provided for @farmerProfileTabLivestock.
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock'**
+  String get farmerProfileTabLivestock;
+
+  /// No description provided for @farmerProfileTabHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health & Vaccination'**
+  String get farmerProfileTabHealth;
+
+  /// No description provided for @farmerProfileTabBreeding.
+  ///
+  /// In en, this message translates to:
+  /// **'Breeding & Vital Events'**
+  String get farmerProfileTabBreeding;
+
+  /// No description provided for @farmerProfileVisitHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit History'**
+  String get farmerProfileVisitHistoryTitle;
+
+  /// No description provided for @farmerProfileDash.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get farmerProfileDash;
+
+  /// No description provided for @grievanceRaise.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise grievance'**
+  String get grievanceRaise;
+
+  /// No description provided for @grievanceRaiseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise a Grievance'**
+  String get grievanceRaiseTitle;
+
+  /// No description provided for @grievanceRaiseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted to the external OAN Grievance Service — triage, re closure happen there.'**
+  String get grievanceRaiseBody;
+
+  /// No description provided for @grievanceReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopened'**
+  String get grievanceReopened;
+
+  /// No description provided for @grievanceDuplicates.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicates'**
+  String get grievanceDuplicates;
+
+  /// No description provided for @grievanceRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get grievanceRejected;
+
+  /// No description provided for @grievanceResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get grievanceResolved;
+
+  /// No description provided for @grievanceAllCount.
+  ///
+  /// In en, this message translates to:
+  /// **'45'**
+  String get grievanceAllCount;
+
+  /// No description provided for @grievanceSubmittedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'0'**
+  String get grievanceSubmittedCount;
+
+  /// No description provided for @grievanceAssignedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'34'**
+  String get grievanceAssignedCount;
+
+  /// No description provided for @grievanceReopenedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'1'**
+  String get grievanceReopenedCount;
+
+  /// No description provided for @grievanceProgressCount.
+  ///
+  /// In en, this message translates to:
+  /// **'5'**
+  String get grievanceProgressCount;
+
+  /// No description provided for @grievanceDuplicatesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'0'**
+  String get grievanceDuplicatesCount;
+
+  /// No description provided for @grievanceRejectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'2'**
+  String get grievanceRejectedCount;
+
+  /// No description provided for @grievanceResolvedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'1'**
+  String get grievanceResolvedCount;
+
+  /// No description provided for @grievanceClosedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'2'**
+  String get grievanceClosedCount;
+
+  /// No description provided for @grievanceTicketId.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket ID'**
+  String get grievanceTicketId;
+
+  /// No description provided for @grievanceTicketValue.
+  ///
+  /// In en, this message translates to:
+  /// **'0-004-0002-0'**
+  String get grievanceTicketValue;
+
+  /// No description provided for @grievancePlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get grievancePlanned;
+
+  /// No description provided for @grievanceDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get grievanceDetails;
+
+  /// No description provided for @grievanceCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get grievanceCategory;
+
+  /// No description provided for @grievanceDetailsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'xxx'**
+  String get grievanceDetailsValue;
+
+  /// No description provided for @grievanceLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get grievanceLocation;
+
+  /// No description provided for @grievanceSubmittedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get grievanceSubmittedOn;
+
+  /// No description provided for @grievanceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get grievanceAction;
+
+  /// No description provided for @grievanceUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get grievanceUpload;
+
+  /// No description provided for @grievanceUploadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload evidence'**
+  String get grievanceUploadTitle;
+
+  /// No description provided for @grievanceUploadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach supporting documents to grievance {ticketId}'**
+  String grievanceUploadHint(String ticketId);
+
+  /// No description provided for @grievanceEvidenceDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence documents'**
+  String get grievanceEvidenceDocuments;
+
+  /// No description provided for @grievanceEvidenceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence documents ({count}/10)'**
+  String grievanceEvidenceCount(int count);
+
+  /// No description provided for @grievanceVoiceRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice recording'**
+  String get grievanceVoiceRecording;
+
+  /// No description provided for @grievanceVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice grievance'**
+  String get grievanceVoiceTitle;
+
+  /// No description provided for @grievanceVoiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'please listen to the attached audio recording.'**
+  String get grievanceVoiceHint;
+
+  /// No description provided for @grievanceDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get grievanceDownload;
+
+  /// No description provided for @grievancePlaybackSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed'**
+  String get grievancePlaybackSpeed;
+
+  /// No description provided for @grievanceReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get grievanceReady;
+
+  /// No description provided for @grievanceOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get grievanceOpen;
+
+  /// No description provided for @grievanceRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get grievanceRefresh;
+
+  /// No description provided for @grievanceSavedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name}'**
+  String grievanceSavedFile(String name);
+
+  /// No description provided for @grievanceSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save this file.'**
+  String get grievanceSaveFailed;
+
+  /// No description provided for @grievanceOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this file.'**
+  String get grievanceOpenFailed;
+
+  /// No description provided for @grievanceUploadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a file PDF/ JPG/ PNG'**
+  String get grievanceUploadFile;
+
+  /// No description provided for @grievanceUploadRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add {count} more documents. Each document must be 10 MB or smaller.'**
+  String grievanceUploadRoom(int count);
+
+  /// No description provided for @grievanceUploadAttach.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected documents will be attached to {ticketId} on submission.'**
+  String grievanceUploadAttach(String ticketId);
+
+  /// No description provided for @grievanceRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get grievanceRemove;
+
+  /// No description provided for @grievanceUploadResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload evidence result'**
+  String get grievanceUploadResult;
+
+  /// No description provided for @grievanceUploadSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} documents successfully submitted'**
+  String grievanceUploadSaved(int count);
+
+  /// No description provided for @grievanceUploadFailedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} document failed to submit. You can retry the failed document.'**
+  String grievanceUploadFailedLine(int count);
+
+  /// No description provided for @grievanceSubmissionResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Submission results ({count} documents)'**
+  String grievanceSubmissionResults(int count);
+
+  /// No description provided for @grievanceSubmittedOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Successfully submitted'**
+  String get grievanceSubmittedOk;
+
+  /// No description provided for @grievanceStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get grievanceStatusFailed;
+
+  /// No description provided for @grievanceRetryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The {count} submitted documents are saved. Retrying will only resubmit the failed document; successful submissions will not be duplicated.'**
+  String grievanceRetryNote(int count);
+
+  /// No description provided for @grievanceRetryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry failed({count})'**
+  String grievanceRetryFailed(int count);
+
+  /// No description provided for @grievanceDocumentsUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents uploaded'**
+  String get grievanceDocumentsUploaded;
+
+  /// No description provided for @grievanceDocumentsUploadedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Supporting documents for grievance {ticketId} are saved. The farmer is notified by SMS.'**
+  String grievanceDocumentsUploadedBody(String ticketId);
+
+  /// No description provided for @grievanceViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get grievanceViewDetails;
+
+  /// No description provided for @grievanceLoanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan amount is high'**
+  String get grievanceLoanTitle;
+
+  /// No description provided for @grievanceMark.
+  ///
+  /// In en, this message translates to:
+  /// **'XXXX'**
+  String get grievanceMark;
+
+  /// No description provided for @grievanceSubmittedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted by'**
+  String get grievanceSubmittedBy;
+
+  /// No description provided for @grievanceSlaDue.
+  ///
+  /// In en, this message translates to:
+  /// **'SLA due'**
+  String get grievanceSlaDue;
+
+  /// No description provided for @grievanceStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get grievanceStatusLabel;
+
+  /// No description provided for @grievanceBadgeSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'submitted'**
+  String get grievanceBadgeSubmitted;
+
+  /// No description provided for @grievanceBadgeEscalation.
+  ///
+  /// In en, this message translates to:
+  /// **'escalation'**
+  String get grievanceBadgeEscalation;
+
+  /// No description provided for @grievanceBadgePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially resolved'**
+  String get grievanceBadgePartial;
+
+  /// No description provided for @grievanceBadgeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'note'**
+  String get grievanceBadgeNote;
+
+  /// No description provided for @grievanceActorFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'sanat Farmer Testest (Indi'**
+  String get grievanceActorFarmer;
+
+  /// No description provided for @grievanceActorAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator'**
+  String get grievanceActorAdmin;
+
+  /// No description provided for @grievanceActorAlmaz.
+  ///
+  /// In en, this message translates to:
+  /// **'Almaz Worku'**
+  String get grievanceActorAlmaz;
+
+  /// No description provided for @grievanceNoteHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'loan amount is high d'**
+  String get grievanceNoteHigh;
+
+  /// No description provided for @grievanceNoteEscalated.
+  ///
+  /// In en, this message translates to:
+  /// **'Case escalated to Senior Nod'**
+  String get grievanceNoteEscalated;
+
+  /// No description provided for @grievanceNoteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action taken: The depar'**
+  String get grievanceNoteAction;
+
+  /// No description provided for @grievanceNoteLower.
+  ///
+  /// In en, this message translates to:
+  /// **'loan amount is not higher'**
+  String get grievanceNoteLower;
+
+  /// No description provided for @grievanceVisitShort.
+  ///
+  /// In en, this message translates to:
+  /// **'DA-VIS-2026-0000145'**
+  String get grievanceVisitShort;
+
+  /// No description provided for @raiseOnBehalf.
+  ///
+  /// In en, this message translates to:
+  /// **'On behalf of a farmer'**
+  String get raiseOnBehalf;
+
+  /// No description provided for @raiseForMyself.
+  ///
+  /// In en, this message translates to:
+  /// **'For myself'**
+  String get raiseForMyself;
+
+  /// No description provided for @raiseFarmerId.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer ID'**
+  String get raiseFarmerId;
+
+  /// No description provided for @raiseFarmerIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'FR-...'**
+  String get raiseFarmerIdHint;
+
+  /// No description provided for @raiseFarmerIdRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Required, e.g. FR-675618129549.'**
+  String get raiseFarmerIdRule;
+
+  /// No description provided for @raiseNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get raiseNameHint;
+
+  /// No description provided for @raiseNameRule.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 2 characters.'**
+  String get raiseNameRule;
+
+  /// No description provided for @raiseMobileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'09xxxxxxxxx'**
+  String get raiseMobileHint;
+
+  /// No description provided for @raiseMobileRule.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 6 characters.'**
+  String get raiseMobileRule;
+
+  /// No description provided for @raiseSelectRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Select region'**
+  String get raiseSelectRegion;
+
+  /// No description provided for @raiseSelectZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Select zone'**
+  String get raiseSelectZone;
+
+  /// No description provided for @raiseSelectWoreda.
+  ///
+  /// In en, this message translates to:
+  /// **'Select woreda'**
+  String get raiseSelectWoreda;
+
+  /// No description provided for @raiseSelectKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'Select kebele'**
+  String get raiseSelectKebele;
+
+  /// No description provided for @raiseOutcomeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What resolution the submitter is seeking'**
+  String get raiseOutcomeHint;
+
+  /// No description provided for @raiseRequiredNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete every field marked * to enable Submit.'**
+  String get raiseRequiredNote;
+
+  /// No description provided for @raiseSubmitterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'09:00AM'**
+  String get raiseSubmitterHint;
+
+  /// No description provided for @raiseSubmitterName.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitter name'**
+  String get raiseSubmitterName;
+
+  /// No description provided for @raiseMark.
+  ///
+  /// In en, this message translates to:
+  /// **'XXXXX'**
+  String get raiseMark;
+
+  /// No description provided for @raiseMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact mobile'**
+  String get raiseMobile;
+
+  /// No description provided for @raiseServiceCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Service category'**
+  String get raiseServiceCategory;
+
+  /// No description provided for @raiseGrievanceType.
+  ///
+  /// In en, this message translates to:
+  /// **'Grievance type'**
+  String get raiseGrievanceType;
+
+  /// No description provided for @raiseZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone'**
+  String get raiseZone;
+
+  /// No description provided for @raiseWoreda.
+  ///
+  /// In en, this message translates to:
+  /// **'Woreda'**
+  String get raiseWoreda;
+
+  /// No description provided for @raiseKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele'**
+  String get raiseKebele;
+
+  /// No description provided for @raiseSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get raiseSubject;
+
+  /// No description provided for @raiseSubjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short title'**
+  String get raiseSubjectHint;
+
+  /// No description provided for @raiseSubjectRule.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 3 characters.'**
+  String get raiseSubjectRule;
+
+  /// No description provided for @raiseDescriptionRule.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 20 characters.'**
+  String get raiseDescriptionRule;
+
+  /// No description provided for @raiseRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get raiseRecord;
+
+  /// No description provided for @raiseRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get raiseRecording;
+
+  /// No description provided for @raiseStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get raiseStop;
+
+  /// No description provided for @raiseDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get raiseDelete;
+
+  /// No description provided for @raiseSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select...'**
+  String get raiseSelect;
+
+  /// No description provided for @raiseFromRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'From your DA record.'**
+  String get raiseFromRecord;
+
+  /// No description provided for @raiseKebeleCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele code'**
+  String get raiseKebeleCode;
+
+  /// No description provided for @raiseKebeleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele name'**
+  String get raiseKebeleName;
+
+  /// No description provided for @raiseIssueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened, where, and when'**
+  String get raiseIssueHint;
+
+  /// No description provided for @raiseVoiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note'**
+  String get raiseVoiceNote;
+
+  /// No description provided for @raiseVoiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays on this device for now; it is not sent with the grievance yet.'**
+  String get raiseVoiceHint;
+
+  /// No description provided for @raiseAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get raiseAttachments;
+
+  /// No description provided for @raiseAttachTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach photos, voice recordings, or documents'**
+  String get raiseAttachTitle;
+
+  /// No description provided for @raiseAttachRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Max 10 MB · PDF, PNG, JPG, MP3 Audio · Up to 10 files'**
+  String get raiseAttachRule;
+
+  /// No description provided for @raiseBrowseFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Browse Files'**
+  String get raiseBrowseFiles;
+
+  /// No description provided for @raiseAttachTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Each file must be 10 MB or smaller.'**
+  String get raiseAttachTooLarge;
+
+  /// No description provided for @raiseConsentShare.
+  ///
+  /// In en, this message translates to:
+  /// **'The submitter consents to sharing this grievance with the Grievance Service.'**
+  String get raiseConsentShare;
+
+  /// No description provided for @raiseAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit anonymously (hide the submitter\'s identity in reports).'**
+  String get raiseAnonymous;
+
+  /// No description provided for @raiseSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get raiseSaveDraft;
+
+  /// No description provided for @rescheduleVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule visit'**
+  String get rescheduleVisit;
+
+  /// No description provided for @rescheduleDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get rescheduleDate;
+
+  /// No description provided for @rescheduleTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get rescheduleTime;
+
+  /// No description provided for @rescheduleReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason of reschedule'**
+  String get rescheduleReason;
+
+  /// No description provided for @rescheduleReasonValue.
+  ///
+  /// In en, this message translates to:
+  /// **'XXXXX'**
+  String get rescheduleReasonValue;
+
+  /// No description provided for @rescheduleNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'{id} will be notified of the new time by SMS once confirmed.'**
+  String rescheduleNotice(String id);
+
+  /// No description provided for @rescheduleConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get rescheduleConfirm;
+
+  /// No description provided for @cancelVisitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Visit'**
+  String get cancelVisitTitle;
+
+  /// No description provided for @cancelReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for cancel'**
+  String get cancelReason;
+
+  /// No description provided for @cancelRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required. Kept on the visit record.'**
+  String get cancelRequired;
+
+  /// No description provided for @cancelStays.
+  ///
+  /// In en, this message translates to:
+  /// **'The visit stays in the record as Cancelled. Plan a new visit if it is still needed.'**
+  String get cancelStays;
+
+  /// No description provided for @cancelKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep visit'**
+  String get cancelKeep;
+
+  /// No description provided for @cancelVisitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel visit'**
+  String get cancelVisitAction;
+
+  /// No description provided for @teamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My team'**
+  String get teamTitle;
+
+  /// No description provided for @teamAdvisors.
+  ///
+  /// In en, this message translates to:
+  /// **'Advisors'**
+  String get teamAdvisors;
+
+  /// No description provided for @teamEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No team members yet'**
+  String get teamEmptyTitle;
+
+  /// No description provided for @teamEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will see your Kebele colleagues here once the DA Registry lists them in your Woreda.'**
+  String get teamEmptyBody;
+
+  /// No description provided for @teamMoaUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'MoA unit'**
+  String get teamMoaUnit;
+
+  /// No description provided for @teamRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get teamRegion;
+
+  /// No description provided for @teamContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get teamContact;
+
+  /// No description provided for @teamLastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated'**
+  String get teamLastUpdated;
+
+  /// No description provided for @teamAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get teamAction;
+
+  /// No description provided for @teamMark.
+  ///
+  /// In en, this message translates to:
+  /// **'xxx'**
+  String get teamMark;
+
+  /// No description provided for @teamViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get teamViewDetails;
+
+  /// No description provided for @teamActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get teamActive;
+
+  /// No description provided for @teamExpertise.
+  ///
+  /// In en, this message translates to:
+  /// **'Expertise area'**
+  String get teamExpertise;
+
+  /// No description provided for @teamExpertiseValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock health'**
+  String get teamExpertiseValue;
+
+  /// No description provided for @teamUnitValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal Health Directorate'**
+  String get teamUnitValue;
+
+  /// No description provided for @teamRegionValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Oromia'**
+  String get teamRegionValue;
+
+  /// No description provided for @teamKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele'**
+  String get teamKebele;
+
+  /// No description provided for @teamWoreda.
+  ///
+  /// In en, this message translates to:
+  /// **'Woreda'**
+  String get teamWoreda;
+
+  /// No description provided for @teamWoredaValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambo'**
+  String get teamWoredaValue;
+
+  /// No description provided for @teamStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get teamStatus;
+
+  /// No description provided for @teamStatusValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Active • available in directory'**
+  String get teamStatusValue;
+
+  /// No description provided for @teamLastUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last update'**
+  String get teamLastUpdate;
+
+  /// No description provided for @teamLastUpdateValue.
+  ///
+  /// In en, this message translates to:
+  /// **'11 Sep 2026, 10:15 EAT'**
+  String get teamLastUpdateValue;
+
+  /// No description provided for @teamContactChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Channels'**
+  String get teamContactChannels;
+
+  /// No description provided for @teamPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get teamPhone;
+
+  /// No description provided for @teamPhoneValue.
+  ///
+  /// In en, this message translates to:
+  /// **'+251 91 245 6630'**
+  String get teamPhoneValue;
+
+  /// No description provided for @teamEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get teamEmail;
+
+  /// No description provided for @teamEmailValue.
+  ///
+  /// In en, this message translates to:
+  /// **'getachew.t@moa.gov.et'**
+  String get teamEmailValue;
+
+  /// No description provided for @teamCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call advisor'**
+  String get teamCall;
+
+  /// No description provided for @teamEmailAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Email advisor'**
+  String get teamEmailAction;
+
+  /// No description provided for @teamAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About This Directory'**
+  String get teamAbout;
+
+  /// No description provided for @teamAboutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'DAs can reference the expert\'s specialism and geographic coverage. Records are maintained outside this DA view; this is neither the DA registry nor a MoA staff HR record.'**
+  String get teamAboutBody;
+
+  /// No description provided for @teamInitials.
+  ///
+  /// In en, this message translates to:
+  /// **'TA'**
+  String get teamInitials;
+
+  /// No description provided for @teamAdvisorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Dr. Alemayehu Bekele'**
+  String get teamAdvisorName;
+
+  /// No description provided for @teamAdvisorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'ADV-0101'**
+  String get teamAdvisorCode;
+
+  /// No description provided for @teamCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop protection'**
+  String get teamCrop;
+
+  /// No description provided for @teamSoil.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil fertility'**
+  String get teamSoil;
+
+  /// No description provided for @teamLivestock.
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock health'**
+  String get teamLivestock;
+
+  /// No description provided for @teamIrrigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Irrigation'**
+  String get teamIrrigation;
+
+  /// No description provided for @teamHorticulture.
+  ///
+  /// In en, this message translates to:
+  /// **'Horticulture'**
+  String get teamHorticulture;
+
+  /// No description provided for @advisorAllSpecialisations.
+  ///
+  /// In en, this message translates to:
+  /// **'All Specialisations'**
+  String get advisorAllSpecialisations;
+
+  /// No description provided for @advisorAllSpecialisationsMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'All specialisations'**
+  String get advisorAllSpecialisationsMenu;
+
+  /// No description provided for @advisorAllStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'All Status'**
+  String get advisorAllStatus;
+
+  /// No description provided for @advisorSearchSpecialisation.
+  ///
+  /// In en, this message translates to:
+  /// **'Search specialisation...'**
+  String get advisorSearchSpecialisation;
+
+  /// No description provided for @advisorSearchStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Search status...'**
+  String get advisorSearchStatus;
+
+  /// No description provided for @advisorResetFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Filters'**
+  String get advisorResetFilters;
+
+  /// No description provided for @advisorApplyFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Filters'**
+  String get advisorApplyFilters;
+
+  /// No description provided for @advisorOnLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'On leave'**
+  String get advisorOnLeave;
+
+  /// No description provided for @advisorAllWoredas.
+  ///
+  /// In en, this message translates to:
+  /// **'All woredas'**
+  String get advisorAllWoredas;
+
+  /// No description provided for @advisorSearchWoreda.
+  ///
+  /// In en, this message translates to:
+  /// **'Search woreda...'**
+  String get advisorSearchWoreda;
 }
 
 class _AppLocalizationsDelegate

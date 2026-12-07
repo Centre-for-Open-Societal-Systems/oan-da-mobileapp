@@ -1,5 +1,6 @@
 import '../../../core/network/api_result.dart';
 import '../../../core/sync/connectivity_port.dart';
+import '../../da/data/da_services.dart';
 import '../data/auth_api.dart';
 import '../data/local_account.dart';
 
@@ -27,6 +28,14 @@ class AuthAttempt {
 
 abstract class AuthGateway {
   Future<AuthAttempt> login({required String email, required String password});
+
+  /// Development-agent sign-in. Test doubles keep using [login].
+  Future<AuthAttempt> agentLogin({
+    required String email,
+    required String password,
+  }) {
+    return login(email: email, password: password);
+  }
 
   Future<AuthAttempt> register({
     required String email,
@@ -122,6 +131,71 @@ class AuthRepository implements AuthGateway {
     );
   }
 
+  @override
+  Future<AuthAttempt> agentLogin({
+    required String email,
+    required String password,
+  }) async {
+    final LocalAccount? saved = await accounts.read();
+    final bool localMatch = _matches(saved, email, password);
+    if (!await connectivity.isOnline) {
+      if (localMatch && saved != null && _liveToken(saved.token)) {
+        return AuthAttempt.enter(saved, localOnly: true);
+      }
+      return const AuthAttempt.stay(AuthBlock.noSavedAccount);
+    }
+    final ApiResult result = await api.agentLogin(
+      email: email,
+      password: password,
+    );
+    final LocalAccount draft = localMatch && saved != null
+        ? saved
+        : _draft(email: email, password: password);
+    final String issued = result.token ?? '';
+    if (!result.ok) {
+      return _afterRemote(
+        draft: draft,
+        result: result,
+        allowLocalEntry: localMatch && _liveToken(draft.token),
+      );
+    }
+    if (!_liveToken(issued)) {
+      return const AuthAttempt.stay(AuthBlock.rejected);
+    }
+    final DaAgent? signedIn = agentFromLogin(result.json);
+    LocalAccount account = draft.copyWith(
+      fullName: _named(signedIn?.name, draft.fullName),
+      role: _named(signedIn?.roleLabel, draft.role),
+      kebele: signedIn?.kebele ?? draft.kebele,
+      woreda: signedIn?.woreda ?? draft.woreda,
+      region: signedIn?.region ?? draft.region,
+      token: issued,
+      sessionId: result.sessionId ?? '',
+      csrfToken: _csrf(result.json),
+      pending: false,
+      serverBody: result.body,
+    );
+    if (!await _save(account)) {
+      return const AuthAttempt.stay(AuthBlock.storage);
+    }
+    final ApiResult me = await api.agentProfile();
+    final DaAgent? profile = agentFromMe(me.json);
+    if (profile != null) {
+      account = account.copyWith(
+        fullName: _named(profile.name, account.fullName),
+        role: _named(profile.roleLabel, account.role),
+        kebele: profile.kebele,
+        woreda: profile.woreda,
+        region: profile.region,
+        daId: profile.daId,
+      );
+      if (!await _save(account)) {
+        return const AuthAttempt.stay(AuthBlock.storage);
+      }
+    }
+    return AuthAttempt.enter(account, localOnly: false);
+  }
+
   Future<ApiResult?> _portal(
     String email,
     String password,
@@ -203,6 +277,30 @@ class AuthRepository implements AuthGateway {
     } on Object {
       return false;
     }
+  }
+
+  static bool _liveToken(String token) {
+    return token.isNotEmpty && !accessTokenExpired(token);
+  }
+
+  static String _csrf(Map<String, Object?>? json) {
+    final Object? data = json?['data'];
+    if (data is! Map) {
+      return '';
+    }
+    final Object? value = data['csrf_token'];
+    if (value is! String) {
+      return '';
+    }
+    return value.trim();
+  }
+
+  static String _named(String? next, String fallback) {
+    final String value = next?.trim() ?? '';
+    if (value.isEmpty) {
+      return fallback;
+    }
+    return value;
   }
 
   static String? _serverName(Map<String, Object?>? json) {

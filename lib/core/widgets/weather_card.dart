@@ -31,17 +31,17 @@ class WeatherCard extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: RepaintBoundary(
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: AppColors.greenSurfaceGradient,
-              borderRadius: BorderRadius.all(Radius.circular(16)),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  gradient: AppColors.greenSurfaceGradient,
+                  borderRadius: BorderRadius.all(Radius.circular(16)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
                     children: <Widget>[
                       Expanded(
                         child: Column(
@@ -83,11 +83,17 @@ class WeatherCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  Text('$humidity    $rain', style: AppText.onGreen),
-                ],
+                ),
               ),
-            ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '$humidity    $rain',
+                  style: AppText.listSubtitle.copyWith(fontSize: 14),
+                ),
+              ),
+            ],
           ),
         ),
       ),

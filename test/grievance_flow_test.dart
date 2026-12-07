@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:open_agri_net/app/app.dart';
 import 'package:open_agri_net/app/providers.dart';
 import 'package:open_agri_net/core/database/app_database.dart';
+import 'package:open_agri_net/core/l10n/app_localizations.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/core/sync/remote_sync_client.dart';
 import 'package:open_agri_net/core/sync/sync_scheduler.dart';
@@ -11,6 +11,7 @@ import 'package:open_agri_net/core/widgets/accessible_tap_target.dart';
 import 'package:open_agri_net/core/widgets/app_button.dart';
 import 'package:open_agri_net/core/widgets/app_choice_chip.dart';
 import 'package:open_agri_net/features/grievances/presentation/grievance_detail_page.dart';
+import 'package:open_agri_net/features/grievances/presentation/grievances_home_page.dart';
 import 'package:open_agri_net/features/grievances/presentation/submit_grievance_page.dart';
 import 'package:open_agri_net/features/onboarding/application/onboarding_status.dart';
 
@@ -69,13 +70,13 @@ void main() {
             (Ref ref, OnboardingNotifier notifier) => true,
           ),
         ],
-        child: const OpenAgriApp(),
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: GrievancesHomePage(),
+        ),
       ),
     );
-    await tester.pump();
-
-    await tester.scrollUntilVisible(find.text('Grievances'), 200);
-    await tester.tap(find.text('Grievances'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('We are here to help!'), findsOneWidget);

@@ -7,7 +7,10 @@ import 'package:open_agri_net/core/database/app_database.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/core/sync/remote_sync_client.dart';
 import 'package:open_agri_net/core/sync/sync_scheduler.dart';
+import 'package:open_agri_net/core/widgets/app_back_button.dart';
+import 'package:open_agri_net/features/home/presentation/dashboard_page.dart';
 import 'package:open_agri_net/features/market/presentation/market_detail_page.dart';
+import 'package:open_agri_net/features/market/presentation/market_home_page.dart';
 import 'package:open_agri_net/features/market/presentation/market_prices_page.dart';
 import 'package:open_agri_net/features/market/presentation/marketplaces_page.dart';
 import 'package:open_agri_net/features/onboarding/application/onboarding_status.dart';
@@ -63,7 +66,11 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.text('Market'));
+    final BuildContext home = tester.element(find.byType(DashboardPage));
+    Navigator.of(home).push(
+      MaterialPageRoute<void>(builder: (_) => const MarketHomePage()),
+    );
+    await tester.pump();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Market Place'), findsOneWidget);
@@ -112,7 +119,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(MarketDetailPage),
-        matching: find.byIcon(Icons.arrow_back),
+        matching: find.byType(AppBackButton),
       ),
     );
     await tester.pump();
@@ -123,7 +130,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(MarketPricesPage),
-        matching: find.byIcon(Icons.arrow_back),
+        matching: find.byType(AppBackButton),
       ),
     );
     await tester.pump();
@@ -143,7 +150,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(MarketPricesPage).last,
-        matching: find.byIcon(Icons.arrow_back),
+        matching: find.byType(AppBackButton),
       ),
     );
     await tester.pump();
@@ -160,7 +167,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(MarketplacesPage),
-        matching: find.byIcon(Icons.arrow_back),
+        matching: find.byType(AppBackButton),
       ),
     );
     await tester.pump();

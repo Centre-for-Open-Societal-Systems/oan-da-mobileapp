@@ -5,7 +5,7 @@ import '../theme/app_colors.dart';
 /// Full-width action button used across the app.
 ///
 /// [AppButton] is the green fill with white text. [AppButton.secondary] is the
-/// white button with a light border and green text. Stack them with
+/// outlined button: warm border and green text. Stack them with
 /// [AppButton.gap] between.
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -54,6 +54,8 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
+    final bool dark = AppTone.isDark;
     final bool primary = variant == AppButtonVariant.primary;
     final bool warningFilled = variant == AppButtonVariant.warningFilled;
     final bool warning = variant == AppButtonVariant.warning || warningFilled;
@@ -82,7 +84,9 @@ class AppButton extends StatelessWidget {
                 : BorderSide(
                     color: warning
                         ? AppColors.warningAction
-                        : AppColors.buttonBorder,
+                        : dark
+                        ? AppColors.buttonBorder
+                        : AppColors.homeCardBorder,
                   ),
           ),
         ),
@@ -104,7 +108,10 @@ class AppButton extends StatelessWidget {
           if (warningFilled) {
             return AppColors.warningAction;
           }
-          return primary ? AppColors.buttonFill : AppColors.surface;
+          if (primary) {
+            return AppColors.buttonFill;
+          }
+          return dark ? AppColors.darkCard : AppColors.screenBackground;
         }),
         foregroundColor: WidgetStateProperty.resolveWith((
           Set<WidgetState> states,
@@ -118,7 +125,10 @@ class AppButton extends StatelessWidget {
           if (warning) {
             return AppColors.warningAction;
           }
-          return primary ? AppColors.onFilled : AppColors.buttonFill;
+          if (primary) {
+            return AppColors.onFilled;
+          }
+          return dark ? AppColors.darkPositive : AppColors.outlinedLabel;
         }),
       ),
       child: Row(

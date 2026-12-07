@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 /// Outcome of one HTTP call. Screens read [message] and [status].
 enum ApiStatus {
@@ -26,6 +27,8 @@ class ApiResult {
     this.sessionId,
     this.authToken,
     this.refreshToken,
+    this.bytes,
+    this.contentType,
   });
 
   const ApiResult.offline({this.message})
@@ -36,7 +39,9 @@ class ApiResult {
       token = null,
       sessionId = null,
       authToken = null,
-      refreshToken = null;
+      refreshToken = null,
+      bytes = null,
+      contentType = null;
 
   final int statusCode;
   final ApiStatus status;
@@ -49,6 +54,10 @@ class ApiResult {
   /// Portal session cookies. The consent host reads `auth_token`, not a bearer.
   final String? authToken;
   final String? refreshToken;
+
+  /// Raw body for a file response such as an attachment view.
+  final Uint8List? bytes;
+  final String? contentType;
 
   bool get ok => status == ApiStatus.success;
 }

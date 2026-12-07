@@ -63,8 +63,11 @@ void main() {
     );
     await tester.pump();
 
-    await tester.scrollUntilVisible(find.text('Data Consents'), 200);
-    await tester.tap(find.text('Data Consents'));
+    tester
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push(
+          MaterialPageRoute<void>(builder: (_) => const ConsentsHomePage()),
+        );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Your data. Your choice.'), findsOneWidget);

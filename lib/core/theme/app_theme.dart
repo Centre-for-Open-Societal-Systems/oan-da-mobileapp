@@ -4,9 +4,9 @@ import 'app_colors.dart';
 
 /// High-contrast theme. Solid fills only: no shadows, tint, or opacity blends.
 abstract final class AppTheme {
-  /// Platform font cascade. Ethiopic glyphs come from the device
-  /// (Noto Sans Ethiopic on Android) with no runtime font download.
-  static const String? fontFamily = null;
+  /// Bundled Noto Sans Condensed. Glyphs this face does not include,
+  /// including Ethiopic, fall back to the device font.
+  static const String fontFamily = 'Noto Sans Condensed';
 
   static ThemeData light() {
     const ColorScheme scheme = ColorScheme(
@@ -84,26 +84,39 @@ abstract final class AppTheme {
         fillColor: AppColors.surface,
         isDense: false,
         constraints: BoxConstraints(minHeight: 48),
-        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         hintStyle: TextStyle(
           fontFamily: fontFamily,
-          color: AppColors.hint,
+          color: AppColors.fieldPlaceholder,
           fontSize: 16,
-          height: 1.4,
+          fontWeight: FontWeight.w600,
+          height: 1.3,
         ),
         labelStyle: TextStyle(
           fontFamily: fontFamily,
-          color: AppColors.textPrimary,
+          color: AppColors.visitGreen,
           fontSize: 16,
+          fontWeight: FontWeight.w600,
         ),
-        border: OutlineInputBorder(borderSide: border),
-        enabledBorder: OutlineInputBorder(borderSide: border),
-        focusedBorder: OutlineInputBorder(borderSide: border),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderSide: BorderSide(color: AppColors.homeCardBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderSide: BorderSide(color: AppColors.homeCardBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderSide: BorderSide(color: AppColors.visitGreen),
+        ),
         errorBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: AppColors.error, width: 2),
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderSide: BorderSide(color: AppColors.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: AppColors.error, width: 2),
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderSide: BorderSide(color: AppColors.error),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(style: filled),

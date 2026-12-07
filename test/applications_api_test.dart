@@ -142,6 +142,9 @@ class _Creds implements ApiCredentials {
   Future<String?> bearerToken() async => 'saved-token';
 
   @override
+  Future<String?> csrfToken() async => null;
+
+  @override
   Future<String?> sessionCookie() async => null;
 
   @override

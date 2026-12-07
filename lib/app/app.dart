@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/l10n/app_localizations.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
+import '../features/auth/application/farmer_session.dart';
+import '../features/auth/data/local_account.dart';
+import '../features/auth/presentation/session_expired_dialog.dart';
 import '../features/settings/application/app_preferences.dart';
 import 'providers.dart';
 import 'router.dart';
@@ -47,6 +50,12 @@ class _OpenAgriAppState extends ConsumerState<OpenAgriApp>
         : const Locale('en');
     final bool darkMode = ref.watch(appPreferencesProvider).darkMode;
     AppTone.brightness = darkMode ? Brightness.dark : Brightness.light;
+    SessionPrompt.bind(
+      onSignInAgain: () {
+        ref.read(accountStoreProvider).clearSecrets();
+        ref.read(farmerSessionProvider.notifier).signOut();
+      },
+    );
     ref.watch(offlineSyncProvider);
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,

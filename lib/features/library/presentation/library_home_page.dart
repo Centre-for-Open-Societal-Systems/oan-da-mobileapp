@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/chip_strip.dart';
 import '../../../core/widgets/screen_app_bar.dart';
-import '../../../core/widgets/section_header.dart';
-import '../application/youtube_library.dart';
+import '../../auth/application/auth_providers.dart';
+import '../../auth/data/local_account.dart';
+import '../../da/data/da_services.dart';
 import '../data/youtube_catalog.dart';
+import 'knowledge_article_page.dart';
 import 'library_player_page.dart';
 
 class LibraryHomePage extends ConsumerStatefulWidget {
@@ -21,144 +25,556 @@ class LibraryHomePage extends ConsumerStatefulWidget {
 }
 
 class _LibraryHomePageState extends ConsumerState<LibraryHomePage> {
-  bool _onScroll(ScrollNotification note) {
-    if (note.metrics.axis != Axis.vertical ||
-        note.metrics.maxScrollExtent <= 0) {
-      return false;
+  final TextEditingController _search = TextEditingController();
+  List<KnowledgeCategory> _categories = const <KnowledgeCategory>[];
+  List<KnowledgeArticle> _articles = const <KnowledgeArticle>[];
+  List<KnowledgeVideo> _videos = const <KnowledgeVideo>[];
+  int _videoTotal = 0;
+  bool _videosLoading = false;
+  bool _videosFailed = false;
+  bool _videosReady = false;
+  bool _youtube = false;
+  int _filter = 0;
+  String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _search.addListener(_onSearch);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  void _onSearch() {
+    if (!mounted) {
+      return;
     }
-    if (note.metrics.pixels < note.metrics.maxScrollExtent - 280) {
-      return false;
+    final String next = _search.text.trim().toLowerCase();
+    if (next == _query) {
+      return;
     }
-    ref.read(youtubeLibraryProvider.notifier).loadMore();
-    return false;
+    setState(() => _query = next);
+  }
+
+  @override
+  void dispose() {
+    _search.removeListener(_onSearch);
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final String code = Localizations.localeOf(context).languageCode
+        .toUpperCase();
+    final String language = code == 'AM' ? 'AM' : 'EN';
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
+    if (!mounted || account == null || account.token.isEmpty) {
+      return;
+    }
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      return;
+    }
+    try {
+      final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+      final List<ApiResult> results = await Future.wait(<Future<ApiResult>>[
+        api.knowledgeCategories(),
+        api.knowledgeArticles(language: language),
+      ]);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        if (results[0].ok) {
+          _categories = knowledgeCategoriesFromResponse(results[0].json);
+        }
+        if (results[1].ok) {
+          _articles = knowledgeArticlesFromResponse(results[1].json);
+        }
+      });
+    } catch (_) {}
+  }
+
+  String? get _selectedCategory {
+    if (_filter == 0 || _filter - 1 >= _categories.length) {
+      return null;
+    }
+    return _categories[_filter - 1].name;
+  }
+
+  Future<void> _loadVideos({int start = 0}) async {
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
+    if (!mounted) {
+      return;
+    }
+    if (account == null || account.token.isEmpty) {
+      setState(() => _videosReady = true);
+      return;
+    }
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _videosReady = true);
+      return;
+    }
+    setState(() {
+      _videosLoading = true;
+      _videosFailed = false;
+    });
+    try {
+      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
+          .knowledgeVideos(category: _selectedCategory, start: start);
+      if (!mounted) {
+        return;
+      }
+      final KnowledgeVideoPage page = result.ok
+          ? knowledgeVideosFromResponse(result.json)
+          : const KnowledgeVideoPage(videos: <KnowledgeVideo>[]);
+      setState(() {
+        _videosReady = true;
+        _videosLoading = false;
+        _videosFailed = !result.ok;
+        _videoTotal = page.total;
+        _videos = start == 0
+            ? page.videos
+            : <KnowledgeVideo>[..._videos, ...page.videos];
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _videosReady = true;
+        _videosLoading = false;
+        _videosFailed = true;
+      });
+    }
+  }
+
+  Future<void> _open(KnowledgeArticle article) async {
+    KnowledgeArticle current = article;
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
+    final bool online =
+        account != null &&
+        account.token.isNotEmpty &&
+        await ref.read(connectivityPortProvider).isOnline;
+    if (online) {
+      try {
+        final ApiResult result = await DaServicesApi(
+          ref.read(apiClientProvider),
+        ).knowledgeArticle(article.name);
+        final KnowledgeArticle? detail = result.ok
+            ? knowledgeArticleFromResponse(result.json)
+            : null;
+        if (detail != null) {
+          current = detail;
+        }
+      } catch (_) {}
+    }
+    if (!mounted) {
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => KnowledgeArticlePage(article: current),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final YoutubeLibraryState channel = ref.watch(youtubeLibraryProvider);
+    final String language = Localizations.localeOf(context).languageCode;
+    final List<String> chips = <String>[
+      l10n.knowledgeAll,
+      for (final KnowledgeCategory category in _categories)
+        category.labelFor(language),
+    ];
+    final String? selected = _filter == 0
+        ? null
+        : (_filter - 1 < _categories.length
+              ? _categories[_filter - 1].name
+              : null);
+    final List<KnowledgeArticle> visible = <KnowledgeArticle>[
+      for (final KnowledgeArticle article in _articles)
+        if ((selected == null || article.category == selected) &&
+            (_query.isEmpty ||
+                article.title.toLowerCase().contains(_query) ||
+                article.summary.toLowerCase().contains(_query)))
+          article,
+    ];
+    final List<KnowledgeVideo> visibleVideos = <KnowledgeVideo>[
+      for (final KnowledgeVideo video in _videos)
+        if (_query.isEmpty || video.title.toLowerCase().contains(_query)) video,
+    ];
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
         children: <Widget>[
-          ScreenAppBar(
-            title: l10n.library,
-            spoken: <String>[
-              l10n.library,
-              l10n.libraryHeading,
-              l10n.libraryIntro,
-              l10n.libraryContent,
-            ].join('. '),
+          ColoredBox(
+            color: AppTone.card,
+            child: Column(
+              children: <Widget>[
+                ScreenAppBar(
+                  title: l10n.knowledgeBase,
+                  backgroundColor: AppTone.card,
+                  foregroundColor: AppTone.ink,
+                  showReadScreen: false,
+                ),
+                const Divider(height: 1, color: AppColors.buttonBorder),
+              ],
+            ),
           ),
           Expanded(
-            child: NotificationListener<ScrollNotification>(
-              onNotification: _onScroll,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
-                children: <Widget>[
-                  const Icon(
-                    Icons.menu_book_outlined,
-                    color: AppColors.primary,
-                    size: 42,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    l10n.libraryHeading,
-                    textAlign: TextAlign.center,
-                    style: AppText.pageTitle,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.libraryIntro,
-                    textAlign: TextAlign.center,
-                    style: AppText.listSubtitle.copyWith(
-                      fontSize: 14,
-                      height: 1.4,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(child: _SearchField(controller: _search)),
+                    const SizedBox(width: 8),
+                    _YoutubeButton(
+                      label: l10n.knowledgeYoutube,
+                      selected: _youtube,
+                      onPressed: () {
+                        final bool showVideos = !_youtube;
+                        setState(() => _youtube = showVideos);
+                        if (showVideos) {
+                          _loadVideos();
+                        }
+                      },
                     ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: <Widget>[
+                      for (
+                        var index = 0;
+                        index < chips.length;
+                        index++
+                      ) ...<Widget>[
+                        if (index > 0) const SizedBox(width: 8),
+                        _CategoryChip(
+                          label: chips[index],
+                          selected: index == _filter,
+                          onTap: () {
+                            setState(() => _filter = index);
+                            if (_youtube) {
+                              _loadVideos();
+                            }
+                          },
+                        ),
+                      ],
+                    ],
                   ),
-                  const SizedBox(height: 20),
-                  SectionHeader(title: l10n.libraryContent),
-                  const SizedBox(height: 8),
-                  ChipStrip(
-                    padding: EdgeInsets.zero,
-                    labels: <String>[l10n.libraryFilterVideos],
-                    selectedIndex: 0,
-                    onSelected: (_) {},
-                  ),
-                  const SizedBox(height: 12),
-                  ..._channelSection(context, l10n, channel),
-                ],
-              ),
+                ),
+                const SizedBox(height: 12),
+                if (_youtube) ...<Widget>[
+                  if (_videosLoading && visibleVideos.isEmpty)
+                    Text(l10n.loadingEllipsis, style: AppText.listSubtitle)
+                  else if (_videosFailed && visibleVideos.isEmpty) ...<Widget>[
+                    Text(l10n.libraryVideosError, style: AppText.listSubtitle),
+                    const SizedBox(height: 12),
+                    AppButton.secondary(
+                      label: l10n.retry,
+                      onPressed: () => _loadVideos(),
+                    ),
+                  ] else if (_videosReady && visibleVideos.isEmpty)
+                    Text(l10n.knowledgeNoVideos, style: AppText.listSubtitle),
+                  for (final KnowledgeVideo video in visibleVideos) ...<Widget>[
+                    _LibraryVideoTile(
+                      video: ChannelVideo(
+                        id: video.youtubeId.isNotEmpty
+                            ? video.youtubeId
+                            : video.name,
+                        title: video.title,
+                        published: video.publishedOn.isEmpty
+                            ? ''
+                            : knowledgeDateLabel(video.publishedOn),
+                        duration: video.duration,
+                        thumbnailUrl: video.thumbnailUrl,
+                      ),
+                      subtitle: _registrySubtitle(l10n.libraryVideo, video),
+                      onTap: video.youtubeId.isEmpty
+                          ? null
+                          : () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => LibraryPlayerPage(
+                                    video: ChannelVideo(
+                                      id: video.youtubeId,
+                                      title: video.title,
+                                      published: video.publishedOn,
+                                      duration: video.duration,
+                                      thumbnailUrl: video.thumbnailUrl,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  if (_videos.length < _videoTotal)
+                    AppButton.secondary(
+                      label: l10n.libraryLoadMore,
+                      onPressed: _videosLoading
+                          ? null
+                          : () => _loadVideos(start: _videos.length),
+                    ),
+                ] else
+                  for (
+                    var index = 0;
+                    index < visible.length;
+                    index += 2
+                  ) ...<Widget>[
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          child: _ArticleCard(
+                            article: visible[index],
+                            sends: l10n.knowledgeSends(
+                              visible[index].sendCount,
+                            ),
+                            onTap: () => _open(visible[index]),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: index + 1 < visible.length
+                              ? _ArticleCard(
+                                  article: visible[index + 1],
+                                  sends: l10n.knowledgeSends(
+                                    visible[index + 1].sendCount,
+                                  ),
+                                  onTap: () => _open(visible[index + 1]),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+              ],
             ),
           ),
         ],
       ),
     );
   }
-
-  List<Widget> _channelSection(
-    BuildContext context,
-    AppLocalizations l10n,
-    YoutubeLibraryState channel,
-  ) {
-    if (channel.videos.isEmpty && !channel.loading && !channel.failed) {
-      return const <Widget>[];
-    }
-    final String videoLabel = l10n.libraryVideo;
-    return <Widget>[
-      if (channel.loading && channel.videos.isEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Text(l10n.loadingEllipsis, style: AppText.listSubtitle),
-        ),
-      if (channel.failed && channel.videos.isEmpty) ...<Widget>[
-        Text(l10n.libraryVideosError, style: AppText.listSubtitle),
-        const SizedBox(height: 12),
-        AppButton.secondary(
-          label: l10n.retry,
-          onPressed: () => ref.read(youtubeLibraryProvider.notifier).retry(),
-        ),
-      ],
-      for (final ChannelVideo video in channel.videos) ...<Widget>[
-        _LibraryVideoTile(
-          video: video,
-          subtitle: _videoSubtitle(videoLabel, video),
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => LibraryPlayerPage(video: video),
-              ),
-            );
-          },
-        ),
-        const SizedBox(height: 8),
-      ],
-      if (channel.failed && channel.videos.isNotEmpty) ...<Widget>[
-        Text(l10n.libraryVideosError, style: AppText.listSubtitle),
-        const SizedBox(height: 12),
-      ],
-      if (channel.loadingMore)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 12),
-          child: Center(child: CircularProgressIndicator()),
-        )
-      else if (channel.hasMore || (channel.failed && channel.videos.isNotEmpty))
-        AppButton.secondary(
-          label: channel.failed ? l10n.retry : l10n.libraryLoadMore,
-          onPressed: () => ref.read(youtubeLibraryProvider.notifier).retry(),
-        ),
-    ];
-  }
 }
 
-String _videoSubtitle(String videoLabel, ChannelVideo video) {
-  final String detail = video.duration.isNotEmpty
-      ? video.duration
-      : video.published;
+String _registrySubtitle(String videoLabel, KnowledgeVideo video) {
+  final String published = video.publishedOn.isEmpty
+      ? ''
+      : knowledgeDateLabel(video.publishedOn);
+  final String detail = video.duration.isNotEmpty ? video.duration : published;
   if (detail.isEmpty) {
     return videoLabel;
   }
-  return '$videoLabel · $detail';
+  if (video.duration.isEmpty || published.isEmpty) {
+    return '$videoLabel · $detail';
+  }
+  return '$videoLabel · ${video.duration} · $published';
+}
+
+class _SearchField extends StatelessWidget {
+  const _SearchField({required this.controller});
+
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (BuildContext context, Widget? _) {
+        final bool filled = AppFieldStyle.hasText(controller.text);
+        return TextField(
+          controller: controller,
+          style: AppFieldStyle.textStyle(filled, fontSize: 14),
+          decoration: AppFieldStyle.decoration(
+            filled: filled,
+            hintText: l10n.knowledgeSearch,
+            prefixIcon: Icon(Icons.search, color: AppFieldStyle.ink(filled)),
+            contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _YoutubeButton extends StatelessWidget {
+  const _YoutubeButton({
+    required this.label,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color ink = selected ? AppColors.onFilled : AppColors.priceDown;
+    return OutlinedButton.icon(
+      onPressed: onPressed,
+      icon: Icon(
+        selected ? Icons.smart_display : Icons.smart_display_outlined,
+        size: 18,
+        color: ink,
+      ),
+      label: Text(label),
+      style: OutlinedButton.styleFrom(
+        backgroundColor: selected ? AppColors.priceDown : AppColors.surface,
+        foregroundColor: ink,
+        side: const BorderSide(color: AppColors.priceDown),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      ),
+    );
+  }
+}
+
+class _CategoryChip extends StatelessWidget {
+  const _CategoryChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.primary : AppColors.surface,
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: selected ? AppColors.primary : AppColors.buttonBorder,
+        ),
+      ),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Text(
+            label,
+            style: AppText.listTitle.copyWith(
+              fontSize: 13,
+              color: selected ? AppColors.onFilled : AppTone.ink,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ArticleCard extends StatelessWidget {
+  const _ArticleCard({
+    required this.article,
+    required this.sends,
+    required this.onTap,
+  });
+
+  final KnowledgeArticle article;
+  final String sends;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final String published = article.publishedOn.isEmpty
+        ? ''
+        : knowledgeDateLabel(article.publishedOn);
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        side: const BorderSide(color: AppColors.buttonBorder),
+      ),
+      child: InkWell(
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              if (article.category.isNotEmpty)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.greenBackground,
+                    borderRadius: const BorderRadius.all(Radius.circular(20)),
+                    border: Border.all(color: AppColors.primary),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    child: Text(
+                      article.category,
+                      style: AppText.listSubtitle.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 10),
+              Text(
+                article.title,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.listTitle.copyWith(height: 1.3),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        if (article.source.isNotEmpty)
+                          Text(
+                            article.source,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.listSubtitle,
+                          ),
+                        if (published.isNotEmpty)
+                          Text(published, style: AppText.listSubtitle),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    sends,
+                    style: AppText.listSubtitle.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _LibraryVideoTile extends StatelessWidget {
@@ -170,7 +586,7 @@ class _LibraryVideoTile extends StatelessWidget {
 
   final ChannelVideo video;
   final String subtitle;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

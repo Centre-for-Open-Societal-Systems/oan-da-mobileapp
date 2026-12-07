@@ -3,14 +3,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/chip_strip.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/status_pill.dart';
+import '../../auth/application/auth_providers.dart';
+import '../../auth/data/local_account.dart';
 import '../../consents/presentation/consents_home_page.dart';
+import '../../da/data/da_services.dart';
 import '../../credit/presentation/credit_home_page.dart';
 import '../../market/presentation/market_home_page.dart';
 import '../../settings/presentation/settings_page.dart';
@@ -30,7 +35,9 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   int _filter = 0;
   final Set<String> _read = <String>{};
   List<FarmerNotice> _notices = const <FarmerNotice>[];
+  final Map<String, String> _kindLabels = <String, String>{};
   bool _started = false;
+  bool _ready = false;
 
   static const List<NoticeKind?> _filters = <NoticeKind?>[
     null,
@@ -48,21 +55,23 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       return;
     }
     _started = true;
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    _notices = farmerNotices(l10n);
-    unawaited(_refresh(l10n));
+    unawaited(_refresh());
   }
 
-  Future<void> _refresh(AppLocalizations l10n) async {
+  Future<void> _refresh() async {
+    if (await _loadRegistry()) {
+      return;
+    }
     try {
       final List<FarmerNotice> notices = await ref
           .read(notificationInboxProvider)
-          .load(l10n);
+          .load();
       if (!mounted) {
         return;
       }
       setState(() {
         _notices = notices;
+        _ready = true;
         for (final FarmerNotice notice in notices) {
           if (notice.read) {
             _read.add(notice.id);
@@ -70,7 +79,63 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
         }
       });
     } on Object {
-      // The list already on screen stays available.
+      if (!mounted) {
+        return;
+      }
+      setState(() => _ready = true);
+    }
+  }
+
+  /// Registry notifications for the signed-in agent. Every kind is kept.
+  Future<bool> _loadRegistry() async {
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
+    if (!mounted || account == null || account.token.isEmpty) {
+      return false;
+    }
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      return false;
+    }
+    try {
+      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
+          .notifications(limit: 500);
+      if (!mounted || !result.ok) {
+        return false;
+      }
+      final List<RegistryNotice> notices = registryNoticesFromResponse(
+        result.json,
+      );
+      setState(() {
+        _kindLabels
+          ..clear()
+          ..addEntries(
+            notices.map(
+              (RegistryNotice notice) =>
+                  MapEntry<String, String>(notice.id, notice.kind),
+            ),
+          );
+        _notices = <FarmerNotice>[
+          for (final RegistryNotice notice in notices)
+            FarmerNotice(
+              id: notice.id,
+              kind: NoticeKind.system,
+              title: notice.title,
+              message: notice.body,
+              read: notice.read,
+              createdAt: notice.at,
+            ),
+        ];
+        _ready = true;
+        _read
+          ..clear()
+          ..addAll(
+            notices
+                .where((RegistryNotice notice) => notice.read)
+                .map((RegistryNotice notice) => notice.id),
+          );
+      });
+      return true;
+    } on Object {
+      return false;
     }
   }
 
@@ -114,11 +179,13 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
           Expanded(
             child: shown.isEmpty
                 ? Center(
-                    child: EmptyState(
-                      icon: Icons.notifications_none,
-                      title: l10n.notifEmptyTitle,
-                      message: l10n.notifEmptyMessage,
-                    ),
+                    child: _ready
+                        ? EmptyState(
+                            icon: Icons.notifications_none,
+                            title: l10n.notifEmptyTitle,
+                            message: l10n.notifEmptyMessage,
+                          )
+                        : const CircularProgressIndicator(),
                   )
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -132,7 +199,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                         for (final FarmerNotice notice in actions) ...<Widget>[
                           _NoticeCard(
                             notice: notice,
-                            kindLabel: noticeKindLabel(l10n, notice.kind),
+                            kindLabel: _label(l10n, notice),
                             unread: !_read.contains(notice.id),
                             onTap: () => _open(notice),
                           ),
@@ -146,7 +213,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                         for (final FarmerNotice notice in updates) ...<Widget>[
                           _NoticeCard(
                             notice: notice,
-                            kindLabel: noticeKindLabel(l10n, notice.kind),
+                            kindLabel: _label(l10n, notice),
                             unread: !_read.contains(notice.id),
                             onTap: () => _open(notice),
                           ),
@@ -161,8 +228,34 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     );
   }
 
+  String _label(AppLocalizations l10n, FarmerNotice notice) {
+    final String kind = _kindLabels[notice.id] ?? '';
+    if (kind.isNotEmpty) {
+      return kind;
+    }
+    return noticeKindLabel(l10n, notice.kind);
+  }
+
   void _open(FarmerNotice notice) {
     setState(() => _read.add(notice.id));
+    if (_kindLabels.containsKey(notice.id)) {
+      showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            title: Text(notice.title),
+            content: Text(notice.message),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(AppLocalizations.of(context).close),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
     unawaited(ref.read(notificationInboxProvider).markRead(notice.id));
     final Widget page = switch (notice.kind) {
       NoticeKind.weather => const WeatherAlertsPage(),

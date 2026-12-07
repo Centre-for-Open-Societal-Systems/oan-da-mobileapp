@@ -10,9 +10,9 @@ abstract final class AppColors {
   static const Color hint = Color(0xFF374151);
   static const Color primary = Color(0xFF1E7A3C);
   static const Color primaryPressed = Color(0xFF052E16);
-  static const Color greenBackground = Color(0xFFF4F5F0);
+  static const Color greenBackground = Color(0xFFE4F0D6);
   static const Color serviceBackground = Color(0xFFE3EBE2);
-  static const Color body = Color(0xFF667085);
+  static const Color body = Color(0xFF656F84);
   static const Color toggleOff = Color(0xFFCBD5E1);
   static const Color toggleOnStart = Color(0xFF388F4D);
   static const Color toggleOnEnd = Color(0xFF17592E);
@@ -31,7 +31,9 @@ abstract final class AppColors {
     colors: <Color>[primary, toggleOnEnd],
   );
 
-  static const Color screenBackground = Color(0xFFECEEE9);
+  static const Color screenBackground = Color(0xFFF6F3EB);
+  static const Color homeBackground = Color(0xFFF6F3EB);
+  static const Color homeCardBorder = Color(0xFFE4DFCF);
   static const Color darkPage = Color(0xFF000000);
   static const Color darkCard = Color(0xFF111827);
   static const Color darkInk = Color(0xFFFFFFFF);
@@ -42,6 +44,24 @@ abstract final class AppColors {
   static const Color buttonFill = Color(0xFF3C7843);
   static const Color buttonPressed = Color(0xFF2A5A32);
   static const Color buttonBorder = Color(0xFFE6E8EA);
+
+  /// Filled confirmation action. Matches the check-in and check-out screens.
+  static const Color confirmFill = Color(0xFF315D3E);
+
+  /// Label on an outlined button.
+  static const Color outlinedLabel = Color(0xFF1F5E3B);
+
+  /// Scheduled visit card, and the green ink on light visit badges.
+  static const Color visitGreen = Color(0xFF1E5E3B);
+
+  /// Due-today visit badge.
+  static const Color visitDue = Color(0xFFAB2323);
+
+  /// Vertical rule between a visit time and its card.
+  static const Color visitRail = Color(0xFFFAF9F9);
+
+  /// Placeholder and empty-field text.
+  static const Color fieldPlaceholder = Color(0xFF6E7A70);
   static const Color error = Color(0xFF7F1D1D);
   static const Color errorPressed = Color(0xFF450A0A);
   static const Color onFilled = Color(0xFFFFFFFF);
@@ -56,7 +76,7 @@ abstract final class AppColors {
   static const Color warningAction = Color(0xFFB45309);
   static const Color warningActionPressed = Color(0xFF7C2D12);
   static const Color highBadgeFill = Color(0xFFFEE2E2);
-  static const Color creditFill = Color(0xFFDCFCE7);
+  static const Color creditFill = greenBackground;
 
   /// Foreground painted on background. Checked by unit tests at 4.5:1.
   static const List<(Color, Color)> contrastPairs = <(Color, Color)>[
@@ -74,6 +94,12 @@ abstract final class AppColors {
     (onFilled, primaryPressed),
     (onFilled, buttonFill),
     (onFilled, buttonPressed),
+    (onFilled, confirmFill),
+    (outlinedLabel, surface),
+    (outlinedLabel, screenBackground),
+    (onFilled, visitGreen),
+    (visitGreen, greenBackground),
+    (visitDue, surface),
     (buttonFill, surface),
     (buttonFill, statusFill),
     (onFilled, error),

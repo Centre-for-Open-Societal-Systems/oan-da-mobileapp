@@ -28,73 +28,79 @@ class CurrentWeatherCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final WeatherVisual visual = mapWeatherCode(current.weatherCode);
-    final Widget card = DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: AppColors.greenSurfaceGradient,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
+    final Widget card = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: AppColors.greenSurfaceGradient,
+            borderRadius: BorderRadius.all(Radius.circular(16)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            title,
+                            style: AppText.onGreen.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              height: 1.2,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _titleCase(visual.label),
+                            style: AppText.onGreen.copyWith(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              height: 1.2,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      _degreesC(current.temperatureC),
+                      style: AppText.onGreen.copyWith(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w700,
+                        height: 1,
+                      ),
+                    ),
+                  ],
+                ),
+                if (hourly.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      Text(
-                        title,
-                        style: AppText.onGreen.copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          height: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _titleCase(visual.label),
-                        style: AppText.onGreen.copyWith(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          height: 1.2,
-                        ),
-                      ),
+                      for (final HourlyForecast hour in hourly)
+                        _Hour(hour: hour),
                     ],
                   ),
-                ),
-                Text(
-                  _degreesC(current.temperatureC),
-                  style: AppText.onGreen.copyWith(
-                    fontSize: 34,
-                    fontWeight: FontWeight.w700,
-                    height: 1,
-                  ),
-                ),
+                ],
               ],
             ),
-            const SizedBox(height: 14),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                '$humidityLabel: ${_percent(current.humidityPercent)}    $rainLabel: ${_percent(current.rainPercent)}',
-                style: AppText.onGreen.copyWith(fontSize: 12, height: 1.2),
-              ),
-            ),
-            if (hourly.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  for (final HourlyForecast hour in hourly) _Hour(hour: hour),
-                ],
-              ),
-            ],
-          ],
+          ),
         ),
-      ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Text(
+            '$humidityLabel: ${_percent(current.humidityPercent)}    $rainLabel: ${_percent(current.rainPercent)}',
+            style: AppText.listSubtitle.copyWith(fontSize: 12, height: 1.2),
+          ),
+        ),
+      ],
     );
 
     return RepaintBoundary(

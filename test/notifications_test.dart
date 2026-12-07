@@ -9,7 +9,6 @@ import 'package:open_agri_net/core/sync/remote_sync_client.dart';
 import 'package:open_agri_net/core/sync/sync_scheduler.dart';
 import 'package:open_agri_net/core/widgets/app_choice_chip.dart';
 import 'package:open_agri_net/features/onboarding/application/onboarding_status.dart';
-import 'package:open_agri_net/features/weather/presentation/weather_alerts_page.dart';
 
 class _Offline implements ConnectivityPort {
   @override
@@ -35,7 +34,7 @@ class _IdleScheduler implements SyncScheduler {
 }
 
 void main() {
-  testWidgets('notifications inbox filters and opens the weather alert', (
+  testWidgets('notifications inbox stays empty without an api response', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -62,30 +61,15 @@ void main() {
     );
     await tester.pump();
 
-    await tester.scrollUntilVisible(find.text('Notifications'), 200);
-    await tester.ensureVisible(find.text('Notifications'));
-    await tester.pump();
-    await tester.tap(find.text('Notifications'));
+    await tester.tap(find.byTooltip('Notifications'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Action needed'), findsOneWidget);
-    expect(find.text('New updates'), findsOneWidget);
-    expect(find.text('Heavy rain expected'), findsWidgets);
-    expect(find.text('Teff price increased'), findsOneWidget);
-    expect(find.text('Your data has been updated'), findsOneWidget);
-    expect(find.widgetWithText(AppChoiceChip, 'Data Consents'), findsOneWidget);
-
-    await tester.tap(find.widgetWithText(AppChoiceChip, 'Weather'));
-    await tester.pump();
+    expect(find.text('No notifications'), findsOneWidget);
+    expect(find.text('Heavy rain expected'), findsNothing);
     expect(find.text('Teff price increased'), findsNothing);
-    expect(find.text('New updates'), findsNothing);
-    expect(find.text('Heavy rain expected'), findsOneWidget);
-
-    await tester.tap(find.text('Heavy rain expected'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(WeatherAlertsPage), findsOneWidget);
+    expect(find.text('Your data has been updated'), findsNothing);
+    expect(find.widgetWithText(AppChoiceChip, 'Data Consents'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

@@ -22,13 +22,15 @@ import 'package:open_agri_net/core/theme/app_colors.dart';
 import 'package:open_agri_net/core/widgets/app_toggle.dart';
 import 'package:open_agri_net/core/widgets/setting_switch_row.dart';
 import 'package:open_agri_net/core/widgets/accessible_tap_target.dart';
+import 'package:open_agri_net/core/widgets/app_back_button.dart';
 import 'package:open_agri_net/core/widgets/app_button.dart';
 import 'package:open_agri_net/core/widgets/app_choice_chip.dart';
-import 'package:open_agri_net/core/widgets/brand_header.dart';
 import 'package:open_agri_net/core/widgets/menu_row.dart';
 import 'package:open_agri_net/core/widgets/price_tile.dart';
 import 'package:open_agri_net/core/widgets/screen_app_bar.dart';
-import 'package:open_agri_net/core/widgets/service_grid.dart';
+import 'package:open_agri_net/features/faq/presentation/faq_page.dart';
+import 'package:open_agri_net/features/home/presentation/dashboard_page.dart';
+import 'package:open_agri_net/features/settings/presentation/settings_page.dart';
 
 class _Offline implements ConnectivityPort {
   @override
@@ -148,9 +150,27 @@ Future<void> _popPage(WidgetTester tester, Finder page) async {
 
 int _serviceColumns(WidgetTester tester) {
   final Row row = tester.widget<Row>(
-    find.descendant(of: find.byType(ServiceGrid), matching: find.byType(Row)).first,
+    find
+        .descendant(
+          of: find.byKey(DashboardPage.servicesKey),
+          matching: find.byType(Row),
+        )
+        .first,
   );
-  return row.children.length;
+  return row.children.whereType<Expanded>().length;
+}
+
+Future<void> _openAccount(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Profile'));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+Future<void> _push(WidgetTester tester, Widget page) async {
+  final BuildContext context = tester.element(find.byType(DashboardPage));
+  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
 }
 
 void main() {
@@ -176,34 +196,35 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Welcome back, Abebe!'), findsOneWidget);
-    expect(find.text('Services'), findsOneWidget);
-    expect(find.text('Weather Forecast'), findsOneWidget);
-    expect(find.byType(ServiceGrid), findsOneWidget);
+    expect(find.text('Search here'), findsOneWidget);
+    expect(find.text('Tadesse Alemu'), findsOneWidget);
+    expect(find.text('TA'), findsOneWidget);
+    expect(find.text('Development Agent · Bako Tibe'), findsOneWidget);
+    expect(find.textContaining('Bako Tibe kebele'), findsOneWidget);
+    expect(find.textContaining('Meher season'), findsOneWidget);
+    expect(find.text('Summary · Last 30 days'), findsOneWidget);
+    expect(find.text('Visits'), findsOneWidget);
+    expect(find.text('Tasks'), findsOneWidget);
+    expect(find.text("Today's Attendance"), findsOneWidget);
+    expect(find.text('Check-In'), findsOneWidget);
+    expect(find.text("Today's Plan"), findsOneWidget);
+    expect(find.text('Nothing planned for today'), findsOneWidget);
+    expect(find.text('Quick actions'), findsOneWidget);
+    expect(find.text('Crop sown survey'), findsOneWidget);
+    expect(find.text('Your services'), findsOneWidget);
+    expect(find.text('My farmers'), findsOneWidget);
     expect(find.byType(BottomNavigationBar), findsNothing);
+    expect(find.text('Assistant'), findsNothing);
+    expect(find.text('Welcome back, Abebe!'), findsNothing);
 
-    await tester.scrollUntilVisible(find.text('Wheat'), 200);
-    expect(find.text('Teff'), findsOneWidget);
-    expect(find.text('7,800'), findsOneWidget);
-    expect(find.text('+2.4%'), findsOneWidget);
-    expect(find.text('-1.1%'), findsOneWidget);
-    expect(find.text('Wheat'), findsOneWidget);
-
-    await tester.scrollUntilVisible(find.text('Welcome back, Abebe!'), -200);
-    expect(find.text('Welcome back, Abebe!'), findsOneWidget);
-    expect(find.text('LIVE WEATHER'), findsOneWidget);
-    expect(find.text('Read Screen'), findsOneWidget);
-    expect(find.text('Woreda: Akaki Kality, Addis Ababa'), findsOneWidget);
-
-    await tester.scrollUntilVisible(find.text('Notifications'), 200);
-    expect(find.text('Notifications'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('Review your data sharing settings'),
-      200,
-    );
-    expect(find.text('Review your data sharing settings'), findsOneWidget);
-    expect(find.text('Check your credit eligibility'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Survey'), 200);
+    expect(find.text('Survey'), findsOneWidget);
+    expect(find.text('Grievances'), findsOneWidget);
+    expect(find.text('Lifecycle.mng'), findsNothing);
+    expect(find.text('My leave'), findsNothing);
+    expect(find.text('Team leave'), findsNothing);
+    expect(find.text('Performance'), findsNothing);
+    expect(find.text('Training'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);
@@ -244,7 +265,11 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('Welcome back, Sara!'), findsOneWidget);
+    expect(find.text('Sara Bekele'), findsOneWidget);
+    expect(find.text('SB'), findsOneWidget);
+    expect(find.text('Development Agent · Adama'), findsOneWidget);
+    expect(find.textContaining('Adama · Meher season'), findsOneWidget);
+    expect(find.text('Tadesse Alemu'), findsNothing);
     expect(find.text('Welcome back, Abebe!'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -278,28 +303,21 @@ void main() {
     );
     await tester.pump();
 
-    expect(_serviceColumns(tester), 4);
-    expect(tester.widget<ServiceTile>(find.byType(ServiceTile).first).boxSize, 56);
+    expect(_serviceColumns(tester), 3);
 
-    await tester.scrollUntilVisible(find.text('Settings'), 200);
-    await tester.ensureVisible(find.text('Settings'));
-    await tester.pump();
-    await tester.tap(find.text('Settings'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await _push(tester, const SettingsPage());
 
     expect(find.text('Home screen layout'), findsOneWidget);
     expect(find.text('4 per row'), findsOneWidget);
     expect(find.text('Bigger icons, easier to read'), findsOneWidget);
 
-    await tester.tap(find.text('3 per row'));
+    await tester.tap(find.text('4 per row'));
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.tap(find.byType(AppBackButton).hitTestable());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(_serviceColumns(tester), 3);
-    expect(tester.widget<ServiceTile>(find.byType(ServiceTile).first).boxSize, 72);
+    expect(_serviceColumns(tester), 4);
   });
 
   testWidgets('a price drop uses the red change color', (
@@ -350,53 +368,33 @@ void main() {
     );
     await tester.pump();
 
-    await tester.scrollUntilVisible(find.text('Profile'), 200);
-    await tester.ensureVisible(find.text('Profile'));
-    await tester.pump();
-    await tester.tap(find.text('Profile'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await _openAccount(tester);
 
-    expect(find.text('Land Holdings'), findsOneWidget);
-    expect(find.text('2.5 ha'), findsOneWidget);
+    expect(find.byType(FarmerProfilePage), findsOneWidget);
+    expect(find.text('My profile'), findsOneWidget);
+    expect(find.text('Log Out'), findsOneWidget);
+    expect(find.text('Demographics & personal details'), findsOneWidget);
+    expect(find.text('Land Holdings'), findsNothing);
+    expect(find.text('2.5 ha'), findsNothing);
     expect(find.text('Source of income'), findsNothing);
     expect(find.text('Account information'), findsNothing);
     expect(find.text('Delete Account'), findsNothing);
     expect(find.text('Crops Grown'), findsNothing);
     expect(find.text('Livestock Owned'), findsNothing);
     expect(find.text('Tap to change photo'), findsNothing);
-
-    await tester.scrollUntilVisible(
-      find.text('Land Holdings'),
-      -200,
-      scrollable: find.descendant(
-        of: find.byType(FarmerProfilePage),
-        matching: find.byType(Scrollable),
-      ),
-    );
-    expect(find.text('A'), findsOneWidget);
-    await tester.tap(find.text('A'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(FarmerProfilePage), findsOneWidget);
     expect(find.text('FULL NAME'), findsNothing);
 
     await tester.tap(
       find.descendant(
         of: find.byType(FarmerProfilePage),
-        matching: find.byIcon(Icons.arrow_back),
+        matching: find.byType(AppBackButton),
       ),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
 
-    await tester.scrollUntilVisible(find.text('Settings'), 200);
-    await tester.ensureVisible(find.text('Settings'));
-    await tester.pump();
-    await tester.tap(find.text('Settings'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await _push(tester, const SettingsPage());
     expect(find.text('ACCESSIBILITY'), findsOneWidget);
     expect(find.text('High contrast'), findsOneWidget);
     expect(find.text('Notifications'), findsWidgets);
@@ -440,9 +438,7 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.text('Pest ID'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await _push(tester, const PestHomeScreen());
     expect(find.text('Identify a new pest'), findsOneWidget);
     await tester.tap(find.text('Identify a new pest'));
     await tester.pump();
@@ -456,21 +452,14 @@ void main() {
     expect(find.text('Allow camera access'), findsNothing);
     await _popPage(tester, find.byType(PestHomeScreen));
 
-    await tester.tap(find.text('Credit'));
+    await _push(tester, const CreditHomePage());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Need Loans?'), findsOneWidget);
     expect(find.text('Browse loan offers'), findsOneWidget);
     await _popPage(tester, find.byType(CreditHomePage));
 
-    await tester.scrollUntilVisible(find.text('Settings'), 200);
-    await tester.ensureVisible(find.text('Settings'));
-    await tester.pump();
-    await tester.tap(find.text('Settings'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.drag(find.byType(ListView).last, const Offset(0, -500));
-    await tester.pump();
+    await _openAccount(tester);
     await tester.tap(find.text('Log Out'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -485,9 +474,24 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Log out?'), findsNothing);
 
+    await tester.tap(
+      find.descendant(
+        of: find.byType(FarmerProfilePage),
+        matching: find.byType(AppBackButton),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await _push(tester, const SettingsPage());
     await tester.scrollUntilVisible(
       find.widgetWithText(MenuRow, 'Language'),
-      -200,
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(SettingsPage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.ensureVisible(find.widgetWithText(MenuRow, 'Language'));
     await tester.pump();
@@ -524,10 +528,9 @@ void main() {
     );
     await tester.pump();
 
-    await tester.scrollUntilVisible(find.text('FAQ'), 200);
-    await tester.ensureVisible(find.text('FAQ'));
-    await tester.pump();
-    await tester.tap(find.text('FAQ'));
+    final BuildContext context = tester.element(find.byType(DashboardPage));
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const FaqPage()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Crop FAQ'), findsOneWidget);
@@ -594,32 +597,24 @@ void main() {
     );
     await tester.pump();
 
-    await tester.scrollUntilVisible(find.text('Profile'), 200);
-    await tester.ensureVisible(find.text('Profile'));
-    await tester.pump();
-    await tester.tap(find.text('Profile'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Personal information'), findsOneWidget);
+    await _openAccount(tester);
+    expect(find.byType(FarmerProfilePage), findsOneWidget);
+    expect(find.text('Log Out'), findsOneWidget);
+    expect(find.text('Demographics & personal details'), findsOneWidget);
     expect(find.text('Account information'), findsNothing);
     expect(find.text('Delete Account'), findsNothing);
 
     await tester.tap(
       find.descendant(
         of: find.byType(FarmerProfilePage),
-        matching: find.byIcon(Icons.arrow_back),
+        matching: find.byType(AppBackButton),
       ),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
 
-    await tester.scrollUntilVisible(find.text('Settings'), 200);
-    await tester.ensureVisible(find.text('Settings'));
-    await tester.pump();
-    await tester.tap(find.text('Settings'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await _push(tester, const SettingsPage());
     expect(find.text('High contrast'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -651,9 +646,7 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.text('Pest ID'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await _push(tester, const PestHomeScreen());
     expect(find.text('Identify a new pest'), findsOneWidget);
 
     await tester.tap(find.text('Identify a new pest'));
@@ -726,12 +719,10 @@ void main() {
 
     await _popPage(tester, find.byType(PestIdentifyPage));
     await _popPage(tester, find.byType(PestHomeScreen));
-    expect(find.text('Welcome back, Abebe!'), findsOneWidget);
+    expect(find.text('Tadesse Alemu'), findsOneWidget);
 
     expect(await database.readSetting('pest_camera_access'), 'granted');
-    await tester.tap(find.text('Pest ID'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await _push(tester, const PestHomeScreen());
     expect(find.text('Allow camera access'), findsNothing);
     expect(find.text('Identify a new pest'), findsOneWidget);
 
@@ -769,18 +760,13 @@ void main() {
     await tester.pump();
     expect(
       tester.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor,
-      const Color(0xFFECEEE9),
+      const Color(0xFFF6F3EB),
     );
 
-    await tester.scrollUntilVisible(find.text('Settings'), 200);
-    await tester.ensureVisible(find.text('Settings'));
-    await tester.pump();
-    await tester.tap(find.text('Settings'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await _push(tester, const SettingsPage());
     expect(
       tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor,
-      const Color(0xFFECEEE9),
+      const Color(0xFFF6F3EB),
     );
 
     await tester.tap(
@@ -795,7 +781,7 @@ void main() {
       const Color(0xFF000000),
     );
 
-    await tester.tap(find.byIcon(Icons.arrow_back).last);
+    await tester.tap(find.byType(AppBackButton).last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
     expect(
@@ -860,24 +846,28 @@ void main() {
     await tester.pump();
 
     expect(find.byType(ScreenAppBar), findsNothing);
-    expect(find.text('Read Screen'), findsOneWidget);
-    expect(find.byType(BrandHeader), findsOneWidget);
+    expect(find.text('Read Screen'), findsNothing);
 
-    await tester.tap(find.text('Weather Forecast'));
+    await tester.tap(find.byTooltip('Profile'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(FarmerProfilePage), findsOneWidget);
     expect(find.byType(ScreenAppBar), findsOneWidget);
-    expect(find.text('Read Screen'), findsWidgets);
-    final Finder forecastTitle = find.descendant(
+    expect(find.text('More'), findsNothing);
+    expect(find.text('Log Out'), findsOneWidget);
+    final Finder profileTitle = find.descendant(
       of: find.byType(ScreenAppBar),
-      matching: find.text('Weather Forecast'),
+      matching: find.text('My profile'),
     );
     final ColoredBox bar = tester
-        .element(forecastTitle)
+        .element(profileTitle)
         .findAncestorWidgetOfExactType<ColoredBox>()!;
-    expect(bar.color, AppColors.primary);
-    expect(tester.widget<Text>(forecastTitle).style?.color, AppColors.onFilled);
-    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+    expect(bar.color, AppColors.surface);
+    expect(
+      tester.widget<Text>(profileTitle).style?.color,
+      AppColors.textPrimary,
+    );
+    expect(find.byType(AppBackButton), findsWidgets);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);

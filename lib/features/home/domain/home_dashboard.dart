@@ -1,174 +1,201 @@
-import 'package:flutter/material.dart';
-
 import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/notice_banner.dart';
-import '../../../core/widgets/price_tile.dart';
-import '../../../core/widgets/service_grid.dart';
 
-/// Offline home content. Built from the active locale, with no network read.
+/// Offline home content for the development-agent dashboard.
 class HomeDashboard {
   const HomeDashboard({
-    required this.brandMark,
-    required this.brandTitle,
+    required this.searchHint,
     required this.notificationsLabel,
     required this.profileLabel,
-    required this.welcome,
-    required this.location,
-    required this.liveWeather,
-    required this.city,
-    required this.temperature,
-    required this.condition,
-    required this.humidity,
-    required this.rain,
+    required this.agentName,
+    required this.agentPlace,
+    required this.agentKebele,
+    required this.season,
+    required this.summaryTitle,
+    required this.stats,
+    required this.planTitle,
+    required this.viewCalendar,
+    required this.planEmptyTitle,
+    required this.planEmptyBody,
+    required this.actionsTitle,
+    required this.actions,
     required this.servicesTitle,
     required this.services,
-    required this.notices,
-    required this.pricesTitle,
-    required this.viewAllLabel,
-    required this.prices,
+    required this.searchEmpty,
   });
 
   factory HomeDashboard.from(AppLocalizations l10n) {
     return HomeDashboard(
-      brandMark: l10n.brandMark,
-      brandTitle: l10n.brandTitle,
+      searchHint: l10n.searchHere,
       notificationsLabel: l10n.notifications,
       profileLabel: l10n.profile,
-      welcome: l10n.welcomeBack,
-      location: l10n.woredaLine,
-      liveWeather: l10n.liveWeather,
-      city: l10n.weatherCity,
-      temperature: l10n.weatherTemp,
-      condition: l10n.weatherCondition,
-      humidity: l10n.humidityLine,
-      rain: l10n.rainChanceLine,
-      servicesTitle: l10n.quickActions,
-      services: <ServiceItem>[
-        ServiceItem(
-          id: 'weather',
-          icon: Icons.wb_sunny_outlined,
-          image: AppImages.sun,
-          label: l10n.weatherForecast,
+      agentName: l10n.agentName,
+      agentPlace: l10n.agentPlace,
+      agentKebele: l10n.agentKebele,
+      season: l10n.meherSeason,
+      summaryTitle: l10n.summaryLast30,
+      stats: <SummaryStat>[
+        SummaryStat(
+          id: 'visits',
+          asset: AppImages.homeDaVisit,
+          value: '0',
+          detail: l10n.visitsOfPlanned(3),
+          label: l10n.farmVisits,
         ),
-        ServiceItem(
-          id: 'pest',
-          icon: Icons.bug_report_outlined,
-          image: AppImages.pestId,
-          label: l10n.pestId,
+        SummaryStat(
+          id: 'tasks',
+          asset: AppImages.homeDaTask,
+          value: '0',
+          detail: l10n.tasksOpenDone(0),
+          label: l10n.tasksLabel,
         ),
-        ServiceItem(
-          id: 'market',
-          icon: Icons.shopping_cart_outlined,
-          image: AppImages.market,
-          label: l10n.marketAction,
+      ],
+      planTitle: l10n.todaysPlan,
+      viewCalendar: l10n.viewCalendar,
+      planEmptyTitle: l10n.nothingPlanned,
+      planEmptyBody: l10n.planEmptyBody,
+      actionsTitle: l10n.agentQuickActions,
+      actions: <AgentAction>[
+        AgentAction(
+          id: 'crop',
+          asset: AppImages.homeCropSown,
+          title: l10n.submitCropReport,
+          subtitle: l10n.submitCropReportHint,
         ),
-        ServiceItem(
-          id: 'credit',
-          icon: Icons.account_balance_outlined,
-          image: AppImages.moneyBag,
-          label: l10n.navCredit,
+        AgentAction(
+          id: 'livestock',
+          asset: AppImages.homeLivestock,
+          title: l10n.submitLivestockReport,
+          subtitle: l10n.submitLivestockReportHint,
         ),
-        ServiceItem(
-          id: 'consents',
-          icon: Icons.badge_outlined,
-          image: AppImages.lockedWithKey,
-          label: l10n.dataConsents,
+        AgentAction(
+          id: 'visit',
+          asset: AppImages.homeStartFarmVisit,
+          title: l10n.startFarmVisit,
+          subtitle: l10n.startFarmVisitHint,
         ),
-        ServiceItem(
+        AgentAction(
+          id: 'sync',
+          asset: AppImages.homeSyncQueue,
+          title: l10n.syncQueue,
+          subtitle: l10n.syncQueueHint,
+        ),
+      ],
+      servicesTitle: l10n.yourServices,
+      services: <AgentService>[
+        AgentService(
+          id: 'farmers',
+          asset: AppImages.daMyFarmers,
+          label: l10n.myFarmers,
+        ),
+        AgentService(
+          id: 'beneficiaries',
+          asset: AppImages.daModelFarmers,
+          label: l10n.beneficiaries,
+        ),
+        AgentService(
           id: 'grievances',
-          icon: Icons.error_outline,
-          image: AppImages.megaphone,
+          asset: AppImages.daGrievances,
           label: l10n.grievances,
         ),
-        ServiceItem(
-          id: 'library',
-          icon: Icons.menu_book_outlined,
-          image: AppImages.books,
-          label: l10n.library,
+        AgentService(
+          id: 'teams',
+          asset: AppImages.daMyTeams,
+          label: l10n.myTeams,
         ),
-        ServiceItem(
-          id: 'faq',
-          icon: Icons.help_outline,
-          image: AppImages.questionMark,
-          label: l10n.navFaq,
+        AgentService(
+          id: 'knowledge',
+          asset: AppImages.daKnowledge,
+          label: l10n.knowledge,
         ),
-        ServiceItem(
-          id: 'notifications',
-          icon: Icons.notifications_none,
-          image: AppImages.bell,
-          label: l10n.notifications,
+        AgentService(
+          id: 'broadcast',
+          asset: AppImages.daBroadcast,
+          label: l10n.broadcast,
         ),
-        ServiceItem(
-          id: 'profile',
-          icon: Icons.person_outline,
-          image: AppImages.farmer,
-          label: l10n.profile,
-        ),
-        ServiceItem(
-          id: 'settings',
-          icon: Icons.settings_outlined,
-          image: AppImages.gear,
-          label: l10n.settings,
+        AgentService(
+          id: 'survey',
+          asset: AppImages.daSurvey,
+          label: l10n.survey,
         ),
       ],
-      notices: <NoticeBannerData>[
-        NoticeBannerData(
-          id: 'consents',
-          icon: Icons.info_outline,
-          label: l10n.reviewDataSharing,
-          background: AppColors.warningFill,
-          foreground: AppColors.warningText,
-        ),
-      ],
-      pricesTitle: l10n.trendingPrices,
-      viewAllLabel: l10n.viewAll,
-      prices: <PriceQuote>[
-        PriceQuote(
-          title: l10n.priceTeffTitle,
-          subtitle: l10n.priceTeffSubtitle,
-          amount: l10n.priceTeffAmount,
-          unit: l10n.priceUnit,
-          change: l10n.priceTeffChange,
-          positive: true,
-        ),
-        PriceQuote(
-          title: l10n.priceMaizeTitle,
-          subtitle: l10n.priceMaizeSubtitle,
-          amount: l10n.priceMaizeAmount,
-          unit: l10n.priceUnit,
-          change: l10n.priceMaizeChange,
-          positive: false,
-        ),
-        PriceQuote(
-          title: l10n.priceWheatTitle,
-          subtitle: l10n.priceWheatSubtitle,
-          amount: l10n.priceWheatAmount,
-          unit: l10n.priceUnit,
-          change: l10n.priceWheatChange,
-          positive: true,
-        ),
-      ],
+      searchEmpty: l10n.homeSearchEmpty,
     );
   }
 
-  final String brandMark;
-  final String brandTitle;
+  final String searchHint;
   final String notificationsLabel;
   final String profileLabel;
-  final String welcome;
-  final String location;
-  final String liveWeather;
-  final String city;
-  final String temperature;
-  final String condition;
-  final String humidity;
-  final String rain;
+  final String agentName;
+  final String agentPlace;
+  final String agentKebele;
+  final String season;
+  final String summaryTitle;
+  final List<SummaryStat> stats;
+  final String planTitle;
+  final String viewCalendar;
+  final String planEmptyTitle;
+  final String planEmptyBody;
+  final String actionsTitle;
+  final List<AgentAction> actions;
   final String servicesTitle;
-  final List<ServiceItem> services;
-  final List<NoticeBannerData> notices;
-  final String pricesTitle;
-  final String viewAllLabel;
-  final List<PriceQuote> prices;
+  final List<AgentService> services;
+  final String searchEmpty;
+}
+
+class SummaryStat {
+  const SummaryStat({
+    required this.id,
+    required this.asset,
+    required this.value,
+    required this.label,
+    this.detail = '',
+    this.alert = false,
+  });
+
+  final String id;
+  final String asset;
+  final String value;
+  final String label;
+  final String detail;
+  final bool alert;
+
+  SummaryStat copyWith({String? value, String? detail, bool? alert}) {
+    return SummaryStat(
+      id: id,
+      asset: asset,
+      value: value ?? this.value,
+      detail: detail ?? this.detail,
+      label: label,
+      alert: alert ?? this.alert,
+    );
+  }
+}
+
+class AgentAction {
+  const AgentAction({
+    required this.id,
+    required this.asset,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final String id;
+  final String asset;
+  final String title;
+  final String subtitle;
+}
+
+class AgentService {
+  const AgentService({
+    required this.id,
+    required this.asset,
+    required this.label,
+    this.badge,
+  });
+
+  final String id;
+  final String asset;
+  final String label;
+  final int? badge;
 }

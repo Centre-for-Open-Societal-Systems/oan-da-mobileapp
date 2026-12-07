@@ -8,6 +8,17 @@ class IoJsonClient extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    // Finalize first. A multipart request only writes its content type
+    // during finalize, and the server ignores `files` without that header.
+    final List<int> bytes = request is http.Request
+        ? request.bodyBytes
+        : await request.finalize().fold<List<int>>(<int>[], (
+            List<int> previous,
+            List<int> chunk,
+          ) {
+            previous.addAll(chunk);
+            return previous;
+          });
     final HttpClientRequest ioRequest = await _inner.openUrl(
       request.method,
       request.url,
@@ -18,16 +29,8 @@ class IoJsonClient extends http.BaseClient {
       }
       ioRequest.headers.set(name, value);
     });
-    final List<int> bytes = request is http.Request
-        ? request.bodyBytes
-        : await request.finalize().fold<List<int>>(<int>[], (
-            List<int> previous,
-            List<int> chunk,
-          ) {
-            previous.addAll(chunk);
-            return previous;
-          });
     if (bytes.isNotEmpty) {
+      ioRequest.contentLength = bytes.length;
       ioRequest.add(bytes);
     }
     final HttpClientResponse ioResponse = await ioRequest.close();

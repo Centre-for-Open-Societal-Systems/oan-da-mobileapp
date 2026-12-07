@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
@@ -233,19 +234,17 @@ class _LoanDetailPageState extends ConsumerState<LoanDetailPage> {
                               ),
                             ),
                           ],
-                          const SizedBox(height: 10),
-                          Text(
-                            _otpSent &&
-                                    _maskedPhone != null &&
-                                    _maskedPhone!.isNotEmpty
-                                ? l10n.verifyOtpHintPhone(_maskedPhone!)
-                                : l10n.verifyOtpHint,
-                            style: AppText.listSubtitle.copyWith(
-                              color: AppColors.primary,
-                              fontSize: 13,
-                            ),
-                          ),
                           if (_otpSent) ...<Widget>[
+                            const SizedBox(height: 10),
+                            Text(
+                              _maskedPhone != null && _maskedPhone!.isNotEmpty
+                                  ? l10n.verifyOtpHintPhone(_maskedPhone!)
+                                  : l10n.verifyOtpHint,
+                              style: AppText.listSubtitle.copyWith(
+                                color: AppColors.primary,
+                                fontSize: 13,
+                              ),
+                            ),
                             const SizedBox(height: 6),
                             Text(
                               l10n.otpExpiresIn(_otpClock(_otpSeconds)),
@@ -311,38 +310,23 @@ class _LoanDetailPageState extends ConsumerState<LoanDetailPage> {
   }
 
   Widget _faydaField(AppLocalizations l10n) {
-    return TextFormField(
-      key: const Key('fayda-id-field'),
-      controller: _fayda,
-      textInputAction: TextInputAction.done,
-      onFieldSubmitted: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-      style: const TextStyle(
-        fontFamily: AppTheme.fontFamily,
-        color: AppColors.textPrimary,
-        fontSize: 16,
-        fontWeight: FontWeight.w400,
-        height: 1.3,
-      ),
-      decoration: InputDecoration(
-        isDense: true,
-        filled: true,
-        fillColor: AppColors.statusFill,
-        hintText: l10n.faydaIdHint,
-        hintStyle: const TextStyle(
-          fontFamily: AppTheme.fontFamily,
-          color: AppColors.hint,
-          fontSize: 16,
-          fontWeight: FontWeight.w400,
-          height: 1.3,
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 14,
-        ),
-        border: _fieldBorder(BorderSide.none),
-        enabledBorder: _fieldBorder(BorderSide.none),
-        focusedBorder: _fieldBorder(const BorderSide(color: AppColors.primary)),
-      ),
+    return ListenableBuilder(
+      listenable: _fayda,
+      builder: (BuildContext context, Widget? _) {
+        final bool filled = AppFieldStyle.hasText(_fayda.text);
+        return TextFormField(
+          key: const Key('fayda-id-field'),
+          controller: _fayda,
+          textInputAction: TextInputAction.done,
+          onFieldSubmitted: (_) =>
+              FocusManager.instance.primaryFocus?.unfocus(),
+          style: AppFieldStyle.textStyle(filled, fontSize: 16),
+          decoration: AppFieldStyle.decoration(
+            filled: filled,
+            hintText: l10n.faydaIdHint,
+          ),
+        );
+      },
     );
   }
 
@@ -466,13 +450,6 @@ class _LoanDetailPageState extends ConsumerState<LoanDetailPage> {
       ),
     );
   }
-}
-
-OutlineInputBorder _fieldBorder(BorderSide side) {
-  return OutlineInputBorder(
-    borderRadius: const BorderRadius.all(Radius.circular(12)),
-    borderSide: side,
-  );
 }
 
 class _SearchButton extends StatelessWidget {

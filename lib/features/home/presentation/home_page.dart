@@ -7,7 +7,9 @@ import '../../../core/sync/offline_sync.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../app/providers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_field_style.dart';
 import '../../../core/widgets/accessible_tap_target.dart';
+import '../../../core/widgets/app_back_button.dart';
 import '../../../core/widgets/app_button.dart';
 
 class HomePage extends ConsumerStatefulWidget {
@@ -60,6 +62,10 @@ class _HomePageState extends ConsumerState<HomePage> {
     return Scaffold(
       backgroundColor: pageBackground(context),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: Navigator.of(context).canPop()
+            ? const AppBackButton(color: AppColors.onFilled)
+            : null,
         title: Text(l10n.homeTitle),
         actions: <Widget>[
           AccessibleTapTarget(
@@ -140,18 +146,28 @@ class _HomePageState extends ConsumerState<HomePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                TextField(
-                  controller: _noteController,
-                  textInputAction: TextInputAction.done,
-                  decoration: InputDecoration(
-                    hintText: l10n.noteHint,
-                    errorText: switch (_formError) {
-                      null => null,
-                      _FormError.requiredNote => l10n.noteRequired,
-                      _FormError.tooLong => l10n.noteTooLong,
-                    },
-                  ),
-                  onSubmitted: (_) => _save(),
+                ListenableBuilder(
+                  listenable: _noteController,
+                  builder: (BuildContext context, Widget? _) {
+                    final bool filled = AppFieldStyle.hasText(
+                      _noteController.text,
+                    );
+                    return TextField(
+                      controller: _noteController,
+                      textInputAction: TextInputAction.done,
+                      style: AppFieldStyle.textStyle(filled),
+                      decoration: AppFieldStyle.decoration(
+                        filled: filled,
+                        hintText: l10n.noteHint,
+                        errorText: switch (_formError) {
+                          null => null,
+                          _FormError.requiredNote => l10n.noteRequired,
+                          _FormError.tooLong => l10n.noteTooLong,
+                        },
+                      ),
+                      onSubmitted: (_) => _save(),
+                    );
+                  },
                 ),
                 const SizedBox(height: 12),
                 AppButton(label: l10n.save, onPressed: _save),

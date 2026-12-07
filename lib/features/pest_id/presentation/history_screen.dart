@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/chip_strip.dart';
 import '../../../core/widgets/screen_app_bar.dart';
@@ -72,22 +73,16 @@ class _PestHistoryScreenState extends ConsumerState<PestHistoryScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: TextField(
                 controller: _search,
-                decoration: InputDecoration(
+                style: AppFieldStyle.textStyle(AppFieldStyle.hasText(_query)),
+                decoration: AppFieldStyle.decoration(
+                  filled: AppFieldStyle.hasText(_query),
                   hintText: l10n.searchPestHistory,
-                  hintStyle: AppText.listSubtitle.copyWith(fontSize: 15),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.search,
-                    color: AppColors.body,
+                    color: AppFieldStyle.ink(AppFieldStyle.hasText(_query)),
                     size: 22,
                   ),
-                  filled: true,
-                  fillColor: AppColors.statusFill,
-                  isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                  border: _searchBorder,
-                  enabledBorder: _searchBorder,
-                  focusedBorder: _searchBorder,
-                  disabledBorder: _searchBorder,
                 ),
                 onChanged: (String value) => setState(() => _query = value),
               ),
@@ -377,8 +372,3 @@ class _SunMark extends StatelessWidget {
     );
   }
 }
-
-const OutlineInputBorder _searchBorder = OutlineInputBorder(
-  borderRadius: BorderRadius.all(Radius.circular(12)),
-  borderSide: BorderSide.none,
-);

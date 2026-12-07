@@ -127,6 +127,22 @@ void main() {
     );
     expect(script.last!.headers['cookie'], contains('auth_token=jwt-token'));
     expect(script.last!.headers['authorization'], 'Bearer saved-token');
+
+    await client.get(
+      ApiEndpoints.daFarmers,
+      query: const <String, String>{
+        'search_text': 'FR-913731039093',
+        'page': '1',
+        'page_size': '20',
+      },
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+    expect(
+      script.last!.headers['cookie'],
+      'auth_token=jwt-token; refresh_token=rt; sid=farmer-session',
+    );
+    expect(script.last!.headers['authorization'], 'Bearer saved-token');
+    expect(script.last!.headers.containsKey('content-type'), isFalse);
   });
 
   test('a dropped connection is an offline result', () async {
@@ -177,6 +193,9 @@ class _Creds implements ApiCredentials {
   Future<String?> bearerToken() async => 'saved-token';
 
   @override
+  Future<String?> csrfToken() async => null;
+
+  @override
   Future<String?> sessionCookie() async =>
       'auth_token=jwt-token; refresh_token=rt; sid=farmer-session';
 
@@ -196,9 +215,6 @@ class _Script extends http.BaseClient {
       throw http.ClientException('offline');
     }
     last = request as http.Request;
-    return http.StreamedResponse(
-      Stream<List<int>>.value(utf8.encode('')),
-      204,
-    );
+    return http.StreamedResponse(Stream<List<int>>.value(utf8.encode('')), 204);
   }
 }

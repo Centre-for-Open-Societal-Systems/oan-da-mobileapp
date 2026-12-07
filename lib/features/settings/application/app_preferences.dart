@@ -10,7 +10,7 @@ class AppPreferences {
     this.darkMode = false,
     this.notifications = true,
     this.readScreen = true,
-    this.homeColumns = 4,
+    this.homeColumns = 3,
   });
 
   final bool highContrast;

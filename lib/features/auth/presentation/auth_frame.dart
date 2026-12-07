@@ -211,4 +211,3 @@ class AuthLinkLine extends StatelessWidget {
     );
   }
 }
-

@@ -53,4 +53,30 @@ class AuthApi {
       },
     );
   }
+
+  /// Development-agent sign-in. The response carries `access_token`.
+  Future<ApiResult> agentLogin({
+    required String email,
+    required String password,
+  }) {
+    return client.send(
+      method: 'POST',
+      path: ApiEndpoints.daSsoLogin,
+      authenticated: false,
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+      body: <String, String>{
+        'username': email.trim(),
+        'password': password,
+        'key': 'agent',
+      },
+    );
+  }
+
+  /// Signed-in development agent. Called after [agentLogin] stores the token.
+  Future<ApiResult> agentProfile() {
+    return client.get(
+      ApiEndpoints.daMe,
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
 }
