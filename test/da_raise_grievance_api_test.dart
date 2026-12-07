@@ -1,0 +1,580 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:open_agri_net/app/providers.dart';
+import 'package:open_agri_net/core/database/app_database.dart';
+import 'package:open_agri_net/core/l10n/app_localizations.dart';
+import 'package:open_agri_net/core/network/api_client.dart';
+import 'package:open_agri_net/core/sync/connectivity_port.dart';
+import 'package:open_agri_net/features/auth/application/auth_providers.dart';
+import 'package:open_agri_net/features/auth/data/local_account.dart';
+import 'package:open_agri_net/features/grievances/presentation/da_raise_grievance_page.dart';
+
+void main() {
+  testWidgets('raise grievance for myself fills options and the kebele', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'Selamawit Tesfaye Girm',
+        phone: '+251 91 234 5678',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+        kebele: 'Kutaber',
+      ),
+    );
+    final _Script script = _Script();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: script,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: DaRaiseGrievancePage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(script.paths, contains('/v1/da-services/grievances/options'));
+    expect(script.paths, contains('/v1/da-services/get_master_data'));
+    expect(_regionCalls(script), 1);
+    expect(
+      script.queries.any(
+        (Map<String, String> query) =>
+            query['data_type'] == 'geo' &&
+            query['field_name'] == 'region' &&
+            query['parent'] == 'ET' &&
+            query['current_page'] == '1' &&
+            query['page_size'] == '500' &&
+            query['search'] == '',
+      ),
+      isTrue,
+    );
+    expect(find.text('Select region'), findsOneWidget);
+    expect(find.text('Select zone'), findsOneWidget);
+    expect(find.text('Select woreda'), findsOneWidget);
+    expect(find.text('Select kebele'), findsOneWidget);
+    expect(find.text('Selamawit Tesfaye Girm'), findsOneWidget);
+    expect(find.text('+251 91 234 5678'), findsOneWidget);
+    expect(find.text('FR-...'), findsNothing);
+    expect(find.text('Development Agent'), findsOneWidget);
+    expect(find.text('Credit'), findsOneWidget);
+    expect(find.text('Medium'), findsOneWidget);
+    expect(find.text('Select...'), findsWidgets);
+
+    await tester.tap(find.text('On behalf of a farmer'));
+    await tester.pumpAndSettle();
+    expect(_regionCalls(script), 2);
+    expect(find.text('Individual Farmer'), findsOneWidget);
+    expect(find.text('FR-...'), findsOneWidget);
+    expect(find.text('Select region'), findsOneWidget);
+    expect(find.text('Select kebele'), findsOneWidget);
+    expect(find.text('Required, e.g. FR-675618129549.'), findsOneWidget);
+    await tester.enterText(hintField('FR-...'), 'FR-675618129549');
+    await tester.pump();
+
+    await tester.tap(find.text('For myself'));
+    await tester.pumpAndSettle();
+    expect(_regionCalls(script), 3);
+    expect(find.text('FR-...'), findsNothing);
+    expect(find.text('Development Agent'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Select region'));
+    await tester.tap(find.text('Select region'));
+    await tester.pumpAndSettle();
+    expect(find.text('Oromia'), findsOneWidget);
+    expect(find.text('Amhara'), findsOneWidget);
+    await tester.tap(find.text('Addis Ababa'));
+    await tester.pumpAndSettle();
+    expect(script.queries.last['parent'], 'ET14');
+    await tester.tap(find.text('Select zone'));
+    await tester.pumpAndSettle();
+    expect(find.text('Addis Ketema Subcity'), findsOneWidget);
+    expect(find.text('Yeka Subcity'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ListTile, 'Addis Ababa'));
+    await tester.pumpAndSettle();
+    expect(script.queries.last['parent'], 'ET1401');
+    await tester.tap(find.text('Select woreda'));
+    await tester.pumpAndSettle();
+    expect(find.text('Yeka Sub City'), findsOneWidget);
+    await tester.tap(find.text('Addis Ketema Sub City'));
+    await tester.pumpAndSettle();
+    expect(script.queries.last['parent'], 'ET140108');
+    await tester.tap(find.text('Select kebele'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('8'));
+    await tester.pumpAndSettle();
+    expect(find.text('8'), findsOneWidget);
+
+    final Finder list = find.descendant(
+      of: find.byType(DaRaiseGrievancePage),
+      matching: find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is Scrollable &&
+            axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
+      ),
+    );
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pump();
+    await tester.ensureVisible(find.textContaining('SERVICE CATEGORY'));
+    await tester.tap(find.textContaining('SERVICE CATEGORY'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fertilizer'), findsOneWidget);
+    await tester.tap(find.text('Credit').last);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.textContaining('GRIEVANCE TYPE'));
+    await tester.tap(find.textContaining('GRIEVANCE TYPE'));
+    await tester.pumpAndSettle();
+    expect(find.text('Interest Rate Discrepancy'), findsOneWidget);
+    expect(find.text('Loan Disbursement Delay'), findsOneWidget);
+    expect(find.text('Fertilizer insufficient'), findsNothing);
+    await tester.tap(find.text('Interest Rate Discrepancy'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Record'));
+    await tester.tap(find.text('Record'));
+    await tester.pump();
+    expect(find.text('Recording 0:00'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Recording 0:01'), findsOneWidget);
+    expect(find.text('At least 20 characters.'), findsOneWidget);
+    await tester.tap(find.text('Stop'));
+    await tester.pump();
+    expect(find.text('0:00 / 0:01'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await tester.pump();
+    expect(find.text('Record'), findsOneWidget);
+
+    await tester.ensureVisible(hintField('Short title'));
+    await tester.enterText(hintField('Short title'), 'testing raise grievence');
+    await tester.enterText(
+      hintField('What happened, where, and when'),
+      'testing.................',
+    );
+    await tester.enterText(
+      hintField('What resolution the submitter is seeking'),
+      'grievence testing reult',
+    );
+    final ScrollableState page = tester.state<ScrollableState>(list);
+    page.position.jumpTo(page.position.maxScrollExtent);
+    await tester.pump();
+    await tester.tap(find.textContaining('Submit anonymously'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Submit'));
+    await tester.tap(find.text('Submit'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('The grievance could not be submitted. Try again.'),
+      findsNothing,
+    );
+    expect(find.textContaining('VALIDATION_ERROR'), findsNothing);
+    expect(script.methods, contains('POST'));
+    expect(script.paths, contains('/v1/da-services/grievances'));
+    final Map<String, Object?> posted =
+        jsonDecode(script.posted.single) as Map<String, Object?>;
+    expect(posted['subject'], 'testing raise grievence');
+    expect(posted['description'], 'testing.................');
+    expect(posted['priority'], 'Medium');
+    expect(posted['raised_for'], 'Self');
+    expect(posted.containsKey('farmer_id'), isFalse);
+    expect(posted['submitter_type'], 'Development Agent');
+    expect(posted['submitter_name'], 'Selamawit Tesfaye Girm');
+    expect(posted['contact_mobile'], '+251 91 234 5678');
+    expect(posted['administrative_area'], 'kebele-ET140108101008');
+    expect(posted['administrative_unit'], '8');
+    expect(posted['service_category'], 'Credit');
+    expect(posted['grievance_type'], 'Interest Rate Discrepancy');
+    expect(posted['desired_outcome'], 'grievence testing reult');
+    expect(posted['consent_given'], '1');
+    expect(posted['is_anonymous'], '1');
+    expect(
+      posted['client_op_id'],
+      matches(
+        RegExp(
+          r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
+  testWidgets('raise grievance for myself fills the agent place', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'Selamawit Tesfaye Girm',
+        phone: '+251 91 234 5678',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+        kebele: 'ET01010805',
+        region: 'Tigray',
+      ),
+    );
+    final _Script script = _Script(withProfile: true);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: script,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: DaRaiseGrievancePage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Development Agent'), findsOneWidget);
+    expect(find.text('Selamawit Tesfaye Girm'), findsOneWidget);
+    expect(find.text('+251 91 234 5678'), findsOneWidget);
+    expect(find.text('Tigray'), findsOneWidget);
+    expect(find.text('North Western'), findsOneWidget);
+    expect(find.text('Shire Endaslasie town'), findsOneWidget);
+    expect(find.text('Lekatit'), findsOneWidget);
+    expect(
+      script.queries.any(
+        (Map<String, String> query) =>
+            query['field_name'] == 'zone' && query['parent'] == 'ET01',
+      ),
+      isTrue,
+    );
+    expect(
+      script.queries.any(
+        (Map<String, String> query) =>
+            query['field_name'] == 'woreda' && query['parent'] == 'ET0101',
+      ),
+      isTrue,
+    );
+  });
+
+  testWidgets('raise grievance fills place from the agent farmers', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'Selamawit Tesfaye Girm',
+        phone: '+251 91 234 5678',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+      ),
+    );
+    final _Script script = _Script(withFarmers: true);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: script,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: DaRaiseGrievancePage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tigray'), findsOneWidget);
+    expect(find.text('North Western'), findsOneWidget);
+    expect(find.text('Shire Endaslasie town'), findsOneWidget);
+    expect(find.text('Lekatit'), findsOneWidget);
+    expect(find.text('Select region'), findsNothing);
+    expect(find.text('Select kebele'), findsNothing);
+
+    await tester.tap(find.text('On behalf of a farmer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Individual Farmer'), findsOneWidget);
+    expect(find.text('Tigray'), findsOneWidget);
+    expect(find.text('North Western'), findsOneWidget);
+    expect(find.text('Shire Endaslasie town'), findsOneWidget);
+    expect(find.text('Lekatit'), findsOneWidget);
+    expect(find.text('Select region'), findsNothing);
+  });
+}
+
+class _Online implements ConnectivityPort {
+  @override
+  Future<bool> get isOnline async => true;
+
+  @override
+  Stream<bool> get onStatusChanged => const Stream<bool>.empty();
+}
+
+int _regionCalls(_Script script) {
+  var count = 0;
+  for (var index = 0; index < script.paths.length; index++) {
+    final bool master = script.paths[index].endsWith('/get_master_data');
+    final Map<String, String> query = script.queries[index];
+    if (master && query['field_name'] == 'region' && query['parent'] == 'ET') {
+      count++;
+    }
+  }
+  return count;
+}
+
+Finder hintField(String hint) {
+  return find.byWidgetPredicate(
+    (Widget widget) =>
+        widget is TextField && widget.decoration?.hintText == hint,
+  );
+}
+
+class _Script extends http.BaseClient {
+  _Script({this.withProfile = false, this.withFarmers = false});
+
+  final bool withProfile;
+  final bool withFarmers;
+  final List<String> paths = <String>[];
+  final List<String> methods = <String>[];
+  final List<String> posted = <String>[];
+  final List<Map<String, String>> queries = <Map<String, String>>[];
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    paths.add(request.url.path);
+    methods.add(request.method);
+    queries.add(request.url.queryParameters);
+    if (request is http.MultipartRequest) {
+      posted.add(jsonEncode(request.fields));
+    } else if (request is http.Request && request.method == 'POST') {
+      posted.add(request.body);
+    }
+    final String path = request.url.path;
+    final String parent = request.url.queryParameters['parent'] ?? '';
+    final String field = request.url.queryParameters['field_name'] ?? '';
+    final Object body = request.method == 'POST'
+        ? _created
+        : path.endsWith('/options')
+        ? _options
+        : path.endsWith('/get_master_data')
+        ? _master(field, parent)
+        : path.endsWith('/farmers')
+        ? (withFarmers ? _farmers : _emptyList)
+        : path.endsWith('/profile/me') && withProfile
+        ? _profile
+        : _me;
+    return http.StreamedResponse(
+      Stream<List<int>>.value(utf8.encode(jsonEncode(body))),
+      200,
+      headers: const <String, String>{'content-type': 'application/json'},
+    );
+  }
+}
+
+const Map<String, Object?> _created = <String, Object?>{
+  'status': 'success',
+  'message': 'Success',
+  'data': <String, Object?>{
+    'message': 'Grievance submitted',
+    'sync_state': 'synced',
+    'ticket_id': '2-004-0006-0',
+    'ticket_number': '2-004-0006-0',
+  },
+};
+
+const Map<String, Object?> _me = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{
+    'user': <String, String>{
+      'name': 'Selamawit Tesfaye Girm',
+      'phone': '+251 91 234 5678',
+    },
+    'agent': <String, String>{'kebele': 'Kutaber', 'woreda': 'woreda-ET030403'},
+  },
+};
+
+const Map<String, Object?> _options = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{
+    'categories': <Object>[
+      <String, Object?>{
+        'code': '004',
+        'label': 'Credit',
+        'value': 'Credit',
+        'subcategories': <String>[
+          'Interest Rate Discrepancy',
+          'Loan Disbursement Delay',
+        ],
+      },
+      <String, Object?>{
+        'label': 'Fertilizer',
+        'value': 'Fertilizer',
+        'subcategories': <String>[
+          'Fertilizer insufficient',
+          'Fertilizer out of MFD date',
+        ],
+      },
+    ],
+    'submitter_types': <Object>[
+      <String, Object?>{'code': 'DA', 'type_name': 'Development Agent'},
+      <String, Object?>{'code': 'IND', 'type_name': 'Individual Farmer'},
+    ],
+  },
+};
+
+Map<String, Object?> _master(String field, String parent) {
+  final List<Map<String, Object?>> rows = switch (field) {
+    'zone' when parent == 'ET01' => <Map<String, Object?>>[
+      _geo('ET0101', 'North Western', 'zone', parent),
+    ],
+    'zone' => <Map<String, Object?>>[
+      _geo('ET1401', 'Addis Ababa', 'zone', parent),
+      _geo('ET1402', 'Addis Ketema Subcity', 'zone', parent),
+      _geo('ET1407', 'Yeka Subcity', 'zone', parent),
+    ],
+    'woreda' when parent == 'ET0101' => <Map<String, Object?>>[
+      _geo('ET010108', 'Shire Endaslasie town', 'woreda', parent),
+    ],
+    'woreda' => <Map<String, Object?>>[
+      _geo('ET140108', 'Addis Ketema Sub City', 'woreda', parent),
+      _geo('ET140107', 'Yeka Sub City', 'woreda', parent),
+    ],
+    'kebele' when parent == 'ET010108' => <Map<String, Object?>>[
+      _geo('ET01010805', 'Lekatit', 'kebele', parent),
+    ],
+    'kebele' => <Map<String, Object?>>[
+      _geo('ET140108101008', '8', 'kebele', parent),
+    ],
+    _ => <Map<String, Object?>>[
+      _geo('ET14', 'Addis Ababa', 'region', 'ET'),
+      _geo('ET03', 'Amhara', 'region', 'ET'),
+      _geo('ET04', 'Oromia', 'region', 'ET'),
+      _geo('ET01', 'Tigray', 'region', 'ET'),
+    ],
+  };
+  return <String, Object?>{'status': 'success', 'data': rows};
+}
+
+Map<String, Object?> _geo(
+  String code,
+  String name,
+  String field,
+  String parent,
+) {
+  return <String, Object?>{
+    'code': code,
+    'field_name': field,
+    'id': code,
+    'name': name,
+    'parent': parent,
+    'sort_order': 0,
+  };
+}
+
+const Map<String, Object?> _emptyList = <String, Object?>{
+  'status': 'success',
+  'data': <Object>[],
+};
+
+const Map<String, Object?> _farmers = <String, Object?>{
+  'status': 'success',
+  'data': <Object>[
+    <String, Object?>{
+      'record_name': 'Abdulahi Shukri Zakir',
+      'kebele_name': 'Lekatit',
+      'region_name': 'Tigray',
+      'zone_name': 'North Western',
+      'woreda_name': 'Shire Endaslasie town',
+    },
+  ],
+};
+
+const Map<String, Object?> _profile = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{
+    'profile': <String, Object?>{
+      'full_name': 'Selamawit Tesfaye Girm',
+      'mobile': '+251 91 234 5678',
+      'region_name': 'Tigray',
+      'zone_name': 'North Western',
+      'woreda_name': 'Shire Endaslasie town',
+      'kebele': 'ET01010805',
+      'kebele_name': 'Lekatit',
+      'da_id': 'DA-5167618350',
+    },
+  },
+};

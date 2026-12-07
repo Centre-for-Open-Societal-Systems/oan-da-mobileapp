@@ -1,0 +1,247 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:open_agri_net/app/providers.dart';
+import 'package:open_agri_net/core/database/app_database.dart';
+import 'package:open_agri_net/core/l10n/app_localizations.dart';
+import 'package:open_agri_net/core/network/api_client.dart';
+import 'package:open_agri_net/core/sync/connectivity_port.dart';
+import 'package:open_agri_net/features/auth/application/auth_providers.dart';
+import 'package:open_agri_net/features/auth/data/local_account.dart';
+import 'package:open_agri_net/features/da/data/da_services.dart';
+import 'package:open_agri_net/core/widgets/app_back_button.dart';
+import 'package:open_agri_net/features/profile/presentation/profile_page.dart';
+
+void main() {
+  testWidgets('demographics shows the registry profile fields', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'Selamawit Tesfaye Girma',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+      ),
+    );
+    final _ProfileScript script = _ProfileScript();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: script,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: FarmerProfilePage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      script.uris.any((Uri uri) => uri.path.endsWith('/profile/me')),
+      isTrue,
+    );
+    expect(find.text('Selamawit Tesfaye Girma'), findsOneWidget);
+    expect(find.text('Active'), findsOneWidget);
+    expect(find.textContaining('DA-5167618350'), findsOneWidget);
+    expect(find.textContaining('Kutaber'), findsWidgets);
+    final ServiceTenure? tenure = serviceTenure('2019-10-01', DateTime.now());
+    expect(find.text(tenure!.years), findsOneWidget);
+    expect(find.text('Since ${tenure.since}'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Demographics & personal details'));
+    await tester.tap(find.text('Demographics & personal details'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Drag & drop your photo here'), findsOneWidget);
+    expect(find.text('Mrs'), findsOneWidget);
+    expect(find.text('Selamawit'), findsOneWidget);
+    expect(find.text('Tesfaye'), findsOneWidget);
+    expect(find.text('9720110400000002'), findsOneWidget);
+    expect(find.text('Female'), findsOneWidget);
+    expect(find.text('Single'), findsOneWidget);
+    expect(find.text('Megabit'), findsOneWidget);
+    expect(find.text('1990'), findsOneWidget);
+    expect(find.text('+251 91 234 5678'), findsOneWidget);
+    expect(
+      find.text('svctest.selamawit.0913110402@example.org'),
+      findsOneWidget,
+    );
+    expect(find.text('Diploma'), findsOneWidget);
+    expect(find.text('Senior development agent'), findsWidgets);
+    expect(find.text('Livestock'), findsOneWidget);
+    expect(find.text('Ethiopia'), findsOneWidget);
+    expect(find.text('Amhara'), findsOneWidget);
+    expect(find.text('South Wello'), findsOneWidget);
+    expect(find.text('Kutaber'), findsWidgets);
+
+    await tester.tap(find.byType(AppBackButton).first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('My change requests'));
+    await tester.tap(find.text('My change requests'));
+    await tester.pumpAndSettle();
+    expect(
+      script.uris.any(
+        (Uri uri) =>
+            uri.path.endsWith('/profile/change-requests') &&
+            uri.queryParameters['limit'] == '50' &&
+            uri.queryParameters['start'] == '0',
+      ),
+      isTrue,
+    );
+    expect(find.text('Contact · Phone number'), findsNWidgets(2));
+    expect(find.text('DA-PCR-2026-0000136'), findsNothing);
+    expect(find.textContaining('DA-PCR-2026-0000136'), findsOneWidget);
+    expect(find.textContaining('DA-PCR-2026-0000125'), findsOneWidget);
+    expect(find.text('Registry: Pending'), findsOneWidget);
+    expect(find.text('Registry: Approved'), findsOneWidget);
+    expect(find.textContaining('2 requests'), findsOneWidget);
+
+    await tester.tap(find.textContaining('DA-PCR-2026-0000125'));
+    await tester.pumpAndSettle();
+    expect(find.text('0913110402'), findsOneWidget);
+    expect(find.text('+251 91 234 5678'), findsOneWidget);
+    expect(find.text('Approved from frontend'), findsOneWidget);
+    expect(find.text('Updated from My profile'), findsWidgets);
+  });
+}
+
+class _ProfileScript extends http.BaseClient {
+  final List<Uri> uris = <Uri>[];
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    uris.add(request.url);
+    final Object body = request.url.path.endsWith('/change-requests')
+        ? _requests
+        : request.url.path.endsWith('/profile/me')
+        ? _profile
+        : const <String, Object?>{'status': 'success'};
+    return http.StreamedResponse(
+      Stream<List<int>>.value(utf8.encode(jsonEncode(body))),
+      200,
+      headers: const <String, String>{'content-type': 'application/json'},
+    );
+  }
+}
+
+const Map<String, Object?> _requests = <String, Object?>{
+  'status': 'success',
+  'meta': <String, Object?>{'limit': 50, 'start': 0, 'total': 2},
+  'data': <Object>[
+    <String, Object?>{
+      'name': 'DA-PCR-2026-0000136',
+      'section': 'Contact',
+      'status': 'Applied',
+      'reason': 'Updated from My profile',
+      'decision_note': 'Approved',
+      'creation': '2026-11-04T17:08:40.003136',
+      'decided_at': '2026-11-04T17:13:11.450119',
+      'approver': '566c6253f94b55159ff450c505abc496@iam.internal',
+      'registry_approval': 'Pending',
+      'registry_sync_state': 'Accepted',
+      'registry_reference': '47ec06a4-87ab-4bb7-a275-93a8a1d59d24',
+      'changes': <String, Object?>{
+        'mobile': <String, Object?>{
+          'from': '+251 91 234 5678',
+          'to': '+251 91 234 5680',
+        },
+      },
+    },
+    <String, Object?>{
+      'name': 'DA-PCR-2026-0000125',
+      'section': 'Contact',
+      'status': 'Applied',
+      'reason': 'Updated from My profile',
+      'decision_note': 'Approved from frontend',
+      'creation': '2026-11-04T14:09:56.855725',
+      'decided_at': '2026-11-04T14:11:30.691342',
+      'approver': '566c6253f94b55159ff450c505abc496@iam.internal',
+      'registry_approval': 'Approved',
+      'registry_sync_state': 'Accepted',
+      'registry_reference': 'bbf6e070-e38c-49c5-8358-e6c2f7764395',
+      'changes': <String, Object?>{
+        'mobile': <String, Object?>{
+          'from': '0913110402',
+          'to': '+251 91 234 5678',
+        },
+      },
+    },
+  ],
+};
+
+const Map<String, Object?> _profile = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{
+    'pending_requests': <Object>[
+      <String, Object?>{
+        'section': 'Contact',
+        'status': 'Applied',
+        'reason': 'Updated from My profile',
+        'changes': <String, Object?>{
+          'mobile': <String, Object?>{
+            'from': '+251 91 234 5678',
+            'to': '+251 91 234 5680',
+          },
+        },
+      },
+    ],
+    'profile': <String, Object?>{
+      'active_status': 'Active',
+      'birth_month_name': 'Megabit',
+      'birth_year_ec': 1990,
+      'country': 'Ethiopia',
+      'da_id': 'DA-5167618350',
+      'education_tier': 'Diploma',
+      'email': 'svctest.selamawit.0913110402@example.org',
+      'father_name': 'Tesfaye',
+      'fayda_id': '9720110400000002',
+      'first_name': 'Selamawit',
+      'full_name': 'Selamawit Tesfaye Girma',
+      'gender': 'Female',
+      'joined_at': '2019-10-01',
+      'kebele': 'ET01010805',
+      'kebele_name': 'Kutaber',
+      'marital_status': 'Single',
+      'mobile': '+251 91 234 5678',
+      'position': 'Senior development agent',
+      'region_name': 'Amhara',
+      'salutation': 'Mrs',
+      'specialisation': 'Livestock',
+      'woreda_name': 'Kutaber',
+      'zone_name': 'South Wello',
+    },
+  },
+};
+
+class _Online implements ConnectivityPort {
+  @override
+  Future<bool> get isOnline async => true;
+
+  @override
+  Stream<bool> get onStatusChanged => const Stream<bool>.empty();
+}
