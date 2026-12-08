@@ -10232,6 +10232,312 @@ abstract class AppLocalizations {
   /// **'Search Agent, DA-ID, Woreda, ...'**
   String get farmersAssignmentSearch;
 
+  /// No description provided for @farmersAssignedToMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmers assigned to me'**
+  String get farmersAssignedToMe;
+
+  /// No description provided for @farmersSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'S. No.'**
+  String get farmersSerial;
+
+  /// No description provided for @farmersAssignedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} assigned'**
+  String farmersAssignedCount(int count);
+
+  /// No description provided for @farmersAssignedSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Farmer-ID, Farmer name, Assigned by...'**
+  String get farmersAssignedSearch;
+
+  /// No description provided for @farmersShowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {from}–{to} of {total} farmers'**
+  String farmersShowing(int from, int to, int total);
+
+  /// No description provided for @farmersAgentAssignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent assignment'**
+  String get farmersAgentAssignment;
+
+  /// No description provided for @farmersAgentAssignmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent Assignment'**
+  String get farmersAgentAssignmentTitle;
+
+  /// No description provided for @farmersAssignFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Assign Farmer'**
+  String get farmersAssignFarmer;
+
+  /// No description provided for @farmersAssignKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Assign Kebele'**
+  String get farmersAssignKebele;
+
+  /// No description provided for @farmersKebeleTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele assignment'**
+  String get farmersKebeleTab;
+
+  /// No description provided for @farmersFarmerTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer assignment'**
+  String get farmersFarmerTab;
+
+  /// No description provided for @farmersActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get farmersActive;
+
+  /// No description provided for @farmersKebeleAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele Assigned'**
+  String get farmersKebeleAssigned;
+
+  /// No description provided for @farmersFarmerAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer Assigned'**
+  String get farmersFarmerAssigned;
+
+  /// No description provided for @farmersEffectiveDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective date'**
+  String get farmersEffectiveDate;
+
+  /// No description provided for @farmersFarmerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer count'**
+  String get farmersFarmerCount;
+
+  /// No description provided for @farmersAssignmentId.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment'**
+  String get farmersAssignmentId;
+
+  /// No description provided for @farmersAssignedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned on'**
+  String get farmersAssignedOn;
+
+  /// No description provided for @farmersAssignKebeleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign Kebele'**
+  String get farmersAssignKebeleTitle;
+
+  /// No description provided for @farmersAssignKebeleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a field visit and notify the farmer'**
+  String get farmersAssignKebeleHint;
+
+  /// No description provided for @farmersAssignFarmerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign Farmer'**
+  String get farmersAssignFarmerTitle;
+
+  /// No description provided for @farmersAssignFarmerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the farmer and the agent'**
+  String get farmersAssignFarmerHint;
+
+  /// No description provided for @farmersRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get farmersRegion;
+
+  /// No description provided for @farmersZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone'**
+  String get farmersZone;
+
+  /// No description provided for @farmersAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent'**
+  String get farmersAgent;
+
+  /// No description provided for @farmersFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer'**
+  String get farmersFarmer;
+
+  /// No description provided for @farmersReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get farmersReason;
+
+  /// No description provided for @farmersValidateCommit.
+  ///
+  /// In en, this message translates to:
+  /// **'Validate & Commit'**
+  String get farmersValidateCommit;
+
+  /// No description provided for @farmersAssignCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get farmersAssignCancel;
+
+  /// No description provided for @farmersAssignRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill every required field.'**
+  String get farmersAssignRequired;
+
+  /// No description provided for @farmersAssignmentSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment submitted'**
+  String get farmersAssignmentSaved;
+
+  /// No description provided for @farmersApprovals.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals'**
+  String get farmersApprovals;
+
+  /// No description provided for @farmersAwaitingVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting verification'**
+  String get farmersAwaitingVerification;
+
+  /// No description provided for @farmersApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get farmersApproved;
+
+  /// No description provided for @farmersRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get farmersRejected;
+
+  /// No description provided for @farmersSelfInitiated.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-initiated'**
+  String get farmersSelfInitiated;
+
+  /// No description provided for @farmersSubmittedData.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted data'**
+  String get farmersSubmittedData;
+
+  /// No description provided for @farmersAgentUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent user'**
+  String get farmersAgentUser;
+
+  /// No description provided for @farmersGeofence.
+  ///
+  /// In en, this message translates to:
+  /// **'Geofence'**
+  String get farmersGeofence;
+
+  /// No description provided for @farmersNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked'**
+  String get farmersNotChecked;
+
+  /// No description provided for @farmersWorkflowState.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow state'**
+  String get farmersWorkflowState;
+
+  /// No description provided for @farmersPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get farmersPending;
+
+  /// No description provided for @farmersAuditTrail.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit trail'**
+  String get farmersAuditTrail;
+
+  /// No description provided for @farmersSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get farmersSubmitted;
+
+  /// No description provided for @farmersWaitingApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'waiting for approval'**
+  String get farmersWaitingApproval;
+
+  /// No description provided for @farmersReviewerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewer feedback note'**
+  String get farmersReviewerNote;
+
+  /// No description provided for @farmersRemarkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a remark (kept on the assignment)...'**
+  String get farmersRemarkHint;
+
+  /// No description provided for @farmersApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get farmersApprove;
+
+  /// No description provided for @farmersReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get farmersReject;
+
+  /// No description provided for @farmersKebeleAssignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Kebele assignment'**
+  String get farmersKebeleAssignment;
+
+  /// No description provided for @farmersSubmittedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted by {name} (Agent ID: {id})'**
+  String farmersSubmittedBy(String name, String id);
+
   /// No description provided for @farmersAdvancedFilters.
   ///
   /// In en, this message translates to:
@@ -11839,6 +12145,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Grievance type'**
   String get raiseGrievanceType;
+
+  /// No description provided for @raiseFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is required.'**
+  String raiseFieldRequired(String field);
 
   /// No description provided for @raiseZone.
   ///

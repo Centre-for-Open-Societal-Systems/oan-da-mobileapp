@@ -5348,6 +5348,165 @@ class AppLocalizationsAm extends AppLocalizations {
   String get farmersAssignmentSearch => 'ወኪል፣ DA-ID፣ ወረዳ ይፈልጉ ...';
 
   @override
+  String get farmersAssignedToMe => 'ለእኔ የተመደቡ ገበሬዎች';
+
+  @override
+  String get farmersSerial => 'ተ.ቁ.';
+
+  @override
+  String farmersAssignedCount(int count) {
+    return '$count ተመድበዋል';
+  }
+
+  @override
+  String get farmersAssignedSearch => 'የገበሬ መታወቂያ፣ ስም፣ የመደበው ሰው ይፈልጉ...';
+
+  @override
+  String farmersShowing(int from, int to, int total) {
+    return '$total ገበሬዎች ውስጥ $from–$to በማሳየት ላይ';
+  }
+
+  @override
+  String get farmersAgentAssignment => 'የወኪል ምደባ';
+
+  @override
+  String get farmersAgentAssignmentTitle => 'የወኪል ምደባ';
+
+  @override
+  String get farmersAssignFarmer => '+ ገበሬ መድብ';
+
+  @override
+  String get farmersAssignKebele => '+ ቀበሌ መድብ';
+
+  @override
+  String get farmersKebeleTab => 'የቀበሌ ምደባ';
+
+  @override
+  String get farmersFarmerTab => 'የገበሬ ምደባ';
+
+  @override
+  String get farmersActive => 'ንቁ';
+
+  @override
+  String get farmersKebeleAssigned => 'የተመደበ ቀበሌ';
+
+  @override
+  String get farmersFarmerAssigned => 'የተመደበ ገበሬ';
+
+  @override
+  String get farmersEffectiveDate => 'የሚጀምርበት ቀን';
+
+  @override
+  String get farmersFarmerCount => 'የገበሬ ብዛት';
+
+  @override
+  String get farmersAssignmentId => 'ምደባ';
+
+  @override
+  String get farmersAssignedOn => 'የተመደበበት ቀን';
+
+  @override
+  String get farmersAssignKebeleTitle => 'ቀበሌ መድብ';
+
+  @override
+  String get farmersAssignKebeleHint => 'የመስክ ጉብኝት ያቅዱ እና ገበሬውን ያሳውቁ';
+
+  @override
+  String get farmersAssignFarmerTitle => 'ገበሬ መድብ';
+
+  @override
+  String get farmersAssignFarmerHint => 'ገበሬውን እና ወኪሉን ይምረጡ';
+
+  @override
+  String get farmersRegion => 'ክልል';
+
+  @override
+  String get farmersZone => 'ዞን';
+
+  @override
+  String get farmersAgent => 'ወኪል';
+
+  @override
+  String get farmersFarmer => 'ገበሬ';
+
+  @override
+  String get farmersReason => 'ምክንያት';
+
+  @override
+  String get farmersValidateCommit => 'አረጋግጥ እና አስገባ';
+
+  @override
+  String get farmersAssignCancel => 'ይቅር';
+
+  @override
+  String get farmersAssignRequired => 'ሁሉንም አስፈላጊ መስኮች ይሙሉ።';
+
+  @override
+  String get farmersAssignmentSaved => 'ምደባው ተልኳል';
+
+  @override
+  String get farmersApprovals => 'ማጽደቂያዎች';
+
+  @override
+  String get farmersAwaitingVerification => 'ማረጋገጫ በመጠበቅ ላይ';
+
+  @override
+  String get farmersApproved => 'ጸድቋል';
+
+  @override
+  String get farmersRejected => 'ተቀባይነት አላገኘም';
+
+  @override
+  String get farmersSelfInitiated => 'በራስ የተጀመረ';
+
+  @override
+  String get farmersSubmittedData => 'የገባ መረጃ';
+
+  @override
+  String get farmersAgentUser => 'የወኪል ተጠቃሚ';
+
+  @override
+  String get farmersGeofence => 'ጂኦፌንስ';
+
+  @override
+  String get farmersNotChecked => 'አልተረጋገጠም';
+
+  @override
+  String get farmersWorkflowState => 'የስራ ሂደት';
+
+  @override
+  String get farmersPending => 'በመጠባበቅ ላይ';
+
+  @override
+  String get farmersAuditTrail => 'የኦዲት መዝገብ';
+
+  @override
+  String get farmersSubmitted => 'ገብቷል';
+
+  @override
+  String get farmersWaitingApproval => 'ማጽደቅ በመጠበቅ ላይ';
+
+  @override
+  String get farmersReviewerNote => 'የገምጋሚ አስተያየት';
+
+  @override
+  String get farmersRemarkHint => 'አስተያየት ያክሉ (በምደባው ላይ ይቀመጣል)...';
+
+  @override
+  String get farmersApprove => 'አጽድቅ';
+
+  @override
+  String get farmersReject => 'ውድቅ አድርግ';
+
+  @override
+  String get farmersKebeleAssignment => 'የቀበሌ ምደባ';
+
+  @override
+  String farmersSubmittedBy(String name, String id) {
+    return 'የላከው $name (የወኪል መታወቂያ: $id)';
+  }
+
+  @override
   String get farmersAdvancedFilters => 'የላቀ ማጣሪያ';
 
   @override
@@ -6211,6 +6370,11 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get raiseGrievanceType => 'የቅሬታ ዓይነት';
+
+  @override
+  String raiseFieldRequired(String field) {
+    return '$field ያስፈልጋል።';
+  }
 
   @override
   String get raiseZone => 'ዞን';

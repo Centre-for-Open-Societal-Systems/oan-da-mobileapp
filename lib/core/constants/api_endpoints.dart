@@ -2,7 +2,7 @@
 abstract final class ApiEndpoints {
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-   // defaultValue: 'https://da-app.qa.oanstaging.com',
+    //  defaultValue: 'https://da-app.qa.oanstaging.com',
     defaultValue: 'https://a2c-develop-gateway.oanstaging.com',
   );
 
@@ -46,10 +46,16 @@ abstract final class ApiEndpoints {
       '/api/proxy/api/v1/administrative-areas';
   static const String serviceProviders = '/api/proxy/api/v1/service-providers';
 
-  /// Development-agent registry. Separate from the farmer gateway.
+  /// Development-agent services.
   static const String daRegistryBaseUrl = String.fromEnvironment(
     'DA_REGISTRY_BASE_URL',
-    defaultValue: 'https://da-registry-development.oanstaging.com',
+    defaultValue: 'https://da-app.development.oanstaging.com',
+  );
+
+  /// Grievance create, list, and ticket calls.
+  static const String daAppBaseUrl = String.fromEnvironment(
+    'DA_APP_BASE_URL',
+    defaultValue: 'https://da-app.development.oanstaging.com',
   );
 
   static const String daSsoLogin = '/v1/da-services/sso/login';
@@ -118,6 +124,11 @@ abstract final class ApiEndpoints {
   static const String daMasterAreas = '/v1/da-services/master/areas';
   static const String daMasterData = '/v1/da-services/get_master_data';
   static const String daAssignmentMe = '/v1/da-services/assignments/me';
+  static const String daAssignments = '/v1/da-services/assignments';
+  static const String daFarmerAssignments =
+      '/v1/da-services/farmer-assignments';
+  static const String daMyTeam = '/v1/da-services/agents/my-team';
+  static const String daMyTeamTree = '/v1/da-services/agents/my-team/tree';
   static const String daSurveys = '/v1/da-services/surveys';
   static const String daGrievances = '/v1/da-services/grievances';
   static const String daGrievanceSummary = '/v1/da-services/grievances/summary';

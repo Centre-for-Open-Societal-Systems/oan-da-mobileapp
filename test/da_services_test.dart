@@ -513,6 +513,7 @@ void main() {
     expect(saved?.sessionId, 'agent-session');
     expect(saved?.csrfToken, 'csrf-1');
     expect(saved?.fullName, 'DA Agent');
+    expect(saved?.phone, '+251911234567');
     expect(saved?.role, 'Development Agent');
     expect(saved?.kebele, isEmpty);
     expect(await AccountStore(database).bearerToken(), 'token-1');
@@ -846,6 +847,92 @@ void main() {
       'Interest Rate Discrepancy',
       'Loan Disbursement Delay',
     ]);
+    final DaGrievanceOptions? objects = grievanceOptionsFromResponse(
+      <String, Object?>{
+        'data': <String, Object?>{
+          'categories': <Object>[
+            <String, Object?>{
+              'label': 'Credit',
+              'grievance_types': <Object>[
+                <String, Object?>{'label': 'Loan Disbursement Delay'},
+              ],
+            },
+          ],
+        },
+      },
+    );
+    expect(objects?.categories.single.subcategories, <String>[
+      'Loan Disbursement Delay',
+    ]);
+    final DaGrievanceOptions? catalog = grievanceOptionsFromResponse(
+      <String, Object?>{
+        'data': <String, Object?>{
+          'service_categories': <Object>[
+            <String, Object?>{
+              'category_name': 'Land and tenure',
+              'code': 'C05',
+              'sort_order': 5,
+            },
+            <String, Object?>{
+              'category_name': 'Credit',
+              'code': '004',
+              'sort_order': 4,
+            },
+            <String, Object?>{
+              'category_name': 'Land and Tenure',
+              'code': '009',
+              'sort_order': 9,
+            },
+          ],
+          'grievance_types': <Object>[
+            <String, Object?>{
+              'service_category': 'Credit',
+              'type_name': 'Interest Rate Discrepancy',
+            },
+            <String, Object?>{
+              'service_category': 'Land and tenure',
+              'type_name': 'Boundary',
+            },
+            <String, Object?>{
+              'service_category': 'Land and Tenure',
+              'type_name': 'Boundary Dispute',
+            },
+          ],
+          'submitter_types': <Object>[
+            <String, Object?>{'code': 'DA', 'type_name': 'Development Agent'},
+          ],
+        },
+      },
+    );
+    expect(
+      catalog?.categories.map((DaGrievanceCategoryOption item) => item.label),
+      <String>['Credit', 'Land and tenure', 'Land and Tenure'],
+    );
+    expect(
+      catalog?.categories
+          .firstWhere(
+            (DaGrievanceCategoryOption item) => item.label == 'Land and tenure',
+          )
+          .subcategories,
+      <String>['Boundary'],
+    );
+    expect(
+      catalog?.categories
+          .firstWhere((DaGrievanceCategoryOption item) => item.label == 'Credit')
+          .subcategories,
+      <String>['Interest Rate Discrepancy'],
+    );
+    expect(
+      grievanceFailureText(
+        const ApiResult(
+          statusCode: 422,
+          status: ApiStatus.invalid,
+          body:
+              '{"code":"VALIDATION_ERROR","details":{"":"Grievance type Interest Rate Discrepancy belongs to category Credit, not Land and tenure."},"message":"Validation failed"}',
+        ),
+      ),
+      'Grievance type Interest Rate Discrepancy belongs to category Credit, not Land and tenure.',
+    );
 
     final List<DaKebeleArea> areas = grievanceAreasFromResponse(
       <String, Object?>{
@@ -894,17 +981,50 @@ void main() {
     );
     expect(woredaAreaId('ET030403'), 'woreda-ET030403');
     expect(woredaAreaId('ET01010805'), 'woreda-ET010108');
-    expect(grievanceAdministrativeArea(areaId: '', code: 'ET01010805'), '');
+    expect(
+      grievanceAdministrativeArea(areaId: '', code: 'ET01010805'),
+      'ET01010805',
+    );
     expect(
       grievanceAdministrativeArea(areaId: '', code: 'ET030403101001'),
-      'kebele-ET030403101001',
+      'ET030403101001',
     );
     expect(
       grievanceAdministrativeArea(
         areaId: 'kebele-ET030403101001',
         code: 'ET01010805',
       ),
-      'kebele-ET030403101001',
+      'ET030403101001',
+    );
+    expect(
+      grievanceRaisedTicketId(
+        const ApiResult(
+          statusCode: 200,
+          status: ApiStatus.success,
+          json: <String, Object?>{
+            'status': 'success',
+            'message': 'Success',
+            'data': <String, Object?>{
+              'status': 'Submitted',
+              'ticket_number': '0-C01-0006-0',
+              'client_submission_uuid': 'da99eefb-6c2e-4764-84a0-f69bef30920a',
+              'attachments': <Object>[
+                <String, Object?>{
+                  'attachment': 'GR-ATT-002934',
+                  'file_name': 'group.png',
+                  'mime_type': 'image/png',
+                },
+                <String, Object?>{
+                  'attachment': 'GR-ATT-002935',
+                  'file_name': 'voice-note-20261208-070315.mp3',
+                  'mime_type': 'audio/mpeg',
+                },
+              ],
+            },
+          },
+        ),
+      ),
+      '0-C01-0006-0',
     );
     expect(
       grievanceWasRaised(
@@ -937,6 +1057,23 @@ void main() {
       '2-004-0007-0',
     );
     expect(matchGrievanceKebele(areas, 'ET01010805')?.id, isNull);
+    expect(
+      grievanceFailureText(
+        const ApiResult(
+          statusCode: 400,
+          status: ApiStatus.badRequest,
+          message: 'Failed to submit',
+          json: <String, Object?>{
+            'status': 'error',
+            'message': 'Failed to submit',
+            'details': <String, Object?>{
+              'grievance_type': <String>['Select a grievance type.'],
+            },
+          },
+        ),
+      ),
+      'Select a grievance type.',
+    );
   });
 
   test('summary and today parse the registry payload', () {
@@ -1885,7 +2022,10 @@ class _DaScript extends http.BaseClient {
       'data': <String, Object?>{
         'da_id': '123',
         'role_label': 'Development Agent',
-        'user': <String, String>{'name': 'DA Agent'},
+        'user': <String, String>{
+          'name': 'DA Agent',
+          'mobile_no': '+251911234567',
+        },
       },
     });
   }

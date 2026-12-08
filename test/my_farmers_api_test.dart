@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:open_agri_net/app/providers.dart';
 import 'package:open_agri_net/core/database/app_database.dart';
+import 'package:open_agri_net/core/widgets/app_back_button.dart';
 import 'package:open_agri_net/core/l10n/app_localizations.dart';
 import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
@@ -477,7 +478,7 @@ void main() {
     expect(first['farmer_name'], 'Genet Bekele Mulugeta');
     expect(second['farmer_id'], 'FR-297590870792');
     expect(second['farmer_name'], 'Zewditu Bekele Mulugetaa');
-    expect(first['date'], '2026-08-25');
+    expect(first['date'], _iso(_calendarDay()));
     expect(first['time'], '09:00');
     expect(first['visit_type'], 'Crop Survey');
     expect(first['duration_min'], 45);
@@ -593,7 +594,7 @@ void main() {
         jsonDecode(post.body) as Map<String, Object?>;
     expect(body['user'], 'da@example.com');
     expect(body['title'], 'gathering title');
-    expect(body['scheduled_at'], '2026-08-25 09:00:00');
+    expect(body['scheduled_at'], '${_iso(_calendarDay())} 09:00:00');
     expect(body['notify_farmers_sms'], true);
     expect(
       body['client_op_id'],
@@ -689,11 +690,13 @@ void main() {
     await AccountStore(database).save(
       const LocalAccount(
         email: 'da@example.com',
-        fullName: 'DA Agent',
+        fullName: 'Suresh Saheb',
         phone: '',
         passwordHash: 'hash',
         token: 'token',
         pending: false,
+        serverBody:
+            '{"data":{"user":{"user":"c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal"}}}',
       ),
     );
     final _AreaScript script = _AreaScript();
@@ -729,36 +732,50 @@ void main() {
     expect(
       script.paths,
       containsAll(<String>[
-        '/v1/da-services/master/areas',
-        '/v1/da-services/assignments/me',
+        '/v1/da-services/agents/my-team',
+        '/v1/da-services/farmer-assignments',
       ]),
     );
-    final int areasIndex = script.paths.indexOf('/v1/da-services/master/areas');
-    expect(script.queries[areasIndex]['level'], 'Woreda');
+    expect(script.paths, isNot(contains('/v1/da-services/assignments')));
+    final int teamIndex = script.paths.indexOf('/v1/da-services/agents/my-team');
+    expect(script.queries[teamIndex]['limit'], '500');
+    expect(script.queries[teamIndex]['start'], '0');
+    final int farmersIndex = script.paths.indexOf(
+      '/v1/da-services/farmer-assignments',
+    );
+    expect(
+      script.queries[farmersIndex]['agent'],
+      'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+    );
     expect(find.text("Couldn't load this list"), findsNothing);
-    expect(find.text('Lekatit'), findsWidgets);
-    expect(find.text('Shire Endaslasie town woreda'), findsOneWidget);
-    expect(find.text('0'), findsWidgets);
-    expect(find.text('No farmer assigned'), findsOneWidget);
-    expect(find.text('01 Nov 2026'), findsOneWidget);
-    expect(find.text('since 01 Nov 2026'), findsOneWidget);
-    expect(find.text('—'), findsWidgets);
-    expect(find.text('Woreda supervisor'), findsOneWidget);
-    expect(find.text('My assignment from supervisor'), findsOneWidget);
-    expect(find.text('DA-5167618350'), findsOneWidget);
-    expect(find.text('DA-ID'), findsOneWidget);
-    expect(find.text('Shire Endaslasie town'), findsOneWidget);
-    expect(find.text('Ankober'), findsNothing);
-    expect(find.text('Bako Tibe'), findsNothing);
-    expect(find.text('Mana Sibu'), findsNothing);
+    expect(find.text('Farmers assigned to me'), findsOneWidget);
+    expect(find.text('3 assigned'), findsOneWidget);
+    expect(find.text('Genet Bekele Mulugeta'), findsOneWidget);
+    expect(find.text('Bekele Aster Mulugeta'), findsOneWidget);
+    expect(find.text('Selamawit Dawit Tadesse'), findsOneWidget);
+    expect(find.text('GB'), findsOneWidget);
+    expect(find.text('08 Dec 2026'), findsOneWidget);
+    expect(find.text('07 Dec 2026'), findsOneWidget);
+    expect(find.text('05 Dec 2026'), findsOneWidget);
+    expect(find.text('pushkar saheb'), findsWidgets);
+    expect(find.text('+ Assign Kebele'), findsNothing);
+
+    await tester.tap(find.text('Genet Bekele Mulugeta'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FarmerProfilePage), findsOneWidget);
+    expect(find.text('Farmer profile'), findsOneWidget);
+    await tester.tap(find.byType(AppBackButton).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(FarmerAssignmentsPage), findsOneWidget);
+    expect(find.text('Approvals'), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'bako');
     await tester.pump();
-    expect(find.text('DA-5167618350'), findsNothing);
-    await tester.enterText(find.byType(TextField), 'DA-5167618350');
+    expect(find.text('Genet Bekele Mulugeta'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'Genet');
     await tester.pump();
-    expect(find.text('DA-5167618350'), findsWidgets);
-    expect(find.text('Lekatit'), findsWidgets);
+    expect(find.text('Genet Bekele Mulugeta'), findsOneWidget);
+    expect(find.text('Bekele Aster Mulugeta'), findsNothing);
   });
 }
 
@@ -1059,8 +1076,15 @@ class _AreaScript extends http.BaseClient {
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     paths.add(request.url.path);
     queries.add(request.url.queryParameters);
-    final Object body = request.url.path.endsWith('/assignments/me')
-        ? _assignment
+    final String path = request.url.path;
+    final Object body = path.endsWith('/my-team/tree')
+        ? _teamTree
+        : path.endsWith('/my-team')
+        ? _team
+        : path.endsWith('/farmer-assignments')
+        ? _farmerAssignments
+        : path.endsWith('/assignments')
+        ? _kebeleAssignments
         : _areas;
     return http.StreamedResponse(
       Stream<List<int>>.value(utf8.encode(jsonEncode(body))),
@@ -1069,6 +1093,115 @@ class _AreaScript extends http.BaseClient {
     );
   }
 }
+
+const Map<String, Object?> _team = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{
+    'agents': <Object>[
+      <String, Object?>{
+        'da_id': 'DA-9627590932',
+        'full_name': 'Suresh Saheb',
+        'kebele': 'ET01010805',
+        'kebele_name': 'Lekatit',
+        'user': 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+        'woreda': 'ET010108',
+        'woreda_name': 'Shire Endaslasie town',
+      },
+    ],
+    'reports_to': <String, Object?>{
+      'full_name': 'pushkar saheb',
+      'user': '04ecb9e8c937a404010491448f50b9b6@iam.internal',
+    },
+    'total': 1,
+  },
+};
+
+const Map<String, Object?> _teamTree = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{
+    'tree': <String, Object?>{
+      'da_id': 'DA-8742537582',
+      'designation': 'SUPERVISOR',
+      'full_name': 'pushkar saheb',
+      'user': '04ecb9e8c937a404010491448f50b9b6@iam.internal',
+      'reports': <Object>[
+        <String, Object?>{
+          'da_id': 'DA-9627590932',
+          'full_name': 'Suresh Saheb',
+          'kebele': 'ET01010805',
+          'user': 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+          'reports': <Object>[],
+        },
+      ],
+    },
+  },
+};
+
+const Map<String, Object?> _kebeleAssignments = <String, Object?>{
+  'status': 'success',
+  'data': <Object>[
+    <String, Object?>{
+      'agent': 'Suresh Saheb',
+      'assigned_by': 'pushkar saheb',
+      'assignment_id': 'DA-KAS-2026-0000033',
+      'assignment_status': 'Effective',
+      'da_id': 'DA-9627590932',
+      'effective_date': '2026-12-07',
+      'farmers': 0,
+      'kebele': 'ET01010805',
+      'status': 'Active',
+      'woreda': 'ET010108',
+    },
+    <String, Object?>{
+      'agent': 'Suresh Saheb',
+      'assigned_by': 'Guest',
+      'assignment_id': 'DA-KAS-2026-0000005',
+      'assignment_status': 'Superseded',
+      'da_id': 'DA-9627590932',
+      'effective_date': '2026-12-05',
+      'farmers': 0,
+      'kebele': 'ET01010805',
+      'status': 'Active',
+      'woreda': 'ET010108',
+    },
+  ],
+};
+
+const Map<String, Object?> _farmerAssignments = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{
+    'assignments': <Object>[
+      <String, Object?>{
+        'agent': 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+        'agent_name': 'Suresh Saheb',
+        'assigned_at': '2026-12-08 12:08:35.783933',
+        'assigned_by': '04ecb9e8c937a404010491448f50b9b6@iam.internal',
+        'da_id': 'DA-9627590932',
+        'farmer_id': 'b9c3b334-6cce-4992-9532-b1ae8064af2a',
+        'farmer_name': 'Genet Bekele Mulugeta',
+        'id': 'FA-2026-0000039',
+        'kebele': 'ET01010805',
+      },
+      <String, Object?>{
+        'agent_name': 'Suresh Saheb',
+        'assigned_at': '2026-12-07 20:58:45.725985',
+        'assigned_by': '04ecb9e8c937a404010491448f50b9b6@iam.internal',
+        'farmer_id': 'e5aee145-2c4a-4e03-bd49-baefc9580415',
+        'farmer_name': 'Bekele Aster Mulugeta',
+        'id': 'FA-2026-0000035',
+      },
+      <String, Object?>{
+        'agent_name': 'Suresh Saheb',
+        'assigned_at': '2026-12-05 19:38:29.128134',
+        'assigned_by': '04ecb9e8c937a404010491448f50b9b6@iam.internal',
+        'farmer_id': '1f8c4fe6-a324-4b18-9031-94bfce6460b2',
+        'farmer_name': 'Selamawit Dawit Tadesse',
+        'id': 'FA-2026-0000007',
+      },
+    ],
+    'total': 3,
+  },
+};
 
 const Map<String, Object?> _assignment = <String, Object?>{
   'status': 'success',
@@ -1163,3 +1296,14 @@ const Map<String, Object?> _farmers = <String, Object?>{
     'total': 2,
   },
 };
+
+DateTime _calendarDay() {
+  final DateTime now = DateTime.now();
+  return DateTime(now.year, now.month, now.day);
+}
+
+String _iso(DateTime day) {
+  final String month = day.month.toString().padLeft(2, '0');
+  final String date = day.day.toString().padLeft(2, '0');
+  return '${day.year}-$month-$date';
+}

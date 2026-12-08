@@ -163,8 +163,10 @@ class AuthRepository implements AuthGateway {
       return const AuthAttempt.stay(AuthBlock.rejected);
     }
     final DaAgent? signedIn = agentFromLogin(result.json);
+    final String signedInPhone = agentPhoneFromMe(result.json);
     LocalAccount account = draft.copyWith(
       fullName: _named(signedIn?.name, draft.fullName),
+      phone: signedInPhone.isNotEmpty ? signedInPhone : draft.phone,
       role: _named(signedIn?.roleLabel, draft.role),
       kebele: signedIn?.kebele ?? draft.kebele,
       woreda: signedIn?.woreda ?? draft.woreda,
@@ -180,9 +182,11 @@ class AuthRepository implements AuthGateway {
     }
     final ApiResult me = await api.agentProfile();
     final DaAgent? profile = agentFromMe(me.json);
+    final String profilePhone = agentPhoneFromMe(me.json);
     if (profile != null) {
       account = account.copyWith(
         fullName: _named(profile.name, account.fullName),
+        phone: profilePhone.isNotEmpty ? profilePhone : account.phone,
         role: _named(profile.roleLabel, account.role),
         kebele: profile.kebele,
         woreda: profile.woreda,

@@ -1,4 +1,4 @@
-package com.oan.open_agri_net
+package com.oan.da
 
 import android.content.ContentValues
 import android.os.Build

@@ -150,7 +150,9 @@ void main() {
     await tester.ensureVisible(find.textContaining('SERVICE CATEGORY'));
     await tester.tap(find.textContaining('SERVICE CATEGORY'));
     await tester.pumpAndSettle();
+    expect(find.text('Credit'), findsWidgets);
     expect(find.text('Fertilizer'), findsOneWidget);
+    expect(find.text('Out of scope'), findsNothing);
     await tester.tap(find.text('Credit').last);
     await tester.pumpAndSettle();
 
@@ -160,8 +162,16 @@ void main() {
     expect(find.text('Interest Rate Discrepancy'), findsOneWidget);
     expect(find.text('Loan Disbursement Delay'), findsOneWidget);
     expect(find.text('Fertilizer insufficient'), findsNothing);
+    expect(find.text('Boundary'), findsNothing);
     await tester.tap(find.text('Interest Rate Discrepancy'));
     await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.textContaining('PRIORITY'));
+    await tester.tap(find.textContaining('PRIORITY'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('High'));
+    await tester.pumpAndSettle();
+    expect(find.text('Medium'), findsNothing);
 
     await tester.ensureVisible(find.text('Record'));
     await tester.tap(find.text('Record'));
@@ -173,9 +183,11 @@ void main() {
     await tester.tap(find.text('Stop'));
     await tester.pump();
     expect(find.text('0:00 / 0:01'), findsOneWidget);
+    expect(find.text('At least 20 characters.'), findsNothing);
     await tester.tap(find.text('Delete'));
     await tester.pump();
     expect(find.text('Record'), findsOneWidget);
+    expect(find.text('At least 20 characters.'), findsOneWidget);
 
     await tester.ensureVisible(hintField('Short title'));
     await tester.enterText(hintField('Short title'), 'testing raise grievence');
@@ -207,13 +219,13 @@ void main() {
         jsonDecode(script.posted.single) as Map<String, Object?>;
     expect(posted['subject'], 'testing raise grievence');
     expect(posted['description'], 'testing.................');
-    expect(posted['priority'], 'Medium');
+    expect(posted['priority'], 'High');
     expect(posted['raised_for'], 'Self');
     expect(posted.containsKey('farmer_id'), isFalse);
     expect(posted['submitter_type'], 'Development Agent');
     expect(posted['submitter_name'], 'Selamawit Tesfaye Girm');
     expect(posted['contact_mobile'], '+251 91 234 5678');
-    expect(posted['administrative_area'], 'kebele-ET140108101008');
+    expect(posted['administrative_area'], 'ET140108101008');
     expect(posted['administrative_unit'], '8');
     expect(posted['service_category'], 'Credit');
     expect(posted['grievance_type'], 'Interest Rate Discrepancy');
@@ -247,7 +259,7 @@ void main() {
       const LocalAccount(
         email: 'da@example.com',
         fullName: 'Selamawit Tesfaye Girm',
-        phone: '+251 91 234 5678',
+        phone: '',
         passwordHash: 'hash',
         token: 'token',
         pending: false,
@@ -568,7 +580,7 @@ const Map<String, Object?> _profile = <String, Object?>{
   'data': <String, Object?>{
     'profile': <String, Object?>{
       'full_name': 'Selamawit Tesfaye Girm',
-      'mobile': '+251 91 234 5678',
+      'phone_number': '+251 91 234 5678',
       'region_name': 'Tigray',
       'zone_name': 'North Western',
       'woreda_name': 'Shire Endaslasie town',

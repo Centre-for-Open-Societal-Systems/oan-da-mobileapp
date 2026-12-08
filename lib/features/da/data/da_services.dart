@@ -258,6 +258,49 @@ class DaServicesApi {
     );
   }
 
+  /// Kebele assignments for the signed-in scope.
+  Future<ApiResult> assignments({int limit = 500}) {
+    return client.get(
+      ApiEndpoints.daAssignments,
+      query: <String, String>{'limit': '$limit'},
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Farmers assigned to one agent. [agent] is the IAM user id.
+  Future<ApiResult> farmerAssignments({
+    required String agent,
+    int limit = 500,
+    int start = 0,
+  }) {
+    return client.get(
+      ApiEndpoints.daFarmerAssignments,
+      query: <String, String>{
+        'agent': agent,
+        'limit': '$limit',
+        'start': '$start',
+      },
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Peers and the supervisor for the signed-in agent.
+  Future<ApiResult> myTeam({int limit = 500, int start = 0}) {
+    return client.get(
+      ApiEndpoints.daMyTeam,
+      query: <String, String>{'limit': '$limit', 'start': '$start'},
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Supervisor and the agents who report to them.
+  Future<ApiResult> myTeamTree() {
+    return client.get(
+      ApiEndpoints.daMyTeamTree,
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
   /// Administrative areas for one level, such as `Woreda`.
   ///
   /// [query] is sent as `q` and narrows the list by name.
@@ -709,7 +752,7 @@ class DaServicesApi {
           if (entry.value != null) entry.key: '${entry.value}',
       },
       files: files,
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+      baseUrl: ApiEndpoints.daAppBaseUrl,
     );
   }
 
@@ -718,7 +761,7 @@ class DaServicesApi {
     return client.get(
       ApiEndpoints.daGrievances,
       query: <String, String>{'page': '$page', 'page_size': '$pageSize'},
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+      baseUrl: ApiEndpoints.daAppBaseUrl,
     );
   }
 
@@ -726,7 +769,7 @@ class DaServicesApi {
   Future<ApiResult> grievanceSummary() {
     return client.get(
       ApiEndpoints.daGrievanceSummary,
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+      baseUrl: ApiEndpoints.daAppBaseUrl,
     );
   }
 
@@ -734,7 +777,7 @@ class DaServicesApi {
   Future<ApiResult> grievance(String ticketId) {
     return client.get(
       ApiEndpoints.daGrievance(ticketId),
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+      baseUrl: ApiEndpoints.daAppBaseUrl,
     );
   }
 
@@ -742,7 +785,7 @@ class DaServicesApi {
   Future<ApiResult> grievanceTimeline(String ticketId) {
     return client.get(
       ApiEndpoints.daGrievanceTimeline(ticketId),
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+      baseUrl: ApiEndpoints.daAppBaseUrl,
     );
   }
 
@@ -750,7 +793,7 @@ class DaServicesApi {
   Future<ApiResult> grievanceAttachments(String ticketId) {
     return client.get(
       ApiEndpoints.daGrievanceAttachments(ticketId),
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+      baseUrl: ApiEndpoints.daAppBaseUrl,
     );
   }
 
@@ -771,7 +814,7 @@ class DaServicesApi {
           ? const <String, String>{}
           : <String, String>{'document_label': label},
       files: <({String name, List<int> bytes})>[(name: fileName, bytes: bytes)],
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+      baseUrl: ApiEndpoints.daAppBaseUrl,
     );
   }
 
@@ -782,7 +825,7 @@ class DaServicesApi {
   }) {
     return client.get(
       ApiEndpoints.daGrievanceAttachmentView(ticketId, attachmentId),
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+      baseUrl: ApiEndpoints.daAppBaseUrl,
       binary: true,
     );
   }
@@ -791,7 +834,7 @@ class DaServicesApi {
   Future<ApiResult> grievanceOptions() {
     return client.get(
       ApiEndpoints.daGrievanceOptions,
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+      baseUrl: ApiEndpoints.daAppBaseUrl,
     );
   }
 
@@ -847,6 +890,14 @@ class DaServicesApi {
   Future<ApiResult> farmerPhoto(String farmerId) {
     return client.get(
       ApiEndpoints.daFarmerPhoto(farmerId),
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Signed-in agent record from `/v1/da-services/me`.
+  Future<ApiResult> me() {
+    return client.get(
+      ApiEndpoints.daMe,
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
     );
   }
@@ -2782,32 +2833,143 @@ DaGrievanceOptions? grievanceOptionsFromResponse(Map<String, Object?>? json) {
         if (_text(type['type_name']) case final String label)
           DaGrievanceChoice(code: _text(type['code']) ?? '', label: label),
   ];
-  final List<DaGrievanceCategoryOption> categories =
-      <DaGrievanceCategoryOption>[
-        for (final Object? row in _list(data['categories']))
-          if (_map(row) case final Map<String, Object?> category)
-            if (_text(category['label']) ??
-                    _text(category['value']) ??
-                    _text(category['name'])
-                case final String label)
-              DaGrievanceCategoryOption(
-                code: _text(category['code']) ?? '',
-                label: label,
-                preferred:
-                    category['is_default'] == true ||
-                    category['default'] == true ||
-                    category['default'] == 1 ||
-                    category['selected'] == true,
-                subcategories: <String>[
-                  for (final Object? item in _list(category['subcategories']))
-                    if (_text(item) case final String name) name,
-                ],
-              ),
-      ];
+  final List<DaGrievanceCategoryOption> nested = <DaGrievanceCategoryOption>[
+    for (final Object? row in _list(data['categories']))
+      if (_map(row) case final Map<String, Object?> category)
+        if (_categoryLabel(category) case final String label)
+          DaGrievanceCategoryOption(
+            code: _text(category['code']) ?? '',
+            label: label,
+            preferred:
+                category['is_default'] == true ||
+                category['default'] == true ||
+                category['default'] == 1 ||
+                category['selected'] == true,
+            subcategories: _typeNames(
+              category['subcategories'] ??
+                  category['grievance_types'] ??
+                  category['types'] ??
+                  category['options'] ??
+                  category['children'],
+            ),
+          ),
+  ];
+  final List<DaGrievanceCategoryOption> categories = _serviceCategories(
+    data,
+    nested,
+  );
   if (submitters.isEmpty && categories.isEmpty) {
     return null;
   }
   return DaGrievanceOptions(submitterTypes: submitters, categories: categories);
+}
+
+String? _categoryLabel(Map<String, Object?> category) {
+  return _text(category['category_name']) ??
+      _text(category['label']) ??
+      _text(category['value']) ??
+      _text(category['name']) ??
+      _text(category['service_category']) ??
+      _text(category['title']);
+}
+
+List<String> _typeNames(Object? rows) {
+  final List<String> names = <String>[];
+  for (final Object? item in _list(rows)) {
+    final String? name = _optionName(item);
+    if (name != null && !names.contains(name)) {
+      names.add(name);
+    }
+  }
+  return names;
+}
+
+/// Categories from `service_categories`, with types from the flat
+/// `grievance_types` list. A type stays on the category named by
+/// `service_category`, including the difference between `Land and tenure`
+/// and `Land and Tenure`.
+List<DaGrievanceCategoryOption> _serviceCategories(
+  Map<String, Object?> data,
+  List<DaGrievanceCategoryOption> nested,
+) {
+  final List<Object?> rows = _list(data['service_categories']);
+  if (rows.isEmpty) {
+    return nested;
+  }
+  final Map<String, List<String>> types = <String, List<String>>{};
+  for (final Object? row in _list(data['grievance_types'])) {
+    final Map<String, Object?>? type = _map(row);
+    if (type == null) {
+      continue;
+    }
+    final String? category = _text(type['service_category']);
+    final String? name = _text(type['type_name']) ?? _optionName(type);
+    if (category == null || name == null) {
+      continue;
+    }
+    final List<String> names = types.putIfAbsent(category, () => <String>[]);
+    if (!names.contains(name)) {
+      names.add(name);
+    }
+  }
+  final List<({int order, int index, DaGrievanceCategoryOption option})>
+  ranked =
+      <({int order, int index, DaGrievanceCategoryOption option})>[];
+  for (var index = 0; index < rows.length; index++) {
+    final Map<String, Object?>? category = _map(rows[index]);
+    if (category == null) {
+      continue;
+    }
+    final String? label = _categoryLabel(category);
+    if (label == null) {
+      continue;
+    }
+    ranked.add((
+      order: category.containsKey('sort_order')
+          ? _int(category['sort_order'])
+          : index,
+      index: index,
+      option: DaGrievanceCategoryOption(
+        code: _text(category['code']) ?? '',
+        label: label,
+        subcategories: types[label] ?? const <String>[],
+      ),
+    ));
+  }
+  ranked.sort((
+    ({int order, int index, DaGrievanceCategoryOption option}) a,
+    ({int order, int index, DaGrievanceCategoryOption option}) b,
+  ) {
+    final int byOrder = a.order.compareTo(b.order);
+    if (byOrder != 0) {
+      return byOrder;
+    }
+    return a.index.compareTo(b.index);
+  });
+  return <DaGrievanceCategoryOption>[
+    for (final ({int order, int index, DaGrievanceCategoryOption option}) item
+        in ranked)
+      item.option,
+  ];
+}
+
+String? _optionName(Object? item) {
+  final String? text = _text(item);
+  if (text != null) {
+    return text;
+  }
+  final Map<String, Object?>? data = _map(item);
+  if (data == null) {
+    return null;
+  }
+  return _text(data['label']) ??
+      _text(data['name']) ??
+      _text(data['type_name']) ??
+      _text(data['grievance_type_name']) ??
+      _text(data['grievance_type']) ??
+      _text(data['title']) ??
+      _text(data['value']) ??
+      _text(data['type']);
 }
 
 /// `areas` is a top-level list on the registry kebele route.
@@ -2958,6 +3120,109 @@ bool grievanceWasRaised(ApiResult result) {
   return message != null && message.contains('submitted');
 }
 
+/// Specific reason a raise call failed. A generic "Failed to submit" is
+/// skipped when the body also carries a field error or exception.
+String grievanceFailureText(ApiResult result) {
+  final Map<String, Object?>? json = result.json ?? jsonObject(result.body);
+  final List<String> parts = <String>[];
+  void add(String? value) {
+    final String text = (value ?? '').trim();
+    if (text.isEmpty || parts.contains(text) || _genericFailure(text)) {
+      return;
+    }
+    parts.add(text);
+  }
+
+  if (json != null) {
+    add(_flattenFailure(json['details']));
+    add(_flattenFailure(json['errors']));
+    add(_flattenFailure(json['error']));
+    add(_flattenFailure(json['exception']));
+    add(_flattenFailure(json['exc']));
+    add(_flattenFailure(json['_server_messages']));
+    final Map<String, Object?>? data = _map(json['data']);
+    add(_flattenFailure(data?['errors']));
+    add(_flattenFailure(data?['error']));
+    add(_flattenFailure(data?['exception']));
+    add(_flattenFailure(data?['message']));
+    add(_flattenFailure(json['message']));
+  }
+  if (parts.isEmpty) {
+    add(_flattenFailure(result.message));
+    add(_flattenFailure(result.body));
+  }
+  final String text = parts.join('\n');
+  if (text.length <= 240) {
+    return text;
+  }
+  return text.substring(0, 240).trim();
+}
+
+bool _genericFailure(String text) {
+  final String lower = text.trim().toLowerCase();
+  return lower == 'failed to submit' ||
+      lower == 'success' ||
+      lower == 'error' ||
+      lower == 'validation failed' ||
+      lower == 'validation_error' ||
+      lower == 'value_error' ||
+      lower == 'the request could not be completed.' ||
+      lower == 'some details need correcting.';
+}
+
+String? _flattenFailure(Object? value) {
+  if (value == null) {
+    return null;
+  }
+  if (value is String) {
+    final String text = value.trim();
+    if (text.startsWith('{') || text.startsWith('[')) {
+      try {
+        return _flattenFailure(jsonDecode(text));
+      } on Object {
+        return text;
+      }
+    }
+    return text;
+  }
+  if (value is List) {
+    final List<String> parts = <String>[
+      for (final Object? item in value)
+        if (_flattenFailure(item) case final String text) text,
+    ].where((String text) => text.isNotEmpty).toList();
+    if (parts.isEmpty) {
+      return null;
+    }
+    return parts.join('\n');
+  }
+  if (value is Map) {
+    final Map<String, Object?> map = <String, Object?>{
+      for (final MapEntry<Object?, Object?> entry in value.entries)
+        entry.key.toString(): entry.value,
+    };
+    final String? message = _flattenFailure(map['message']);
+    if (message != null &&
+        message.isNotEmpty &&
+        !_genericFailure(message) &&
+        map.length == 1) {
+      return message;
+    }
+    final List<String> parts = <String>[];
+    for (final MapEntry<String, Object?> entry in map.entries) {
+      final String? text = _flattenFailure(entry.value);
+      if (text == null || text.isEmpty || _genericFailure(text)) {
+        continue;
+      }
+      parts.add(text);
+    }
+    if (parts.isEmpty) {
+      return message;
+    }
+    return parts.join('\n');
+  }
+  return null;
+}
+
 /// Ticket id from a successful raise body, when the registry includes one.
 String? grievanceRaisedTicketId(ApiResult result) {
   final Map<String, Object?>? json = result.json ?? jsonObject(result.body);
@@ -2970,24 +3235,17 @@ String? grievanceRaisedTicketId(ApiResult result) {
       _text(data['name']);
 }
 
-/// Area id to submit. A short registry code such as `ET01010805` is not a
-/// grievance area, so it is not prefixed with `kebele-`.
+/// Area code to submit. The grievance form sends the bare kebele code,
+/// such as `ET01010805`, with no `kebele-` prefix.
 String grievanceAdministrativeArea({
   required String areaId,
   required String code,
 }) {
-  final String id = areaId.trim();
-  if (id.startsWith('kebele-')) {
-    return id;
+  final String raw = areaId.trim().isNotEmpty ? areaId.trim() : code.trim();
+  if (raw.startsWith('kebele-')) {
+    return raw.substring('kebele-'.length);
   }
-  final String trimmed = code.trim();
-  if (trimmed.startsWith('kebele-')) {
-    return trimmed;
-  }
-  if (RegExp(r'^ET\d{12}$').hasMatch(trimmed)) {
-    return 'kebele-$trimmed';
-  }
-  return '';
+  return raw;
 }
 
 /// First `kebele-…` id anywhere in a profile body.
@@ -3025,6 +3283,7 @@ String agentPhoneFromMe(Map<String, Object?>? json) {
         'phone_number',
         'contact_mobile',
         'cell_number',
+        'primary_phone_number',
       }) ??
       '';
 }
@@ -3336,6 +3595,7 @@ class DaAssignment {
     required this.effectiveDate,
     required this.assignedBy,
     required this.farmerCount,
+    this.assignmentId = '',
   });
 
   final String daId;
@@ -3346,6 +3606,7 @@ class DaAssignment {
   final String effectiveDate;
   final String assignedBy;
   final int farmerCount;
+  final String assignmentId;
 }
 
 DaAssignment? assignmentFromResponse(Map<String, Object?>? json) {
@@ -3371,6 +3632,7 @@ DaAssignment? assignmentFromResponse(Map<String, Object?>? json) {
     effectiveDate: _text(data['effective_date']) ?? '',
     assignedBy: _text(data['assigned_by']) ?? '',
     farmerCount: _farmerCount(data['farmers']),
+    assignmentId: _text(data['assignment_id']) ?? '',
   );
 }
 
@@ -3413,6 +3675,254 @@ String assignmentDateLabel(String raw) {
     return raw;
   }
   return '${date.group(3)} ${months[month - 1]} ${date.group(1)}';
+}
+
+class DaTeamAgent {
+  const DaTeamAgent({
+    required this.daId,
+    required this.fullName,
+    required this.user,
+    required this.phone,
+    required this.kebele,
+    required this.kebeleName,
+    required this.woreda,
+    required this.woredaName,
+    required this.specialisation,
+  });
+
+  final String daId;
+  final String fullName;
+  final String user;
+  final String phone;
+  final String kebele;
+  final String kebeleName;
+  final String woreda;
+  final String woredaName;
+  final String specialisation;
+}
+
+class DaTeamDirectory {
+  const DaTeamDirectory({
+    required this.agents,
+    required this.supervisorName,
+    required this.supervisorUser,
+  });
+
+  final List<DaTeamAgent> agents;
+  final String supervisorName;
+  final String supervisorUser;
+}
+
+class DaTeamNode {
+  const DaTeamNode({
+    required this.daId,
+    required this.fullName,
+    required this.designation,
+    required this.user,
+    required this.kebele,
+    required this.reports,
+  });
+
+  final String daId;
+  final String fullName;
+  final String designation;
+  final String user;
+  final String kebele;
+  final List<DaTeamNode> reports;
+}
+
+class DaKebeleAssignment {
+  const DaKebeleAssignment({
+    required this.agent,
+    required this.assignedBy,
+    required this.assignmentId,
+    required this.assignmentStatus,
+    required this.daId,
+    required this.effectiveDate,
+    required this.farmerCount,
+    required this.kebele,
+    required this.status,
+    required this.woreda,
+  });
+
+  final String agent;
+  final String assignedBy;
+  final String assignmentId;
+  final String assignmentStatus;
+  final String daId;
+  final String effectiveDate;
+  final int farmerCount;
+  final String kebele;
+  final String status;
+  final String woreda;
+}
+
+class DaFarmerAssignment {
+  const DaFarmerAssignment({
+    required this.agent,
+    required this.agentName,
+    required this.assignedAt,
+    required this.assignedBy,
+    required this.daId,
+    required this.farmerId,
+    required this.farmerName,
+    required this.id,
+    required this.kebele,
+  });
+
+  final String agent;
+  final String agentName;
+  final String assignedAt;
+  final String assignedBy;
+  final String daId;
+  final String farmerId;
+  final String farmerName;
+  final String id;
+  final String kebele;
+}
+
+class DaFarmerAssignmentPage {
+  const DaFarmerAssignmentPage({required this.items, required this.total});
+
+  final List<DaFarmerAssignment> items;
+  final int total;
+}
+
+DaTeamDirectory teamDirectoryFromResponse(Map<String, Object?>? json) {
+  final Map<String, Object?>? data = _map(json?['data']);
+  final Map<String, Object?>? supervisor =
+      _map(data?['reports_to']) ?? _map(data?['root']);
+  return DaTeamDirectory(
+    agents: <DaTeamAgent>[
+      for (final Object? row in _list(data?['agents']))
+        if (_teamAgent(row) case final DaTeamAgent agent) agent,
+    ],
+    supervisorName: _text(supervisor?['full_name']) ?? '',
+    supervisorUser:
+        _text(supervisor?['user']) ?? _text(supervisor?['name']) ?? '',
+  );
+}
+
+DaTeamAgent? _teamAgent(Object? row) {
+  final Map<String, Object?>? data = _map(row);
+  if (data == null) {
+    return null;
+  }
+  final String name = _text(data['full_name']) ?? '';
+  final String id = _text(data['da_id']) ?? '';
+  if (name.isEmpty && id.isEmpty) {
+    return null;
+  }
+  return DaTeamAgent(
+    daId: id,
+    fullName: name,
+    user: _text(data['user']) ?? '',
+    phone: _text(data['phone']) ?? '',
+    kebele: _text(data['kebele']) ?? '',
+    kebeleName: _text(data['kebele_name']) ?? '',
+    woreda: _text(data['woreda']) ?? '',
+    woredaName: _text(data['woreda_name']) ?? '',
+    specialisation: _text(data['specialisation']) ?? '',
+  );
+}
+
+DaTeamNode? teamTreeFromResponse(Map<String, Object?>? json) {
+  return _teamNode(_map(json?['data'])?['tree']);
+}
+
+DaTeamNode? _teamNode(Object? row) {
+  final Map<String, Object?>? data = _map(row);
+  if (data == null) {
+    return null;
+  }
+  return DaTeamNode(
+    daId: _text(data['da_id']) ?? '',
+    fullName: _text(data['full_name']) ?? '',
+    designation: _text(data['designation']) ?? '',
+    user: _text(data['user']) ?? _text(data['name']) ?? '',
+    kebele: _text(data['kebele']) ?? '',
+    reports: <DaTeamNode>[
+      for (final Object? child in _list(data['reports']))
+        if (_teamNode(child) case final DaTeamNode node) node,
+    ],
+  );
+}
+
+List<DaKebeleAssignment> kebeleAssignmentsFromResponse(
+  Map<String, Object?>? json,
+) {
+  final Object? data = json?['data'];
+  final Object? rows = data is List
+      ? data
+      : _map(data)?['assignments'] ?? _map(data)?['items'];
+  if (rows is! List) {
+    return const <DaKebeleAssignment>[];
+  }
+  return <DaKebeleAssignment>[
+    for (final Object? row in rows)
+      if (_kebeleAssignment(row) case final DaKebeleAssignment item) item,
+  ];
+}
+
+DaKebeleAssignment? _kebeleAssignment(Object? row) {
+  final Map<String, Object?>? data = _map(row);
+  if (data == null) {
+    return null;
+  }
+  final String id = _text(data['assignment_id']) ?? '';
+  final String agent = _text(data['agent']) ?? '';
+  if (id.isEmpty && agent.isEmpty) {
+    return null;
+  }
+  return DaKebeleAssignment(
+    agent: agent,
+    assignedBy: _text(data['assigned_by']) ?? '',
+    assignmentId: id,
+    assignmentStatus: _text(data['assignment_status']) ?? '',
+    daId: _text(data['da_id']) ?? '',
+    effectiveDate: _text(data['effective_date']) ?? '',
+    farmerCount: _farmerCount(data['farmers']),
+    kebele: _text(data['kebele']) ?? '',
+    status: _text(data['status']) ?? '',
+    woreda: _text(data['woreda']) ?? '',
+  );
+}
+
+DaFarmerAssignmentPage farmerAssignmentsFromResponse(
+  Map<String, Object?>? json,
+) {
+  final Map<String, Object?>? data = _map(json?['data']);
+  final List<DaFarmerAssignment> items = <DaFarmerAssignment>[
+    for (final Object? row in _list(data?['assignments']))
+      if (_farmerAssignment(row) case final DaFarmerAssignment item) item,
+  ];
+  return DaFarmerAssignmentPage(
+    items: items,
+    total: _int(data?['total']) == 0 ? items.length : _int(data?['total']),
+  );
+}
+
+DaFarmerAssignment? _farmerAssignment(Object? row) {
+  final Map<String, Object?>? data = _map(row);
+  if (data == null) {
+    return null;
+  }
+  final String farmer = _text(data['farmer_name']) ?? '';
+  final String id = _text(data['id']) ?? '';
+  if (farmer.isEmpty && id.isEmpty) {
+    return null;
+  }
+  return DaFarmerAssignment(
+    agent: _text(data['agent']) ?? '',
+    agentName: _text(data['agent_name']) ?? '',
+    assignedAt: _text(data['assigned_at']) ?? '',
+    assignedBy: _text(data['assigned_by']) ?? '',
+    daId: _text(data['da_id']) ?? '',
+    farmerId: _text(data['farmer_id']) ?? '',
+    farmerName: farmer,
+    id: id,
+    kebele: _text(data['kebele']) ?? '',
+  );
 }
 
 class MasterArea {
@@ -4449,6 +4959,7 @@ DaOwnProfile? daOwnProfileFromResponse(Map<String, Object?>? json) {
       _text(profile['da_id']) == null) {
     return null;
   }
+  final String mobile = agentPhoneFromMe(profile);
   return DaOwnProfile(
     activeStatus: _text(profile['active_status']) ?? '',
     salutation: _text(profile['salutation']) ?? '',
@@ -4460,7 +4971,7 @@ DaOwnProfile? daOwnProfileFromResponse(Map<String, Object?>? json) {
     maritalStatus: _text(profile['marital_status']) ?? '',
     birthMonthName: _text(profile['birth_month_name']) ?? '',
     birthYearEc: _int(profile['birth_year_ec']),
-    mobile: _text(profile['mobile']) ?? '',
+    mobile: mobile.isNotEmpty ? mobile : agentPhoneFromMe(json),
     email: _text(profile['email']) ?? '',
     educationTier: _text(profile['education_tier']) ?? '',
     position: _text(profile['position']) ?? '',

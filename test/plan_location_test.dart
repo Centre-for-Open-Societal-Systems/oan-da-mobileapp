@@ -89,12 +89,91 @@ void main() {
     expect(find.text('Crop survey'), findsWidgets);
     await _scroll(tester, const Key('plan-visit-list'), find.text('Medium'));
     expect(find.text('Medium'), findsOneWidget);
-    await _scroll(tester, const Key('plan-visit-list'), find.text('05/11/2026'));
-    expect(find.text('05/11/2026'), findsOneWidget);
+    final DateTime shown = _plannedDay(DateTime(2026, 11, 5));
+    await _scroll(
+      tester,
+      const Key('plan-visit-list'),
+      find.text(_slash(shown)),
+    );
+    expect(find.text(_slash(shown)), findsOneWidget);
     expect(find.text('Addis Ababa'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
+  });
+
+  testWidgets('planning one visit sends the farmer name', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'DA Agent',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+        serverBody: '{"data":{"user":{"user":"c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal"}}}',
+      ),
+    );
+    final _PlanScript script = _PlanScript();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: script,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: PlanVisitPage(loadFarmers: true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await _scroll(
+      tester,
+      const Key('plan-visit-list'),
+      find.text('Plan visit').last,
+    );
+    await tester.tap(find.text('Plan visit').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Visit Planned'), findsOneWidget);
+    expect(script.body['farmer_id'], 'FR-5352471591');
+    expect(script.body['farmer_name'], 'Selamawit Dawit Tadesse');
+    expect(script.body['plot_ref'], 'f394b885-6987-4f60-9cd6-f191c7075e7c');
+    expect(script.body['date'], _iso(_calendarDay()));
+    expect(script.body['time'], '09:00');
+    expect(script.body['duration_min'], 45);
+    expect(script.body['priority'], 'High');
+    expect(script.body['notify_farmer_sms'], true);
+    expect(
+      script.body['user'],
+      'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+    );
   });
 }
 
@@ -120,6 +199,48 @@ class _Online implements ConnectivityPort {
 
   @override
   Stream<bool> get onStatusChanged => const Stream<bool>.empty();
+}
+
+class _PlanScript extends http.BaseClient {
+  Map<String, Object?> body = <String, Object?>{};
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final String path = request.url.path;
+    Object payload = <String, Object?>{
+      'status': 'success',
+      'message': 'Visit planned',
+      'data': <String, Object?>{'name': 'DA-VIS-2026-0000631'},
+    };
+    if (path.endsWith('/farmers')) {
+      payload = <String, Object?>{
+        'data': <String, Object?>{
+          'farmers': <Object>[
+            <String, Object?>{
+              'farmer_name': 'Selamawit Dawit Tadesse',
+              'reg_id': 'FR-5352471591',
+              'farmer_id': 'FR-5352471591',
+            },
+          ],
+        },
+      };
+    } else if (path.endsWith('/plots')) {
+      payload = <String, Object?>{
+        'data': <String, Object?>{
+          'plots': <Object>[
+            <String, Object?>{'plot': 'f394b885-6987-4f60-9cd6-f191c7075e7c'},
+          ],
+        },
+      };
+    } else if (request is http.Request) {
+      body = jsonDecode(request.body) as Map<String, Object?>;
+    }
+    return http.StreamedResponse(
+      Stream<List<int>>.value(utf8.encode(jsonEncode(payload))),
+      200,
+      headers: const <String, String>{'content-type': 'application/json'},
+    );
+  }
 }
 
 class _VisitScript extends http.BaseClient {
@@ -156,3 +277,26 @@ const Map<String, Object?> _visit = <String, Object?>{
     'planner_status': 'overdue',
   },
 };
+
+DateTime _calendarDay() {
+  final DateTime now = DateTime.now();
+  return DateTime(now.year, now.month, now.day);
+}
+
+DateTime _plannedDay(DateTime loaded) {
+  final DateTime today = _calendarDay();
+  final DateTime day = DateTime(loaded.year, loaded.month, loaded.day);
+  return day.isBefore(today) ? today : day;
+}
+
+String _slash(DateTime day) {
+  final String date = day.day.toString().padLeft(2, '0');
+  final String month = day.month.toString().padLeft(2, '0');
+  return '$date/$month/${day.year}';
+}
+
+String _iso(DateTime day) {
+  final String month = day.month.toString().padLeft(2, '0');
+  final String date = day.day.toString().padLeft(2, '0');
+  return '${day.year}-$month-$date';
+}

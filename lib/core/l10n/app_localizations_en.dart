@@ -5425,6 +5425,167 @@ class AppLocalizationsEn extends AppLocalizations {
   String get farmersAssignmentSearch => 'Search Agent, DA-ID, Woreda, ...';
 
   @override
+  String get farmersAssignedToMe => 'Farmers assigned to me';
+
+  @override
+  String get farmersSerial => 'S. No.';
+
+  @override
+  String farmersAssignedCount(int count) {
+    return '$count assigned';
+  }
+
+  @override
+  String get farmersAssignedSearch =>
+      'Search Farmer-ID, Farmer name, Assigned by...';
+
+  @override
+  String farmersShowing(int from, int to, int total) {
+    return 'Showing $from–$to of $total farmers';
+  }
+
+  @override
+  String get farmersAgentAssignment => 'Agent assignment';
+
+  @override
+  String get farmersAgentAssignmentTitle => 'Agent Assignment';
+
+  @override
+  String get farmersAssignFarmer => '+ Assign Farmer';
+
+  @override
+  String get farmersAssignKebele => '+ Assign Kebele';
+
+  @override
+  String get farmersKebeleTab => 'Kebele assignment';
+
+  @override
+  String get farmersFarmerTab => 'Farmer assignment';
+
+  @override
+  String get farmersActive => 'Active';
+
+  @override
+  String get farmersKebeleAssigned => 'Kebele Assigned';
+
+  @override
+  String get farmersFarmerAssigned => 'Farmer Assigned';
+
+  @override
+  String get farmersEffectiveDate => 'Effective date';
+
+  @override
+  String get farmersFarmerCount => 'Farmer count';
+
+  @override
+  String get farmersAssignmentId => 'Assignment';
+
+  @override
+  String get farmersAssignedOn => 'Assigned on';
+
+  @override
+  String get farmersAssignKebeleTitle => 'Assign Kebele';
+
+  @override
+  String get farmersAssignKebeleHint =>
+      'Plan a field visit and notify the farmer';
+
+  @override
+  String get farmersAssignFarmerTitle => 'Assign Farmer';
+
+  @override
+  String get farmersAssignFarmerHint => 'Choose the farmer and the agent';
+
+  @override
+  String get farmersRegion => 'Region';
+
+  @override
+  String get farmersZone => 'Zone';
+
+  @override
+  String get farmersAgent => 'Agent';
+
+  @override
+  String get farmersFarmer => 'Farmer';
+
+  @override
+  String get farmersReason => 'Reason';
+
+  @override
+  String get farmersValidateCommit => 'Validate & Commit';
+
+  @override
+  String get farmersAssignCancel => 'Cancel';
+
+  @override
+  String get farmersAssignRequired => 'Fill every required field.';
+
+  @override
+  String get farmersAssignmentSaved => 'Assignment submitted';
+
+  @override
+  String get farmersApprovals => 'Approvals';
+
+  @override
+  String get farmersAwaitingVerification => 'Awaiting verification';
+
+  @override
+  String get farmersApproved => 'Approved';
+
+  @override
+  String get farmersRejected => 'Rejected';
+
+  @override
+  String get farmersSelfInitiated => 'Self-initiated';
+
+  @override
+  String get farmersSubmittedData => 'Submitted data';
+
+  @override
+  String get farmersAgentUser => 'Agent user';
+
+  @override
+  String get farmersGeofence => 'Geofence';
+
+  @override
+  String get farmersNotChecked => 'Not checked';
+
+  @override
+  String get farmersWorkflowState => 'Workflow state';
+
+  @override
+  String get farmersPending => 'Pending';
+
+  @override
+  String get farmersAuditTrail => 'Audit trail';
+
+  @override
+  String get farmersSubmitted => 'Submitted';
+
+  @override
+  String get farmersWaitingApproval => 'waiting for approval';
+
+  @override
+  String get farmersReviewerNote => 'Reviewer feedback note';
+
+  @override
+  String get farmersRemarkHint => 'Add a remark (kept on the assignment)...';
+
+  @override
+  String get farmersApprove => 'Approve';
+
+  @override
+  String get farmersReject => 'Reject';
+
+  @override
+  String get farmersKebeleAssignment => 'Kebele assignment';
+
+  @override
+  String farmersSubmittedBy(String name, String id) {
+    return 'Submitted by $name (Agent ID: $id)';
+  }
+
+  @override
   String get farmersAdvancedFilters => 'Advanced Filters';
 
   @override
@@ -6295,6 +6456,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get raiseGrievanceType => 'Grievance type';
+
+  @override
+  String raiseFieldRequired(String field) {
+    return '$field is required.';
+  }
 
   @override
   String get raiseZone => 'Zone';

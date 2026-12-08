@@ -129,7 +129,7 @@ void main() {
     expect(find.byType(PlanVisitPage), findsOneWidget);
     expect(find.text('Plan a field visit'), findsOneWidget);
     expect(find.text('Lelise Gudeta'), findsWidgets);
-    expect(find.text('25/08/2026'), findsOneWidget);
+    expect(find.text(_slash(_calendarDay())), findsOneWidget);
     expect(find.text('09:00AM'), findsOneWidget);
     await tester.tap(find.text('Crop survey'));
     await tester.pump();
@@ -256,4 +256,15 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
+}
+
+DateTime _calendarDay() {
+  final DateTime now = DateTime.now();
+  return DateTime(now.year, now.month, now.day);
+}
+
+String _slash(DateTime day) {
+  final String date = day.day.toString().padLeft(2, '0');
+  final String month = day.month.toString().padLeft(2, '0');
+  return '$date/$month/${day.year}';
 }

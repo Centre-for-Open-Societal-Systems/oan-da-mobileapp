@@ -53,6 +53,7 @@ void main() {
     expect(find.byType(MyFarmersPage), findsOneWidget);
     expect(find.text('Visits'), findsOneWidget);
     expect(find.text('Assignments'), findsOneWidget);
+    expect(find.text('Approvals'), findsNothing);
 
     await tester.tap(find.widgetWithText(FarmerMenuTile, 'My farmers'));
     await tester.pumpAndSettle();
@@ -112,9 +113,9 @@ void main() {
     await tester.tap(find.text('Assignments'));
     await tester.pumpAndSettle();
     expect(find.byType(FarmerAssignmentsPage), findsOneWidget);
-    expect(find.text("Couldn't load this list"), findsOneWidget);
-    expect(find.text('Retry'), findsOneWidget);
-    expect(find.text('Linked farmers'), findsOneWidget);
+    expect(find.text('Farmers assigned to me'), findsOneWidget);
+    expect(find.text('No farmer assigned'), findsOneWidget);
+    expect(find.text('+ Assign Kebele'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

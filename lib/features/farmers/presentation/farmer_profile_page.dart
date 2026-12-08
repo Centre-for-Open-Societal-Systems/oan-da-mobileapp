@@ -299,16 +299,6 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
                       body: l10n.farmerProfileRaiseBody,
                       onTap: () => _open(const DaRaiseGrievancePage()),
                     ),
-                    _Action(
-                      icon: Icons.edit_outlined,
-                      title: l10n.farmerProfileRequestUpdate,
-                      body: l10n.farmerProfileRequestUpdateBody,
-                    ),
-                    _Action(
-                      icon: Icons.shield_outlined,
-                      title: l10n.farmerProfileConsent,
-                      body: l10n.farmerProfileConsentBody,
-                    ),
                   ],
                 ),
                 if (_pending > 0) ...<Widget>[

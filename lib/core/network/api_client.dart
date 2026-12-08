@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import '../constants/api_endpoints.dart';
 import '../constants/app_config.dart';
@@ -89,6 +90,7 @@ class ApiClient {
           fileField,
           file.bytes,
           filename: file.name,
+          contentType: _fileType(file.name),
         ),
       );
     }
@@ -319,4 +321,21 @@ class ApiClient {
     }
     return headers;
   }
+}
+
+/// MIME type for a grievance attachment. Unknown names stay unset.
+MediaType? _fileType(String name) {
+  final int dot = name.lastIndexOf('.');
+  final String ext = dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
+  return switch (ext) {
+    'png' => MediaType('image', 'png'),
+    'jpg' || 'jpeg' => MediaType('image', 'jpeg'),
+    'gif' => MediaType('image', 'gif'),
+    'webp' => MediaType('image', 'webp'),
+    'pdf' => MediaType('application', 'pdf'),
+    'mp3' => MediaType('audio', 'mpeg'),
+    'm4a' || 'mp4' => MediaType('audio', 'mp4'),
+    'wav' => MediaType('audio', 'wav'),
+    _ => null,
+  };
 }

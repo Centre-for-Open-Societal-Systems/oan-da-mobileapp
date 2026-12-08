@@ -66,6 +66,8 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
   String? _type;
   String _priority = 'medium';
   final List<_RaisedFile> _attachments = <_RaisedFile>[];
+  bool _hasVoice = false;
+  Uint8List? _voiceBytes;
 
   @override
   void initState() {
@@ -89,7 +91,7 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     if (!mounted || account == null || account.token.isEmpty) {
       return;
     }
-    _applyIdentity(account, null);
+    _applyIdentity(account, null, null);
     if (!await ref.read(connectivityPortProvider).isOnline) {
       if (mounted) {
         setState(() {});
@@ -100,11 +102,13 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     DaGrievanceOptions? options;
     DaOwnProfile? profile;
     DaAssignment? assignment;
+    Map<String, Object?>? accountDetail;
     List<DaKebeleArea> regions = const <DaKebeleArea>[];
     try {
       final List<ApiResult> results = await Future.wait(<Future<ApiResult>>[
         api.grievanceOptions(),
         api.profileMe(),
+        api.me(),
         api.assignmentMe(),
         api.masterData(dataType: 'geo', fieldName: 'region', parent: 'ET'),
       ]);
@@ -115,10 +119,13 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
         profile = daOwnProfileFromResponse(results[1].json);
       }
       if (results[2].ok) {
-        assignment = assignmentFromResponse(results[2].json);
+        accountDetail = results[2].json;
       }
       if (results[3].ok) {
-        regions = _masterAreas(results[3].json);
+        assignment = assignmentFromResponse(results[3].json);
+      }
+      if (results[4].ok) {
+        regions = _masterAreas(results[4].json);
       }
     } on Object {
       options = null;
@@ -126,7 +133,7 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     if (!mounted) {
       return;
     }
-    _applyIdentity(account, profile);
+    _applyIdentity(account, profile, accountDetail);
     setState(() {
       _regions = regions;
       _options = options;
@@ -190,13 +197,23 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     _load();
   }
 
-  void _applyIdentity(LocalAccount account, DaOwnProfile? profile) {
+  void _applyIdentity(
+    LocalAccount account,
+    DaOwnProfile? profile,
+    Map<String, Object?>? accountDetail,
+  ) {
     final String name = account.fullName.trim().isNotEmpty
         ? account.fullName.trim()
         : (profile?.fullName ?? '');
-    final String phone = account.phone.trim().isNotEmpty
-        ? account.phone.trim()
-        : (profile?.mobile ?? '');
+    final String phone = <String>[
+      profile?.mobile ?? '',
+      agentPhoneFromMe(accountDetail),
+      account.phone,
+      agentPhoneFromMe(jsonObject(account.serverBody)),
+    ].map((String value) => value.trim()).firstWhere(
+      (String value) => value.isNotEmpty,
+      orElse: () => '',
+    );
     if (_name.text.trim().isEmpty && name.isNotEmpty) {
       _name.text = name;
     }
@@ -364,31 +381,28 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
   }
 
   Future<void> _choose({
+    required String title,
     required List<String> ids,
     required String Function(String id) label,
     required ValueChanged<String> onPicked,
+    String? selected,
   }) async {
     if (ids.isEmpty || !mounted) {
       return;
     }
-    final String? id = await showModalBottomSheet<String>(
-      context: context,
-      builder: (BuildContext context) {
-        return SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            children: <Widget>[
-              for (final String id in ids)
-                ListTile(
-                  title: Text(label(id), style: AppText.listTitle),
-                  onTap: () => Navigator.of(context).pop(id),
-                ),
-            ],
-          ),
-        );
-      },
+    final String? id = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (BuildContext pageContext) {
+          return _ChoicePage(
+            title: title,
+            ids: ids,
+            label: label,
+            selected: selected,
+          );
+        },
+      ),
     );
-    if (!mounted || id == null) {
+    if (!mounted || id == null || id.isEmpty) {
       return;
     }
     setState(() => onPicked(id));
@@ -407,22 +421,22 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
 
   List<String> _categoryIds() {
     final DaGrievanceOptions? options = _options;
-    if (options != null) {
+    if (options != null && options.categories.isNotEmpty) {
       return <String>[
         for (final DaGrievanceCategoryOption category in options.categories)
-          category.label,
+          if (category.label.isNotEmpty) category.label,
       ];
     }
-    return grievanceCategories;
+    return grievanceServiceCategories;
   }
 
   List<String> _typeIds() {
+    final String category = _category?.trim() ?? '';
+    if (category.isEmpty) {
+      return const <String>[];
+    }
     final DaGrievanceOptions? options = _options;
-    final String? category = _category;
     if (options != null) {
-      if (category == null) {
-        return const <String>[];
-      }
       for (final DaGrievanceCategoryOption item in options.categories) {
         if (item.label == category) {
           return item.subcategories;
@@ -430,18 +444,17 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       }
       return const <String>[];
     }
-    if (category != null) {
-      return grievanceTypes[category] ?? const <String>[];
+    final List<String>? exact = grievanceServiceTypes[category];
+    if (exact != null) {
+      return exact;
     }
-    final List<String> ids = <String>[];
-    for (final List<String> group in grievanceTypes.values) {
-      for (final String id in group) {
-        if (!ids.contains(id)) {
-          ids.add(id);
-        }
+    for (final MapEntry<String, List<String>> entry
+        in grievanceServiceTypes.entries) {
+      if (entry.key.trim().toLowerCase() == category.toLowerCase()) {
+        return entry.value;
       }
     }
-    return ids;
+    return grievanceTypes[category] ?? const <String>[];
   }
 
   String _choiceLabel(
@@ -551,7 +564,9 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
                           ),
                           chosen: _submitter != null,
                           onTap: () => _choose(
+                            title: l10n.grievanceFieldSubmitterType,
                             ids: _submitterIds(),
+                            selected: _submitter,
                             label: (String id) => _choiceLabel(
                               l10n,
                               id,
@@ -591,7 +606,9 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
                           ),
                           chosen: _category != null,
                           onTap: () => _choose(
+                            title: l10n.raiseServiceCategory,
                             ids: _categoryIds(),
+                            selected: _category,
                             label: (String id) => _choiceLabel(
                               l10n,
                               id,
@@ -618,7 +635,9 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
                           ),
                           chosen: _type != null,
                           onTap: () => _choose(
+                            title: l10n.raiseGrievanceType,
                             ids: _typeIds(),
+                            selected: _type,
                             label: (String id) => _choiceLabel(
                               l10n,
                               id,
@@ -635,7 +654,9 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
                           value: _priorityLabel(l10n, _priority),
                           chosen: true,
                           onTap: () => _choose(
+                            title: l10n.planPriority,
                             ids: const <String>['high', 'medium', 'low'],
+                            selected: _priority,
                             label: (String id) => _priorityLabel(l10n, id),
                             onPicked: (String id) => _priority = id,
                           ),
@@ -711,12 +732,22 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
                           label: l10n.grievanceDescriptionHeading,
                           controller: _description,
                           hint: l10n.raiseIssueHint,
-                          caption: l10n.raiseDescriptionRule,
+                          required: !_hasVoice,
+                          caption: _hasVoice ? null : l10n.raiseDescriptionRule,
                         ),
                         const SizedBox(height: 12),
-                        _Label(l10n.raiseVoiceNote),
+                        _Label(l10n.raiseVoiceNote, required: false),
                         const SizedBox(height: 8),
-                        const _VoiceNote(),
+                        _VoiceNote(
+                          onChanged: (Uint8List? bytes) {
+                            setState(() {
+                              _hasVoice = bytes != null;
+                              _voiceBytes = bytes != null && bytes.isNotEmpty
+                                  ? bytes
+                                  : null;
+                            });
+                          },
+                        ),
                         const SizedBox(height: 8),
                         Text(
                           l10n.raiseVoiceHint,
@@ -830,6 +861,11 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       value: selected.isEmpty ? empty : selected,
       chosen: selected.isNotEmpty,
       onTap: () => _choose(
+        title: label,
+        selected: areas
+            .where((DaKebeleArea area) => area.name == selected)
+            .map((DaKebeleArea area) => area.id)
+            .firstOrNull,
         ids: <String>[
           for (final DaKebeleArea area in areas)
             if (area.id.isNotEmpty) area.id,
@@ -934,6 +970,25 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       Navigator.of(context).pop();
       return;
     }
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<String> missing = <String>[
+      if (_forFarmer && _farmerId.text.trim().length < 3) l10n.raiseFarmerId,
+      if ((_category ?? '').trim().isEmpty) l10n.raiseServiceCategory,
+      if ((_type ?? '').trim().isEmpty) l10n.raiseGrievanceType,
+      if (_subject.text.trim().length < 3) l10n.raiseSubject,
+      if (_areaId.isEmpty) l10n.raiseKebele,
+    ];
+    if (missing.isNotEmpty ||
+        (_description.text.trim().length < 20 && !_hasVoice)) {
+      setState(() {
+        _error = <String>[
+          for (final String field in missing) l10n.raiseFieldRequired(field),
+          if (_description.text.trim().length < 20 && !_hasVoice)
+            l10n.raiseDescriptionRule,
+        ].join('\n');
+      });
+      return;
+    }
     setState(() {
       _submitting = true;
       _error = '';
@@ -943,6 +998,8 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       final ApiResult result = await api.raiseGrievance(
         _payload(),
         files: <({String name, List<int> bytes})>[
+          if (_voiceBytes != null)
+            (name: 'voice-note.m4a', bytes: _voiceBytes!),
           for (final _RaisedFile file in _attachments)
             (name: file.name, bytes: file.bytes),
         ],
@@ -951,7 +1008,7 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
         return;
       }
       if (!grievanceWasRaised(result)) {
-        final String message = _errorText(result.message ?? result.body);
+        final String message = grievanceFailureText(result);
         setState(() {
           _submitting = false;
           _error = message.isEmpty
@@ -961,7 +1018,7 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
         return;
       }
       if (Navigator.of(context).canPop()) {
-        Navigator.of(context).pop(true);
+        Navigator.of(context).pop(grievanceRaisedTicketId(result) ?? true);
       }
     } on Object {
       if (!mounted) {
@@ -1049,26 +1106,7 @@ String _placePrefix(String code, int length) {
 String _kebeleAreaId(String code) {
   final String trimmed = code.trim();
   if (trimmed.startsWith('kebele-')) {
-    return trimmed;
-  }
-  if (RegExp(r'^ET\d{8,}$').hasMatch(trimmed)) {
-    return 'kebele-$trimmed';
-  }
-  return trimmed;
-}
-
-String _errorText(String message) {
-  final String trimmed = message.trim();
-  if (trimmed.isEmpty) {
-    return '';
-  }
-  final Map<String, Object?>? json = jsonObject(trimmed);
-  final Object? inner = json?['message'];
-  if (inner is String && inner.trim().isNotEmpty) {
-    return inner.trim();
-  }
-  if (trimmed.startsWith('{')) {
-    return '';
+    return trimmed.substring('kebele-'.length);
   }
   return trimmed;
 }
@@ -1208,6 +1246,63 @@ class _Entry extends StatelessWidget {
   }
 }
 
+class _ChoicePage extends StatelessWidget {
+  const _ChoicePage({
+    required this.title,
+    required this.ids,
+    required this.label,
+    required this.selected,
+  });
+
+  final String title;
+  final List<String> ids;
+  final String Function(String id) label;
+  final String? selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: pageBackground(context),
+      body: Column(
+        children: <Widget>[
+          LightAppBar(title: title, showReadScreen: false),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
+              child: Column(
+                children: <Widget>[
+                  for (final String id in ids)
+                    ListTile(
+                    selected: id == selected,
+                    selectedTileColor: AppColors.greenBackground,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(12)),
+                    ),
+                    title: Text(
+                      label(id),
+                      style: AppText.listTitle.copyWith(
+                        color: id == selected ? AppColors.visitGreen : null,
+                      ),
+                    ),
+                    trailing: id == selected
+                        ? const Icon(
+                            Icons.check,
+                            color: AppColors.visitGreen,
+                            size: 22,
+                          )
+                        : null,
+                    onTap: () => Navigator.of(context).pop(id),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Menu extends StatelessWidget {
   const _Menu({
     required this.label,
@@ -1301,7 +1396,10 @@ class _Check extends StatelessWidget {
 }
 
 class _VoiceNote extends StatefulWidget {
-  const _VoiceNote();
+  const _VoiceNote({required this.onChanged});
+
+  /// The saved clip, or null once it is deleted.
+  final ValueChanged<Uint8List?> onChanged;
 
   @override
   State<_VoiceNote> createState() => _VoiceNoteState();
@@ -1417,6 +1515,7 @@ class _VoiceNoteState extends State<_VoiceNote> {
       _position = 0;
       _playing = false;
     });
+    widget.onChanged(bytes != null && bytes.isNotEmpty ? bytes : Uint8List(0));
   }
 
   Future<Uint8List?> _readClip(String? path) async {
@@ -1570,6 +1669,7 @@ class _VoiceNoteState extends State<_VoiceNote> {
       _path = null;
       _bytes = null;
     });
+    widget.onChanged(null);
   }
 
   @override

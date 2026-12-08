@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.oan.open_agri_net"
+    namespace = "com.oan.da"
     compileSdk = flutter.compileSdkVersion
 
     androidResources {
@@ -20,7 +20,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.oan.open_agri_net"
+        applicationId = "com.oan.da"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

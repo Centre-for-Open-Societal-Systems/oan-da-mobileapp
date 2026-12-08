@@ -105,6 +105,65 @@ const List<String> grievanceCategories = <String>[
   'markets',
 ];
 
+/// Registry service categories for a DA grievance. Labels are the values posted
+/// as `service_category`.
+const List<String> grievanceServiceCategories = <String>[
+  'Agricultural inputs',
+  'Inputs',
+  'Schemes',
+  'Extension, advisory and climate services',
+  'Payments',
+  'Credit',
+  'Programmes, cluster schemes and beneficiaries',
+  'Land and tenure',
+  'Markets',
+  'Compensation',
+  'Extension Services',
+  'Irrigation and water',
+  'Irrigation and Water',
+  'Livestock and veterinary',
+  'Land and Tenure',
+  'Markets and buyer–seller disputes',
+  'Credit, payments and subsidies',
+  'Livestock and Veterinary',
+  'Crop Insurance',
+  'Natural resources, environment and climate',
+  'Conflict between farmers or communities',
+  'Staff conduct and integrity',
+  'Cooperatives and unions',
+  'Protection, health and safety',
+  'Data, privacy and consent',
+  'Pest and disease outbreak response',
+  'Rural infrastructure',
+  'OAN digital services',
+  'Other',
+  'Not a grievance',
+  'Out of scope',
+];
+
+/// Grievance types for each service category. Labels are posted as
+/// `grievance_type`.
+const List<String> _inputGrievanceTypes = <String>[
+  'Fertilizer Price Overcharging',
+  'Fertilizer Shortage',
+  'Input Voucher Not Honoured',
+  'Pesticide Availability',
+  'Seed Quality Issue',
+  'Poor or fake fertilizer / agro-chemical',
+];
+
+const Map<String, List<String>> grievanceServiceTypes = <String, List<String>>{
+  'Agricultural inputs': _inputGrievanceTypes,
+  'Inputs': _inputGrievanceTypes,
+  'Fertilizer': _inputGrievanceTypes,
+  'Credit': <String>[
+    'Collateral Release Delay',
+    'Interest Rate Discrepancy',
+    'Loan Application Rejected Without Reason',
+    'Loan Disbursement Delay',
+  ],
+};
+
 const List<String> grievanceRegions = <String>[
   'addis',
   'oromia',

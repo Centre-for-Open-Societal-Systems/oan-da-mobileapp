@@ -2240,6 +2240,75 @@
   "farmersAssignedEmpty": "—",
   "farmersAssignmentHeading": "My assignment from supervisor",
   "farmersAssignmentSearch": "Search Agent, DA-ID, Woreda, ...",
+  "farmersAssignedToMe": "Farmers assigned to me",
+  "farmersSerial": "S. No.",
+  "farmersAssignedCount": "{count} assigned",
+  "@farmersAssignedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "farmersAssignedSearch": "Search Farmer-ID, Farmer name, Assigned by...",
+  "farmersShowing": "Showing {from}–{to} of {total} farmers",
+  "@farmersShowing": {
+    "placeholders": {
+      "from": {"type": "int"},
+      "to": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "farmersAgentAssignment": "Agent assignment",
+  "farmersAgentAssignmentTitle": "Agent Assignment",
+  "farmersAssignFarmer": "+ Assign Farmer",
+  "farmersAssignKebele": "+ Assign Kebele",
+  "farmersKebeleTab": "Kebele assignment",
+  "farmersFarmerTab": "Farmer assignment",
+  "farmersActive": "Active",
+  "farmersKebeleAssigned": "Kebele Assigned",
+  "farmersFarmerAssigned": "Farmer Assigned",
+  "farmersEffectiveDate": "Effective date",
+  "farmersFarmerCount": "Farmer count",
+  "farmersAssignmentId": "Assignment",
+  "farmersAssignedOn": "Assigned on",
+  "farmersAssignKebeleTitle": "Assign Kebele",
+  "farmersAssignKebeleHint": "Plan a field visit and notify the farmer",
+  "farmersAssignFarmerTitle": "Assign Farmer",
+  "farmersAssignFarmerHint": "Choose the farmer and the agent",
+  "farmersRegion": "Region",
+  "farmersZone": "Zone",
+  "farmersAgent": "Agent",
+  "farmersFarmer": "Farmer",
+  "farmersReason": "Reason",
+  "farmersValidateCommit": "Validate & Commit",
+  "farmersAssignCancel": "Cancel",
+  "farmersAssignRequired": "Fill every required field.",
+  "farmersAssignmentSaved": "Assignment submitted",
+  "farmersApprovals": "Approvals",
+  "farmersAwaitingVerification": "Awaiting verification",
+  "farmersApproved": "Approved",
+  "farmersRejected": "Rejected",
+  "farmersSelfInitiated": "Self-initiated",
+  "farmersSubmittedData": "Submitted data",
+  "farmersAgentUser": "Agent user",
+  "farmersGeofence": "Geofence",
+  "farmersNotChecked": "Not checked",
+  "farmersWorkflowState": "Workflow state",
+  "farmersPending": "Pending",
+  "farmersAuditTrail": "Audit trail",
+  "farmersSubmitted": "Submitted",
+  "farmersWaitingApproval": "waiting for approval",
+  "farmersReviewerNote": "Reviewer feedback note",
+  "farmersRemarkHint": "Add a remark (kept on the assignment)...",
+  "farmersApprove": "Approve",
+  "farmersReject": "Reject",
+  "farmersKebeleAssignment": "Kebele assignment",
+  "farmersSubmittedBy": "Submitted by {name} (Agent ID: {id})",
+  "@farmersSubmittedBy": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "id": {"type": "String"}
+    }
+  },
   "farmersAdvancedFilters": "Advanced Filters",
   "farmersDaId": "DA-ID",
   "farmersWoreda": "Woreda",
@@ -2670,6 +2739,12 @@
   "raiseMobile": "Contact mobile",
   "raiseServiceCategory": "Service category",
   "raiseGrievanceType": "Grievance type",
+  "raiseFieldRequired": "{field} is required.",
+  "@raiseFieldRequired": {
+    "placeholders": {
+      "field": {"type": "String"}
+    }
+  },
   "raiseZone": "Zone",
   "raiseWoreda": "Woreda",
   "raiseKebele": "Kebele",

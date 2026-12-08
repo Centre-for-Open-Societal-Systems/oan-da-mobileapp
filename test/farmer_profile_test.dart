@@ -108,6 +108,11 @@ void main() {
 
     expect(find.text('Genet Bekele Mulugeta'), findsOneWidget);
     expect(find.text('Farmer profile'), findsOneWidget);
+    expect(find.text('Request update'), findsNothing);
+    expect(find.text('Consent'), findsNothing);
+    expect(find.text('Plan visit'), findsOneWidget);
+    expect(find.text('Services'), findsOneWidget);
+    expect(find.text('Raise grievance'), findsOneWidget);
     expect(find.text('GB'), findsOneWidget);
     expect(find.text('Active'), findsOneWidget);
     expect(

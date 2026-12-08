@@ -139,13 +139,23 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
                 AppButton(
                   label: '+ ${l10n.grievanceRaise}',
                   onPressed: () async {
-                    final bool? raised = await Navigator.of(context).push<bool>(
-                      MaterialPageRoute<bool>(
-                        builder: (_) => const DaRaiseGrievancePage(),
-                      ),
-                    );
-                    if (raised == true) {
+                    final Object? raised = await Navigator.of(context)
+                        .push<Object>(
+                          MaterialPageRoute<Object>(
+                            builder: (_) => const DaRaiseGrievancePage(),
+                          ),
+                        );
+                    if (raised == true || raised is String) {
                       _load();
+                      if (raised is String && raised.isNotEmpty && mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              '${l10n.grievanceSubmittedOk} $raised',
+                            ),
+                          ),
+                        );
+                      }
                     }
                   },
                 ),

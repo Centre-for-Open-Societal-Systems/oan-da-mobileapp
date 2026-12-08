@@ -50,7 +50,7 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
   final TextEditingController _latitude = TextEditingController();
   final TextEditingController _longitude = TextEditingController();
   final TextEditingController _farmerSearch = TextEditingController();
-  DateTime _date = DateTime(2026, 8, 25);
+  DateTime _date = _calendarToday();
   String _time = '09:00AM';
   String _duration = '45 min';
   String _priority = '';
@@ -229,14 +229,16 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
   }
 
   Future<void> _pickDate() async {
+    final DateTime today = _calendarToday();
+    final DateTime initial = _date.isBefore(today) ? today : _date;
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: _date,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2035),
+      initialDate: initial,
+      firstDate: today,
+      lastDate: DateTime(today.year + 5),
     );
     if (picked != null && mounted) {
-      setState(() => _date = picked);
+      setState(() => _date = DateTime(picked.year, picked.month, picked.day));
     }
   }
 
@@ -303,7 +305,9 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
         }
         final DateTime? at = detail.scheduledAt;
         if (at != null) {
-          _date = DateTime(at.year, at.month, at.day);
+          final DateTime day = DateTime(at.year, at.month, at.day);
+          final DateTime today = _calendarToday();
+          _date = day.isBefore(today) ? today : day;
           _time = _clock(at);
         }
         if (match >= 0) {
@@ -349,22 +353,26 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
       await _planSelection(api, account, targets, l10n);
       return;
     }
+    final String user = registryUserId(account.serverBody);
     for (final RegistryFarmer farmer in targets) {
       final String farmerId = farmer.regId.isNotEmpty
           ? farmer.regId
           : farmer.farmerId;
+      final String plotRef = await _plotRef(api, farmerId);
       try {
         final ApiResult result = await api.createVisit(<String, Object?>{
           'farmer_id': farmerId,
+          'farmer_name': farmer.name,
           'date': _apiDate(_date),
           'time': _apiTime(_time),
           'visit_type': _visitTypeValue(l10n, _type),
           'purpose': _purpose.text.trim(),
           'duration_min': _durationMin(_duration),
           'priority': _priorityValue(l10n, _priority),
+          if (plotRef.isNotEmpty) 'plot_ref': plotRef,
           'notify_farmer_sms': true,
           'client_op_id': newClientOpId(),
-          'user': account.email,
+          'user': user.isNotEmpty ? user : account.email,
         });
         if (!mounted) {
           return;
@@ -405,18 +413,7 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
       final String farmerId = farmer.regId.isNotEmpty
           ? farmer.regId
           : farmer.farmerId;
-      String plotRef = '';
-      try {
-        final ApiResult plots = await api.farmerPlots(farmerId);
-        if (plots.ok) {
-          final List<FarmerPlot> rows = farmerPlotsFromResponse(plots.json);
-          if (rows.isNotEmpty) {
-            plotRef = rows.first.plot;
-          }
-        }
-      } on Object {
-        plotRef = '';
-      }
+      final String plotRef = await _plotRef(api, farmerId);
       visits.add(<String, Object?>{
         'farmer_id': farmerId,
         'farmer_name': farmer.name,
@@ -535,6 +532,22 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
       return;
     }
     _openSaved(context, l10n.gatheringPlannedTitle);
+  }
+
+  Future<String> _plotRef(DaServicesApi api, String farmerId) async {
+    try {
+      final ApiResult plots = await api.farmerPlots(farmerId);
+      if (!plots.ok) {
+        return '';
+      }
+      final List<FarmerPlot> rows = farmerPlotsFromResponse(plots.json);
+      if (rows.isEmpty) {
+        return '';
+      }
+      return rows.first.plot;
+    } on Object {
+      return '';
+    }
   }
 
   String _farmerKey(RegistryFarmer farmer) {
@@ -1119,6 +1132,11 @@ String _idInitials(String id) {
   return letters.toUpperCase();
 }
 
+DateTime _calendarToday() {
+  final DateTime now = DateTime.now();
+  return DateTime(now.year, now.month, now.day);
+}
+
 String _slashDate(DateTime day) {
   final String date = day.day.toString().padLeft(2, '0');
   final String month = day.month.toString().padLeft(2, '0');
@@ -1211,10 +1229,7 @@ class _ChoiceField extends StatelessWidget {
                         style: AppFieldStyle.textStyle(filled),
                       ),
                     ),
-                    Icon(
-                      Icons.keyboard_arrow_down,
-                      color: AppFieldStyle.caret,
-                    ),
+                    Icon(Icons.keyboard_arrow_down, color: AppFieldStyle.caret),
                   ],
                 ),
               ),
