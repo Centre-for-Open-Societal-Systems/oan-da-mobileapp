@@ -17,7 +17,6 @@ import '../domain/farm_visit.dart';
 import '../../farmers/presentation/farmer_visits_page.dart';
 import 'day_visit_log.dart';
 import 'plan_visit_page.dart';
-import 'priority_list_page.dart';
 import 'todays_visits_page.dart';
 import 'visit_outcome_page.dart';
 import 'visit_widgets.dart';
@@ -425,19 +424,6 @@ class _VisitPlannerPageState extends ConsumerState<VisitPlannerPage> {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => const TodaysVisitsPage(),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 12),
-                _MenuCard(
-                  asset: AppImages.priorityList,
-                  title: l10n.priorityList,
-                  subtitle: l10n.priorityListHint,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const PriorityListPage(),
                       ),
                     );
                   },

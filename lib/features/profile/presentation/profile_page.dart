@@ -15,6 +15,8 @@ import '../../da/data/da_services.dart';
 import '../application/farmer_profile.dart';
 import '../application/remote_profile.dart';
 import 'da_demographics_page.dart';
+import 'da_family_page.dart';
+import 'da_qualifications_page.dart';
 
 class FarmerProfilePage extends ConsumerStatefulWidget {
   const FarmerProfilePage({super.key});
@@ -45,7 +47,7 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
     }
     try {
       final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .profileMe();
+          .myProfile();
       if (!mounted || !result.ok) {
         return;
       }
@@ -69,7 +71,7 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
         ? agent.fullName
         : local.resolved(l10n).name;
     final String role = agent != null && agent.position.isNotEmpty
-        ? agent.position
+        ? profileLabel(agent.position)
         : l10n.profileDevelopmentAgent;
     final ServiceTenure? tenure = agent == null
         ? null
@@ -111,40 +113,45 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
               key: const Key('my-profile-list'),
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
               children: <Widget>[
-                const Center(child: _PersonMark()),
-                if (agent?.active ?? false) ...<Widget>[
-                  const SizedBox(height: 8),
-                  Center(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppColors.greenBackground,
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(20),
-                        ),
-                        border: Border.all(color: AppColors.primary),
+                Center(child: _PersonMark(photoUrl: agent?.photoUrl ?? '')),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        name,
+                        textAlign: TextAlign.center,
+                        style: AppText.welcome.copyWith(fontSize: 20),
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 3,
+                    ),
+                    if (agent?.active ?? false) ...<Widget>[
+                      const SizedBox(width: 8),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: AppColors.greenBackground,
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(20),
+                          ),
+                          border: Border.all(color: AppColors.primary),
                         ),
-                        child: Text(
-                          l10n.farmerProfileActive,
-                          style: AppText.listSubtitle.copyWith(
-                            fontSize: 12,
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w600,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 3,
+                          ),
+                          child: Text(
+                            l10n.farmerProfileActive,
+                            style: AppText.listSubtitle.copyWith(
+                              fontSize: 12,
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                Text(
-                  name,
-                  textAlign: TextAlign.center,
-                  style: AppText.welcome.copyWith(fontSize: 20),
+                    ],
+                  ],
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -177,15 +184,19 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
                         icon: Icons.place_outlined,
                       ),
                     ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _StatCard(
+                        label: l10n.profileCertification,
+                        value: agent == null
+                            ? l10n.farmerProfileDash
+                            : '${agent.certificateCount}',
+                        color: const Color(0xFF7C3AED),
+                        fill: const Color(0xFFF5F3FF),
+                        icon: Icons.description_outlined,
+                      ),
+                    ),
                   ],
-                ),
-                const SizedBox(height: 10),
-                _StatCard(
-                  label: l10n.profileCertification,
-                  value: l10n.farmerProfileDash,
-                  color: const Color(0xFF7C3AED),
-                  fill: const Color(0xFFF5F3FF),
-                  icon: Icons.description_outlined,
                 ),
                 const SizedBox(height: 16),
                 _ProfileLink(
@@ -218,12 +229,28 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
                   icon: Icons.person_add_alt_1_outlined,
                   title: l10n.profileFamily,
                   body: l10n.profileFamilyBody,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DaFamilyPage(
+                          members: agent?.family ?? const <DaFamilyMember>[],
+                        ),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 10),
                 _ProfileLink(
                   icon: Icons.school_outlined,
                   title: l10n.profileQualifications,
                   body: l10n.profileQualificationsBody,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DaQualificationsPage(profile: agent),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
@@ -246,7 +273,9 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
 }
 
 class _PersonMark extends StatelessWidget {
-  const _PersonMark();
+  const _PersonMark({required this.photoUrl});
+
+  final String photoUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -255,9 +284,28 @@ class _PersonMark extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: AppColors.primary, width: 2),
       ),
-      child: const SizedBox.square(
-        dimension: 72,
-        child: Icon(Icons.person_outline, color: AppColors.primary, size: 36),
+      child: ClipOval(
+        child: SizedBox.square(
+          dimension: 72,
+          child: photoUrl.isEmpty
+              ? const Icon(
+                  Icons.person_outline,
+                  color: AppColors.primary,
+                  size: 36,
+                )
+              : Image.network(
+                  photoUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder:
+                      (BuildContext context, Object _, StackTrace? _) {
+                        return const Icon(
+                          Icons.person_outline,
+                          color: AppColors.primary,
+                          size: 36,
+                        );
+                      },
+                ),
+        ),
       ),
     );
   }
@@ -306,8 +354,10 @@ class _StatCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               label,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: AppText.listSubtitle.copyWith(
-                                fontSize: 13,
+                                fontSize: 12,
                               ),
                             ),
                           ),

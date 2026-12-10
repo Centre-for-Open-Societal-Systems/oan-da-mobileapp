@@ -1,8 +1,26 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
 import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_result.dart';
+import '../../grievances/data/grievance_files.dart';
+
+List<({String name, List<int> bytes})> _grievanceFiles(
+  List<({String name, List<int> bytes})> files,
+) {
+  final List<({String name, List<int> bytes})> accepted =
+      <({String name, List<int> bytes})>[];
+  for (final ({String name, List<int> bytes}) file in files) {
+    if (grievanceAttachmentAllowed(file.name) && file.bytes.isNotEmpty) {
+      accepted.add(file);
+      continue;
+    }
+    debugPrint('Grievance file skipped (type): ${file.name}');
+  }
+  return accepted;
+}
 
 /// Development-agent registry calls. Login is unauthenticated; the rest use
 /// the bearer token saved from that login.
@@ -70,19 +88,26 @@ class DaServicesApi {
   }
 
   /// Visits for one day, a month window, or every visit when no filter is set.
+  /// Completed counts use `status`, `visit_type`, `limit`, and `start`.
   Future<ApiResult> visits({
     String? date,
     String? from,
     String? to,
     String? daId,
+    String? status,
+    String? visitType,
     int? limit,
+    int? start,
   }) {
     final Map<String, String> query = <String, String>{
+      if (status != null && status.isNotEmpty) 'status': status,
       if (date != null) 'date': date,
       if (from != null) 'from': from,
       if (to != null) 'to': to,
+      if (visitType != null && visitType.isNotEmpty) 'visit_type': visitType,
       if (daId != null && daId.isNotEmpty) 'da_id': daId,
       if (limit != null) 'limit': '$limit',
+      if (start != null) 'start': '$start',
     };
     return client.get(
       ApiEndpoints.daVisits,
@@ -738,22 +763,51 @@ class DaServicesApi {
     });
   }
 
-  /// Creates one grievance as form-data. Each evidence file is a `files` part.
-  /// The registry answers with the ticket number and the saved attachments.
+  /// Creates one grievance.
+  ///
+  /// Without evidence this is a JSON body. `consent_given` and
+  /// `is_anonymous` stay numbers. With evidence it is form-data, and each
+  /// file is a `files` part. Only JPG, PNG, PDF, MP3, and WAV are sent.
+  /// The recorded voice note is an MP3.
   Future<ApiResult> raiseGrievance(
     Map<String, Object?> body, {
     List<({String name, List<int> bytes})> files =
         const <({String name, List<int> bytes})>[],
-  }) {
-    return client.postForm(
-      ApiEndpoints.daGrievances,
-      fields: <String, String>{
-        for (final MapEntry<String, Object?> entry in body.entries)
-          if (entry.value != null) entry.key: '${entry.value}',
-      },
-      files: files,
-      baseUrl: ApiEndpoints.daAppBaseUrl,
-    );
+  }) async {
+    final String url =
+        '${ApiEndpoints.daAppBaseUrl}${ApiEndpoints.daGrievances}';
+    final Map<String, Object?> payload = <String, Object?>{
+      for (final MapEntry<String, Object?> entry in body.entries)
+        if (entry.value != null) entry.key: entry.value,
+    };
+    files = _grievanceFiles(files);
+    final String fileLog = files.isEmpty
+        ? 'json'
+        : 'form-data files: ${files.map((({String name, List<int> bytes}) file) => '${file.name} (${file.bytes.length} bytes)').join(', ')}';
+    debugPrint('POST $url $fileLog ${jsonEncode(payload)}');
+    try {
+      final ApiResult result = files.isEmpty
+          ? await client.send(
+              method: 'POST',
+              path: ApiEndpoints.daGrievances,
+              body: payload,
+              baseUrl: ApiEndpoints.daAppBaseUrl,
+            )
+          : await client.postForm(
+              ApiEndpoints.daGrievances,
+              fields: <String, String>{
+                for (final MapEntry<String, Object?> entry in payload.entries)
+                  entry.key: '${entry.value}',
+              },
+              files: files,
+              baseUrl: ApiEndpoints.daAppBaseUrl,
+            );
+      debugPrint('POST $url ${result.statusCode} ${result.body}');
+      return result;
+    } on Object catch (error) {
+      debugPrint('POST $url failed: $error');
+      rethrow;
+    }
   }
 
   /// Grievance tickets. The registry returns `data.items` and `data.pagination`.
@@ -807,6 +861,16 @@ class DaServicesApi {
     required List<int> bytes,
     String? documentLabel,
   }) {
+    if (!grievanceAttachmentAllowed(fileName) || bytes.isEmpty) {
+      debugPrint('Grievance attachment skipped (type): $fileName');
+      return Future<ApiResult>.value(
+        const ApiResult(
+          statusCode: 0,
+          status: ApiStatus.invalid,
+          message: 'Use JPG, PNG, PDF, MP3, or WAV.',
+        ),
+      );
+    }
     final String label = documentLabel?.trim() ?? '';
     return client.postForm(
       ApiEndpoints.daGrievanceAttachments(ticketId),
@@ -906,6 +970,14 @@ class DaServicesApi {
   Future<ApiResult> profileMe() {
     return client.get(
       ApiEndpoints.daProfileMe,
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Profile used to prefill a grievance. `data.profile.mobile` is the number.
+  Future<ApiResult> myProfile() {
+    return client.get(
+      ApiEndpoints.daMyProfile,
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
     );
   }
@@ -1098,6 +1170,9 @@ class DaSummary {
     required this.syncPending,
     required this.syncFailed,
     required this.syncConflicts,
+    this.followUpsCompleted = 0,
+    this.advisoriesCompleted = 0,
+    this.grievancesRaised = 0,
     this.lastReceivedAt,
   });
 
@@ -1110,6 +1185,9 @@ class DaSummary {
   final int syncPending;
   final int syncFailed;
   final int syncConflicts;
+  final int followUpsCompleted;
+  final int advisoriesCompleted;
+  final int grievancesRaised;
   final DateTime? lastReceivedAt;
 
   bool get syncClear => syncPending + syncFailed + syncConflicts == 0;
@@ -1385,6 +1463,30 @@ AttendancePlace attendancePlaceFromProfile(Map<String, Object?>? json) {
   );
 }
 
+/// `meta.total` is the completed-visit count. An empty `data` list still
+/// reports that total.
+int visitListTotal(Map<String, Object?>? json) {
+  final Map<String, Object?>? meta = _map(json?['meta']);
+  if (meta != null && meta.containsKey('total')) {
+    return _int(meta['total']);
+  }
+  final Object? data = json?['data'];
+  if (data is List) {
+    return data.length;
+  }
+  return 0;
+}
+
+/// Raised grievances are the `All` card on the grievance summary.
+int grievanceRaisedCount(Map<String, Object?>? json) {
+  for (final DaGrievanceCard card in grievanceCardsFromResponse(json)) {
+    if (card.status == 'All' || card.label == 'All') {
+      return card.count;
+    }
+  }
+  return 0;
+}
+
 DaSummary? summaryFromResponse(Map<String, Object?>? json) {
   final Map<String, Object?>? data = _map(json?['data']);
   if (data == null) {
@@ -1514,12 +1616,16 @@ class DaVisitDetail {
     required this.durationMin,
     required this.scheduledAt,
     this.daId = '',
+    this.farmerName = '',
     this.plotRef = '',
     this.physicalStatus = '',
     this.uiStatus = '',
     this.plannerStatus = '',
     this.latitude,
     this.longitude,
+    this.outcome = '',
+    this.nextActionType = '',
+    this.nextActionDate,
     this.timeline = const <VisitEvent>[],
   });
 
@@ -1534,12 +1640,20 @@ class DaVisitDetail {
   final int durationMin;
   final DateTime? scheduledAt;
   final String daId;
+  final String farmerName;
   final String plotRef;
   final String physicalStatus;
   final String uiStatus;
   final String plannerStatus;
   final double? latitude;
   final double? longitude;
+
+  /// Logged outcome text. Empty when the visit has none yet.
+  final String outcome;
+
+  /// Next-action label. "None" from the API is stored as empty.
+  final String nextActionType;
+  final DateTime? nextActionDate;
   final List<VisitEvent> timeline;
 
   /// Kebele, woreda, then region. Empty parts are left out.
@@ -1569,12 +1683,16 @@ DaVisitDetail? visitFromResponse(Map<String, Object?>? json) {
     durationMin: _int(data['duration_min']),
     scheduledAt: _time(data['scheduled_at']),
     daId: _text(data['da_id']) ?? '',
+    farmerName: _text(data['farmer_name']) ?? '',
     plotRef: _text(data['plot_ref']) ?? '',
     physicalStatus: _text(data['physical_status']) ?? '',
     uiStatus: _text(data['ui_status']) ?? '',
     plannerStatus: _text(data['planner_status']) ?? '',
     latitude: _coord(data['location_lat']),
     longitude: _coord(data['location_lng']),
+    outcome: _loggedText(data['outcome']),
+    nextActionType: _nextActionType(data['next_action_type']),
+    nextActionDate: _time(data['next_action_date']),
     timeline: <VisitEvent>[
       for (final Object? item in _list(data['timeline']))
         if (_map(item) case final Map<String, Object?> event)
@@ -2078,6 +2196,9 @@ class DaOwnProfile {
     required this.daId,
     required this.joinedAt,
     required this.changes,
+    this.photoUrl = '',
+    this.family = const <DaFamilyMember>[],
+    this.qualifications = const <DaQualification>[],
   });
 
   final String activeStatus;
@@ -2104,8 +2225,19 @@ class DaOwnProfile {
   final String daId;
   final String joinedAt;
   final List<DaProfileChange> changes;
+  final String photoUrl;
+  final List<DaFamilyMember> family;
+  final List<DaQualification> qualifications;
 
   bool get active => activeStatus.toLowerCase() == 'active';
+
+  int get certificateCount {
+    var count = 0;
+    for (final DaQualification item in qualifications) {
+      count += item.certificates.length;
+    }
+    return count;
+  }
 
   int get kebeleCount => kebeleName.isNotEmpty || kebele.isNotEmpty ? 1 : 0;
 
@@ -2913,8 +3045,7 @@ List<DaGrievanceCategoryOption> _serviceCategories(
     }
   }
   final List<({int order, int index, DaGrievanceCategoryOption option})>
-  ranked =
-      <({int order, int index, DaGrievanceCategoryOption option})>[];
+  ranked = <({int order, int index, DaGrievanceCategoryOption option})>[];
   for (var index = 0; index < rows.length; index++) {
     final Map<String, Object?>? category = _map(rows[index]);
     if (category == null) {
@@ -3688,6 +3819,10 @@ class DaTeamAgent {
     required this.woreda,
     required this.woredaName,
     required this.specialisation,
+    this.region = '',
+    this.regionName = '',
+    this.zone = '',
+    this.zoneName = '',
   });
 
   final String daId;
@@ -3699,6 +3834,10 @@ class DaTeamAgent {
   final String woreda;
   final String woredaName;
   final String specialisation;
+  final String region;
+  final String regionName;
+  final String zone;
+  final String zoneName;
 }
 
 class DaTeamDirectory {
@@ -3823,6 +3962,10 @@ DaTeamAgent? _teamAgent(Object? row) {
     woreda: _text(data['woreda']) ?? '',
     woredaName: _text(data['woreda_name']) ?? '',
     specialisation: _text(data['specialisation']) ?? '',
+    region: _text(data['region']) ?? '',
+    regionName: _text(data['region_name']) ?? '',
+    zone: _text(data['zone']) ?? '',
+    zoneName: _text(data['zone_name']) ?? '',
   );
 }
 
@@ -4959,7 +5102,13 @@ DaOwnProfile? daOwnProfileFromResponse(Map<String, Object?>? json) {
       _text(profile['da_id']) == null) {
     return null;
   }
-  final String mobile = agentPhoneFromMe(profile);
+  final String listed = _text(profile['mobile']) ?? '';
+  final String walked = agentPhoneFromMe(profile);
+  final String mobile = listed.isNotEmpty
+      ? listed
+      : walked.isNotEmpty
+      ? walked
+      : agentPhoneFromMe(json);
   return DaOwnProfile(
     activeStatus: _text(profile['active_status']) ?? '',
     salutation: _text(profile['salutation']) ?? '',
@@ -4971,7 +5120,7 @@ DaOwnProfile? daOwnProfileFromResponse(Map<String, Object?>? json) {
     maritalStatus: _text(profile['marital_status']) ?? '',
     birthMonthName: _text(profile['birth_month_name']) ?? '',
     birthYearEc: _int(profile['birth_year_ec']),
-    mobile: mobile.isNotEmpty ? mobile : agentPhoneFromMe(json),
+    mobile: mobile,
     email: _text(profile['email']) ?? '',
     educationTier: _text(profile['education_tier']) ?? '',
     position: _text(profile['position']) ?? '',
@@ -4985,7 +5134,118 @@ DaOwnProfile? daOwnProfileFromResponse(Map<String, Object?>? json) {
     daId: _text(profile['da_id']) ?? '',
     joinedAt: _text(profile['joined_at']) ?? '',
     changes: daChangeRequestsFromResponse(json),
+    photoUrl: _text(profile['photo']) ?? '',
+    family: _familyMembers(profile),
+    qualifications: _qualifications(profile['qualifications']),
   );
+}
+
+class DaFamilyMember {
+  const DaFamilyMember({
+    required this.id,
+    required this.name,
+    required this.relationship,
+    required this.dateOfBirth,
+  });
+
+  final String id;
+  final String name;
+  final String relationship;
+  final String dateOfBirth;
+}
+
+class DaProfileCertificate {
+  const DaProfileCertificate({required this.documentId, required this.name});
+
+  final String documentId;
+  final String name;
+}
+
+class DaQualification {
+  const DaQualification({
+    required this.id,
+    required this.educationLevel,
+    required this.passoutYear,
+    required this.isMain,
+    required this.certificates,
+  });
+
+  final String id;
+  final String educationLevel;
+  final int passoutYear;
+  final bool isMain;
+  final List<DaProfileCertificate> certificates;
+}
+
+/// Turns registry codes such as `REL_BROTHER` and `DEVELOPMENT_AGENT` into words.
+String profileLabel(String raw) {
+  final String trimmed = raw.trim();
+  if (trimmed.isEmpty) {
+    return '';
+  }
+  final String body = trimmed.startsWith('REL_')
+      ? trimmed.substring(4)
+      : trimmed;
+  if (body.contains(' ') ||
+      body.contains('-') ||
+      body.contains('@') ||
+      body.contains('+')) {
+    return trimmed;
+  }
+  if (body != body.toUpperCase() || !RegExp('[A-Z]').hasMatch(body)) {
+    return trimmed;
+  }
+  return body
+      .split('_')
+      .where((String part) => part.isNotEmpty)
+      .map((String part) {
+        final String lower = part.toLowerCase();
+        return '${lower[0].toUpperCase()}${lower.substring(1)}';
+      })
+      .join(' ');
+}
+
+List<DaFamilyMember> _familyMembers(Map<String, Object?> profile) {
+  final Object? raw = profile['family_members'] ?? profile['dependents'];
+  if (raw is! List) {
+    return const <DaFamilyMember>[];
+  }
+  return <DaFamilyMember>[
+    for (final Object? item in raw)
+      if (_map(item) case final Map<String, Object?> row)
+        if (_text(row['name']) case final String name)
+          DaFamilyMember(
+            id: _text(row['id']) ?? '',
+            name: name,
+            relationship: _text(row['relationship']) ?? '',
+            dateOfBirth: _text(row['date_of_birth']) ?? '',
+          ),
+  ];
+}
+
+List<DaQualification> _qualifications(Object? raw) {
+  if (raw is! List) {
+    return const <DaQualification>[];
+  }
+  return <DaQualification>[
+    for (final Object? item in raw)
+      if (_map(item) case final Map<String, Object?> row)
+        DaQualification(
+          id: _text(row['id']) ?? '',
+          educationLevel: _text(row['education_level']) ?? '',
+          passoutYear: _int(row['passout_year']),
+          isMain: row['is_main'] == true,
+          certificates: <DaProfileCertificate>[
+            for (final Object? cert in _list(row['certificates']))
+              if (_map(cert) case final Map<String, Object?> file)
+                if (_text(file['name']) case final String name)
+                  DaProfileCertificate(
+                    documentId: _text(file['document_id']) ?? '',
+                    name: name,
+                  ),
+          ],
+        ),
+  ];
 }
 
 List<KnowledgeCategory> knowledgeCategoriesFromResponse(
@@ -5256,6 +5516,38 @@ String? _text(Object? value) {
     return null;
   }
   return trimmed;
+}
+
+/// Next-action choices on the outcome form. Missing stays blank; "None" is kept.
+String _nextActionType(Object? value) {
+  final String? text = _text(value);
+  if (text == null) {
+    return '';
+  }
+  final String lower = text.toLowerCase();
+  if (lower == 'none' || lower == 'null' || lower == 'unknown') {
+    return 'None';
+  }
+  if (lower.contains('follow')) {
+    return 'Follow-up visit';
+  }
+  if (lower == 'task') {
+    return 'Task';
+  }
+  return text;
+}
+
+/// Outcome text worth showing. Empty, "None", and "Unknown" stay blank.
+String _loggedText(Object? value) {
+  final String? text = _text(value);
+  if (text == null) {
+    return '';
+  }
+  final String lower = text.toLowerCase();
+  if (lower == 'none' || lower == 'unknown' || lower == 'null') {
+    return '';
+  }
+  return text;
 }
 
 double _double(Object? value) {

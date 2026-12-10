@@ -35,9 +35,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Sync queue'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Sync queue'));
+    tester.state<NavigatorState>(find.byType(Navigator)).push(
+      MaterialPageRoute<void>(builder: (_) => const SyncQueuePage()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(SyncQueuePage), findsOneWidget);

@@ -748,19 +748,22 @@ void main() {
       'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
     );
     expect(find.text("Couldn't load this list"), findsNothing);
-    expect(find.text('Farmers assigned to me'), findsOneWidget);
-    expect(find.text('3 assigned'), findsOneWidget);
+    expect(find.text('Agent assignment'), findsOneWidget);
+    expect(find.text('Agent Assignment'), findsOneWidget);
+    expect(find.text('Suresh Saheb'), findsWidgets);
+    expect(find.text('DA-9627590932'), findsOneWidget);
     expect(find.text('Genet Bekele Mulugeta'), findsOneWidget);
     expect(find.text('Bekele Aster Mulugeta'), findsOneWidget);
     expect(find.text('Selamawit Dawit Tadesse'), findsOneWidget);
     expect(find.text('GB'), findsOneWidget);
     expect(find.text('08 Dec 2026'), findsOneWidget);
-    expect(find.text('07 Dec 2026'), findsOneWidget);
-    expect(find.text('05 Dec 2026'), findsOneWidget);
-    expect(find.text('pushkar saheb'), findsWidgets);
+    expect(find.text('07 Dec 2026'), findsNothing);
+    expect(find.text('ACTION'), findsOneWidget);
+    expect(find.text('View'), findsOneWidget);
+    expect(find.text('pushkar saheb'), findsOneWidget);
     expect(find.text('+ Assign Kebele'), findsNothing);
 
-    await tester.tap(find.text('Genet Bekele Mulugeta'));
+    await tester.tap(find.text('View'));
     await tester.pumpAndSettle();
     expect(find.byType(FarmerProfilePage), findsOneWidget);
     expect(find.text('Farmer profile'), findsOneWidget);

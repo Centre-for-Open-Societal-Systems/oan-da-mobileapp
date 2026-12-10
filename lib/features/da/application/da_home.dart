@@ -60,7 +60,21 @@ class DaHomeNotifier extends AsyncNotifier<DaHomeSnapshot> {
   @override
   Future<DaHomeSnapshot> build() async {
     ref.keepAlive();
-    final LocalAccount? account = await ref.watch(localAccountProvider.future);
+    ref.listen(localAccountProvider, (
+      AsyncValue<LocalAccount?>? previous,
+      AsyncValue<LocalAccount?> next,
+    ) {
+      if (previous is! AsyncData<LocalAccount?> ||
+          next is! AsyncData<LocalAccount?>) {
+        return;
+      }
+      final String before = previous.value?.token ?? '';
+      final String after = next.value?.token ?? '';
+      if (before != after) {
+        ref.invalidateSelf();
+      }
+    });
+    final LocalAccount? account = await ref.read(localAccountProvider.future);
     if (account == null || account.token.isEmpty) {
       return const DaHomeSnapshot();
     }
@@ -71,19 +85,12 @@ class DaHomeNotifier extends AsyncNotifier<DaHomeSnapshot> {
     final LocalAccount shown = await _keepProfile(account, me);
     final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
     final ({String from, String to}) range = dashboardRange(DateTime.now());
-    DaSummary? summary;
+    final DaSummary? summary = await _activityCounts(
+      api,
+      range.from,
+      range.to,
+    );
     List<DaPlanItem> plan = const <DaPlanItem>[];
-    try {
-      final ApiResult result = await api.summary(
-        from: range.from,
-        to: range.to,
-      );
-      if (result.ok) {
-        summary = summaryFromResponse(result.json);
-      }
-    } on Object {
-      summary = null;
-    }
     try {
       plan = planFromResponse((await api.today(date: range.to)).json);
     } on Object {
@@ -164,20 +171,79 @@ class DaHomeNotifier extends AsyncNotifier<DaHomeSnapshot> {
       DateTime.now(),
       span,
     );
-    try {
-      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .summary(from: range.from, to: range.to);
-      if (!result.ok) {
-        return;
-      }
-      final DaSummary? summary = summaryFromResponse(result.json);
-      if (summary == null) {
-        return;
-      }
-      final DaHomeSnapshot latest = state.value ?? current;
-      state = AsyncData<DaHomeSnapshot>(latest.copyWith(summary: summary));
-    } on Object {
-      // The previous counts stay on screen when the range request fails.
+    final DaSummary? summary = await _activityCounts(
+      DaServicesApi(ref.read(apiClientProvider)),
+      range.from,
+      range.to,
+    );
+    if (summary == null) {
+      return;
     }
+    final DaHomeSnapshot latest = state.value ?? current;
+    state = AsyncData<DaHomeSnapshot>(latest.copyWith(summary: summary));
+  }
+}
+
+/// Completed visits, follow-ups, advisories, and raised grievances.
+/// A failed call leaves that count at zero.
+Future<DaSummary?> _activityCounts(
+  DaServicesApi api,
+  String from,
+  String to,
+) async {
+  Future<int> completed(String? visitType) async {
+    try {
+      final ApiResult result = await api.visits(
+        status: 'Completed',
+        from: from,
+        to: to,
+        visitType: visitType,
+        limit: 500,
+        start: 0,
+      );
+      if (!result.ok) {
+        return 0;
+      }
+      return visitListTotal(result.json);
+    } on Object {
+      return 0;
+    }
+  }
+
+  Future<int> raised() async {
+    try {
+      final ApiResult result = await api.grievanceSummary();
+      if (!result.ok) {
+        return 0;
+      }
+      return grievanceRaisedCount(result.json);
+    } on Object {
+      return 0;
+    }
+  }
+
+  try {
+    final List<int> counts = await Future.wait<int>(<Future<int>>[
+      completed(null),
+      completed('Follow-up'),
+      completed('Advisory'),
+      raised(),
+    ]);
+    return DaSummary(
+      visitsCompleted: counts[0],
+      visitsPlanned: 0,
+      tasksOpen: 0,
+      tasksDone: 0,
+      tasksUrgent: 0,
+      tasksDueToday: 0,
+      syncPending: 0,
+      syncFailed: 0,
+      syncConflicts: 0,
+      followUpsCompleted: counts[1],
+      advisoriesCompleted: counts[2],
+      grievancesRaised: counts[3],
+    );
+  } on Object {
+    return null;
   }
 }

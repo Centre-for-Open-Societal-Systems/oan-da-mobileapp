@@ -33,6 +33,7 @@ class MyTeamPage extends ConsumerStatefulWidget {
 class _MyTeamPageState extends ConsumerState<MyTeamPage> {
   final TextEditingController _search = TextEditingController();
   List<DaExpert> _experts = const <DaExpert>[];
+  String _supervisor = '';
   int? _open;
 
   @override
@@ -51,12 +52,16 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
     }
     try {
       final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .experts(limit: 200, start: 0);
+          .myTeam(limit: 50, start: 0);
       if (!mounted || !result.ok) {
         return;
       }
+      final DaTeamDirectory directory = teamDirectoryFromResponse(result.json);
       setState(() {
-        _experts = expertsFromResponse(result.json);
+        _experts = <DaExpert>[
+          for (final DaTeamAgent agent in directory.agents) _member(agent),
+        ];
+        _supervisor = directory.supervisorName;
         _open = null;
       });
     } on Object {
@@ -91,6 +96,9 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
             expert.specialisation.toLowerCase().contains(query) ||
             expert.phone.toLowerCase().contains(query) ||
             expert.email.toLowerCase().contains(query) ||
+            expert.region.toLowerCase().contains(query) ||
+            expert.zone.toLowerCase().contains(query) ||
+            expert.woreda.toLowerCase().contains(query) ||
             expert.kebele.toLowerCase().contains(query))
           expert,
     ];
@@ -122,6 +130,29 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
                   onChanged: (_) => setState(() => _open = null),
                   onDownload: () => _export(shown),
                 ),
+                if (_supervisor.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 12),
+                  DecoratedBox(
+                    decoration: visitCardDecoration(),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            l10n.farmersWoredaSupervisor,
+                            style: AppText.listSubtitle.copyWith(fontSize: 12),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _supervisor,
+                            style: AppText.listTitle.copyWith(fontSize: 14),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 if (shown.isEmpty)
                   DecoratedBox(
@@ -323,6 +354,42 @@ class _Advisor {
   final String contact;
   final String updated;
   final bool placeholder;
+}
+
+DaExpert _member(DaTeamAgent agent) {
+  return DaExpert(
+    daId: agent.daId,
+    fullName: agent.fullName,
+    email: '',
+    phone: agent.phone,
+    specialisation: _enumLabel(agent.specialisation),
+    activeStatus: '',
+    region: _placeName(agent.regionName, agent.region),
+    zone: _placeName(agent.zoneName, agent.zone),
+    woreda: _placeName(agent.woredaName, agent.woreda),
+    kebele: _placeName(agent.kebeleName, agent.kebele),
+    language: '',
+  );
+}
+
+String _placeName(String name, String code) {
+  if (name.isNotEmpty) {
+    return name;
+  }
+  return code;
+}
+
+/// `CROP_PRODUCTION` and `LIVESTOCK` become "Crop production" and "Livestock".
+String _enumLabel(String raw) {
+  final String trimmed = raw.trim();
+  if (trimmed.isEmpty) {
+    return '';
+  }
+  if (!trimmed.contains('_') && trimmed != trimmed.toUpperCase()) {
+    return trimmed;
+  }
+  final String lower = trimmed.replaceAll('_', ' ').toLowerCase();
+  return lower[0].toUpperCase() + lower.substring(1);
 }
 
 _Advisor _advisorFrom(DaExpert expert) {
@@ -1068,7 +1135,6 @@ class _FilterMenuState extends State<_FilterMenu> {
       ],
     );
   }
-
 }
 
 class _FilterChoice extends StatelessWidget {

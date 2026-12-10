@@ -1118,6 +1118,41 @@ void main() {
         },
       },
     });
+    expect(
+      visitListTotal(<String, Object?>{
+        'data': <Object>[],
+        'meta': <String, Object?>{'total': 0, 'limit': 500, 'start': 0},
+      }),
+      0,
+    );
+    expect(
+      visitListTotal(<String, Object?>{
+        'data': <Object>[],
+        'meta': <String, Object?>{'total': 6},
+      }),
+      6,
+    );
+    expect(
+      grievanceRaisedCount(<String, Object?>{
+        'data': <String, Object?>{
+          'cards': <Object>[
+            <String, Object?>{
+              'count': 15,
+              'label': 'All',
+              'order': 1,
+              'status': 'All',
+            },
+            <String, Object?>{
+              'count': 15,
+              'label': 'In Progress',
+              'order': 4,
+              'status': 'In Progress',
+            },
+          ],
+        },
+      }),
+      15,
+    );
     expect(summary?.visitsCompleted, 0);
     expect(summary?.visitsPlanned, 1);
     expect(summary?.tasksOpen, 0);
@@ -1334,9 +1369,30 @@ void main() {
     expect(detail?.place, 'ET01010805 · ET030403 · ET03');
     expect(detail?.priority, 'Medium');
     expect(detail?.visitType, 'Crop Survey');
+    expect(detail?.outcome, '');
+    expect(detail?.nextActionType, '');
     expect(detail?.durationMin, 45);
     expect(detail?.scheduledAt, DateTime(2026, 11, 5, 9));
     expect(visitFromResponse(<String, Object?>{'data': <Object>[]}), isNull);
+    final DaVisitDetail? logged = visitFromResponse(<String, Object?>{
+      'data': <String, Object?>{
+        'name': 'DA-VIS-2026-0000059',
+        'visit_type': 'Crop Survey',
+        'purpose': 'Armyworm infestation — inspect and agree next steps',
+        'outcome': null,
+        'farmer_confirmation': 'Unknown',
+        'next_action_type': 'None',
+        'next_action_date': null,
+      },
+    });
+    expect(logged?.visitType, 'Crop Survey');
+    expect(
+      logged?.purpose,
+      'Armyworm infestation — inspect and agree next steps',
+    );
+    expect(logged?.outcome, '');
+    expect(logged?.nextActionType, 'None');
+    expect(logged?.nextActionDate, isNull);
   });
 
   testWidgets('summary dropdown applies the last 7 days', (
@@ -1622,15 +1678,37 @@ void main() {
     await tester.pumpAndSettle();
 
     final ({String from, String to}) range = dashboardRange(DateTime.now());
-    expect(script.summaryQuery['from'], range.from);
-    expect(script.summaryQuery['to'], range.to);
-    expect(find.text('Visits'), findsOneWidget);
-    expect(find.text('Tasks'), findsOneWidget);
-    expect(find.text('of 6 planned'), findsNothing);
-    expect(find.text('Open · 0 done'), findsNothing);
-    expect(find.text('2'), findsWidgets);
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('All data synced'), findsNothing);
+    expect(script.visitQueries, hasLength(3));
+    for (final Map<String, String> query in script.visitQueries) {
+      expect(query['status'], 'Completed');
+      expect(query['from'], range.from);
+      expect(query['to'], range.to);
+      expect(query['limit'], '500');
+      expect(query['start'], '0');
+    }
+    expect(
+      script.visitQueries.where(
+        (Map<String, String> query) => query['visit_type'] == 'Follow-up',
+      ),
+      hasLength(1),
+    );
+    expect(
+      script.visitQueries.where(
+        (Map<String, String> query) => query['visit_type'] == 'Advisory',
+      ),
+      hasLength(1),
+    );
+    expect(
+      script.paths.where((String path) => path.endsWith('/grievances/summary')),
+      hasLength(1),
+    );
+    expect(find.text('Visits completed'), findsOneWidget);
+    expect(find.text('Follow ups completed'), findsOneWidget);
+    expect(find.text('Advisories completed'), findsOneWidget);
+    expect(find.text('Raised grievances'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
+    expect(find.text('15'), findsOneWidget);
   });
 }
 
@@ -1672,16 +1750,45 @@ class _NoticeBadgeScript extends http.BaseClient {
 }
 
 class _SummaryScript extends http.BaseClient {
-  Map<String, String> summaryQuery = const <String, String>{};
+  final List<String> paths = <String>[];
+  final List<Map<String, String>> visitQueries = <Map<String, String>>[];
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final String path = request.url.path;
-    if (path.endsWith('/summary')) {
-      summaryQuery = request.url.queryParameters;
+    paths.add(path);
+    if (path.endsWith('/visits')) {
+      visitQueries.add(request.url.queryParameters);
     }
-    final Object body = path.endsWith('/summary')
-        ? _homeSummary
+    final String? visitType = request.url.queryParameters['visit_type'];
+    final Object body = path.endsWith('/visits')
+        ? <String, Object?>{
+            'status': 'success',
+            'data': <Object>[],
+            'meta': <String, Object?>{
+              'total': visitType == 'Follow-up'
+                  ? 4
+                  : visitType == 'Advisory'
+                  ? 1
+                  : 2,
+              'limit': 500,
+              'start': 0,
+            },
+          }
+        : path.endsWith('/grievances/summary')
+        ? <String, Object?>{
+            'status': 'success',
+            'data': <String, Object?>{
+              'cards': <Object>[
+                <String, Object?>{
+                  'count': 15,
+                  'label': 'All',
+                  'order': 1,
+                  'status': 'All',
+                },
+              ],
+            },
+          }
         : path.endsWith('/today')
         ? <String, Object?>{
             'status': 'success',
@@ -1701,33 +1808,6 @@ class _SummaryScript extends http.BaseClient {
     );
   }
 }
-
-const Map<String, Object?> _homeSummary = <String, Object?>{
-  'status': 'success',
-  'data': <String, Object?>{
-    'da_id': 'DA-5167618350',
-    'range': <String, String>{'from': '2026-10-14', 'to': '2026-11-12'},
-    'sync': <String, Object?>{
-      'conflicts': 0,
-      'failed': 3,
-      'last_received_at': '2026-11-06T14:43:04.747997',
-      'server_pending': 0,
-    },
-    'tasks': <String, Object?>{
-      'done': 0,
-      'due_today': 0,
-      'open': 0,
-      'urgent': 0,
-    },
-    'visits': <String, Object?>{
-      'completed': 2,
-      'in_progress': 2,
-      'missed': 0,
-      'planned': 6,
-      'rescheduled': 0,
-    },
-  },
-};
 
 class _RegistryHome extends DaHomeNotifier {
   @override

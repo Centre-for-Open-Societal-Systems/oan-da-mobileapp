@@ -22,6 +22,7 @@ import '../../profile/application/remote_profile.dart';
 import '../application/grievance_list.dart';
 import '../data/grievance_api.dart';
 import '../data/grievance_catalog.dart';
+import '../data/grievance_files.dart';
 import 'grievance_pickers.dart';
 
 class SubmitGrievancePage extends ConsumerStatefulWidget {
@@ -492,9 +493,14 @@ class _SubmitGrievancePageState extends ConsumerState<SubmitGrievancePage> {
     try {
       final PlatformFile? file = await FilePicker.pickFile(
         type: FileType.custom,
-        allowedExtensions: const <String>['jpg', 'jpeg', 'png', 'pdf', 'mp3'],
+        allowedExtensions: grievanceAttachmentExtensions.toList(),
       );
       if (!mounted || file == null || file.name.trim().isEmpty) {
+        return;
+      }
+      if (!grievanceAttachmentAllowed(file.name)) {
+        debugPrint('Grievance attachment skipped (type): ${file.name}');
+        setState(() => _error = AppLocalizations.of(context).grievanceFileTypes);
         return;
       }
       setState(() => _evidenceName = file.name.trim());

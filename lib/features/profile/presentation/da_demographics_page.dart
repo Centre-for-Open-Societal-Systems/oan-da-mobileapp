@@ -9,12 +9,13 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/screen_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
 
-/// Identity fields from `GET /v1/da-services/profile/me`.
+/// Identity fields from `GET /v1/da-services/profile/my_profile`.
 class DaDemographicsPage extends ConsumerStatefulWidget {
   const DaDemographicsPage({super.key, this.profile});
 
@@ -26,6 +27,7 @@ class DaDemographicsPage extends ConsumerStatefulWidget {
 
 class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
   DaOwnProfile? _profile;
+  bool _editing = false;
 
   @override
   void initState() {
@@ -44,7 +46,7 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
     }
     try {
       final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .profileMe();
+          .myProfile();
       if (!mounted || !result.ok) {
         return;
       }
@@ -63,7 +65,8 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final DaOwnProfile? profile = _profile;
     String show(String value) {
-      return value.isEmpty ? l10n.farmerProfileDash : value;
+      final String label = profileLabel(value);
+      return label.isEmpty ? l10n.farmerProfileDash : label;
     }
 
     final String year = profile == null || profile.birthYearEc == 0
@@ -74,12 +77,12 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
       body: Column(
         children: <Widget>[
           ColoredBox(
-            color: AppTone.card,
+            color: pageBackground(context),
             child: Column(
               children: <Widget>[
                 ScreenAppBar(
-                  title: l10n.profileDemographics,
-                  backgroundColor: AppTone.card,
+                  title: l10n.profileMine,
+                  backgroundColor: pageBackground(context),
                   foregroundColor: AppTone.ink,
                   showReadScreen: false,
                 ),
@@ -142,6 +145,21 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
                                 ],
                               ),
                             ),
+                            if (!_editing)
+                              GestureDetector(
+                                onTap: () => setState(() => _editing = true),
+                                behavior: HitTestBehavior.opaque,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 8),
+                                  child: Text(
+                                    l10n.editAction,
+                                    style: AppText.listTitle.copyWith(
+                                      fontSize: 14,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                         const SizedBox(height: 16),
@@ -150,7 +168,7 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
                           style: AppText.listTitle.copyWith(fontSize: 14),
                         ),
                         const SizedBox(height: 8),
-                        const _PhotoDrop(),
+                        _PhotoDrop(photoUrl: profile?.photoUrl ?? ''),
                         const SizedBox(height: 16),
                         _ValueField(
                           label: l10n.profileSalutation,
@@ -190,10 +208,6 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
                           value: show(profile?.email ?? ''),
                         ),
                         _ValueField(
-                          label: l10n.profileEducation,
-                          value: show(profile?.educationTier ?? ''),
-                        ),
-                        _ValueField(
                           label: l10n.profilePosition,
                           value: show(profile?.position ?? ''),
                         ),
@@ -221,6 +235,20 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
                           label: l10n.farmerProfileKebele,
                           value: show(profile?.kebeleName ?? ''),
                         ),
+                        AppButton(
+                          label: l10n.beneficiariesAddAction,
+                          onPressed: _editing
+                              ? () => setState(() => _editing = false)
+                              : null,
+                        ),
+                        const SizedBox(height: AppButton.gap),
+                        AppButton.secondary(
+                          label: l10n.cancel,
+                          onPressed: _editing
+                              ? () => setState(() => _editing = false)
+                              : null,
+                        ),
+                        const SizedBox(height: 8),
                       ],
                     ),
                   ),
@@ -773,10 +801,34 @@ String _statusLabel(AppLocalizations l10n, String status) {
 }
 
 class _PhotoDrop extends StatelessWidget {
-  const _PhotoDrop();
+  const _PhotoDrop({required this.photoUrl});
+
+  final String photoUrl;
 
   @override
   Widget build(BuildContext context) {
+    if (photoUrl.isNotEmpty) {
+      return ClipRRect(
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        child: SizedBox(
+          width: double.infinity,
+          height: 180,
+          child: Image.network(
+            photoUrl,
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: 180,
+            errorBuilder: (BuildContext context, Object _, StackTrace? _) {
+              return _placeholder(context);
+            },
+          ),
+        ),
+      );
+    }
+    return _placeholder(context);
+  }
+
+  Widget _placeholder(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return CustomPaint(
       painter: const _DashedBorderPainter(),
@@ -851,6 +903,8 @@ class _ValueField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String trimmed = value.trim();
+    final bool filled = trimmed.isNotEmpty && trimmed != '—' && trimmed != '-';
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(
@@ -859,10 +913,7 @@ class _ValueField extends StatelessWidget {
           Text(label, style: AppText.listTitle.copyWith(fontSize: 14)),
           const SizedBox(height: 8),
           DecoratedBox(
-            decoration: const BoxDecoration(
-              color: AppColors.statusFill,
-              borderRadius: BorderRadius.all(Radius.circular(12)),
-            ),
+            decoration: AppFieldStyle.box(filled),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
@@ -874,10 +925,7 @@ class _ValueField extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     value,
-                    style: AppText.listTitle.copyWith(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: AppFieldStyle.textStyle(filled, fontSize: 15),
                   ),
                 ),
               ),

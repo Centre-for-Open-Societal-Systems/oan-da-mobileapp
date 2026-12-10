@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,7 +16,7 @@ import '../../visits/presentation/plan_visit_page.dart';
 import '../../visits/presentation/visit_widgets.dart';
 import 'cancel_visit_page.dart';
 import 'farmers_widgets.dart';
-import 'log_visit_outcome_page.dart';
+import '../../visits/presentation/visit_outcome_page.dart';
 import 'reschedule_visit_page.dart';
 import 'start_visit_page.dart';
 
@@ -115,6 +116,44 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
     }
   }
 
+  Future<void> _uploadEvidence() async {
+    try {
+      final PlatformFile? file = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const <String>['jpg', 'jpeg', 'png', 'pdf'],
+      );
+      if (!mounted || file == null || file.name.trim().isEmpty) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(file.name.trim())));
+    } on Object {
+      return;
+    }
+  }
+
+  List<Widget> _headerActions(
+    AppLocalizations l10n, {
+    required VoidCallback onPlan,
+  }) {
+    return <Widget>[
+      Row(
+        children: <Widget>[
+          Expanded(
+            child: _UploadEvidenceButton(
+              label: l10n.visitsUploadEvidence,
+              onPressed: _uploadEvidence,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: AppButton(label: '+ ${l10n.planVisit}', onPressed: onPlan),
+          ),
+        ],
+      ),
+    ];
+  }
+
   Future<void> _after(Object? result, {bool allDates = false}) async {
     if (!mounted || result == null) {
       return;
@@ -167,9 +206,9 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
               key: const Key('farmer-visits-list'),
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: <Widget>[
-                AppButton(
-                  label: '+ ${l10n.planVisit}',
-                  onPressed: () {
+                ..._headerActions(
+                  l10n,
+                  onPlan: () {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => const PlanVisitPage(),
@@ -265,9 +304,9 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
               key: const Key('farmer-visits-list'),
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: <Widget>[
-                AppButton(
-                  label: '+ ${l10n.planVisit}',
-                  onPressed: () async {
+                ..._headerActions(
+                  l10n,
+                  onPlan: () async {
                     await Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => const PlanVisitPage(loadFarmers: true),
@@ -481,10 +520,22 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
   }
 
   Future<void> _outcome(DaVisit visit) async {
+    DaVisitDetail? detail;
+    try {
+      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
+          .visit(visit.name);
+      if (result.ok) {
+        detail = visitFromResponse(result.json);
+      }
+    } on Object {
+      detail = null;
+    }
+    if (!mounted) {
+      return;
+    }
     final Object? result = await Navigator.of(context).push(
       MaterialPageRoute<Object>(
-        builder: (_) =>
-            LogVisitOutcomePage(visitName: visit.name, purpose: visit.purpose),
+        builder: (_) => VisitOutcomePage(detail: detail),
       ),
     );
     await _after(result);
@@ -538,6 +589,56 @@ List<_ScopedVisit> _visits(AppLocalizations l10n) {
       planned: false,
     ),
   ];
+}
+
+class _UploadEvidenceButton extends StatelessWidget {
+  const _UploadEvidenceButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool dark = AppTone.isDark;
+    final Color ink = dark ? AppColors.darkPositive : AppColors.primary;
+    return Material(
+      color: dark ? AppColors.darkCard : AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        side: BorderSide(color: ink),
+      ),
+      child: InkWell(
+        onTap: onPressed,
+        customBorder: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+        ),
+        child: SizedBox(
+          height: AppButton.height,
+          width: double.infinity,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Icon(Icons.file_upload_outlined, color: ink, size: 18),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.listTitle.copyWith(
+                    color: ink,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _ScopedVisit {

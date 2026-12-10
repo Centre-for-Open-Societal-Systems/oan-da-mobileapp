@@ -12,8 +12,9 @@ import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
+import 'package:open_agri_net/core/widgets/app_back_button.dart';
 import 'package:open_agri_net/features/farmers/presentation/farmer_visits_page.dart';
-import 'package:open_agri_net/features/farmers/presentation/log_visit_outcome_page.dart';
+import 'package:open_agri_net/features/visits/presentation/visit_outcome_page.dart';
 
 void main() {
   testWidgets('my farmer visits loads today, all dates, and visit actions', (
@@ -73,6 +74,12 @@ void main() {
     expect(today.url.queryParameters.containsKey('da_id'), isFalse);
     expect(today.url.queryParameters['date'], isNotEmpty);
     expect(today.url.queryParameters.containsKey('limit'), isFalse);
+    expect(find.text('Upload Evidence'), findsOneWidget);
+    expect(find.text('+ Plan visit'), findsOneWidget);
+    final Rect upload = tester.getRect(find.text('Upload Evidence'));
+    final Rect plan = tester.getRect(find.text('+ Plan visit'));
+    expect(upload.center.dy, closeTo(plan.center.dy, 4));
+    expect(plan.left, greaterThan(upload.right));
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('All dates'), findsOneWidget);
     expect(find.text('No visits for this date'), findsOneWidget);
@@ -135,33 +142,75 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Log outcome'));
     await tester.pumpAndSettle();
-    expect(find.byType(LogVisitOutcomePage), findsOneWidget);
-    expect(
-      script.requests.any(
-        (http.Request request) =>
-            request.method == 'GET' &&
-            request.url.path.endsWith('/visits/DA-VIS-2026-0000385'),
-      ),
-      isTrue,
+    expect(find.byType(VisitOutcomePage), findsOneWidget);
+    final http.Request outcome = script.requests.lastWhere(
+      (http.Request request) =>
+          request.method == 'GET' &&
+          request.url.path.endsWith('/visits/DA-VIS-2026-0000385'),
     );
-    await tester.enterText(find.byType(TextField).at(1), 'test response');
-    await tester.enterText(find.byType(TextField).at(2), 'testing feature');
+    expect(outcome.method, 'GET');
+    expect(find.text('Start farm visit'), findsOneWidget);
+    expect(find.text('Log visit outcome'), findsOneWidget);
+    expect(find.text('Crop Survey'), findsOneWidget);
+    expect(find.text('None'), findsOneWidget);
+    await tester.tap(find.text('None'));
+    await tester.pumpAndSettle();
+    expect(find.text('Follow-up visit'), findsOneWidget);
+    expect(find.text('Task'), findsOneWidget);
+    await tester.tap(find.text('Task'));
+    await tester.pumpAndSettle();
+    expect(find.text('Task'), findsOneWidget);
+    expect(find.text('Follow-up visit'), findsNothing);
+    expect(find.textContaining('Planning-round crop survey'), findsWidgets);
+    expect(find.textContaining('Selamawit Dawit Tadesse'), findsOneWidget);
+    expect(find.text('Understood — will apply'), findsNothing);
+    expect(find.text('Save draft'), findsOneWidget);
+    expect(find.text('Submit visit report'), findsOneWidget);
+    expect(find.text('Activity report — 2026-W45'), findsNothing);
+    expect(find.text('Crop'), findsWidgets);
+    await tester.enterText(find.byType(TextFormField).at(2), 'test response');
+    await tester.enterText(
+      find.byType(TextFormField).at(3),
+      'Armyworm infestation — inspect and agree next steps',
+    );
+    await tester.enterText(
+      find.byType(TextFormField).at(4),
+      'Advise- do irrigation',
+    );
+    await tester.enterText(
+      find.byType(TextFormField).at(5),
+      '50 KG DAP voucher redeemed',
+    );
+    await tester.enterText(find.byType(TextFormField).at(6), 'follow up');
+    await tester.ensureVisible(find.text('Submit visit report'));
     await tester.tap(find.text('Submit visit report'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    final http.Request submit = script.requests.lastWhere(
-      (http.Request request) => request.url.path.endsWith('/submit'),
+    await tester.pumpAndSettle();
+    final http.Request submitted = script.requests.lastWhere(
+      (http.Request request) =>
+          request.method == 'POST' && request.url.path.endsWith('/submit'),
     );
-    final Map<String, Object?> submitBody =
-        jsonDecode(submit.body) as Map<String, Object?>;
-    expect(submitBody['farmer_response'], 'test response');
-    expect(submitBody['observed'], 'testing feature');
-    expect(submitBody['client_op_id'], isNotEmpty);
+    expect(submitted.url.path, endsWith('/visits/DA-VIS-2026-0000353/submit'));
+    final Map<String, Object?> submittedBody =
+        jsonDecode(submitted.body) as Map<String, Object?>;
     expect(
-      (submitBody['next_action']! as Map<String, Object?>)['type'],
-      'None',
+      submittedBody['purpose'],
+      'Planning-round crop survey — record plot boundary and crop split',
     );
+    expect(submittedBody['farmer_response'], 'test response');
+    expect(
+      submittedBody['observed'],
+      'Armyworm infestation — inspect and agree next steps',
+    );
+    expect(submittedBody['advice_given'], 'Advise- do irrigation');
+    expect(submittedBody['inputs_actions'], '50 KG DAP voucher redeemed');
+    expect(submittedBody['client_op_id'], isNotEmpty);
+    final Map<String, Object?> next =
+        submittedBody['next_action']! as Map<String, Object?>;
+    expect(next['type'], 'Task');
+    expect(next['note'], 'follow up');
+    expect(next['date'], matches(RegExp(r'^\d{4}-\d{2}-\d{2}$')));
+    expect(find.byType(VisitOutcomePage), findsNothing);
+    expect(find.byType(FarmerVisitsPage), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('visit-expand-DA-VIS-2026-0000356')));
     await tester.pump();
@@ -279,6 +328,8 @@ const Map<String, Object?> _detail = <String, Object?>{
     'planner_status': 'overdue',
     'scheduled_at': '2026-11-16T09:00:00',
     'duration_min': 45,
+    'farmer_name': 'Selamawit Dawit Tadesse',
+    'visit_type': 'Crop Survey',
     'plot_ref': null,
     'location_lat': 0.0,
     'location_lng': 0.0,

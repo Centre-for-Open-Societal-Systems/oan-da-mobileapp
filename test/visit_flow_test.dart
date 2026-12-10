@@ -90,8 +90,8 @@ void main() {
     );
     await tester.pump();
 
-    await _show(tester, find.text('Start farm visit'));
-    await tester.tap(find.text('Start farm visit').hitTestable());
+    await _show(tester, find.text('View calendar'));
+    await tester.tap(find.text('View calendar').hitTestable());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
@@ -156,32 +156,9 @@ void main() {
       find.text('Upload a PDF, JPG, or PNG file'),
     );
     expect(find.text('Upload a PDF, JPG, or PNG file'), findsOneWidget);
-    await _scroll(
-      tester,
-      const Key('visit-outcome-list'),
-      find.text('Integrated Pest Management'),
-    );
-    expect(find.text('Diploma in Plant Science'), findsOneWidget);
-    expect(find.text('Integrated Pest Management'), findsOneWidget);
-
-    await _scroll(
-      tester,
-      const Key('visit-outcome-list'),
-      find.text('Activity report — 2026-W45'),
-    );
-    expect(find.text('Activity report — 2026-W45'), findsOneWidget);
-    expect(find.text('Visits completed'), findsOneWidget);
-    expect(find.text('Follow-ups'), findsOneWidget);
-    expect(find.text('Start farm visit'), findsWidgets);
-
-    await tester.tap(find.text('Export report').hitTestable());
-    await tester.pumpAndSettle();
-    expect(find.text('CSV file (.csv)'), findsOneWidget);
-    await tester.tap(find.text('PDF document (.pdf)'));
-    await tester.pump();
-    await tester.tap(find.text('Export'));
-    await tester.pumpAndSettle();
-    expect(find.text('CSV file (.csv)'), findsNothing);
+    expect(find.text('Diploma in Plant Science'), findsNothing);
+    expect(find.text('Integrated Pest Management'), findsNothing);
+    expect(find.text('Activity report — 2026-W45'), findsNothing);
 
     await _scroll(
       tester,
@@ -201,7 +178,7 @@ void main() {
     );
     expect(find.text("Today's Visits"), findsOneWidget);
     expect(find.text('Planning ↔ actual harvest data'), findsOneWidget);
-    expect(find.text('Priority List'), findsOneWidget);
+    expect(find.text('Priority List'), findsNothing);
 
     await tester.tap(find.text("Today's Visits"));
     await tester.pump();

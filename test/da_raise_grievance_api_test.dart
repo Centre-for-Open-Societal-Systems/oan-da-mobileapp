@@ -230,8 +230,8 @@ void main() {
     expect(posted['service_category'], 'Credit');
     expect(posted['grievance_type'], 'Interest Rate Discrepancy');
     expect(posted['desired_outcome'], 'grievence testing reult');
-    expect(posted['consent_given'], '1');
-    expect(posted['is_anonymous'], '1');
+    expect(posted['consent_given'], 1);
+    expect(posted['is_anonymous'], 1);
     expect(
       posted['client_op_id'],
       matches(
@@ -299,7 +299,11 @@ void main() {
 
     expect(find.text('Development Agent'), findsOneWidget);
     expect(find.text('Selamawit Tesfaye Girm'), findsOneWidget);
-    expect(find.text('+251 91 234 5678'), findsOneWidget);
+    expect(find.text('0911234432'), findsOneWidget);
+    expect(
+      script.paths.any((String path) => path.endsWith('/profile/my_profile')),
+      isTrue,
+    );
     expect(find.text('Tigray'), findsOneWidget);
     expect(find.text('North Western'), findsOneWidget);
     expect(find.text('Shire Endaslasie town'), findsOneWidget);
@@ -446,7 +450,7 @@ class _Script extends http.BaseClient {
         ? _master(field, parent)
         : path.endsWith('/farmers')
         ? (withFarmers ? _farmers : _emptyList)
-        : path.endsWith('/profile/me') && withProfile
+        : path.endsWith('/profile/my_profile') && withProfile
         ? _profile
         : _me;
     return http.StreamedResponse(
@@ -580,7 +584,8 @@ const Map<String, Object?> _profile = <String, Object?>{
   'data': <String, Object?>{
     'profile': <String, Object?>{
       'full_name': 'Selamawit Tesfaye Girm',
-      'phone_number': '+251 91 234 5678',
+      'alternate_number': '+251911222666',
+      'mobile': '0911234432',
       'region_name': 'Tigray',
       'zone_name': 'North Western',
       'woreda_name': 'Shire Endaslasie town',

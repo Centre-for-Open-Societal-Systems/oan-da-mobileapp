@@ -23,6 +23,8 @@ import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
 import '../../visits/presentation/visit_widgets.dart';
 import '../data/grievance_catalog.dart';
+import '../data/grievance_files.dart';
+import '../data/grievance_voice_mp3.dart';
 
 /// Raise form opened from the grievance queue.
 ///
@@ -107,7 +109,7 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     try {
       final List<ApiResult> results = await Future.wait(<Future<ApiResult>>[
         api.grievanceOptions(),
-        api.profileMe(),
+        api.myProfile(),
         api.me(),
         api.assignmentMe(),
         api.masterData(dataType: 'geo', fieldName: 'region', parent: 'ET'),
@@ -913,7 +915,7 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     try {
       final List<PlatformFile> picked = await FilePicker.pickFiles(
         type: FileType.custom,
-        allowedExtensions: const <String>['pdf', 'png', 'jpg', 'jpeg', 'mp3'],
+        allowedExtensions: grievanceAttachmentExtensions.toList(),
       );
       if (!mounted || picked.isEmpty) {
         return;
@@ -921,6 +923,7 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       final AppLocalizations l10n = AppLocalizations.of(context);
       final List<_RaisedFile> next = <_RaisedFile>[];
       bool tooLarge = false;
+      bool wrongType = false;
       for (final PlatformFile file in picked) {
         if (_attachments.length + next.length >= _attachmentLimit) {
           break;
@@ -931,15 +934,26 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
         }
         final Uint8List bytes = await file.readAsBytes();
         if (bytes.isEmpty) {
+          debugPrint('Grievance attachment skipped (empty): $name');
+          continue;
+        }
+        final String? uploadName = grievanceUploadName(name, bytes);
+        if (uploadName == null) {
+          wrongType = true;
+          debugPrint('Grievance attachment skipped (type): $name');
           continue;
         }
         if (bytes.length > _attachmentMaxBytes) {
           tooLarge = true;
+          debugPrint('Grievance attachment skipped (size): $uploadName');
           continue;
         }
+        debugPrint(
+          'Grievance attachment added: $uploadName (${bytes.length} bytes)',
+        );
         next.add(
           _RaisedFile(
-            name: name,
+            name: uploadName,
             bytes: bytes,
             sizeLabel: _fileSize(bytes.length),
           ),
@@ -950,10 +964,13 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       }
       setState(() {
         _attachments.addAll(next);
-        _error = tooLarge ? l10n.raiseAttachTooLarge : '';
+        _error = <String>[
+          if (wrongType) l10n.grievanceFileTypes,
+          if (tooLarge) l10n.raiseAttachTooLarge,
+        ].join('\n');
       });
-    } on Object {
-      // The picker is unavailable when no files can be chosen.
+    } on Object catch (error) {
+      debugPrint('Grievance attachment pick failed: $error');
     }
   }
 
@@ -967,6 +984,10 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       return;
     }
     if (account == null || account.token.isEmpty || !online) {
+      debugPrint(
+        'Raise grievance blocked: '
+        '${account == null || account.token.isEmpty ? 'signed out' : 'offline'}',
+      );
       Navigator.of(context).pop();
       return;
     }
@@ -980,12 +1001,14 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     ];
     if (missing.isNotEmpty ||
         (_description.text.trim().length < 20 && !_hasVoice)) {
+      final String message = <String>[
+        for (final String field in missing) l10n.raiseFieldRequired(field),
+        if (_description.text.trim().length < 20 && !_hasVoice)
+          l10n.raiseDescriptionRule,
+      ].join('\n');
+      debugPrint('Raise grievance blocked: $message');
       setState(() {
-        _error = <String>[
-          for (final String field in missing) l10n.raiseFieldRequired(field),
-          if (_description.text.trim().length < 20 && !_hasVoice)
-            l10n.raiseDescriptionRule,
-        ].join('\n');
+        _error = message;
       });
       return;
     }
@@ -994,14 +1017,22 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       _error = '';
     });
     final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+    debugPrint(
+      'Raise grievance files: voice=${_voiceBytes?.length ?? 0} '
+      'attachments=${_attachments.length}',
+    );
     try {
       final ApiResult result = await api.raiseGrievance(
         _payload(),
         files: <({String name, List<int> bytes})>[
           if (_voiceBytes != null)
-            (name: 'voice-note.m4a', bytes: _voiceBytes!),
+            (
+              name: grievanceVoiceFileName(_voiceBytes!),
+              bytes: _voiceBytes!,
+            ),
           for (final _RaisedFile file in _attachments)
-            (name: file.name, bytes: file.bytes),
+            if (grievanceAttachmentAllowed(file.name))
+              (name: file.name, bytes: file.bytes),
         ],
       );
       if (!mounted) {
@@ -1009,6 +1040,10 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       }
       if (!grievanceWasRaised(result)) {
         final String message = grievanceFailureText(result);
+        debugPrint(
+          'Raise grievance rejected: '
+          '${result.statusCode} ${message.isEmpty ? result.body : message}',
+        );
         setState(() {
           _submitting = false;
           _error = message.isEmpty
@@ -1017,10 +1052,13 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
         });
         return;
       }
+      final String? ticket = grievanceRaisedTicketId(result);
+      debugPrint('Raise grievance submitted: ${ticket ?? result.statusCode}');
       if (Navigator.of(context).canPop()) {
-        Navigator.of(context).pop(grievanceRaisedTicketId(result) ?? true);
+        Navigator.of(context).pop(ticket ?? true);
       }
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      debugPrint('Raise grievance failed: $error\n$stackTrace');
       if (!mounted) {
         return;
       }
@@ -1413,6 +1451,9 @@ class _VoiceNoteState extends State<_VoiceNote> {
   Timer? _timer;
   AudioRecorder? _recorder;
   bool _capturing = false;
+  StreamSubscription<Uint8List>? _pcmSub;
+  List<Uint8List> _pcmChunks = <Uint8List>[];
+  int _captureRate = 44100;
   AudioPlayer? _player;
   StreamSubscription<Duration>? _positionSub;
   StreamSubscription<void>? _completeSub;
@@ -1424,6 +1465,7 @@ class _VoiceNoteState extends State<_VoiceNote> {
     _timer?.cancel();
     _positionSub?.cancel();
     _completeSub?.cancel();
+    unawaited(_pcmSub?.cancel().then((_) {}, onError: (_, _) {}));
     final AudioRecorder? recorder = _recorder;
     final AudioPlayer? player = _player;
     _recorder = null;
@@ -1459,23 +1501,60 @@ class _VoiceNoteState extends State<_VoiceNote> {
         return;
       }
       setState(() => _elapsed += 1);
+      if (_elapsed >= 3 * 60) {
+        unawaited(_stop());
+      }
     });
+    _pcmChunks = <Uint8List>[];
+    await _pcmSub?.cancel();
+    _pcmSub = null;
     final AudioRecorder recorder = AudioRecorder();
     _recorder = recorder;
     try {
       if (!await recorder.hasPermission()) {
+        debugPrint('Grievance voice: microphone permission denied');
         return;
       }
-      final String path =
-          '${(await getTemporaryDirectory()).path}/grievance-voice-${DateTime.now().millisecondsSinceEpoch}.m4a';
-      await recorder.start(
-        const RecordConfig(encoder: AudioEncoder.aacLc),
-        path: path,
-      );
-      _capturing = true;
-      _path = path;
-    } on Object {
-      return;
+      try {
+        final Stream<Uint8List> stream = await recorder.startStream(
+          const RecordConfig(
+            encoder: AudioEncoder.pcm16bits,
+            sampleRate: 44100,
+            numChannels: 1,
+          ),
+        );
+        _pcmSub = stream.listen(
+          (Uint8List chunk) {
+            if (chunk.isNotEmpty) {
+              _pcmChunks.add(Uint8List.fromList(chunk));
+            }
+          },
+          onError: (Object error) {
+            debugPrint('Grievance voice chunk failed: $error');
+          },
+        );
+        _capturing = true;
+        _captureRate = 44100;
+        debugPrint('Grievance voice recording');
+      } on Object catch (error) {
+        debugPrint('Grievance voice stream failed: $error');
+        final String path =
+            '${(await getTemporaryDirectory()).path}/grievance-voice-${DateTime.now().millisecondsSinceEpoch}.wav';
+        await recorder.start(
+          const RecordConfig(
+            encoder: AudioEncoder.wav,
+            sampleRate: 44100,
+            numChannels: 1,
+          ),
+          path: path,
+        );
+        _capturing = true;
+        _captureRate = 44100;
+        _path = path;
+        debugPrint('Grievance voice recording file $path');
+      }
+    } on Object catch (error) {
+      debugPrint('Grievance voice failed to start: $error');
     }
   }
 
@@ -1488,16 +1567,62 @@ class _VoiceNoteState extends State<_VoiceNote> {
     if (captured) {
       try {
         path = await _recorder?.stop() ?? path;
-      } on Object {
+      } on Object catch (error) {
+        debugPrint('Grievance voice stop failed: $error');
         path = _path;
       }
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      await _pcmSub?.cancel();
+      _pcmSub = null;
       try {
         await _recorder?.dispose();
       } on Object {
         // The file is already closed. Playback needs the session released.
       }
       _recorder = null;
-      bytes = await _readClip(path);
+      final Uint8List pcm = _joinPcm(_pcmChunks);
+      _pcmChunks = <Uint8List>[];
+      if (pcm.isNotEmpty) {
+        bytes = grievanceWavFromPcm(
+          pcm,
+          sampleRate: _captureRate,
+          channels: 1,
+        );
+        debugPrint('Grievance voice captured ${pcm.length} pcm bytes');
+      } else {
+        bytes = await _readClip(path);
+        debugPrint(
+          'Grievance voice file ${bytes?.length ?? 0} bytes at $path',
+        );
+      }
+      if (bytes != null && bytes.isNotEmpty) {
+        final Uint8List recorded = bytes;
+        final Uint8List? mp3 = await grievanceWavToMp3(recorded).timeout(
+          const Duration(seconds: 20),
+          onTimeout: () {
+            debugPrint('Grievance voice MP3 encode timed out; WAV will be sent');
+            return null;
+          },
+        );
+        if (!mounted) {
+          return;
+        }
+        if (mp3 != null && mp3.isNotEmpty) {
+          bytes = mp3;
+          path = await _writeClip(mp3, 'mp3') ?? path;
+          debugPrint(
+            'Grievance voice ready: voice-note.mp3 (${mp3.length} bytes)',
+          );
+        } else {
+          bytes = recorded;
+          path = await _writeClip(recorded, 'wav') ?? path;
+          debugPrint(
+            'Grievance voice ready: voice-note.wav (${recorded.length} bytes)',
+          );
+        }
+      } else {
+        debugPrint('Grievance voice stopped with no audio');
+      }
     } else {
       final AudioRecorder? recorder = _recorder;
       _recorder = null;
@@ -1516,6 +1641,35 @@ class _VoiceNoteState extends State<_VoiceNote> {
       _playing = false;
     });
     widget.onChanged(bytes != null && bytes.isNotEmpty ? bytes : Uint8List(0));
+  }
+
+  Uint8List _joinPcm(List<Uint8List> chunks) {
+    final int total = chunks.fold<int>(
+      0,
+      (int sum, Uint8List chunk) => sum + chunk.length,
+    );
+    if (total == 0) {
+      return Uint8List(0);
+    }
+    final Uint8List pcm = Uint8List(total);
+    int offset = 0;
+    for (final Uint8List chunk in chunks) {
+      pcm.setRange(offset, offset + chunk.length, chunk);
+      offset += chunk.length;
+    }
+    return pcm;
+  }
+
+  Future<String?> _writeClip(Uint8List bytes, String extension) async {
+    try {
+      final File file = File(
+        '${(await getTemporaryDirectory()).path}/grievance-voice-${DateTime.now().millisecondsSinceEpoch}.$extension',
+      );
+      await file.writeAsBytes(bytes, flush: true);
+      return file.path;
+    } on Object {
+      return null;
+    }
   }
 
   Future<Uint8List?> _readClip(String? path) async {
@@ -1556,8 +1710,11 @@ class _VoiceNoteState extends State<_VoiceNote> {
       return null;
     }
     try {
+      final String extension = grievanceAudioExtension(bytes) == 'wav'
+          ? 'wav'
+          : 'mp3';
       final File file = File(
-        '${(await getTemporaryDirectory()).path}/grievance-voice-play.m4a',
+        '${(await getTemporaryDirectory()).path}/grievance-voice-play.$extension',
       );
       await file.writeAsBytes(bytes, flush: true);
       return file.path;
@@ -1635,7 +1792,8 @@ class _VoiceNoteState extends State<_VoiceNote> {
       if (mounted) {
         setState(() => _playing = true);
       }
-    } on Object {
+    } on Object catch (error) {
+      debugPrint('Grievance voice playback failed: $error');
       if (mounted) {
         setState(() => _playing = false);
       }

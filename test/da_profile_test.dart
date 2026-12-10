@@ -16,6 +16,51 @@ import 'package:open_agri_net/core/widgets/app_back_button.dart';
 import 'package:open_agri_net/features/profile/presentation/profile_page.dart';
 
 void main() {
+  test('my profile reads family members and certificates', () {
+    final DaOwnProfile? profile = daOwnProfileFromResponse(<String, Object?>{
+      'data': <String, Object?>{
+        'profile': <String, Object?>{
+          'active_status': 'Active',
+          'da_id': 'DA-9627590932',
+          'full_name': 'Suresh Saheb',
+          'position': 'DEVELOPMENT_AGENT',
+          'photo': 'https://example.test/photo.png',
+          'family_members': <Object>[
+            <String, Object?>{
+              'id': 'a72a9c58-15ea-4dfd-aea2-3e4c6517971b',
+              'name': 'nikky',
+              'relationship': 'REL_BROTHER',
+              'date_of_birth': null,
+            },
+          ],
+          'qualifications': <Object>[
+            <String, Object?>{
+              'education_level': 'CERTIFICATE',
+              'passout_year': 2004,
+              'is_main': true,
+              'certificates': <Object>[
+                <String, Object?>{
+                  'document_id': '2b431437-4a8a-435c-b1a4-15d213a93aba',
+                  'name': 'Bus.png',
+                },
+              ],
+            },
+          ],
+        },
+      },
+    });
+    expect(profile?.fullName, 'Suresh Saheb');
+    expect(profileLabel(profile!.position), 'Development Agent');
+    expect(profile.photoUrl, 'https://example.test/photo.png');
+    expect(profile.family, hasLength(1));
+    expect(profile.family.first.name, 'nikky');
+    expect(profileLabel(profile.family.first.relationship), 'Brother');
+    expect(profile.certificateCount, 1);
+    expect(profile.qualifications.first.certificates.first.name, 'Bus.png');
+    expect(profileLabel('CERTIFICATE'), 'Certificate');
+    expect(profileLabel('LIVESTOCK'), 'Livestock');
+  });
+
   testWidgets('demographics shows the registry profile fields', (
     WidgetTester tester,
   ) async {
@@ -61,9 +106,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      script.uris.any((Uri uri) => uri.path.endsWith('/profile/me')),
+      script.uris.any((Uri uri) => uri.path.endsWith('/profile/my_profile')),
       isTrue,
     );
+    expect(find.text('0'), findsOneWidget);
     expect(find.text('Selamawit Tesfaye Girma'), findsOneWidget);
     expect(find.text('Active'), findsOneWidget);
     expect(find.textContaining('DA-5167618350'), findsOneWidget);
@@ -73,11 +119,36 @@ void main() {
     expect(find.text('Since ${tenure.since}'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Family members / dependents'));
+    await tester.tap(find.text('Family members / dependents'));
+    await tester.pumpAndSettle();
+    expect(find.text('No family members yet.'), findsOneWidget);
+    await tester.tap(find.byType(AppBackButton).first);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Qualifications & learning'));
+    await tester.tap(find.text('Qualifications & learning'));
+    await tester.pumpAndSettle();
+    expect(find.text('Diploma'), findsOneWidget);
+    expect(find.text('Livestock'), findsOneWidget);
+    expect(find.text('No certificates yet.'), findsOneWidget);
+    await tester.tap(find.byType(AppBackButton).first);
+    await tester.pumpAndSettle();
+
     await tester.ensureVisible(find.text('Demographics & personal details'));
     await tester.tap(find.text('Demographics & personal details'));
     await tester.pumpAndSettle();
 
     expect(find.text('Drag & drop your photo here'), findsOneWidget);
+    final Finder add = find.widgetWithText(FilledButton, 'Add');
+    final Finder cancel = find.widgetWithText(FilledButton, 'Cancel');
+    expect(tester.widget<FilledButton>(add).onPressed, isNull);
+    expect(tester.widget<FilledButton>(cancel).onPressed, isNull);
+    await tester.ensureVisible(find.text('Edit'));
+    await tester.tap(find.text('Edit'));
+    await tester.pump();
+    expect(tester.widget<FilledButton>(add).onPressed, isNotNull);
+    expect(tester.widget<FilledButton>(cancel).onPressed, isNotNull);
     expect(find.text('Mrs'), findsOneWidget);
     expect(find.text('Selamawit'), findsOneWidget);
     expect(find.text('Tesfaye'), findsOneWidget);
@@ -91,7 +162,8 @@ void main() {
       find.text('svctest.selamawit.0913110402@example.org'),
       findsOneWidget,
     );
-    expect(find.text('Diploma'), findsOneWidget);
+    expect(find.text('Diploma'), findsNothing);
+    expect(find.text('Education level'), findsNothing);
     expect(find.text('Senior development agent'), findsWidgets);
     expect(find.text('Livestock'), findsOneWidget);
     expect(find.text('Ethiopia'), findsOneWidget);
@@ -138,7 +210,8 @@ class _ProfileScript extends http.BaseClient {
     uris.add(request.url);
     final Object body = request.url.path.endsWith('/change-requests')
         ? _requests
-        : request.url.path.endsWith('/profile/me')
+        : request.url.path.endsWith('/my_profile') ||
+              request.url.path.endsWith('/profile/me')
         ? _profile
         : const <String, Object?>{'status': 'success'};
     return http.StreamedResponse(

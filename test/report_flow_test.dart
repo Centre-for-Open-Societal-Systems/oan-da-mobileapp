@@ -9,6 +9,7 @@ import 'package:open_agri_net/core/sync/remote_sync_client.dart';
 import 'package:open_agri_net/core/sync/sync_scheduler.dart';
 import 'package:open_agri_net/features/onboarding/application/onboarding_status.dart';
 import 'package:open_agri_net/core/widgets/app_back_button.dart';
+import 'package:open_agri_net/features/reports/domain/report_farmer.dart';
 import 'package:open_agri_net/features/reports/presentation/farmer_edit_page.dart';
 import 'package:open_agri_net/features/reports/presentation/report_page.dart';
 import 'package:open_agri_net/features/reports/presentation/report_stage_page.dart';
@@ -36,14 +37,12 @@ class _IdleScheduler implements SyncScheduler {
   Future<void> enqueue() async {}
 }
 
-Future<void> _show(WidgetTester tester, Finder finder) async {
-  for (int attempt = 0; attempt < 8; attempt++) {
-    if (finder.hitTestable().evaluate().isNotEmpty) {
-      return;
-    }
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -280));
-    await tester.pump();
-  }
+Future<void> _openReport(WidgetTester tester, ReportKind kind) async {
+  tester.state<NavigatorState>(find.byType(Navigator)).push(
+    MaterialPageRoute<void>(builder: (_) => ReportPage(kind: kind)),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
 }
 
 void main() {
@@ -74,10 +73,7 @@ void main() {
     );
     await tester.pump();
 
-    await _show(tester, find.text('Crop sown survey'));
-    await tester.tap(find.text('Crop sown survey').hitTestable());
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await _openReport(tester, ReportKind.crop);
 
     expect(find.byType(ReportPage), findsOneWidget);
     expect(find.text('Crop sown survey'), findsWidgets);
@@ -139,10 +135,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    await _show(tester, find.text('Livestock survey'));
-    await tester.tap(find.text('Livestock survey').hitTestable());
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await _openReport(tester, ReportKind.livestock);
 
     expect(find.text('Livestock survey'), findsWidgets);
 

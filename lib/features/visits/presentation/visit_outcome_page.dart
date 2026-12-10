@@ -1,32 +1,45 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/light_app_bar.dart';
-import 'visit_export_sheet.dart';
+import '../../auth/application/auth_providers.dart';
+import '../../da/data/da_services.dart';
+import '../../grievances/presentation/da_raise_grievance_page.dart';
 import 'visit_widgets.dart';
 
-/// Logged outcome for the sample visit with Lelise Gudeta.
-class VisitOutcomePage extends StatefulWidget {
-  const VisitOutcomePage({super.key});
+/// Logged outcome for a farm visit. Without [detail] it shows the sample visit.
+class VisitOutcomePage extends ConsumerStatefulWidget {
+  const VisitOutcomePage({super.key, this.detail});
+
+  final DaVisitDetail? detail;
 
   @override
-  State<VisitOutcomePage> createState() => _VisitOutcomePageState();
+  ConsumerState<VisitOutcomePage> createState() => _VisitOutcomePageState();
 }
 
-class _VisitOutcomePageState extends State<VisitOutcomePage> {
+class _VisitOutcomePageState extends ConsumerState<VisitOutcomePage> {
+  final TextEditingController _type = TextEditingController();
   final TextEditingController _purpose = TextEditingController();
   final TextEditingController _response = TextEditingController();
   final TextEditingController _observed = TextEditingController();
   final TextEditingController _advice = TextEditingController();
   final TextEditingController _inputs = TextEditingController();
   final TextEditingController _next = TextEditingController();
-  final List<String?> _replacements = <String?>[null, null, null];
-  String _evidence = '';
+  final TextEditingController _nextNote = TextEditingController();
+  final List<_PendingUpload> _uploads = <_PendingUpload>[];
+  final String _clientOpId = newClientOpId();
+  String _nextChoice = 'None';
+  String _category = 'Crop';
+  DateTime _nextDate = DateTime.now();
   bool _filled = false;
+  bool _saving = false;
+  String _error = '';
 
   @override
   void didChangeDependencies() {
@@ -35,24 +48,127 @@ class _VisitOutcomePageState extends State<VisitOutcomePage> {
       return;
     }
     final AppLocalizations l10n = AppLocalizations.of(context);
-    _purpose.text = l10n.visitPurposeValue;
-    _response.text = l10n.farmerResponseValue;
-    _observed.text = l10n.visitObservedValue;
-    _advice.text = l10n.visitAdviceValue;
-    _inputs.text = l10n.visitInputsValue;
-    _next.text = l10n.visitNextValue;
+    final DaVisitDetail? detail = widget.detail;
+    if (detail == null) {
+      _purpose.text = l10n.visitPurposeValue;
+      _response.text = l10n.farmerResponseValue;
+      _observed.text = l10n.visitObservedValue;
+      _advice.text = l10n.visitAdviceValue;
+      _inputs.text = l10n.visitInputsValue;
+      _next.text = l10n.visitNextValue;
+    } else {
+      _type.text = detail.visitType;
+      _purpose.text = detail.purpose;
+      _response.text = detail.outcome;
+      _observed.clear();
+      _advice.clear();
+      _inputs.clear();
+      _nextChoice = _canonicalNext(detail.nextActionType);
+    }
     _filled = true;
   }
 
   @override
   void dispose() {
+    _type.dispose();
     _purpose.dispose();
     _response.dispose();
     _observed.dispose();
     _advice.dispose();
     _inputs.dispose();
     _next.dispose();
+    _nextNote.dispose();
     super.dispose();
+  }
+
+  String _outcomeSubtitle(AppLocalizations l10n) {
+    final DaVisitDetail? detail = widget.detail;
+    if (detail == null) {
+      return l10n.visitOutcomeSubtitle;
+    }
+    final String prefix = l10n.visitOutcomeSubtitle.split('·').first.trim();
+    final List<String> parts = <String>[
+      prefix,
+      if (detail.farmerName.isNotEmpty) detail.farmerName,
+      if (detail.kebele.isNotEmpty) detail.kebele,
+      if (detail.scheduledAt != null) _outcomeWhen(detail.scheduledAt!),
+    ];
+    if (parts.length == 1 && detail.name.isNotEmpty) {
+      parts.add(detail.name);
+    }
+    return parts.join(' · ');
+  }
+
+  String _outcomeWhen(DateTime at) {
+    const List<String> months = <String>[
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    final String hour = at.hour.toString().padLeft(2, '0');
+    final String minute = at.minute.toString().padLeft(2, '0');
+    return '${at.day} ${months[at.month - 1]} $hour:$minute';
+  }
+
+  String _canonicalNext(String raw) {
+    final String lower = raw.trim().toLowerCase();
+    if (lower.isEmpty ||
+        lower == 'none' ||
+        lower == 'unknown' ||
+        lower == 'null') {
+      return 'None';
+    }
+    if (lower.contains('follow')) {
+      return 'Follow-up visit';
+    }
+    if (lower == 'task') {
+      return 'Task';
+    }
+    return raw.trim();
+  }
+
+  String _nextLabel(AppLocalizations l10n, String value) {
+    return switch (value) {
+      'None' => l10n.visitNextNone,
+      'Follow-up visit' => l10n.visitNextFollowUp,
+      'Task' => l10n.visitNextTask,
+      _ => value,
+    };
+  }
+
+  String _nextValue(AppLocalizations l10n, String label) {
+    if (label == l10n.visitNextNone) {
+      return 'None';
+    }
+    if (label == l10n.visitNextFollowUp) {
+      return 'Follow-up visit';
+    }
+    if (label == l10n.visitNextTask) {
+      return 'Task';
+    }
+    return label;
+  }
+
+  List<String> _nextOptions(AppLocalizations l10n) {
+    final List<String> options = <String>[
+      l10n.visitNextNone,
+      l10n.visitNextFollowUp,
+      l10n.visitNextTask,
+    ];
+    final String current = _nextLabel(l10n, _nextChoice);
+    if (!options.contains(current)) {
+      options.add(current);
+    }
+    return options;
   }
 
   Future<String?> _pickFile() async {
@@ -76,39 +192,121 @@ class _VisitOutcomePageState extends State<VisitOutcomePage> {
 
   Future<void> _pickEvidence() async {
     final String? name = await _pickFile();
-    if (name != null && mounted) {
-      setState(() => _evidence = name);
+    if (name == null || !mounted) {
+      return;
     }
+    if (_uploads.any((_PendingUpload item) => item.name == name)) {
+      return;
+    }
+    setState(() {
+      _uploads.add(_PendingUpload(name: name, category: _category));
+    });
   }
 
   Future<void> _replace(int index) async {
     final String? name = await _pickFile();
-    if (name != null && mounted) {
-      setState(() => _replacements[index] = name);
+    if (name != null && mounted && index >= 0 && index < _uploads.length) {
+      setState(() => _uploads[index].name = name);
+    }
+  }
+
+  Future<void> _pickNextDate() async {
+    final DateTime today = DateTime.now();
+    final DateTime initial = _nextDate.isBefore(today) ? today : _nextDate;
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime(initial.year, initial.month, initial.day),
+      firstDate: DateTime(today.year, today.month, today.day),
+      lastDate: DateTime(today.year + 5),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _nextDate = DateTime(picked.year, picked.month, picked.day);
+      });
+    }
+  }
+
+  String _isoDate(DateTime day) {
+    final String month = day.month.toString().padLeft(2, '0');
+    final String date = day.day.toString().padLeft(2, '0');
+    return '${day.year}-$month-$date';
+  }
+
+  String _categoryLabel(AppLocalizations l10n, String value) {
+    return switch (value) {
+      'Land' => l10n.visitCategoryLand,
+      'Animal' => l10n.visitCategoryAnimal,
+      'Document' => l10n.visitCategoryDocument,
+      _ => l10n.visitCategoryCrop,
+    };
+  }
+
+  String _categoryValue(AppLocalizations l10n, String label) {
+    if (label == l10n.visitCategoryLand) {
+      return 'Land';
+    }
+    if (label == l10n.visitCategoryAnimal) {
+      return 'Animal';
+    }
+    if (label == l10n.visitCategoryDocument) {
+      return 'Document';
+    }
+    return 'Crop';
+  }
+
+  Future<void> _submit() async {
+    final String name = widget.detail?.name.trim() ?? '';
+    if (name.isEmpty) {
+      Navigator.of(context).pop();
+      return;
+    }
+    if (_saving) {
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = '';
+    });
+    final Map<String, Object?> next = <String, Object?>{'type': _nextChoice};
+    if (_nextChoice != 'None') {
+      final String note = _nextNote.text.trim();
+      if (note.isNotEmpty) {
+        next['note'] = note;
+      }
+      next['date'] = _isoDate(_nextDate);
+    }
+    try {
+      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
+          .submitVisit(name, <String, Object?>{
+            'purpose': _purpose.text.trim(),
+            'farmer_response': _response.text.trim(),
+            'observed': _observed.text.trim(),
+            'advice_given': _advice.text.trim(),
+            'inputs_actions': _inputs.text.trim(),
+            'next_action': next,
+            'client_op_id': _clientOpId,
+          });
+      if (!mounted) {
+        return;
+      }
+      if (!result.ok) {
+        setState(() {
+          _saving = false;
+          _error = result.message ?? '';
+        });
+        return;
+      }
+      Navigator.of(context).pop(result.message ?? '');
+    } on Object {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<({String title, String meta, bool warning})> documents =
-        <({String title, String meta, bool warning})>[
-          (
-            title: l10n.visitDiploma,
-            meta: _replacements[0] ?? l10n.visitDiplomaMeta,
-            warning: false,
-          ),
-          (
-            title: l10n.visitClimate,
-            meta: _replacements[1] ?? l10n.visitClimateMeta,
-            warning: false,
-          ),
-          (
-            title: l10n.visitIpm,
-            meta: _replacements[2] ?? l10n.visitIpmMeta,
-            warning: _replacements[2] == null,
-          ),
-        ];
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
@@ -165,7 +363,7 @@ class _VisitOutcomePageState extends State<VisitOutcomePage> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                l10n.visitOutcomeSubtitle,
+                                _outcomeSubtitle(l10n),
                                 style: AppText.listSubtitle.copyWith(
                                   fontSize: 13,
                                   height: 1.35,
@@ -179,15 +377,13 @@ class _VisitOutcomePageState extends State<VisitOutcomePage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                AppTextField(
-                  label: l10n.visitPurpose,
-                  controller: _purpose,
-                ),
+                if (widget.detail != null) ...<Widget>[
+                  AppTextField(label: l10n.visitType, controller: _type),
+                  const SizedBox(height: 14),
+                ],
+                AppTextField(label: l10n.visitPurpose, controller: _purpose),
                 const SizedBox(height: 14),
-                AppTextField(
-                  label: l10n.farmerResponse,
-                  controller: _response,
-                ),
+                AppTextField(label: l10n.farmerResponse, controller: _response),
                 const SizedBox(height: 14),
                 AppTextField(
                   label: l10n.visitObserved,
@@ -201,21 +397,53 @@ class _VisitOutcomePageState extends State<VisitOutcomePage> {
                   maxLines: 3,
                 ),
                 const SizedBox(height: 14),
-                AppTextField(
-                  label: l10n.visitInputs,
-                  controller: _inputs,
-                ),
+                AppTextField(label: l10n.visitInputs, controller: _inputs),
                 const SizedBox(height: 14),
-                AppTextField(
-                  label: l10n.visitNext,
-                  controller: _next,
+                if (widget.detail == null)
+                  AppTextField(label: l10n.visitNext, controller: _next)
+                else ...<Widget>[
+                  _NextActionField(
+                    label: l10n.visitNextAction,
+                    value: _nextLabel(l10n, _nextChoice),
+                    options: _nextOptions(l10n),
+                    onChanged: (String label) {
+                      setState(() => _nextChoice = _nextValue(l10n, label));
+                    },
+                  ),
+                  if (_nextChoice != 'None') ...<Widget>[
+                    const SizedBox(height: 14),
+                    AppTextField(
+                      label: l10n.visitNextNote,
+                      controller: _nextNote,
+                    ),
+                    const SizedBox(height: 14),
+                    _DateField(
+                      label: l10n.visitNextDate,
+                      value: _isoDate(_nextDate),
+                      onTap: _pickNextDate,
+                    ),
+                  ],
+                ],
+                const SizedBox(height: 14),
+                _NextActionField(
+                  label: l10n.visitEvidenceCategory,
+                  value: _categoryLabel(l10n, _category),
+                  options: <String>[
+                    l10n.visitCategoryCrop,
+                    l10n.visitCategoryLand,
+                    l10n.visitCategoryAnimal,
+                    l10n.visitCategoryDocument,
+                  ],
+                  onChanged: (String label) {
+                    setState(() => _category = _categoryValue(l10n, label));
+                  },
                 ),
                 const SizedBox(height: 14),
                 Text(l10n.visitPhotos, style: AppText.meta),
                 const SizedBox(height: 8),
                 Semantics(
                   button: true,
-                  label: _evidence.isEmpty ? l10n.visitUpload : _evidence,
+                  label: l10n.visitUpload,
                   child: GestureDetector(
                     onTap: _pickEvidence,
                     behavior: HitTestBehavior.opaque,
@@ -237,7 +465,7 @@ class _VisitOutcomePageState extends State<VisitOutcomePage> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              _evidence.isEmpty ? l10n.visitUpload : _evidence,
+                              l10n.visitUpload,
                               textAlign: TextAlign.center,
                               style: AppText.listSubtitle.copyWith(
                                 color: AppColors.outlinedLabel,
@@ -250,34 +478,48 @@ class _VisitOutcomePageState extends State<VisitOutcomePage> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
-                DecoratedBox(
-                  decoration: visitCardDecoration(),
-                  child: Column(
-                    children: <Widget>[
-                      for (
-                        int index = 0;
-                        index < documents.length;
-                        index++
-                      ) ...<Widget>[
-                        if (index > 0)
-                          const Divider(
-                            height: 1,
-                            thickness: 1,
-                            color: AppColors.homeCardBorder,
+                if (_uploads.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 14),
+                  DecoratedBox(
+                    decoration: visitCardDecoration(),
+                    child: Column(
+                      children: <Widget>[
+                        for (
+                          int index = 0;
+                          index < _uploads.length;
+                          index++
+                        ) ...<Widget>[
+                          if (index > 0)
+                            const Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: AppColors.homeCardBorder,
+                            ),
+                          _DocumentRow(
+                            title: _uploads[index].name,
+                            meta: _categoryLabel(
+                              l10n,
+                              _uploads[index].category,
+                            ),
+                            warning: false,
+                            viewLabel: l10n.visitView,
+                            replaceLabel: l10n.visitReplace,
+                            onReplace: () => _replace(index),
                           ),
-                        _DocumentRow(
-                          title: documents[index].title,
-                          meta: documents[index].meta,
-                          warning: documents[index].warning,
-                          viewLabel: l10n.visitView,
-                          replaceLabel: l10n.visitReplace,
-                          onReplace: () => _replace(index),
-                        ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
+                ],
+                if (_error.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 10),
+                  Text(
+                    _error,
+                    style: AppText.listSubtitle.copyWith(
+                      color: AppColors.priceDown,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 8),
                 Row(
                   children: <Widget>[
@@ -294,213 +536,15 @@ class _VisitOutcomePageState extends State<VisitOutcomePage> {
                       flex: 3,
                       child: VisitActionButton(
                         label: l10n.visitSubmit,
-                        onPressed: () => Navigator.of(context).pop(),
+                        onPressed: _submit,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
-                _ActivityReport(l10n: l10n),
               ],
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ActivityReport extends StatelessWidget {
-  const _ActivityReport({required this.l10n});
-
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: visitCardDecoration(),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: AppColors.greenBackground,
-                    borderRadius: BorderRadius.all(Radius.circular(12)),
-                  ),
-                  child: SizedBox.square(
-                    dimension: 40,
-                    child: Icon(
-                      Icons.article_outlined,
-                      color: AppColors.outlinedLabel,
-                      size: 20,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        l10n.activityReport,
-                        style: AppText.listTitle.copyWith(fontSize: 16),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.planAutoCompiled,
-                        style: AppText.listSubtitle.copyWith(fontSize: 13),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            VisitActionButton(
-              label: l10n.activityLog,
-              filled: false,
-              icon: Icons.description_outlined,
-              onPressed: () {},
-            ),
-            const SizedBox(height: 10),
-            VisitActionButton(
-              label: l10n.exportReport,
-              filled: false,
-              icon: Icons.download_outlined,
-              onPressed: () => showVisitExportSheet(context),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: _StatTile(
-                    value: '0',
-                    label: l10n.visitsCompletedStat,
-                    icon: Icons.check_circle_outline,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _StatTile(
-                    value: '0',
-                    label: l10n.farmersReached,
-                    icon: Icons.people_outline,
-                    color: const Color(0xFF1D4ED8),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: _StatTile(
-                    value: '0',
-                    label: l10n.advisoriesIssued,
-                    icon: Icons.campaign_outlined,
-                    color: const Color(0xFF7C3AED),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _StatTile(
-                    value: '0',
-                    label: l10n.issuesRaised,
-                    icon: Icons.error_outline,
-                    color: AppColors.priceDown,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: _StatTile(
-                    value: '0',
-                    label: l10n.followUps,
-                    icon: Icons.access_time,
-                    color: AppColors.warningAction,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                const Expanded(child: SizedBox.shrink()),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StatTile extends StatelessWidget {
-  const _StatTile({
-    required this.value,
-    required this.label,
-    required this.icon,
-    required this.color,
-  });
-
-  final String value;
-  final String label;
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: const BorderRadius.all(Radius.circular(12)),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
-          border: Border.all(color: AppColors.buttonBorder),
-        ),
-        child: IntrinsicHeight(
-          child: Row(
-            children: <Widget>[
-              ColoredBox(color: color, child: const SizedBox(width: 4)),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              label,
-                              style: AppText.listSubtitle.copyWith(
-                                fontSize: 12,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              value,
-                              style: AppText.pageTitle.copyWith(
-                                fontSize: 22,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(icon, color: color, size: 22),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -545,13 +589,15 @@ class _DocumentRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppText.listTitle.copyWith(fontSize: 14),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  meta,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.listSubtitle.copyWith(fontSize: 12),
-                ),
+                if (meta.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 2),
+                  Text(
+                    meta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.listSubtitle.copyWith(fontSize: 12),
+                  ),
+                ],
               ],
             ),
           ),
@@ -573,4 +619,226 @@ class _DocumentRow extends StatelessWidget {
       ),
     );
   }
+}
+
+class _NextActionField extends StatelessWidget {
+  const _NextActionField({
+    required this.label,
+    required this.value,
+    required this.options,
+    required this.onChanged,
+  });
+
+  final String label;
+  final String value;
+  final List<String> options;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double width = constraints.maxWidth;
+        return MenuAnchor(
+          alignmentOffset: const Offset(0, 6),
+          style: MenuStyle(
+            backgroundColor: const WidgetStatePropertyAll<Color>(
+              AppColors.surface,
+            ),
+            surfaceTintColor: const WidgetStatePropertyAll<Color>(
+              AppColors.surface,
+            ),
+            elevation: const WidgetStatePropertyAll<double>(6),
+            padding: const WidgetStatePropertyAll<EdgeInsets>(
+              EdgeInsets.symmetric(vertical: 4),
+            ),
+            shape: const WidgetStatePropertyAll<OutlinedBorder>(
+              RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+              ),
+            ),
+            minimumSize: WidgetStatePropertyAll<Size>(Size(width, 0)),
+            maximumSize: WidgetStatePropertyAll<Size>(Size(width, 280)),
+          ),
+          menuChildren: <Widget>[
+            for (final String option in options)
+              MenuItemButton(
+                style: ButtonStyle(
+                  backgroundColor: WidgetStatePropertyAll<Color>(
+                    option == value
+                        ? AppColors.greenBackground
+                        : AppColors.surface,
+                  ),
+                  padding: const WidgetStatePropertyAll<EdgeInsets>(
+                    EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  ),
+                  minimumSize: WidgetStatePropertyAll<Size>(Size(width, 48)),
+                ),
+                onPressed: () => onChanged(option),
+                child: SizedBox(
+                  width: width - 28,
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          option,
+                          style: AppText.listTitle.copyWith(
+                            fontSize: 16,
+                            fontWeight: option == value
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: option == value
+                                ? AppColors.primary
+                                : AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      if (option == value)
+                        const Icon(
+                          Icons.check,
+                          color: AppColors.primary,
+                          size: 20,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+          builder:
+              (BuildContext context, MenuController controller, Widget? _) {
+                final bool open = controller.isOpen;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(label.toUpperCase(), style: AppText.meta),
+                    const SizedBox(height: 8),
+                    Semantics(
+                      button: true,
+                      label: '$label $value',
+                      child: GestureDetector(
+                        onTap: () {
+                          if (open) {
+                            controller.close();
+                          } else {
+                            controller.open();
+                          }
+                        },
+                        behavior: HitTestBehavior.opaque,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(12),
+                            ),
+                            border: Border.all(
+                              color: AppColors.primary,
+                              width: 1.4,
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 14,
+                            ),
+                            child: Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: Text(
+                                    value,
+                                    style: AppText.listTitle.copyWith(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  open
+                                      ? Icons.keyboard_arrow_up
+                                      : Icons.keyboard_arrow_down,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+        );
+      },
+    );
+  }
+}
+
+class _DateField extends StatelessWidget {
+  const _DateField({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(label.toUpperCase(), style: AppText.meta),
+        const SizedBox(height: 8),
+        Semantics(
+          button: true,
+          label: '$label $value',
+          child: GestureDetector(
+            onTap: onTap,
+            behavior: HitTestBehavior.opaque,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+                border: Border.all(color: AppColors.primary, width: 1.4),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        value,
+                        style: AppText.listTitle.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.calendar_today_outlined,
+                      color: AppColors.textPrimary,
+                      size: 18,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PendingUpload {
+  _PendingUpload({required this.name, required this.category});
+
+  String name;
+  final String category;
 }

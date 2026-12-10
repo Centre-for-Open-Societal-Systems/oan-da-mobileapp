@@ -12,6 +12,7 @@ import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/da/application/da_home.dart';
+import 'package:open_agri_net/features/da/data/da_services.dart';
 import 'package:open_agri_net/core/widgets/app_back_button.dart';
 import 'package:open_agri_net/features/home/presentation/dashboard_page.dart';
 import 'package:open_agri_net/features/teams/data/team_export.dart';
@@ -106,7 +107,27 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('my team lists experts from the registry', (
+  test('my team reads peers, place names, and the supervisor', () {
+    final DaTeamDirectory directory = teamDirectoryFromResponse(_myTeam);
+    expect(directory.supervisorName, 'pushkar saheb');
+    expect(
+      directory.supervisorUser,
+      '04ecb9e8c937a404010491448f50b9b6@iam.internal',
+    );
+    expect(directory.agents, hasLength(2));
+    expect(directory.agents.first.fullName, 'yash saheb');
+    expect(directory.agents.first.daId, 'DA-4859106352');
+    expect(directory.agents.first.specialisation, 'LIVESTOCK');
+    expect(directory.agents.first.regionName, 'Tigray');
+    expect(directory.agents.first.zoneName, 'North Western');
+    expect(directory.agents.first.woredaName, 'Shire Endaslasie town');
+    expect(directory.agents.first.kebeleName, 'Dedebit');
+    expect(directory.agents.last.fullName, 'Suresh Saheb');
+    expect(directory.agents.last.specialisation, 'CROP_PRODUCTION');
+    expect(directory.agents.last.kebeleName, 'Lekatit');
+  });
+
+  testWidgets('my team lists peers from the registry', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(390, 900);
@@ -153,37 +174,35 @@ void main() {
     expect(script.requests, hasLength(1));
     final http.BaseRequest request = script.requests.single;
     expect(request.method, 'GET');
-    expect(request.url.path, '/v1/da-services/experts');
-    expect(request.url.queryParameters['limit'], '200');
+    expect(request.url.path, '/v1/da-services/agents/my-team');
+    expect(request.url.queryParameters['limit'], '50');
     expect(request.url.queryParameters['start'], '0');
     expect(find.text('No team members yet'), findsNothing);
-    expect(find.text('yash yash'), findsOneWidget);
-    expect(find.text('DA-7239732784'), findsOneWidget);
-    expect(find.text('Crop production'), findsOneWidget);
-    expect(find.text('Selamawit Dawit'), findsOneWidget);
-    expect(find.text('DA-2760751524'), findsOneWidget);
-    expect(find.text('Horticulture'), findsOneWidget);
-    expect(find.text('Aster Mulugeta'), findsOneWidget);
+    expect(find.text('Woreda supervisor'), findsOneWidget);
+    expect(find.text('pushkar saheb'), findsOneWidget);
+    expect(find.text('yash saheb'), findsOneWidget);
+    expect(find.text('DA-4859106352'), findsOneWidget);
     expect(find.text('Livestock'), findsOneWidget);
-    expect(find.text('Bekele Mulugeta'), findsOneWidget);
-    expect(find.text('Natural resources'), findsOneWidget);
+    expect(find.text('Suresh Saheb'), findsOneWidget);
+    expect(find.text('DA-9627590932'), findsOneWidget);
+    expect(find.text('Crop production'), findsOneWidget);
 
-    await tester.tap(find.text('Selamawit Dawit'));
+    await tester.tap(find.text('yash saheb'));
     await tester.pumpAndSettle();
-    expect(find.text('ET01'), findsOneWidget);
-    expect(find.text('ET0101'), findsOneWidget);
-    expect(find.text('ET010108'), findsOneWidget);
-    expect(find.text('ET01010805'), findsOneWidget);
-    expect(find.text('+251925577406'), findsOneWidget);
-    expect(find.text('selamawit.dawit@example.org'), findsOneWidget);
-    expect(find.text('Active'), findsWidgets);
+    expect(find.text('Tigray'), findsOneWidget);
+    expect(find.text('North Western'), findsOneWidget);
+    expect(find.text('Shire Endaslasie town'), findsOneWidget);
+    expect(find.text('Dedebit'), findsOneWidget);
+    expect(find.text('+251412587455'), findsOneWidget);
+    expect(
+      find.text('f2d15eb0e8bd3df0811917ee191a3cb4@iam.internal'),
+      findsNothing,
+    );
 
-    await tester.enterText(find.byType(TextField), 'aster');
+    await tester.enterText(find.byType(TextField), 'suresh');
     await tester.pump();
-    expect(find.text('Aster Mulugeta'), findsOneWidget);
-    expect(find.text('yash yash'), findsNothing);
-    expect(find.text('Selamawit Dawit'), findsNothing);
-    expect(find.text('Bekele Mulugeta'), findsNothing);
+    expect(find.text('Suresh Saheb'), findsOneWidget);
+    expect(find.text('yash saheb'), findsNothing);
   });
 
   testWidgets('advisors load, search, and filter from the registry', (
@@ -411,13 +430,89 @@ class _ExpertsScript extends http.BaseClient {
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     requests.add(request);
+    final Object body = request.url.path.endsWith('/my-team')
+        ? _myTeam
+        : _experts;
     return http.StreamedResponse(
-      Stream<List<int>>.value(utf8.encode(jsonEncode(_experts))),
+      Stream<List<int>>.value(utf8.encode(jsonEncode(body))),
       200,
       headers: const <String, String>{'content-type': 'application/json'},
     );
   }
 }
+
+const Map<String, Object?> _myTeam = <String, Object?>{
+  'status': 'success',
+  'message': 'Success',
+  'data': <String, Object?>{
+    'agents': <Object>[
+      <String, Object?>{
+        'check_in': null,
+        'check_out': null,
+        'da_id': 'DA-4859106352',
+        'farmer_count': 0,
+        'fayda_id': '7410258963014758',
+        'fayda_status': null,
+        'full_name': 'yash saheb',
+        'joined_at': null,
+        'kebele': 'ET01010801',
+        'kebele_name': 'Dedebit',
+        'phone': '0412587455',
+        'position': 'DEVELOPMENT_AGENT',
+        'region': 'ET01',
+        'region_name': 'Tigray',
+        'specialisation': 'LIVESTOCK',
+        'user': 'f2d15eb0e8bd3df0811917ee191a3cb4@iam.internal',
+        'woreda': 'ET010108',
+        'woreda_name': 'Shire Endaslasie town',
+        'zone': 'ET0101',
+        'zone_name': 'North Western',
+      },
+      <String, Object?>{
+        'check_in': null,
+        'check_out': null,
+        'da_id': 'DA-9627590932',
+        'farmer_count': 0,
+        'fayda_id': '4125369871023654',
+        'fayda_status': null,
+        'full_name': 'Suresh Saheb',
+        'joined_at': null,
+        'kebele': 'ET01010805',
+        'kebele_name': 'Lekatit',
+        'phone': '+251911668766',
+        'position': 'DEVELOPMENT_AGENT',
+        'region': 'ET01',
+        'region_name': 'Tigray',
+        'specialisation': 'CROP_PRODUCTION',
+        'user': 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+        'woreda': 'ET010108',
+        'woreda_name': 'Shire Endaslasie town',
+        'zone': 'ET0101',
+        'zone_name': 'North Western',
+      },
+    ],
+    'areas': <Object>[],
+    'page': <String, Object?>{'limit': 50, 'start': 0},
+    'reports_to': <String, Object?>{
+      'designation': 'SUPERVISOR',
+      'full_name': 'pushkar saheb',
+      'is_group': true,
+      'kebele': null,
+      'name': '04ecb9e8c937a404010491448f50b9b6@iam.internal',
+      'region': 'ET01',
+      'user': '04ecb9e8c937a404010491448f50b9b6@iam.internal',
+      'woreda': 'ET010108',
+      'zone': 'ET0101',
+    },
+    'root': <String, Object?>{
+      'designation': 'SUPERVISOR',
+      'full_name': 'pushkar saheb',
+      'user': '04ecb9e8c937a404010491448f50b9b6@iam.internal',
+    },
+    'team': 'peers',
+    'total': 2,
+  },
+};
 
 const Map<String, Object?> _experts = <String, Object?>{
   'status': 'success',

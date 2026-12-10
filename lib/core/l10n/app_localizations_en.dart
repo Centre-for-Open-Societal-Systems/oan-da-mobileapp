@@ -2169,7 +2169,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get grievanceEvidenceHint =>
-      'JPG, PNG, PDF or MP3 up to 10MB each · up to 10 files';
+      'JPG, PNG, PDF, MP3 or WAV up to 10MB each · up to 10 files';
 
   @override
   String get grievanceNameHint => 'Enter full name';
@@ -3109,6 +3109,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasksLabel => 'Tasks';
 
   @override
+  String get homeVisitsCompleted => 'Visits completed';
+
+  @override
+  String get homeFollowUpsCompleted => 'Follow ups completed';
+
+  @override
+  String get homeAdvisoriesCompleted => 'Advisories completed';
+
+  @override
+  String get homeRaisedGrievances => 'Raised grievances';
+
+  @override
   String get syncStatus => 'Sync status';
 
   @override
@@ -3415,6 +3427,81 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileQualificationsBody =>
       'Learning completion is reflected from the registry.';
+
+  @override
+  String get profileAddMember => 'Add member';
+
+  @override
+  String get profileNoFamily => 'No family members yet.';
+
+  @override
+  String get profileNewDependentsNote =>
+      'New dependents are added here and routed to your Woreda Extension Officer for approval.';
+
+  @override
+  String get profileRelationship => 'Relationship';
+
+  @override
+  String get profileDateOfBirth => 'Date of birth';
+
+  @override
+  String get profileDob => 'DoB';
+
+  @override
+  String get profileSelect => 'Select from dropdown';
+
+  @override
+  String get profileMembershipNote =>
+      'Membership is verified against the segment rule before enrolment.';
+
+  @override
+  String get profileUploadCertificate => 'Upload certificate';
+
+  @override
+  String get profileCertificates => 'Certificates & documents';
+
+  @override
+  String get profileCertificatesHint =>
+      'Agrilearn certificates appear automatically. Upload an external certificate.';
+
+  @override
+  String get profileNoCertificates => 'No certificates yet.';
+
+  @override
+  String get profileExternalCertificate => 'External certificate';
+
+  @override
+  String get profileAgrilearn => 'Agrilearn';
+
+  @override
+  String get profileCertificateFile => 'Certificate file';
+
+  @override
+  String get profileCertificateName => 'Certificate name';
+
+  @override
+  String get profileIssuingOrganisation => 'Issuing organisation';
+
+  @override
+  String get profileCertificateType => 'Certificate type';
+
+  @override
+  String get profileIssueDate => 'Issue date';
+
+  @override
+  String get profileExpiryDate => 'Expiry date';
+
+  @override
+  String get profileReferenceId => 'Reference ID';
+
+  @override
+  String get profileNote => 'Note';
+
+  @override
+  String get profileAddRecord => 'Add record';
+
+  @override
+  String get profileUploadFile => 'Upload a file PDF/ JPG/ PNG';
 
   @override
   String get profileEditingNote =>
@@ -4778,6 +4865,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planVisit => 'Plan visit';
 
   @override
+  String get visitsUploadEvidence => 'Upload Evidence';
+
+  @override
   String get visitTime => 'Time';
 
   @override
@@ -4812,6 +4902,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Visit · Lelise Gudeta · Bako Tibe kebele · 24 Jun 08:30';
 
   @override
+  String get visitType => 'Visit type';
+
+  @override
   String get visitPurpose => 'Visit purpose';
 
   @override
@@ -4842,6 +4935,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visitInputsValue => 'Fungicide advisory issued · demo done';
+
+  @override
+  String get visitNextNote => 'Note';
+
+  @override
+  String get visitNextDate => 'Date';
+
+  @override
+  String get visitEvidenceCategory => 'Category';
+
+  @override
+  String get visitCategoryCrop => 'Crop';
+
+  @override
+  String get visitCategoryLand => 'Land';
+
+  @override
+  String get visitCategoryAnimal => 'Animal';
+
+  @override
+  String get visitCategoryDocument => 'Document';
+
+  @override
+  String get visitNextAction => 'Next action';
+
+  @override
+  String get visitNextNone => 'None';
+
+  @override
+  String get visitNextFollowUp => 'Follow-up visit';
+
+  @override
+  String get visitNextTask => 'Task';
 
   @override
   String get visitNext => 'Next action & date';
@@ -6282,7 +6408,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grievanceOpenFailed => 'Could not open this file.';
 
   @override
-  String get grievanceUploadFile => 'Upload a file PDF/ JPG/ PNG';
+  String get grievanceUploadFile => 'Upload a file JPG, PNG, PDF, MP3, or WAV';
 
   @override
   String grievanceUploadRoom(int count) {
@@ -6526,7 +6652,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get raiseAttachRule =>
-      'Max 10 MB · PDF, PNG, JPG, MP3 Audio · Up to 10 files';
+      'Max 10 MB · JPG, PNG, PDF, MP3, WAV · Up to 10 files';
+
+  @override
+  String get grievanceFileTypes => 'Use JPG, PNG, PDF, MP3, or WAV.';
 
   @override
   String get raiseBrowseFiles => '+ Browse Files';

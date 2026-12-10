@@ -64,9 +64,6 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       if (!mounted) {
         return;
       }
-      final DaHomeSnapshot snapshot =
-          ref.read(daHomeProvider).value ?? const DaHomeSnapshot();
-      await ref.read(daHomeProvider.notifier).applySpan(snapshot.span);
       await _loadAttendance();
       await _loadUnread();
     });
@@ -373,10 +370,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     ].join(' · ');
     final List<DaPlanItem> plan = live?.plan ?? const <DaPlanItem>[];
     final SummarySpan span = live?.span ?? SummarySpan.last30;
-    final List<AgentAction> actions = <AgentAction>[
-      for (final AgentAction action in home.actions)
-        if (_hits(query, <String>[action.title, action.subtitle])) action,
-    ];
+    // Quick actions stay hidden until that section is brought back.
+    const List<AgentAction> actions = <AgentAction>[];
     final List<AgentService> services = <AgentService>[
       for (final AgentService service in home.services)
         if (_hits(query, <String>[service.label]))
@@ -871,24 +866,26 @@ class _SummaryCards extends StatelessWidget {
       children: <Widget>[
         for (int start = 0; start < stats.length; start += columns) ...<Widget>[
           if (start != 0) const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              for (
-                int index = start;
-                index < start + columns && index < stats.length;
-                index++
-              ) ...<Widget>[
-                if (index != start) const SizedBox(width: 10),
-                Expanded(
-                  child: _SummaryCard(
-                    stat: stats[index],
-                    summary: summary,
-                    signedIn: signedIn,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (
+                  int index = start;
+                  index < start + columns && index < stats.length;
+                  index++
+                ) ...<Widget>[
+                  if (index != start) const SizedBox(width: 10),
+                  Expanded(
+                    child: _SummaryCard(
+                      stat: stats[index],
+                      summary: summary,
+                      signedIn: signedIn,
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ],
       ],
@@ -909,6 +906,15 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TextStyle labelStyle = AppText.listTitle.copyWith(
+      fontSize: 13,
+      height: 1.25,
+      fontWeight: FontWeight.w500,
+      color: homeSubtitle(context),
+    );
+    // Two-line slot keeps counts and icons on one line when a label wraps.
+    final double labelHeight =
+        MediaQuery.textScalerOf(context).scale(13) * 1.25 * 2;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppTone.card,
@@ -916,31 +922,48 @@ class _SummaryCard extends StatelessWidget {
         border: Border.all(color: AppColors.homeCardBorder),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
-            HomeGlyph(stat.asset, size: 40),
+            SizedBox(
+              width: 40,
+              height: 40,
+              child: Center(child: HomeGlyph(stat.asset, size: 40)),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
-                  Text(
-                    _summaryValue(stat, summary, signedIn),
-                    style: AppText.pageTitle.copyWith(
-                      fontSize: 28,
-                      height: 1,
-                      fontWeight: FontWeight.w700,
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      _summaryValue(stat, summary, signedIn),
+                      textAlign: TextAlign.end,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.pageTitle.copyWith(
+                        fontSize: 28,
+                        height: 1,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    stat.label,
-                    textAlign: TextAlign.end,
-                    style: AppText.listTitle.copyWith(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: homeSubtitle(context),
+                  SizedBox(
+                    height: labelHeight,
+                    width: double.infinity,
+                    child: ClipRect(
+                      child: Text(
+                        stat.label,
+                        textAlign: TextAlign.end,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: labelStyle,
+                      ),
                     ),
                   ),
                 ],
@@ -955,7 +978,10 @@ class _SummaryCard extends StatelessWidget {
 
 String _summaryValue(SummaryStat stat, DaSummary? summary, bool signedIn) {
   if (summary == null) {
-    if (stat.id == 'visits' || stat.id == 'tasks') {
+    if (stat.id == 'visits' ||
+        stat.id == 'followups' ||
+        stat.id == 'advisories' ||
+        stat.id == 'grievances') {
       return '0';
     }
     return signedIn ? '—' : stat.value;
@@ -963,19 +989,12 @@ String _summaryValue(SummaryStat stat, DaSummary? summary, bool signedIn) {
   switch (stat.id) {
     case 'visits':
       return '${summary.visitsCompleted}';
-    case 'tasks':
-      return '${summary.tasksOpen}';
-    case 'sync':
-      if (summary.syncFailed > 0) {
-        return '${summary.syncFailed}';
-      }
-      if (summary.syncPending > 0) {
-        return '${summary.syncPending}';
-      }
-      if (summary.syncConflicts > 0) {
-        return '${summary.syncConflicts}';
-      }
-      return '0';
+    case 'followups':
+      return '${summary.followUpsCompleted}';
+    case 'advisories':
+      return '${summary.advisoriesCompleted}';
+    case 'grievances':
+      return '${summary.grievancesRaised}';
     default:
       return stat.value;
   }

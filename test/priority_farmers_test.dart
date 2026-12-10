@@ -63,8 +63,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await _show(tester, find.text('Start farm visit'));
-    await tester.tap(find.text('Start farm visit').hitTestable());
+    await _show(tester, find.text('View calendar'));
+    await tester.tap(find.text('View calendar').hitTestable());
     await tester.pumpAndSettle();
 
     expect(find.text('Priority List'), findsNothing);

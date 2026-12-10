@@ -2,7 +2,6 @@
 abstract final class ApiEndpoints {
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    //  defaultValue: 'https://da-app.qa.oanstaging.com',
     defaultValue: 'https://a2c-develop-gateway.oanstaging.com',
   );
 
@@ -14,13 +13,13 @@ abstract final class ApiEndpoints {
   static const String markNotificationsRead = '/v1/notifications/read';
   static const String faqChat = '/api/chat';
 
-  /// Consent proxy. Separate from the gateway host.
+  /// Consent portal. Not a development-agent host.
   static const String consentBaseUrl = String.fromEnvironment(
     'CONSENT_API_BASE_URL',
     defaultValue: 'https://a2c-development.oanstaging.com',
   );
 
-  /// Grievance proxy. Separate from the gateway and consent hosts.
+  /// Older grievance proxy. Not a development-agent host.
   static const String grievanceBaseUrl = String.fromEnvironment(
     'GRIEVANCE_API_BASE_URL',
     defaultValue: 'https://grievance-dev.oanstaging.com',
@@ -46,21 +45,30 @@ abstract final class ApiEndpoints {
       '/api/proxy/api/v1/administrative-areas';
   static const String serviceProviders = '/api/proxy/api/v1/service-providers';
 
-  /// Development-agent services.
-  static const String daRegistryBaseUrl = String.fromEnvironment(
-    'DA_REGISTRY_BASE_URL',
-    defaultValue: 'https://da-app.development.oanstaging.com',
+  /// Development-agent host. `development` is the default.
+  /// Pass `--dart-define=DA_ENV=staging` to use staging.
+  static const String daDevelopmentBaseUrl =
+      'https://da-app.development.oanstaging.com';
+
+  static const String daStagingBaseUrl =
+      'https://da-services.qa.oanstaging.com';
+
+  static const String daEnvironment = String.fromEnvironment(
+    'DA_ENV',
+    defaultValue: 'development', //staging    development
   );
 
-  /// Grievance create, list, and ticket calls.
-  static const String daAppBaseUrl = String.fromEnvironment(
-    'DA_APP_BASE_URL',
-    defaultValue: 'https://da-app.development.oanstaging.com',
-  );
+  static const String daBaseUrl = daEnvironment == 'staging'
+      ? daStagingBaseUrl
+      : daDevelopmentBaseUrl;
+
+  static const String daRegistryBaseUrl = daBaseUrl;
+  static const String daAppBaseUrl = daBaseUrl;
 
   static const String daSsoLogin = '/v1/da-services/sso/login';
   static const String daMe = '/v1/da-services/me';
   static const String daProfileMe = '/v1/da-services/profile/me';
+  static const String daMyProfile = '/v1/da-services/profile/my_profile';
   static const String daProfileChangeRequests =
       '/v1/da-services/profile/change-requests';
   static const String daKnowledgeCategories =

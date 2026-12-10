@@ -21,6 +21,7 @@ import '../../da/data/da_services.dart';
 import '../../visits/presentation/visit_widgets.dart';
 import 'da_grievance_upload_result_page.dart';
 import 'da_grievance_upload_success_page.dart';
+import '../data/grievance_files.dart';
 import 'grievance_evidence_file.dart';
 
 const int _maxBytes = 10 * 1024 * 1024;
@@ -145,7 +146,7 @@ class _DaGrievanceUploadPageState extends ConsumerState<DaGrievanceUploadPage> {
     try {
       final PlatformFile? file = await FilePicker.pickFile(
         type: FileType.custom,
-        allowedExtensions: const <String>['jpg', 'jpeg', 'png', 'pdf'],
+        allowedExtensions: grievanceAttachmentExtensions.toList(),
       );
       if (!mounted || file == null || file.name.trim().isEmpty) {
         return;
@@ -154,21 +155,32 @@ class _DaGrievanceUploadPageState extends ConsumerState<DaGrievanceUploadPage> {
       if (!mounted) {
         return;
       }
+      final String? uploadName = grievanceUploadName(file.name, data);
+      if (uploadName == null) {
+        debugPrint('Grievance attachment skipped (type): ${file.name}');
+        setState(
+          () => _notice = AppLocalizations.of(context).grievanceFileTypes,
+        );
+        return;
+      }
+      debugPrint(
+        'Grievance attachment added: $uploadName (${data.length} bytes)',
+      );
       final bool ready = data.isNotEmpty && data.length <= _maxBytes;
       setState(() {
         _files.add(
           GrievanceEvidenceFile(
-            name: file.name.trim(),
+            name: uploadName,
             detail: _sizeLabel(data.length),
             sizeLabel: _sizeLabel(data.length),
             ready: ready,
             bytes: data,
-            label: file.name.trim(),
+            label: uploadName,
           ),
         );
       });
-    } on Object {
-      // The picker is unavailable when no files can be chosen.
+    } on Object catch (error) {
+      debugPrint('Grievance attachment pick failed: $error');
     }
   }
 

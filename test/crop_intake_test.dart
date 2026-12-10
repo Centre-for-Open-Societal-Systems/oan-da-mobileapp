@@ -15,6 +15,8 @@ import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/onboarding/application/onboarding_status.dart';
 import 'package:open_agri_net/features/reports/domain/crop_intake.dart';
+import 'package:open_agri_net/features/reports/domain/report_farmer.dart';
+import 'package:open_agri_net/features/reports/presentation/report_page.dart';
 import 'package:open_agri_net/features/reports/presentation/report_intake_form.dart';
 
 void main() {
@@ -136,8 +138,11 @@ void main() {
     );
     await tester.pump();
 
-    await _show(tester, find.text('Crop sown survey'));
-    await tester.tap(find.text('Crop sown survey').hitTestable());
+    tester.state<NavigatorState>(find.byType(Navigator)).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ReportPage(kind: ReportKind.crop),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(script.paths, contains('/v1/da-services/crop-sown/intake-form'));
@@ -168,16 +173,6 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
-}
-
-Future<void> _show(WidgetTester tester, Finder finder) async {
-  for (int attempt = 0; attempt < 8; attempt++) {
-    if (finder.hitTestable().evaluate().isNotEmpty) {
-      return;
-    }
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -280));
-    await tester.pump();
-  }
 }
 
 class _Online implements ConnectivityPort {

@@ -2140,7 +2140,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get grievanceEvidenceHint =>
-      'JPG፣ PNG፣ PDF ወይም MP3 እስከ 10ሜባ · እስከ 10 ፋይሎች';
+      'JPG፣ PNG፣ PDF፣ MP3 ወይም WAV እስከ 10ሜባ · እስከ 10 ፋይሎች';
 
   @override
   String get grievanceNameHint => 'ሙሉ ስም ያስገቡ';
@@ -3056,6 +3056,18 @@ class AppLocalizationsAm extends AppLocalizations {
   String get tasksLabel => 'ተግባራት';
 
   @override
+  String get homeVisitsCompleted => 'የተጠናቀቁ ጉብኝቶች';
+
+  @override
+  String get homeFollowUpsCompleted => 'የተጠናቀቁ ክትትሎች';
+
+  @override
+  String get homeAdvisoriesCompleted => 'የተጠናቀቁ ምክሮች';
+
+  @override
+  String get homeRaisedGrievances => 'የተነሱ ቅሬታዎች';
+
+  @override
   String get syncStatus => 'የማመሳሰል ሁኔታ';
 
   @override
@@ -3355,6 +3367,80 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get profileQualificationsBody => 'የትምህርት ማጠናቀቅ ከመዝገቡ ይንጸባረቃል።';
+
+  @override
+  String get profileAddMember => 'አባል ጨምር';
+
+  @override
+  String get profileNoFamily => 'እስካሁን የቤተሰብ አባል የለም።';
+
+  @override
+  String get profileNewDependentsNote =>
+      'አዲስ ጥገኞች እዚህ ተጨምረው ለማጽደቅ ወደ ወረዳ ኤክስቴንሽን መኮንንዎ ይላካሉ።';
+
+  @override
+  String get profileRelationship => 'ዝምድና';
+
+  @override
+  String get profileDateOfBirth => 'የልደት ቀን';
+
+  @override
+  String get profileDob => 'የልደት ቀን';
+
+  @override
+  String get profileSelect => 'ከዝርዝር ይምረጡ';
+
+  @override
+  String get profileMembershipNote => 'አባልነት ከመመዝገቡ በፊት በክፍል ህጉ ይረጋገጣል።';
+
+  @override
+  String get profileUploadCertificate => 'የምስክር ወረቀት ይጫኑ';
+
+  @override
+  String get profileCertificates => 'የምስክር ወረቀቶች እና ሰነዶች';
+
+  @override
+  String get profileCertificatesHint =>
+      'የአግሪለርን ምስክር ወረቀቶች በራስ-ሰር ይታያሉ። የውጭ ምስክር ወረቀት ይጫኑ።';
+
+  @override
+  String get profileNoCertificates => 'እስካሁን የምስክር ወረቀት የለም።';
+
+  @override
+  String get profileExternalCertificate => 'የውጭ ምስክር ወረቀት';
+
+  @override
+  String get profileAgrilearn => 'አግሪለርን';
+
+  @override
+  String get profileCertificateFile => 'የምስክር ወረቀት ፋይል';
+
+  @override
+  String get profileCertificateName => 'የምስክር ወረቀት ስም';
+
+  @override
+  String get profileIssuingOrganisation => 'የሰጠ ተቋም';
+
+  @override
+  String get profileCertificateType => 'የምስክር ወረቀት አይነት';
+
+  @override
+  String get profileIssueDate => 'የተሰጠበት ቀን';
+
+  @override
+  String get profileExpiryDate => 'የሚያበቃበት ቀን';
+
+  @override
+  String get profileReferenceId => 'የማጣቀሻ መታወቂያ';
+
+  @override
+  String get profileNote => 'ማስታወሻ';
+
+  @override
+  String get profileAddRecord => 'መዝገብ ጨምር';
+
+  @override
+  String get profileUploadFile => 'ፋይል ይጫኑ PDF/ JPG/ PNG';
 
   @override
   String get profileEditingNote => 'ማስተካከል — ለውጦች ወደ ወረዳ ተቆጣጣሪዎ ይላካሉ።';
@@ -4705,6 +4791,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get planVisit => 'ጉብኝት ያቅዱ';
 
   @override
+  String get visitsUploadEvidence => 'የማስረጃ ስቀላ';
+
+  @override
   String get visitTime => 'ሰዓት';
 
   @override
@@ -4738,6 +4827,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get visitOutcomeSubtitle => 'ጉብኝት · ሌሊሴ ጉደታ · ባኮ ቲቤ ቀበሌ · 24 ሰኔ 08:30';
 
   @override
+  String get visitType => 'የጉብኝት አይነት';
+
+  @override
   String get visitPurpose => 'የጉብኝት ዓላማ';
 
   @override
@@ -4768,6 +4860,39 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get visitInputsValue => 'የፈንገስ መድኃኒት ምክር ተሰጥቷል · ማሳያ ተጠናቋል';
+
+  @override
+  String get visitNextNote => 'ማስታወሻ';
+
+  @override
+  String get visitNextDate => 'ቀን';
+
+  @override
+  String get visitEvidenceCategory => 'ምድብ';
+
+  @override
+  String get visitCategoryCrop => 'ሰብል';
+
+  @override
+  String get visitCategoryLand => 'መሬት';
+
+  @override
+  String get visitCategoryAnimal => 'እንስሳ';
+
+  @override
+  String get visitCategoryDocument => 'ሰነድ';
+
+  @override
+  String get visitNextAction => 'ቀጣይ እርምጃ';
+
+  @override
+  String get visitNextNone => 'የለም';
+
+  @override
+  String get visitNextFollowUp => 'ተከታይ ጉብኝት';
+
+  @override
+  String get visitNextTask => 'ተግባር';
 
   @override
   String get visitNext => 'ቀጣይ እርምጃ እና ቀን';
@@ -6197,7 +6322,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get grievanceOpenFailed => 'ፋይሉ አልተከፈተም።';
 
   @override
-  String get grievanceUploadFile => 'PDF/ JPG/ PNG ፋይል ይስቀሉ';
+  String get grievanceUploadFile => 'JPG፣ PNG፣ PDF፣ MP3 ወይም WAV ፋይል ይስቀሉ';
 
   @override
   String grievanceUploadRoom(int count) {
@@ -6437,7 +6562,11 @@ class AppLocalizationsAm extends AppLocalizations {
   String get raiseAttachTitle => 'ፎቶዎችን፣ የድምጽ ቅጂዎችን ወይም ሰነዶችን ያያይዙ';
 
   @override
-  String get raiseAttachRule => 'ከፍተኛ 10 ሜባ · PDF, PNG, JPG, MP3 · እስከ 10 ፋይሎች';
+  String get raiseAttachRule =>
+      'ከፍተኛ 10 ሜባ · JPG, PNG, PDF, MP3, WAV · እስከ 10 ፋይሎች';
+
+  @override
+  String get grievanceFileTypes => 'JPG፣ PNG፣ PDF፣ MP3 ወይም WAV ይጠቀሙ።';
 
   @override
   String get raiseBrowseFiles => '+ ፋይሎችን ይምረጡ';

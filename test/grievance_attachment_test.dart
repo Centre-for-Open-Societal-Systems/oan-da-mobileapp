@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/network/api_result.dart';
 import 'package:open_agri_net/features/da/data/da_services.dart';
+import 'package:open_agri_net/features/grievances/data/grievance_files.dart';
 import 'package:open_agri_net/features/grievances/presentation/grievance_evidence_file.dart';
 
 void main() {
@@ -151,6 +152,81 @@ void main() {
     );
   });
 
+  test('grievance send keeps jpg png pdf mp3 and wav only', () async {
+    final _Script script = _Script();
+    final DaServicesApi api = DaServicesApi(
+      ApiClient(client: script, baseUrl: 'https://example.test'),
+    );
+    await api.raiseGrievance(
+      <String, Object?>{'subject': 'types'},
+      files: <({String name, List<int> bytes})>[
+        (name: 'photo.jpg', bytes: <int>[1]),
+        (name: 'photo.jpeg', bytes: <int>[2]),
+        (name: 'scan.png', bytes: <int>[3]),
+        (name: 'note.pdf', bytes: <int>[4]),
+        (name: 'voice-note.mp3', bytes: <int>[5]),
+        (name: 'clip.wav', bytes: <int>[6]),
+        (name: 'voice-note.m4a', bytes: <int>[7]),
+        (name: 'anim.gif', bytes: <int>[8]),
+      ],
+    );
+    final http.MultipartRequest sent = script.last! as http.MultipartRequest;
+    expect(
+      sent.files.map((http.MultipartFile file) => file.filename),
+      <String?>[
+        'photo.jpg',
+        'photo.jpeg',
+        'scan.png',
+        'note.pdf',
+        'voice-note.mp3',
+        'clip.wav',
+      ],
+    );
+
+    script.last = null;
+    final ApiResult blocked = await api.uploadGrievanceAttachment(
+      ticketId: '0-C01-0004-0',
+      fileName: 'voice-note.m4a',
+      bytes: <int>[1, 2, 3],
+    );
+    expect(blocked.ok, isFalse);
+    expect(script.last, isNull);
+
+    final Uint8List wav = _pcmWav(<int>[0, 1000, -1000]);
+    final ({int sampleRate, int channels, Int16List samples})? pcm =
+        grievancePcm16Wav(wav);
+    expect(pcm?.sampleRate, 16000);
+    expect(pcm?.channels, 1);
+    expect(pcm?.samples, <int>[0, 1000, -1000]);
+    expect(grievancePcm16Wav(Uint8List.fromList(<int>[1, 2, 3])), isNull);
+    final Uint8List wrapped = grievanceWavFromPcm(
+      Uint8List.fromList(<int>[0, 0, 0xE8, 0x03, 0x18, 0xFC]),
+      sampleRate: 44100,
+      channels: 1,
+    );
+    final ({int sampleRate, int channels, Int16List samples})? roundTrip =
+        grievancePcm16Wav(wrapped);
+    expect(roundTrip?.sampleRate, 44100);
+    expect(roundTrip?.channels, 1);
+    expect(roundTrip?.samples, <int>[0, 1000, -1000]);
+    expect(
+      grievanceVoiceFileName(wav, recordedAt: DateTime(2026, 12, 9, 9, 27, 28)),
+      'voice-note-20261209-092728.wav',
+    );
+    expect(
+      grievanceVoiceFileName(
+        Uint8List.fromList(<int>[0x49, 0x44, 0x33, 1]),
+        recordedAt: DateTime(2026, 12, 9, 9, 27, 28),
+      ),
+      'voice-note-20261209-092728.mp3',
+    );
+    expect(
+      grievanceUploadName('clip', Uint8List.fromList(<int>[0x49, 0x44, 0x33])),
+      'clip.mp3',
+    );
+    expect(grievanceUploadName('note.m4a', Uint8List.fromList(<int>[1])), isNull);
+  });
+
   test('upload posts form-data and view reads the file', () async {
     final _Script script = _Script();
     final DaServicesApi api = DaServicesApi(
@@ -253,6 +329,40 @@ void main() {
       'Grievance Service is currently unavailable. Try again shortly.',
     );
   });
+}
+
+Uint8List _pcmWav(List<int> samples) {
+  final BytesBuilder bytes = BytesBuilder();
+  void ascii(String value) => bytes.add(value.codeUnits);
+  void u16(int value) {
+    final ByteData data = ByteData(2)..setUint16(0, value, Endian.little);
+    bytes.add(data.buffer.asUint8List());
+  }
+
+  void u32(int value) {
+    final ByteData data = ByteData(4)..setUint32(0, value, Endian.little);
+    bytes.add(data.buffer.asUint8List());
+  }
+
+  final int dataBytes = samples.length * 2;
+  ascii('RIFF');
+  u32(36 + dataBytes);
+  ascii('WAVE');
+  ascii('fmt ');
+  u32(16);
+  u16(1);
+  u16(1);
+  u32(16000);
+  u32(32000);
+  u16(2);
+  u16(16);
+  ascii('data');
+  u32(dataBytes);
+  for (final int sample in samples) {
+    final ByteData data = ByteData(2)..setInt16(0, sample, Endian.little);
+    bytes.add(data.buffer.asUint8List());
+  }
+  return bytes.toBytes();
 }
 
 class _Script extends http.BaseClient {

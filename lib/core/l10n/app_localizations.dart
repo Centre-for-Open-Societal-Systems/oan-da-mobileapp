@@ -4223,7 +4223,7 @@ abstract class AppLocalizations {
   /// No description provided for @grievanceEvidenceHint.
   ///
   /// In en, this message translates to:
-  /// **'JPG, PNG, PDF or MP3 up to 10MB each · up to 10 files'**
+  /// **'JPG, PNG, PDF, MP3 or WAV up to 10MB each · up to 10 files'**
   String get grievanceEvidenceHint;
 
   /// No description provided for @grievanceNameHint.
@@ -5906,6 +5906,30 @@ abstract class AppLocalizations {
   /// **'Tasks'**
   String get tasksLabel;
 
+  /// No description provided for @homeVisitsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits completed'**
+  String get homeVisitsCompleted;
+
+  /// No description provided for @homeFollowUpsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow ups completed'**
+  String get homeFollowUpsCompleted;
+
+  /// No description provided for @homeAdvisoriesCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Advisories completed'**
+  String get homeAdvisoriesCompleted;
+
+  /// No description provided for @homeRaisedGrievances.
+  ///
+  /// In en, this message translates to:
+  /// **'Raised grievances'**
+  String get homeRaisedGrievances;
+
   /// No description provided for @syncStatus.
   ///
   /// In en, this message translates to:
@@ -6451,6 +6475,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Learning completion is reflected from the registry.'**
   String get profileQualificationsBody;
+
+  /// No description provided for @profileAddMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Add member'**
+  String get profileAddMember;
+
+  /// No description provided for @profileNoFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'No family members yet.'**
+  String get profileNoFamily;
+
+  /// No description provided for @profileNewDependentsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'New dependents are added here and routed to your Woreda Extension Officer for approval.'**
+  String get profileNewDependentsNote;
+
+  /// No description provided for @profileRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship'**
+  String get profileRelationship;
+
+  /// No description provided for @profileDateOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get profileDateOfBirth;
+
+  /// No description provided for @profileDob.
+  ///
+  /// In en, this message translates to:
+  /// **'DoB'**
+  String get profileDob;
+
+  /// No description provided for @profileSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select from dropdown'**
+  String get profileSelect;
+
+  /// No description provided for @profileMembershipNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership is verified against the segment rule before enrolment.'**
+  String get profileMembershipNote;
+
+  /// No description provided for @profileUploadCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload certificate'**
+  String get profileUploadCertificate;
+
+  /// No description provided for @profileCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates & documents'**
+  String get profileCertificates;
+
+  /// No description provided for @profileCertificatesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Agrilearn certificates appear automatically. Upload an external certificate.'**
+  String get profileCertificatesHint;
+
+  /// No description provided for @profileNoCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'No certificates yet.'**
+  String get profileNoCertificates;
+
+  /// No description provided for @profileExternalCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'External certificate'**
+  String get profileExternalCertificate;
+
+  /// No description provided for @profileAgrilearn.
+  ///
+  /// In en, this message translates to:
+  /// **'Agrilearn'**
+  String get profileAgrilearn;
+
+  /// No description provided for @profileCertificateFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate file'**
+  String get profileCertificateFile;
+
+  /// No description provided for @profileCertificateName.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate name'**
+  String get profileCertificateName;
+
+  /// No description provided for @profileIssuingOrganisation.
+  ///
+  /// In en, this message translates to:
+  /// **'Issuing organisation'**
+  String get profileIssuingOrganisation;
+
+  /// No description provided for @profileCertificateType.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate type'**
+  String get profileCertificateType;
+
+  /// No description provided for @profileIssueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue date'**
+  String get profileIssueDate;
+
+  /// No description provided for @profileExpiryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date'**
+  String get profileExpiryDate;
+
+  /// No description provided for @profileReferenceId.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference ID'**
+  String get profileReferenceId;
+
+  /// No description provided for @profileNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get profileNote;
+
+  /// No description provided for @profileAddRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Add record'**
+  String get profileAddRecord;
+
+  /// No description provided for @profileUploadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a file PDF/ JPG/ PNG'**
+  String get profileUploadFile;
 
   /// No description provided for @profileEditingNote.
   ///
@@ -9008,6 +9176,12 @@ abstract class AppLocalizations {
   /// **'Plan visit'**
   String get planVisit;
 
+  /// No description provided for @visitsUploadEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Evidence'**
+  String get visitsUploadEvidence;
+
   /// No description provided for @visitTime.
   ///
   /// In en, this message translates to:
@@ -9074,6 +9248,12 @@ abstract class AppLocalizations {
   /// **'Visit · Lelise Gudeta · Bako Tibe kebele · 24 Jun 08:30'**
   String get visitOutcomeSubtitle;
 
+  /// No description provided for @visitType.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit type'**
+  String get visitType;
+
   /// No description provided for @visitPurpose.
   ///
   /// In en, this message translates to:
@@ -9133,6 +9313,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fungicide advisory issued · demo done'**
   String get visitInputsValue;
+
+  /// No description provided for @visitNextNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get visitNextNote;
+
+  /// No description provided for @visitNextDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get visitNextDate;
+
+  /// No description provided for @visitEvidenceCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get visitEvidenceCategory;
+
+  /// No description provided for @visitCategoryCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get visitCategoryCrop;
+
+  /// No description provided for @visitCategoryLand.
+  ///
+  /// In en, this message translates to:
+  /// **'Land'**
+  String get visitCategoryLand;
+
+  /// No description provided for @visitCategoryAnimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal'**
+  String get visitCategoryAnimal;
+
+  /// No description provided for @visitCategoryDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get visitCategoryDocument;
+
+  /// No description provided for @visitNextAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Next action'**
+  String get visitNextAction;
+
+  /// No description provided for @visitNextNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get visitNextNone;
+
+  /// No description provided for @visitNextFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up visit'**
+  String get visitNextFollowUp;
+
+  /// No description provided for @visitNextTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get visitNextTask;
 
   /// No description provided for @visitNext.
   ///
@@ -11831,7 +12077,7 @@ abstract class AppLocalizations {
   /// No description provided for @grievanceUploadFile.
   ///
   /// In en, this message translates to:
-  /// **'Upload a file PDF/ JPG/ PNG'**
+  /// **'Upload a file JPG, PNG, PDF, MP3, or WAV'**
   String get grievanceUploadFile;
 
   /// No description provided for @grievanceUploadRoom.
@@ -12275,8 +12521,14 @@ abstract class AppLocalizations {
   /// No description provided for @raiseAttachRule.
   ///
   /// In en, this message translates to:
-  /// **'Max 10 MB · PDF, PNG, JPG, MP3 Audio · Up to 10 files'**
+  /// **'Max 10 MB · JPG, PNG, PDF, MP3, WAV · Up to 10 files'**
   String get raiseAttachRule;
+
+  /// No description provided for @grievanceFileTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Use JPG, PNG, PDF, MP3, or WAV.'**
+  String get grievanceFileTypes;
 
   /// No description provided for @raiseBrowseFiles.
   ///

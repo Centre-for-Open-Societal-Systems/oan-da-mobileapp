@@ -113,7 +113,7 @@ void main() {
     await tester.tap(find.text('Assignments'));
     await tester.pumpAndSettle();
     expect(find.byType(FarmerAssignmentsPage), findsOneWidget);
-    expect(find.text('Farmers assigned to me'), findsOneWidget);
+    expect(find.text('Agent assignment'), findsOneWidget);
     expect(find.text('No farmer assigned'), findsOneWidget);
     expect(find.text('+ Assign Kebele'), findsNothing);
 
