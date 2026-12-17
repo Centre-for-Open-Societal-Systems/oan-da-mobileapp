@@ -1,0 +1,577 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/providers.dart';
+import '../../../core/l10n/app_localizations.dart';
+import '../../../core/network/api_result.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/light_app_bar.dart';
+import '../../auth/application/auth_providers.dart';
+import '../../auth/data/local_account.dart';
+import '../../da/data/da_services.dart';
+import '../../visits/presentation/visit_widgets.dart';
+import 'farmer_profile_page.dart';
+import 'farmers_widgets.dart';
+
+/// Farmers currently assigned to the signed-in agent.
+class FarmerAssignmentsPage extends ConsumerStatefulWidget {
+  const FarmerAssignmentsPage({super.key});
+
+  @override
+  ConsumerState<FarmerAssignmentsPage> createState() =>
+      _FarmerAssignmentsPageState();
+}
+
+class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
+  final TextEditingController _search = TextEditingController();
+  List<DaFarmerAssignment> _rows = const <DaFarmerAssignment>[];
+  Map<String, String> _people = const <String, String>{};
+  Map<String, String> _registrationIds = const <String, String>{};
+  Map<String, RegistryFarmer> _directory = const <String, RegistryFarmer>{};
+  Set<String> _open = <String>{};
+  String _signedInName = '';
+  String _signedInDaId = '';
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
+    if (!mounted || account == null) {
+      return;
+    }
+    _signedInName = account.fullName.trim();
+    _signedInDaId = account.daId.trim();
+    if (account.token.isEmpty) {
+      setState(() {
+        _rows = const <DaFarmerAssignment>[];
+        _failed = false;
+      });
+      return;
+    }
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (mounted) {
+        setState(() {
+          _rows = const <DaFarmerAssignment>[];
+          _failed = false;
+        });
+      }
+      return;
+    }
+    final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+    final String agent = registryUserId(account.serverBody);
+    final ApiResult? team = await _call(api.myTeam());
+    final ApiResult? assigned = agent.isEmpty
+        ? null
+        : await _call(api.farmerAssignments(agent: agent));
+    final ApiResult? directory = await _call(api.farmers(pageSize: 500));
+    if (!mounted) {
+      return;
+    }
+    final DaTeamDirectory people = team != null && team.ok
+        ? teamDirectoryFromResponse(team.json)
+        : const DaTeamDirectory(
+            agents: <DaTeamAgent>[],
+            supervisorName: '',
+            supervisorUser: '',
+          );
+    final Map<String, String> names = <String, String>{};
+    void person(String id, String name) {
+      if (id.isNotEmpty && name.isNotEmpty) {
+        names[id] = name;
+      }
+    }
+
+    person(people.supervisorUser, people.supervisorName);
+    for (final DaTeamAgent member in people.agents) {
+      person(member.user, member.fullName);
+    }
+    final DaFarmerAssignmentPage page = assigned != null && assigned.ok
+        ? farmerAssignmentsFromResponse(assigned.json)
+        : const DaFarmerAssignmentPage(items: <DaFarmerAssignment>[], total: 0);
+    final Map<String, String> registrationIds = <String, String>{};
+    final Map<String, RegistryFarmer> farmers = <String, RegistryFarmer>{};
+    if (directory != null && directory.ok) {
+      for (final RegistryFarmer farmer in farmersFromResponse(directory.json)) {
+        if (farmer.farmerId.isEmpty) {
+          continue;
+        }
+        farmers[farmer.farmerId] = farmer;
+        if (farmer.regId.isNotEmpty) {
+          registrationIds[farmer.farmerId] = farmer.regId;
+        }
+      }
+    }
+    setState(() {
+      _people = names;
+      _registrationIds = registrationIds;
+      _directory = farmers;
+      _rows = page.items;
+      _open = page.items.isEmpty ? <String>{} : <String>{page.items.first.id};
+      _failed = page.items.isEmpty && (assigned == null || !assigned.ok);
+    });
+  }
+
+  Future<ApiResult?> _call(Future<ApiResult> request) async {
+    try {
+      return await request;
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  String _person(String raw) {
+    final String trimmed = raw.trim();
+    if (trimmed.isEmpty) {
+      return '';
+    }
+    return _people[trimmed] ?? trimmed;
+  }
+
+  String _farmerId(DaFarmerAssignment row) {
+    final String registration = _registrationIds[row.farmerId] ?? '';
+    if (registration.isNotEmpty) {
+      return registration;
+    }
+    return row.farmerId;
+  }
+
+  void _toggle(DaFarmerAssignment row) {
+    setState(() {
+      if (!_open.add(row.id)) {
+        _open.remove(row.id);
+      }
+    });
+  }
+
+  void _view(DaFarmerAssignment row) {
+    final RegistryFarmer? known = _directory[row.farmerId];
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FarmerProfilePage(
+          farmer: RegistryFarmer(
+            farmerId: row.farmerId,
+            name: row.farmerName,
+            regId: _registrationIds[row.farmerId] ?? known?.regId ?? '',
+            kebele: _place(row, kebele: true),
+            woreda: _place(row, kebele: false),
+            region: known?.region ?? '',
+            phone: known?.phone ?? '',
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _agentName(DaFarmerAssignment row) {
+    final String name = row.agentName.trim();
+    if (name.isNotEmpty) {
+      return name;
+    }
+    return _signedInName;
+  }
+
+  String _daId(DaFarmerAssignment row) {
+    final String id = row.daId.trim();
+    if (id.isNotEmpty) {
+      return id;
+    }
+    return _signedInDaId;
+  }
+
+  String _place(DaFarmerAssignment row, {required bool kebele}) {
+    final RegistryFarmer? known = _directory[row.farmerId];
+    final String named = (kebele ? known?.kebele : known?.woreda)?.trim() ?? '';
+    if (named.isNotEmpty && !_areaCode(named)) {
+      return named;
+    }
+    if (kebele && row.kebele.trim().isNotEmpty && !_areaCode(row.kebele)) {
+      return row.kebele.trim();
+    }
+    return '';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String query = _search.text.trim().toLowerCase();
+    final List<DaFarmerAssignment> shown = <DaFarmerAssignment>[
+      for (final DaFarmerAssignment row in _rows)
+        if (query.isEmpty ||
+            row.farmerName.toLowerCase().contains(query) ||
+            row.farmerId.toLowerCase().contains(query) ||
+            _farmerId(row).toLowerCase().contains(query) ||
+            _agentName(row).toLowerCase().contains(query) ||
+            _daId(row).toLowerCase().contains(query) ||
+            (_directory[row.farmerId]?.phone.toLowerCase().contains(query) ??
+                false) ||
+            _person(row.assignedBy).toLowerCase().contains(query))
+          row,
+    ];
+    return Scaffold(
+      backgroundColor: pageBackground(context),
+      body: Column(
+        children: <Widget>[
+          LightAppBar(
+            title: l10n.farmersAgentAssignment,
+            showReadScreen: false,
+          ),
+          Expanded(
+            child: ListView(
+              key: const Key('farmer-assignments-list'),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              children: <Widget>[
+                const _Heading(),
+                const SizedBox(height: 12),
+                FarmerSearchBar(
+                  controller: _search,
+                  hint: l10n.farmersSearchHint,
+                  onChanged: (_) => setState(() {}),
+                  showFilter: false,
+                ),
+                const SizedBox(height: 12),
+                if (_failed)
+                  _Retry(label: l10n.farmersCouldNotLoad, onTap: _load)
+                else if (shown.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 28, 8, 16),
+                    child: Text(
+                      l10n.farmersNoFarmers,
+                      textAlign: TextAlign.center,
+                      style: AppText.listSubtitle,
+                    ),
+                  )
+                else
+                  for (final DaFarmerAssignment row in shown) ...<Widget>[
+                    _AssignmentCard(
+                      row: row,
+                      agentName: _agentName(row),
+                      daId: _daId(row),
+                      farmerId: _farmerId(row),
+                      kebele: _shown(l10n, _place(row, kebele: true)),
+                      woreda: _shown(l10n, _place(row, kebele: false)),
+                      assignedOn: row.assignedAt.isEmpty
+                          ? l10n.farmersAssignedEmpty
+                          : assignmentDateLabel(row.assignedAt),
+                      assignedBy: _shown(l10n, _person(row.assignedBy)),
+                      expanded: _open.contains(row.id),
+                      onToggle: () => _toggle(row),
+                      onView: () => _view(row),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _shown(AppLocalizations l10n, String value) {
+  final String text = value.trim();
+  if (text.isEmpty) {
+    return l10n.farmersAssignedEmpty;
+  }
+  return text;
+}
+
+bool _areaCode(String value) {
+  return RegExp(r'^ET\d+$').hasMatch(value.trim());
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return DecoratedBox(
+      decoration: visitCardDecoration(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        child: Row(
+          children: <Widget>[
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.greenBackground,
+                shape: BoxShape.circle,
+              ),
+              child: SizedBox.square(
+                dimension: 40,
+                child: Icon(
+                  Icons.badge_outlined,
+                  color: AppColors.visitGreen,
+                  size: 22,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                l10n.farmersAgentAssignmentTitle,
+                style: AppText.listTitle.copyWith(fontSize: 18),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AssignmentCard extends StatelessWidget {
+  const _AssignmentCard({
+    required this.row,
+    required this.agentName,
+    required this.daId,
+    required this.farmerId,
+    required this.kebele,
+    required this.woreda,
+    required this.assignedOn,
+    required this.assignedBy,
+    required this.expanded,
+    required this.onToggle,
+    required this.onView,
+  });
+
+  final DaFarmerAssignment row;
+  final String agentName;
+  final String daId;
+  final String farmerId;
+  final String kebele;
+  final String woreda;
+  final String assignedOn;
+  final String assignedBy;
+  final bool expanded;
+  final VoidCallback onToggle;
+  final VoidCallback onView;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return DecoratedBox(
+      decoration: visitCardDecoration(),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+        child: Column(
+          children: <Widget>[
+            InkWell(
+              onTap: onToggle,
+              child: Row(
+                children: <Widget>[
+                  _Initials(_initials(agentName)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          agentName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.listTitle.copyWith(fontSize: 16),
+                        ),
+                        if (daId.isNotEmpty)
+                          Text(
+                            daId,
+                            style: AppText.listSubtitle.copyWith(fontSize: 13),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    expanded ? Icons.expand_less : Icons.expand_more,
+                    color: AppColors.body,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+                border: Border.all(color: AppColors.homeCardBorder),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 10,
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Text(
+                      '${l10n.farmersFarmerAssigned}:',
+                      style: AppText.listTitle.copyWith(fontSize: 13),
+                    ),
+                    const SizedBox(width: 8),
+                    _Initials(_initials(row.farmerName), size: 28),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            row.farmerName,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.listTitle.copyWith(fontSize: 14),
+                          ),
+                          if (farmerId.isNotEmpty)
+                            Text(
+                              farmerId,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.listSubtitle.copyWith(
+                                fontSize: 12,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (expanded) ...<Widget>[
+              const SizedBox(height: 12),
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: AppColors.statusFill,
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  child: Column(
+                    children: <Widget>[
+                      _Detail(l10n.farmersAssignedOn, assignedOn),
+                      _Detail(l10n.farmersKebele, kebele),
+                      _Detail(l10n.farmersWoreda, woreda),
+                      _Detail(l10n.farmersAssignedBy, assignedBy),
+                      _Detail(
+                        l10n.farmersAction,
+                        l10n.farmersView,
+                        onTap: onView,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Detail extends StatelessWidget {
+  const _Detail(this.label, this.value, {this.onTap});
+
+  final String label;
+  final String value;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final Text valueText = Text(
+      value,
+      style: AppText.listTitle.copyWith(
+        color: onTap == null ? AppColors.textPrimary : AppColors.primary,
+        fontSize: 13,
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: <Widget>[
+          Text(
+            label.toUpperCase(),
+            style: AppText.listSubtitle.copyWith(
+              fontSize: 11,
+              letterSpacing: 0.6,
+            ),
+          ),
+          const Spacer(),
+          if (onTap == null)
+            Flexible(child: valueText)
+          else
+            GestureDetector(onTap: onTap, child: valueText),
+        ],
+      ),
+    );
+  }
+}
+
+class _Initials extends StatelessWidget {
+  const _Initials(this.text, {this.size = 40});
+
+  final String text;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.greenBackground,
+        shape: BoxShape.circle,
+      ),
+      child: SizedBox.square(
+        dimension: size,
+        child: Center(
+          child: Text(
+            text,
+            style: AppText.listTitle.copyWith(
+              color: AppColors.visitGreen,
+              fontSize: size < 36 ? 11 : 13,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Retry extends StatelessWidget {
+  const _Retry({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 20, 8, 16),
+      child: Column(
+        children: <Widget>[
+          Text(label, style: AppText.listSubtitle),
+          TextButton(onPressed: onTap, child: Text(label)),
+        ],
+      ),
+    );
+  }
+}
+
+String _initials(String name) {
+  final List<String> parts = name
+      .split(RegExp(r'\s+'))
+      .where((String part) => part.isNotEmpty)
+      .take(2)
+      .toList();
+  if (parts.isEmpty) {
+    return '';
+  }
+  return parts.map((String part) => part[0].toUpperCase()).join();
+}

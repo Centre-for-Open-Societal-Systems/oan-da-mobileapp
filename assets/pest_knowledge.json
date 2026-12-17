@@ -1,0 +1,488 @@
+{
+  "pod_borer": {
+    "crop": "Chickpea",
+    "en": {
+      "commonName": "Pod borer (Helicoverpa)",
+      "scientificName": "Helicoverpa armigera",
+      "summary": "Caterpillars bore into pods and eat the developing seeds, causing direct yield loss.",
+      "severity": "high",
+      "actions": [
+        {"title": "Monitor with pheromone traps", "detail": "Scout for eggs & larvae"},
+        {"title": "Hand-pick larvae where feasible"},
+        {"title": "Encourage natural enemies", "detail": "Consider NPV / bio-pesticide"},
+        {"title": "Consult your DA before chemical pesticide"}
+      ]
+    },
+    "am": {
+      "commonName": "የፍሬ ቦረር (ሄሊኮቨርፓ)",
+      "scientificName": "Helicoverpa armigera",
+      "summary": "አባጨጓሬዎች ወደ ፍሬዎች ገብተው እየበቀሉ ያሉትን ዘሮች ይበላሉ፣ ይህም ቀጥተኛ የምርት ኪሳራ ያመጣል።",
+      "severity": "high",
+      "actions": [
+        {"title": "በፌሮሞን ወጥመድ ይከታተሉ", "detail": "እንቁላል እና እጭ ይፈልጉ"},
+        {"title": "እጮችን በሚቻልበት ቦታ በእጅ ይለቅሙ"},
+        {"title": "ተፈጥሯዊ ጠላቶችን ያበረታቱ", "detail": "NPV ወይም ባዮ-ፀረ-ተባይ ያስቡ"},
+        {"title": "ከኬሚካል ፀረ-ተባይ በፊት የልማት ወኪልዎን ያማክሩ"}
+      ]
+    }
+  },
+  "fall_armyworm": {
+    "crop": "Maize",
+    "en": {
+      "commonName": "Fall armyworm",
+      "scientificName": "Spodoptera frugiperda",
+      "summary": "Larvae feed in the maize whorl and can strip young leaves.",
+      "severity": "high",
+      "actions": [
+        {"title": "Scout the whorl twice a week", "detail": "Look for fresh windowing and frass"},
+        {"title": "Crush egg masses and young larvae"},
+        {"title": "Use a recommended bio-pesticide early"},
+        {"title": "Ask your DA before spraying"}
+      ]
+    },
+    "am": {
+      "commonName": "የበልግ አርሚዎርም",
+      "scientificName": "Spodoptera frugiperda",
+      "summary": "እጮች በቆሎው ቅጠል መሃል ላይ ይመገባሉ እና ወጣት ቅጠሎችን ሊያወድሙ ይችላሉ።",
+      "severity": "high",
+      "actions": [
+        {"title": "የቅጠል መሃሉን በሳምንት ሁለት ጊዜ ይመልከቱ"},
+        {"title": "የእንቁላል ስብስብ እና ወጣት እጮችን ያጥፉ"},
+        {"title": "በመጀመሪያ የሚመከር ባዮ-ፀረ-ተባይ ይጠቀሙ"},
+        {"title": "ከመርጨትዎ በፊት የልማት ወኪልዎን ይጠይቁ"}
+      ]
+    }
+  },
+  "african_armyworm": {
+    "crop": "Cereals",
+    "en": {
+      "commonName": "African armyworm",
+      "scientificName": "Spodoptera exempta",
+      "summary": "Caterpillars move in groups and can graze a cereal field quickly.",
+      "severity": "high",
+      "actions": [
+        {"title": "Check field edges every morning"},
+        {"title": "Report an outbreak to your DA"},
+        {"title": "Treat young larvae before they march"},
+        {"title": "Keep livestock off a freshly sprayed field"}
+      ]
+    },
+    "am": {
+      "commonName": "የአፍሪካ አርሚዎርም",
+      "scientificName": "Spodoptera exempta",
+      "summary": "አባጨጓሬዎች በቡድን ይንቀሳቀሳሉ እና የእህል እርሻን በፍጥነት ሊበሉ ይችላሉ።",
+      "severity": "high",
+      "actions": [
+        {"title": "የእርሻውን ዳር በየጠዋቱ ይመልከቱ"},
+        {"title": "ወረርሽኝን ለልማት ወኪልዎ ያሳውቁ"},
+        {"title": "ከመሰደዳቸው በፊት ወጣት እጮችን ይቆጣጠሩ"},
+        {"title": "አዲስ የተረጨ እርሻ ላይ እንስሳትን አያስገቡ"}
+      ]
+    }
+  },
+  "stalk_borer": {
+    "crop": "Maize",
+    "en": {
+      "commonName": "Stalk borer",
+      "scientificName": "Busseola fusca",
+      "summary": "Larvae tunnel in the stem, so plants wilt or break.",
+      "severity": "high",
+      "actions": [
+        {"title": "Remove and destroy wilted stems"},
+        {"title": "Uproot stubble after harvest"},
+        {"title": "Scout for dead hearts in young maize"},
+        {"title": "Ask your DA about resistant varieties"}
+      ]
+    },
+    "am": {
+      "commonName": "የግንድ ቦረር",
+      "scientificName": "Busseola fusca",
+      "summary": "እጮች በግንዱ ውስጥ ይቆፍራሉ፣ ስለዚህ ተክሉ ይደርቃል ወይም ይሰበራል።",
+      "severity": "high",
+      "actions": [
+        {"title": "የደረቁ ግንዶችን አውጥተው ያጥፉ"},
+        {"title": "ከመከሩ በኋላ ቀሪ ግንድ ያውጡ"},
+        {"title": "በወጣት በቆሎ ላይ የሞተ ልብ ይፈልጉ"},
+        {"title": "ስለሚቋቋሙ ዝርያዎች የልማት ወኪልዎን ይጠይቁ"}
+      ]
+    }
+  },
+  "shoot_fly": {
+    "crop": "Sorghum",
+    "en": {
+      "commonName": "Shoot fly",
+      "scientificName": "Atherigona soccata",
+      "summary": "Maggots kill the central shoot of young sorghum, leaving a dead heart.",
+      "severity": "medium",
+      "actions": [
+        {"title": "Sow at the recommended time"},
+        {"title": "Pull out dead-heart plants"},
+        {"title": "Keep the field free of volunteer sorghum"},
+        {"title": "Ask your DA if a seed treatment is needed"}
+      ]
+    },
+    "am": {
+      "commonName": "የቡቃያ ዝንብ",
+      "scientificName": "Atherigona soccata",
+      "summary": "እጮች የወጣት ማሽላ ማዕከላዊ ቡቃያን ይገድላሉ።",
+      "severity": "medium",
+      "actions": [
+        {"title": "በተመከረው ጊዜ ይዝሩ"},
+        {"title": "የሞተ ልብ ያላቸውን ተክሎች ያውጡ"},
+        {"title": "እርሻውን ከበቀለ ማሽላ ነጻ ያድርጉ"},
+        {"title": "የዘር ሕክምና ከተፈለገ የልማት ወኪልዎን ይጠይቁ"}
+      ]
+    }
+  },
+  "aphid": {
+    "crop": "Legumes",
+    "en": {
+      "commonName": "Aphid",
+      "scientificName": "Aphis craccivora",
+      "summary": "Colonies suck sap from young shoots and can spread virus.",
+      "severity": "low",
+      "actions": [
+        {"title": "Check shoot tips and undersides of leaves"},
+        {"title": "Wash small colonies off with water"},
+        {"title": "Leave ladybirds and lacewings in the field"},
+        {"title": "Spray only if the colony keeps growing"}
+      ]
+    },
+    "am": {
+      "commonName": "አፊድ",
+      "scientificName": "Aphis craccivora",
+      "summary": "ቡድኖች ከወጣት ቡቃያ ጭማቂ ይጠጣሉ እና ቫይረስ ሊያስተላልፉ ይችላሉ።",
+      "severity": "low",
+      "actions": [
+        {"title": "የቡቃያ ጫፍ እና የቅጠል ጀርባ ይመልከቱ"},
+        {"title": "ትንሽ ቡድንን በውሃ ያጠቡ"},
+        {"title": "የተፈጥሮ ጠላቶችን በእርሻው ይተዉ"},
+        {"title": "ቡድኑ እየበዛ ከሄደ ብቻ ይርጩ"}
+      ]
+    }
+  },
+  "whitefly": {
+    "crop": "Vegetables",
+    "en": {
+      "commonName": "Whitefly",
+      "scientificName": "Bemisia tabaci",
+      "summary": "Tiny white insects cluster under leaves and can spread virus.",
+      "severity": "medium",
+      "actions": [
+        {"title": "Turn leaves over when you scout"},
+        {"title": "Remove heavily infested leaves"},
+        {"title": "Use yellow sticky traps"},
+        {"title": "Ask your DA before spraying"}
+      ]
+    },
+    "am": {
+      "commonName": "ነጭ ዝንብ",
+      "scientificName": "Bemisia tabaci",
+      "summary": "ትናንሽ ነጭ ነፍሳት ከቅጠል ስር ይሰበሰባሉ እና ቫይረስ ሊያስተላልፉ ይችላሉ።",
+      "severity": "medium",
+      "actions": [
+        {"title": "ቅጠሎችን ገልብጠው ይመልከቱ"},
+        {"title": "በጣም የተጠቁ ቅጠሎችን ያስወግዱ"},
+        {"title": "ቢጫ የሚያጣብቅ ወጥመድ ይጠቀሙ"},
+        {"title": "ከመርጨትዎ በፊት የልማት ወኪልዎን ይጠይቁ"}
+      ]
+    }
+  },
+  "thrips": {
+    "crop": "Onion",
+    "en": {
+      "commonName": "Thrips",
+      "scientificName": "Thrips tabaci",
+      "summary": "Thrips scrape leaves, leaving silver streaks and curled tips.",
+      "severity": "medium",
+      "actions": [
+        {"title": "Scout young leaves in warm weather"},
+        {"title": "Avoid water stress"},
+        {"title": "Remove crop residue after harvest"},
+        {"title": "Ask your DA if damage keeps spreading"}
+      ]
+    },
+    "am": {
+      "commonName": "ትሪፕስ",
+      "scientificName": "Thrips tabaci",
+      "summary": "ትሪፕስ ቅጠልን ይቧጫል፣ የብር ነጠብጣብ እና የተጠማ ጫፍ ይተዋል።",
+      "severity": "medium",
+      "actions": [
+        {"title": "በሞቃት ጊዜ ወጣት ቅጠሎችን ይመልከቱ"},
+        {"title": "የውሃ እጥረትን ያስወግዱ"},
+        {"title": "ከመከሩ በኋላ ቀሪ ሰብል ያስወግዱ"},
+        {"title": "ጉዳቱ ከቀጠለ የልማት ወኪልዎን ይጠይቁ"}
+      ]
+    }
+  },
+  "leaf_miner": {
+    "crop": "Vegetables",
+    "en": {
+      "commonName": "Leaf miner",
+      "scientificName": "Liriomyza spp.",
+      "summary": "Larvae tunnel inside the leaf, leaving pale winding trails.",
+      "severity": "medium",
+      "actions": [
+        {"title": "Pick off the worst mined leaves"},
+        {"title": "Keep weeds down around the crop"},
+        {"title": "Leave parasitic wasps in the field"},
+        {"title": "Spray only when many new mines appear"}
+      ]
+    },
+    "am": {
+      "commonName": "የቅጠል ማይነር",
+      "scientificName": "Liriomyza spp.",
+      "summary": "እጮች በቅጠሉ ውስጥ ይቆፍራሉ እና ነጭ ጠመዝማዛ መንገድ ይተዋል።",
+      "severity": "medium",
+      "actions": [
+        {"title": "በጣም የተቆፈሩትን ቅጠሎች ያስወግዱ"},
+        {"title": "በሰብሉ ዙሪያ አረም ይቀንሱ"},
+        {"title": "ጠቃሚ ተባዮችን በእርሻው ይተዉ"},
+        {"title": "አዲስ ጉዳት ሲበዛ ብቻ ይርጩ"}
+      ]
+    }
+  },
+  "cutworm": {
+    "crop": "Seedlings",
+    "en": {
+      "commonName": "Cutworm",
+      "scientificName": "Agrotis spp.",
+      "summary": "Night-feeding caterpillars cut seedlings at soil level.",
+      "severity": "high",
+      "actions": [
+        {"title": "Check cut plants at the soil line in the morning"},
+        {"title": "Dig up and destroy larvae near the cut"},
+        {"title": "Keep the field clear of weeds before sowing"},
+        {"title": "Ask your DA about a bait if many plants fall"}
+      ]
+    },
+    "am": {
+      "commonName": "የተክል ቆራጭ",
+      "scientificName": "Agrotis spp.",
+      "summary": "በሌሊት የሚመገቡ አባጨጓሬዎች ችግኞችን ከአፈር ጠረግ ይቆርጣሉ።",
+      "severity": "high",
+      "actions": [
+        {"title": "በጠዋት የተቆረጡ ተክሎችን ከአፈር ጠረግ ይመልከቱ"},
+        {"title": "በቆረጡበት አጠገብ ያሉ እጮችን ያጥፉ"},
+        {"title": "ከመዝራትዎ በፊት አረም ያጽዱ"},
+        {"title": "ብዙ ተክል ከወደቀ ማጥመጃ ስለመጠቀም ይጠይቁ"}
+      ]
+    }
+  },
+  "pink_bollworm": {
+    "crop": "Cotton",
+    "en": {
+      "commonName": "Pink bollworm",
+      "scientificName": "Pectinophora gossypiella",
+      "summary": "Larvae feed inside cotton bolls and stain the lint.",
+      "severity": "high",
+      "actions": [
+        {"title": "Pick and destroy damaged bolls"},
+        {"title": "Do not store infested seed cotton"},
+        {"title": "Scout flowers for rosetted blooms"},
+        {"title": "Ask your DA before chemical control"}
+      ]
+    },
+    "am": {
+      "commonName": "ሮዝ የቦል ትል",
+      "scientificName": "Pectinophora gossypiella",
+      "summary": "እጮች በጥጥ ፍሬ ውስጥ ይመገባሉ እና ፋይበሩን ያበላሻሉ።",
+      "severity": "high",
+      "actions": [
+        {"title": "የተጎዱ ፍሬዎችን ሰብስበው ያጥፉ"},
+        {"title": "የተጠቃ ጥጥ አያስቀምጡ"},
+        {"title": "አበቦችን ይመልከቱ"},
+        {"title": "ከኬሚካል ቁጥጥር በፊት የልማት ወኪልዎን ይጠይቁ"}
+      ]
+    }
+  },
+  "bean_fly": {
+    "crop": "Beans",
+    "en": {
+      "commonName": "Bean fly",
+      "scientificName": "Ophiomyia phaseoli",
+      "summary": "Maggots mine the stem of young beans, so plants wilt.",
+      "severity": "medium",
+      "actions": [
+        {"title": "Hill soil around stems after germination"},
+        {"title": "Remove wilted seedlings"},
+        {"title": "Avoid a second bean crop on the same spot"},
+        {"title": "Ask your DA if early damage is widespread"}
+      ]
+    },
+    "am": {
+      "commonName": "የባቄላ ዝንብ",
+      "scientificName": "Ophiomyia phaseoli",
+      "summary": "እጮች የወጣት ባቄላ ግንድ ይቆፍራሉ፣ ተክሉ ይደርቃል።",
+      "severity": "medium",
+      "actions": [
+        {"title": "ከበቀለ በኋላ በግንዱ ዙሪያ አፈር ይጨምሩ"},
+        {"title": "የደረቁ ችግኞችን ያስወግዱ"},
+        {"title": "በተመሳሳይ ቦታ ወዲያውኑ ሌላ ባቄላ አትዝሩ"},
+        {"title": "ጉዳቱ ከተስፋፋ የልማት ወኪልዎን ይጠይቁ"}
+      ]
+    }
+  },
+  "rust": {
+    "crop": "Wheat",
+    "en": {
+      "commonName": "Rust",
+      "scientificName": "Puccinia spp.",
+      "summary": "Orange or brown pustules on leaves reduce grain fill.",
+      "severity": "medium",
+      "actions": [
+        {"title": "Scout upper leaves after rain"},
+        {"title": "Use a resistant variety next season"},
+        {"title": "Do not save seed from a badly rusted field"},
+        {"title": "Ask your DA before a fungicide"}
+      ]
+    },
+    "am": {
+      "commonName": "ዝገት",
+      "scientificName": "Puccinia spp.",
+      "summary": "በቅጠል ላይ ያሉ ብርቱካናማ ወይም ቡናማ ነጠብጣቦች የእህል ሙሌትን ይቀንሳሉ።",
+      "severity": "medium",
+      "actions": [
+        {"title": "ከዝናብ በኋላ የላይኛውን ቅጠል ይመልከቱ"},
+        {"title": "በሚቀጥለው ወቅት የሚቋቋም ዝርያ ይጠቀሙ"},
+        {"title": "ከተዛገተ እርሻ ዘር አያስቀምጡ"},
+        {"title": "ከፈንገስ መድኃኒት በፊት የልማት ወኪልዎን ይጠይቁ"}
+      ]
+    }
+  },
+  "leaf_blight": {
+    "crop": "Cereals",
+    "en": {
+      "commonName": "Leaf blight",
+      "scientificName": "Exserohilum turcicum",
+      "summary": "Long grey-green lesions on leaves reduce the plant's ability to fill grain.",
+      "severity": "medium",
+      "actions": [
+        {"title": "Remove badly blighted lower leaves"},
+        {"title": "Avoid working in the field when leaves are wet"},
+        {"title": "Rotate away from maize or sorghum"},
+        {"title": "Ask your DA if lesions reach the upper leaves"}
+      ]
+    },
+    "am": {
+      "commonName": "የቅጠል በሽታ",
+      "scientificName": "Exserohilum turcicum",
+      "summary": "በቅጠል ላይ ያሉ ረጃጅም ነጠብጣቦች የእህል ሙሌትን ይቀንሳሉ።",
+      "severity": "medium",
+      "actions": [
+        {"title": "በጣም የታመሙ የታችኛውን ቅጠሎች ያስወግዱ"},
+        {"title": "ቅጠሉ እርጥብ ሲሆን በእርሻው አይስሩ"},
+        {"title": "ከበቆሎ ወይም ማሽላ ይቀይሩ"},
+        {"title": "ነጠብጣቡ ወደ ላይኛው ቅጠል ከደረሰ ይጠይቁ"}
+      ]
+    }
+  },
+  "powdery_mildew": {
+    "crop": "Peas",
+    "en": {
+      "commonName": "Powdery mildew",
+      "scientificName": "Erysiphe spp.",
+      "summary": "A white powdery coat on leaves slows growth.",
+      "severity": "medium",
+      "actions": [
+        {"title": "Give plants more air by wider spacing"},
+        {"title": "Remove the first infected leaves"},
+        {"title": "Avoid excess nitrogen"},
+        {"title": "Ask your DA if the white coat spreads fast"}
+      ]
+    },
+    "am": {
+      "commonName": "የዱቄት ሻጋታ",
+      "scientificName": "Erysiphe spp.",
+      "summary": "በቅጠል ላይ ያለ ነጭ ዱቄት መሰል ሽፋን እድገትን ይቀንሳል።",
+      "severity": "medium",
+      "actions": [
+        {"title": "ተክሎችን በሰፊ ክፍተት ይትከሉ"},
+        {"title": "የመጀመሪያዎቹን የታመሙ ቅጠሎች ያስወግዱ"},
+        {"title": "ከመጠን በላይ ናይትሮጅን ያስወግዱ"},
+        {"title": "ሽፋኑ በፍጥነት ከተስፋፋ ይጠይቁ"}
+      ]
+    }
+  },
+  "anthracnose": {
+    "crop": "Beans",
+    "en": {
+      "commonName": "Anthracnose",
+      "scientificName": "Colletotrichum lindemuthianum",
+      "summary": "Dark sunken spots on pods and stems spoil the seed.",
+      "severity": "medium",
+      "actions": [
+        {"title": "Use clean seed"},
+        {"title": "Remove infected plants from the field"},
+        {"title": "Do not work the crop when it is wet"},
+        {"title": "Ask your DA about a resistant variety"}
+      ]
+    },
+    "am": {
+      "commonName": "አንትራክኖዝ",
+      "scientificName": "Colletotrichum lindemuthianum",
+      "summary": "በፍሬ እና በግንድ ላይ ያሉ ጥቁር ጉድጓዶች ዘሩን ያበላሻሉ።",
+      "severity": "medium",
+      "actions": [
+        {"title": "ንጹህ ዘር ይጠቀሙ"},
+        {"title": "የታመሙ ተክሎችን ከእርሻው ያስወግዱ"},
+        {"title": "ሰብሉ እርጥብ ሲሆን አይስሩበት"},
+        {"title": "ስለሚቋቋም ዝርያ ይጠይቁ"}
+      ]
+    }
+  },
+  "bacterial_blight": {
+    "crop": "Beans",
+    "en": {
+      "commonName": "Bacterial blight",
+      "scientificName": "Xanthomonas axonopodis",
+      "summary": "Water-soaked spots turn brown and can join across the leaf.",
+      "severity": "high",
+      "actions": [
+        {"title": "Use certified seed"},
+        {"title": "Remove infected plants"},
+        {"title": "Avoid overhead watering late in the day"},
+        {"title": "Do not reuse seed from a blighted field"}
+      ]
+    },
+    "am": {
+      "commonName": "ባክቴሪያዊ በሽታ",
+      "scientificName": "Xanthomonas axonopodis",
+      "summary": "በውሃ የተሞሉ ነጠብጣቦች ቡናማ ይሆናሉ እና በቅጠሉ ላይ ሊቀላቀሉ ይችላሉ።",
+      "severity": "high",
+      "actions": [
+        {"title": "የተረጋገጠ ዘር ይጠቀሙ"},
+        {"title": "የታመሙ ተክሎችን ያስወግዱ"},
+        {"title": "ማታ ላይ ከላይ ውሃ ማጠጣት ያስወግዱ"},
+        {"title": "ከታመመ እርሻ ዘር አያስቀምጡ"}
+      ]
+    }
+  },
+  "root_rot": {
+    "crop": "Pulses",
+    "en": {
+      "commonName": "Root rot",
+      "scientificName": "Fusarium spp.",
+      "summary": "Roots turn brown and the plant wilts even when the soil is moist.",
+      "severity": "high",
+      "actions": [
+        {"title": "Pull up a plant and check the roots"},
+        {"title": "Improve drainage before the next sowing"},
+        {"title": "Rotate with a cereal"},
+        {"title": "Do not replant the same crop in the worst patch"}
+      ]
+    },
+    "am": {
+      "commonName": "የስር መበስበስ",
+      "scientificName": "Fusarium spp.",
+      "summary": "ስሩ ቡናማ ይሆናል እና አፈሩ እርጥብ ቢሆንም ተክሉ ይደርቃል።",
+      "severity": "high",
+      "actions": [
+        {"title": "ተክል አውጥተው ስሩን ይመልከቱ"},
+        {"title": "ከሚቀጥለው ዝርያ በፊት የውሃ ፍሳሽ ያሻሽሉ"},
+        {"title": "ከእህል ጋር ይቀያይሩ"},
+        {"title": "በከፋው ቦታ ተመሳሳይ ሰብል አትዝሩ"}
+      ]
+    }
+  }
+}

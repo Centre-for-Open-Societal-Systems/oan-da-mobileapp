@@ -1,0 +1,2959 @@
+{
+  "@@locale": "en",
+  "appTitle": "Open Agri Net",
+  "homeTitle": "Farm records",
+  "emptyRecords": "No records yet. Everything you add stays on this device and works with no connection.",
+  "addRecord": "Add record",
+  "noteHint": "Crop or field note",
+  "save": "Save",
+  "savedLocally": "Saved on this device",
+  "pendingSync": "Waiting to sync",
+  "pendingCount": "{count} waiting to sync",
+  "@pendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncing": "Syncing",
+  "synced": "Synced",
+  "offlineStatus": "Offline. Every feature still works.",
+  "onlineStatus": "Online. Sync runs in the background.",
+  "syncFailed": "Sync paused. Records stay saved on this device.",
+  "language": "Language",
+  "english": "English",
+  "amharic": "Amharic",
+  "englishShort": "EN",
+  "amharicShort": "አማ",
+  "delete": "Delete",
+  "close": "Close",
+  "storageError": "Local storage could not be opened. Restart the app and try again.",
+  "noteRequired": "Enter a note before saving.",
+  "noteTooLong": "Notes are limited to 500 characters.",
+  "savedOnDevice": "Saved on this device",
+  "awaitingSync": "Waiting to sync",
+  "syncingState": "Syncing",
+  "syncedValidated": "Synced",
+  "needsCorrection": "Needs correction",
+  "conflictNeedsReview": "Conflict needs review",
+  "keepMine": "Keep mine",
+  "keepServer": "Keep server",
+  "merge": "Merge",
+  "brandTitle": "Ethiopia OAN",
+  "welcomeBack": "Welcome back, Abebe!",
+  "welcomeBackNamed": "Welcome back, {name}!",
+  "@welcomeBackNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "woredaLine": "Woreda: Akaki Kality, Addis Ababa",
+  "liveWeather": "LIVE WEATHER",
+  "weatherClock": "09:20 PM",
+  "weatherCity": "Addis Ababa",
+  "weatherTemp": "18°C",
+  "weatherCondition": "Partly Cloudy",
+  "humidityLine": "Humidity: 40%",
+  "rainChanceLine": "Rain: 0%",
+  "quickActions": "Services",
+  "weatherForecast": "Weather Forecast",
+  "pestId": "Pest ID",
+  "marketAction": "Market",
+  "assistantAction": "Assistant",
+  "dataConsents": "Data Consents",
+  "grievances": "Grievances",
+  "library": "Library",
+  "settings": "Settings",
+  "reviewDataSharing": "Review your data sharing settings",
+  "checkCreditEligibility": "Check your credit eligibility",
+  "trendingPrices": "Trending Prices",
+  "viewAll": "View All",
+  "priceUnit": "ETB/qt",
+  "priceTeffTitle": "Teff",
+  "priceTeffSubtitle": "White · Addis Ababa (NMIS)",
+  "priceTeffAmount": "7,800",
+  "priceTeffChange": "+2.4%",
+  "priceMaizeTitle": "Maize",
+  "priceMaizeSubtitle": "White · Adama",
+  "priceMaizeAmount": "3,150",
+  "priceMaizeChange": "-1.1%",
+  "priceWheatTitle": "Wheat",
+  "priceWheatSubtitle": "Bread · Bahir Dar",
+  "priceWheatAmount": "4,600",
+  "priceWheatChange": "+0.8%",
+  "marketPrices": "Market Prices",
+  "refresh": "Refresh",
+  "pricesAsOf": "Prices as of 5 Oct 2026 · NMIS feed",
+  "pricesFeedLine": "NMIS · prices as of 5 Oct 2026",
+  "regionAll": "All regions",
+  "regionAddisAbaba": "Addis Ababa",
+  "regionOromia": "Oromia",
+  "regionAmhara": "Amhara",
+  "regionTigray": "Tigray",
+  "regionSidama": "Sidama",
+  "regionDireDawa": "Dire Dawa",
+  "sellCrop": "Sell Crop",
+  "cropField": "Crop",
+  "cart": "Cart",
+  "checkout": "Checkout",
+  "totalLabel": "Total",
+  "postListing": "Post listing",
+  "selectCrop": "Select Crop",
+  "selectMarketplace": "Select Marketplace",
+  "varietyGrade": "Variety / grade",
+  "quantityQt": "Quantity (qt)",
+  "pricePerQt": "Price per qt (ETB)",
+  "marketplaceField": "Marketplace",
+  "selectCropHint": "Select crop",
+  "selectMarketplaceHint": "Select marketplace",
+  "addPhotos": "Add photos",
+  "removePhoto": "Remove photo",
+  "setPriceAlert": "Set price alert",
+  "priceAlertSaved": "Price alert saved on this phone",
+  "nearbyMarkets": "Nearby markets",
+  "marketField": "Market",
+  "priceField": "Price",
+  "weeklyChange": "Weekly change",
+  "regionField": "Region",
+  "lastUpdated": "Last updated",
+  "browseMarkets": "Browse by region, woreda & kebele",
+  "hintQuantity": "e.g. 12",
+  "hintPrice": "e.g. 7,800",
+  "cartLineDetail": "{qty} qt × {price}",
+  "@cartLineDetail": {
+    "placeholders": {
+      "qty": { "type": "int" },
+      "price": { "type": "String" }
+    }
+  },
+  "totalWithUnit": "{amount} ETB",
+  "@totalWithUnit": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "navHome": "Home",
+  "navCredit": "Credit",
+  "needLoans": "Need Loans?",
+  "creditIntro": "Agricultural loans from Commercial Bank of Ethiopia. Explore loans, check eligibility and manage application",
+  "browseLoanOffers": "Browse loan offers",
+  "browseLoanOffersHint": "3 CBE products",
+  "checkEligibility": "Check eligibility",
+  "creditScoreLine": "Your credit score: 682",
+  "startApplication": "Start application",
+  "applyInSteps": "Apply in 3 steps",
+  "manageDataSharing": "Manage data sharing",
+  "lendersNeed": "Lenders need these to score you",
+  "yourApplications": "Your applications",
+  "viewHistory": "View history",
+  "loanOffers": "Loan Offers",
+  "loanFilterSeed": "Seed",
+  "loanFilterInput": "Input",
+  "loanEligible": "Eligible",
+  "consentNeeded": "Consent needed",
+  "creditScoreTitle": "Credit score 682",
+  "eligibleCount": "You're eligible for {count} of {total} products",
+  "@eligibleCount": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "eligibleForYou": "Eligible for you",
+  "incomeConsentBanner": "CBE Agri Input Finance needs your income-data consent.",
+  "grantIncomeConsent": "Grant income consent",
+  "browseOffers": "Browse offers",
+  "requirements": "Requirements",
+  "cropDataConsent": "Crop data consent (CBO)",
+  "landRegistryConsent": "Land registry consent",
+  "faydaVerified": "Fayda ID verified",
+  "eligibleBanner": "You're eligible — credit score 682.",
+  "applyNow": "Apply now",
+  "loanAmount": "Amount",
+  "loanInterest": "Interest",
+  "loanTenure": "Tenure",
+  "loanProvider": "Provider",
+  "loanCategory": "Category",
+  "loanBank": "Comm. Bank of Ethiopia",
+  "applicationStepTitle": "Application · Step {step} of 3",
+  "@applicationStepTitle": {
+    "placeholders": {
+      "step": { "type": "int" }
+    }
+  },
+  "stepDetails": "Details",
+  "stepLoan": "Loan",
+  "stepReview": "Review",
+  "prefilledFayda": "Prefilled from your Fayda profile.",
+  "fieldFullName": "Full name",
+  "fieldPhone": "Phone",
+  "fieldWoreda": "Woreda / kebele",
+  "fieldLandSize": "Land size",
+  "fieldId": "ID",
+  "fieldLoanProduct": "Loan product",
+  "fieldAmountEtb": "Amount (ETB)",
+  "fieldPurpose": "Purpose",
+  "fieldDuration": "Duration",
+  "fieldPrimaryCrop": "Primary crop",
+  "continueAction": "Continue",
+  "reviewApplication": "Review application",
+  "submitApplicationAction": "Submit application",
+  "loanPurpose": "Loan Purpose",
+  "purposeSeeds": "Seeds",
+  "purposeFertilizer": "Fertilizer",
+  "purposeEquipment": "Equipment",
+  "purposeOther": "Other",
+  "applicantName": "Abebe Bekele Tadesse",
+  "applicantPhone": "+251 987 654 3210",
+  "applicantPlace": "Bishoftu · Bishoftu 03",
+  "applicantLand": "12 acres",
+  "applicantFayda": "Fayda - 29838928923",
+  "applicantShort": "Abebe B. Tadesse",
+  "applicationAmount": "20,000",
+  "applicationDuration": "6 months",
+  "applicationCrop": "Teff",
+  "applicationNote": "Teff & wheat season prep",
+  "reviewAmount": "Amount",
+  "reviewProduct": "Product",
+  "reviewPurpose": "Purpose",
+  "reviewDuration": "Duration",
+  "reviewApplicant": "Applicant",
+  "reviewBank": "Bank",
+  "applicationNoteLabel": "Note: {note}",
+  "@applicationNoteLabel": {
+    "placeholders": {
+      "note": { "type": "String" }
+    }
+  },
+  "cbeDecision": "Final decision & disbursement handled by CBE.",
+  "applicationStatus": "Application Status",
+  "loanTypeLabel": "Loan type",
+  "loanProductLabel": "Loan product",
+  "applicationCreated": "Created",
+  "applicationHistory": "Application History",
+  "underReview": "Under review",
+  "statusApproved": "Approved",
+  "statusRepaid": "Repaid",
+  "progress": "Progress",
+  "progressSubmitted": "Submitted",
+  "progressSubmittedDetail": "10 Jul 2026 · Application",
+  "progressReviewDetail": "11 Jul 2026 · Documents",
+  "progressAssessment": "Assessment",
+  "progressApproval": "Approval",
+  "progressDisbursement": "Disbursement",
+  "progressPending": "Pending",
+  "disbursementNote": "Disbursement handled by CBE once approved.",
+  "seedLoanCategory": "Seed loan",
+  "inputLoanCategory": "Input loan",
+  "livestockLoanCategory": "Livestock loan",
+  "navMarket": "Market",
+  "navFaq": "FAQ",
+  "navMore": "More",
+  "weatherAlerts": "Weather Alerts",
+  "weatherAlertBanner": "Heavy rain expected in your area from 12 Oct - 14 Oct",
+  "myLocation": "My Location",
+  "otherCities": "Other cities",
+  "addCity": "Add City +",
+  "homeSuffix": "· Home",
+  "selectCity": "Select City",
+  "removeCity": "Remove {name}",
+  "@removeCity": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchCities": "Search 30 cities...",
+  "noCitiesFound": "No cities found",
+  "sevenDayForecast": "7-Days Forecast",
+  "humidityLabel": "Humidity",
+  "rainLabel": "Rain",
+  "updatedMinutesAgo": "Updated {minutes} min ago",
+  "@updatedMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherLoadError": "Weather could not be loaded.",
+  "retry": "Retry",
+  "activeAdvisories": "Active advisories",
+  "alertsFooter": "Advisories are sourced from the National Meteorology Agency.",
+  "weatherSeverityHigh": "High",
+  "severityHigh": "High",
+  "severityMedium": "Medium",
+  "severityLow": "Low",
+  "notifications": "Notifications",
+  "profile": "Profile",
+  "brandMark": "oan",
+  "farmerName": "Abebe Kebede",
+  "farmerPlace": "Akaki Kality, Addis Ababa",
+  "aiAssistant": "AI Assistant",
+  "myProfile": "My Profile",
+  "about": "About",
+  "logOut": "Log Out",
+  "editProfile": "Edit Profile",
+  "personalInfo": "Personal Info",
+  "personalInformation": "Personal information",
+  "accountInfo": "Account Info",
+  "accountInformation": "Account information",
+  "gender": "Gender",
+  "phoneNumber": "Phone number",
+  "userRole": "User role",
+  "organization": "Organization",
+  "employeeEmail": "Employ email ID",
+  "notProvided": "Not provided",
+  "memberSince": "Member since",
+  "faydaId": "Fayda ID",
+  "faydaIdValue": "FY-2026-XXXX",
+  "landSize": "Land Holdings",
+  "sourceOfIncome": "Source of income",
+  "cropsGrown": "Crops Grown",
+  "livestockOwned": "Livestock Owned",
+  "hectareUnit": "ha",
+  "tapToChangePhoto": "Tap to change photo",
+  "fullName": "Full name",
+  "profileLocation": "Location",
+  "landSizeHa": "Land size (ha)",
+  "crops": "Crops",
+  "livestock": "Livestock",
+  "saveChanges": "Save changes",
+  "nameRequired": "Enter your name.",
+  "preferences": "Preferences",
+  "accessibility": "Accessibility",
+  "readScreenHint": "Hear on-screen text in your language",
+  "deleteAccount": "Delete Account",
+  "deleteAccountQuestion": "Delete Account?",
+  "deleteAccountMessage": "This will remove your profile and related offline data from this device.",
+  "profileUpdated": "Profile Updated",
+  "profileUpdatedMessage": "Your profile information has been saved successfully.",
+  "viewProfile": "View profile",
+  "makeMoreChanges": "Make more changes",
+  "noGrievancesYet": "No grievances yet",
+  "noGrievancesMessage": "When you submit an issue it will appear here.",
+  "applicationSubmitted": "Application submitted",
+  "applicationSubmittedMessage": "{reference} · We will notify you on updates.",
+  "@applicationSubmittedMessage": {
+    "placeholders": {
+      "reference": { "type": "String" }
+    }
+  },
+  "viewStatus": "View status",
+  "backToCredit": "Back to Credit",
+  "listingPosted": "Listing posted",
+  "listingPostedMessage": "Your {crop} listing is now live in the market.",
+  "@listingPostedMessage": {
+    "placeholders": {
+      "crop": { "type": "String" }
+    }
+  },
+  "viewListing": "View listing",
+  "backToMarket": "Back to Market",
+  "somethingWentWrong": "Something went wrong",
+  "tryAgainMoment": "Please try again in a moment.",
+  "loadingEllipsis": "Loading...",
+  "noResults": "No results",
+  "noResultsMessage": "Try a different region or crop filter.",
+  "clearFilters": "Clear filters",
+  "helpAndSupport": "Help & support",
+  "homeScreenLayout": "Home screen layout",
+  "homeScreenLayoutHint": "Choose how your services appear on Home",
+  "threePerRow": "3 per row",
+  "threePerRowHint": "Bigger icons, easier to read",
+  "fourPerRow": "4 per row",
+  "fourPerRowHint": "More services at a glance",
+  "highContrast": "High contrast",
+  "highContrastHint": "Improve text visibility",
+  "darkMode": "Dark mode",
+  "darkModeHint": "Easier on the eyes at night",
+  "notificationsHint": "Weather, prices & scheme alerts",
+  "dataAndAccount": "Data & account",
+  "exportMyData": "Export my data",
+  "exportMyDataHint": "Download a copy of your records",
+  "security": "Security",
+  "securityHint": "Manage your password",
+  "changePassword": "Change password",
+  "changePasswordHint": "Choose a password that is easy for you to remember, but hard for others to guess.",
+  "currentPassword": "Current password",
+  "createPassword": "Create password",
+  "confirmPassword": "Confirm password",
+  "enterPassword": "Enter password",
+  "reenterPassword": "Re-enter password",
+  "passwordRuleLengthSentence": "At least 8 characters.",
+  "passwordRuleNumberSentence": "Include a number.",
+  "passwordRuleLetterSentence": "Include a letter.",
+  "updatePassword": "Update password",
+  "passwordChanged": "Password changed successfully.",
+  "passwordChangeFailed": "The password could not be changed. Try again.",
+  "doneAction": "Done",
+  "passwordOtpNote": "We'll send a one-time code to confirm your number.",
+  "aboutApp": "About OpenAgriNet",
+  "aboutTagline": "Ethiopia Farmer Platform",
+  "appVersion": "Version {version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutBody": "OpenAgriNet connects Ethiopian farmers with weather, markets, credit, advisory and grievance services.",
+  "termsOfService": "Terms of Service",
+  "privacyPolicy": "Privacy Policy",
+  "licenses": "Licenses",
+  "cropTeff": "Teff",
+  "cropMaize": "Maize",
+  "cropWheat": "Wheat",
+  "cropSorghum": "Sorghum",
+  "cropBarley": "Barley",
+  "cropCoffee": "Coffee",
+  "cropSesame": "Sesame",
+  "cropChickpea": "Chickpea",
+  "livestockCattle": "Cattle",
+  "livestockSheep": "Sheep",
+  "livestockGoat": "Goat",
+  "livestockPoultry": "Poultry",
+  "cancel": "Cancel",
+  "logOutQuestion": "Log out?",
+  "logOutMessage": "You will need your phone number to sign back in.",
+  "allowCameraTitle": "Allow camera access",
+  "allowCameraMessage": "Pest ID needs your camera to photograph pests and diseases.",
+  "allow": "Allow",
+  "notNow": "Not now",
+  "allowLocationTitle": "Allow location",
+  "allowLocationMessage": "Used to show weather and market prices near you.",
+  "enableNotificationsTitle": "Enable notifications",
+  "enableNotificationsMessage": "Get weather alerts, price updates and grievance replies.",
+  "enable": "Enable",
+  "submitApplicationTitle": "Submit application?",
+  "submitApplicationMessage": "CBO Agri Input Loan · 30,000 ETB",
+  "submit": "Submit",
+  "reviewAgain": "Review again",
+  "selectLanguage": "Select Language",
+  "selectLanguageHint": "Choose your preferred language. You can change this anytime in Settings.",
+  "faqSubtitle": "Farming tools & information.\nFind Simple answers to common farming questions.",
+  "cropFaq": "Crop FAQ",
+  "livestockFaq": "Livestock FAQ",
+  "cropFaqSubtitle": "Teff, Maize, Wheat, Rice",
+  "livestockFaqSubtitle": "Dairy, Beekeeping, Fish",
+  "pestFaqSubtitle": "Snap a photo to identify",
+  "marketplaces": "Marketplaces",
+  "marketplacesSubtitle": "By region, woreda & kebele",
+  "marketPlace": "Market Place",
+  "marketPlaceTitle": "Buy quality farm inputs and sell your produce",
+  "marketPlaceSubtitle": "Fair prices and trusted sellers.",
+  "cropsHint": "Grains, pulses, etc.",
+  "livestockHint": "Animals, milk, etc.",
+  "marketPlaces": "Market Places",
+  "marketPlacesHint": "See nearby markets.",
+  "sellProduce": "Sell produce",
+  "viewCart": "View cart",
+  "priceUnitHead": "ETB/head",
+  "priceUnitBird": "ETB/bird",
+  "livestockOx": "Ox",
+  "livestockCow": "Cow",
+  "livestockChicken": "Chicken",
+  "livestockCamel": "Camel",
+  "relatedQuestions": "Related questions",
+  "askAssistant": "Ask the Assistant",
+  "identifyPest": "Identify a pest",
+  "pestHomeTitle": "Identify a pests and diseases in your crops",
+  "pestHomeSubtitle": "Take a photo of your crop and get instant identification and advice.",
+  "identifyNewPest": "Identify a new pest",
+  "identifyNewPestHint": "Take a photo or choose from gallery",
+  "viewPreviousResults": "View previous results",
+  "viewPreviousHint": "See your past identifications",
+  "pestQuickTipTitle": "Quick tip",
+  "pestQuickTipBody": "Take a clear photo of the affected leaf, stem or pod. Keep the pest or damage in focus.",
+  "pestWorksOffline": "Works offline · No internet needed",
+  "pestSavedOnDevice": "Works offline · Saved on your device",
+  "identifyPestHint": "Point your camera at the affected leaf or pod. Keep the pest in focus.",
+  "holdSteady": "Hold steady — fill the frame with the pest",
+  "capturePhoto": "Capture Photo",
+  "takeClearPhoto": "Take a clear photo",
+  "capture": "Capture",
+  "uploadFromGallery": "Upload from gallery",
+  "identifying": "Identifying",
+  "readScreen": "Read Screen",
+  "analyzingImage": "Analyzing image...",
+  "matchingClasses": "Matching against {count} pest & disease classes",
+  "@matchingClasses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onDeviceModel": "On-device model · Pest-ID v4",
+  "pestKeepOpen": "This may take a few seconds. Please keep the app open.",
+  "viewResult": "View result",
+  "pestResults": "Pest results",
+  "pestSeverityBadge": "High severity",
+  "matchPercent": "{percent}% match",
+  "@matchPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "podBorerName": "Pod borer (Helicoverpa)",
+  "podBorerScientific": "Helicoverpa armigera",
+  "severityHigh": "Severity: High",
+  "podBorerSummary": "Caterpillars bore into pods and eat the developing seeds, causing direct yield loss.",
+  "recommendedAction": "Recommended action",
+  "actionMonitorTitle": "Monitor with pheromone traps",
+  "actionMonitorDetail": "Scout for eggs & larvae",
+  "actionHandPick": "Hand-pick larvae where feasible",
+  "actionNaturalTitle": "Encourage natural enemies",
+  "actionNaturalDetail": "Consider NPV / bio-pesticide",
+  "actionConsult": "Consult your DA before chemical pesticide",
+  "highSeverityBanner": "High severity — act within a few days.",
+  "saveToHistory": "Save to history",
+  "savedToHistory": "Saved on this phone",
+  "postToIdentify": "Post to identify",
+  "photoUnavailable": "Could not open the camera or photo library. Allow access, then try again.",
+  "pestNotIdentified": "No pest was identified in this photo. Take a closer photo of the damage.",
+  "pestTryAnotherPhoto": "Try another photo",
+  "pestSeverityMediumBanner": "Medium severity — keep checking the field.",
+  "pestSeverityLowBanner": "Low severity — keep watching the crop.",
+  "assistantHello": "Hello {name}!",
+  "@assistantHello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantHelpTitle": "How can I help your farm today?",
+  "assistantSubtitle": "Ask a question, speak or share a photo of a farming problem",
+  "recentChats": "Recent chats",
+  "newChat": "New Chat",
+  "askQuestionHint": "Ask a question...",
+  "send": "Send",
+  "assistantOfflineReply": "Saved on this phone. Chats stay here with no connection.",
+  "chatTeffTitle": "Teff planting season",
+  "chatTeffPreview": "The optimal planting window for Teff is late June to July.",
+  "chatTeffDate": "Apr 19",
+  "chatTeffQuestion1": "When should I plant Teff in Oromia?",
+  "chatTeffAnswer1": "Teff is best planted at the onset of the main rains (late June to July). Prepare a fine, firm seedbed and broadcast seed evenly at 25-30 kg/ha for good establishment.",
+  "chatTeffQuestion2": "How much fertilizer?",
+  "chatTeffAnswer2": "Apply 100 kg/ha DAP at planting and 50 kg/ha urea as top-dressing at tillering, adjusted to your soil test.",
+  "chatLivestockTitle": "Livestock vaccination",
+  "chatLivestockPreview": "Vaccinate cattle against blackleg before the rains.",
+  "chatLivestockDate": "Apr 17",
+  "chatLivestockQuestion1": "When should I vaccinate my cattle?",
+  "chatLivestockAnswer1": "Vaccinate cattle against lumpy skin disease and anthrax before the rainy season. Ask your woreda vet for the local calendar.",
+  "chatLivestockQuestion2": "What if I miss a dose?",
+  "chatLivestockAnswer2": "Catch up as soon as the vet can visit. Keep sick animals separate and record the date on this phone.",
+  "chatSoilTitle": "Soil testing",
+  "chatSoilPreview": "You can get soil tested at your woreda office.",
+  "chatSoilDate": "Apr 14",
+  "chatSoilQuestion1": "Where can I test my soil?",
+  "chatSoilAnswer1": "You can get soil tested at the woreda agriculture office or a nearby research center. Take samples from several spots in the field.",
+  "chatSoilQuestion2": "What should I ask for?",
+  "chatSoilAnswer2": "Ask for pH, nitrogen, phosphorus, and potassium. Use the result before you buy DAP or urea.",
+  "pestHistory": "Pest history",
+  "pestHistoryEmpty": "No identifications saved on this phone yet.",
+  "previousResults": "Previous results",
+  "searchPestHistory": "Search by pest, crop or date ....",
+  "pestFilterAll": "All",
+  "fallArmyworm": "Fall armyworm",
+  "leafSpotDisease": "Leaf spot disease",
+  "aphidName": "Aphid",
+  "rustDisease": "Rust disease",
+  "cropCowpea": "Cowpea",
+  "onboardingWelcomeTitle": "Welcome to OpenAgriNet",
+  "onboardingWelcomeBody": "Your digital farming companion",
+  "onboardingWeatherTitle": "Weather & market prices",
+  "onboardingWeatherBody": "Live 7-day forecasts and daily NMIS crop prices",
+  "onboardingCreditTitle": "Credit & grievances",
+  "onboardingCreditBody": "Apply for CBE loans and raise issues to the right office",
+  "onboardingDataTitle": "You control your data",
+  "onboardingDataBody": "Choose exactly what to share with Data Consents",
+  "onboardingNext": "Next",
+  "onboardingGetStarted": "Get Started",
+  "onboardingSkip": "Skip",
+  "consentHeroTitle": "Your data. Your choice.",
+  "consentHeroBody": "Every consent you have granted for sharing your data. You can withdraw an active consent at any time — sharing stops immediately and all parties are notified.",
+  "consentWaiting": "Waiting for your access",
+  "consentReview": "Review",
+  "consentYours": "Your consents",
+  "consentWithdraw": "Withdraw consent",
+  "consentRevoked": "Revoked",
+  "consentManagerTitle": "Consent manager",
+  "consentShareQuestion": "Share your data?",
+  "consentAccessBySource": "They will be able to access by source",
+  "consentFarmerRegistry": "farmer_registry",
+  "consentFarmerDetails": "Farmer personal Details",
+  "consentGrantNotice": "By granting you allow this sharing under the stated purpose only. You can withdraw anytime from your consent dashboard.",
+  "consentGrant": "Grant consent",
+  "consentDecline": "Decline",
+  "revokeAccessAsk": "Revoke access?",
+  "setUpConsents": "Set up consents",
+  "consentList": "Consent list",
+  "consentHistory": "History",
+  "consentSafe": "Your data is safe with us. You can change your consent anytime.",
+  "consentActive": "Active",
+  "consentInactive": "Inactive",
+  "consentCountStatus": "{granted}/{total} · {status}",
+  "@consentCountStatus": {
+    "placeholders": {
+      "granted": { "type": "int" },
+      "total": { "type": "int" },
+      "status": { "type": "String" }
+    }
+  },
+  "consentGrantedLine": "{granted} of {total} granted",
+  "@consentGrantedLine": {
+    "placeholders": {
+      "granted": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "lastDataShared": "Last data shared",
+  "consentStatusLabel": "Consent status",
+  "dataYouShare": "Data you share",
+  "requiredForCredit": "Required for credit",
+  "optionalData": "Optional",
+  "grantIncomeHistory": "Grant income history",
+  "incomeHistoryBanner": "Grant Income history to unlock full loan eligibility.",
+  "revokeAllAccess": "Revoke all access",
+  "revokeAccessTitle": "Revoke Access",
+  "revokeAccessQuestion": "Revoke {name} access?",
+  "@revokeAccessQuestion": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "revokeAccessBody": "Active applications may be affected.",
+  "revokeAccess": "Revoke access",
+  "grantAccessTitle": "Grant Access",
+  "grantRequest": "{name} is requesting access to the following data. You can change this anytime in Data Consents.",
+  "@grantRequest": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "requestedData": "Requested data",
+  "confirmWithOtp": "CONFIRM WITH OTP",
+  "otpSent": "Enter the 6-digit code sent to +251 9XX XXX XXX",
+  "grantAccess": "Grant access",
+  "resendCode": "Resend code in 00:24",
+  "sharingHistory": "Sharing History",
+  "setupConsentsTitle": "Set Up Consents",
+  "chooseWhatToShare": "Choose what to share",
+  "chooseWhatBody": "You control which organizations can access your data.",
+  "consentOn": "On",
+  "consentOff": "Off",
+  "consentCboName": "Coop Bank of Oromia",
+  "consentCboDetailName": "Cooperative Bank of Oromia",
+  "consentCboSubtitle": "Credit scoring & loan eligibility",
+  "consentCboDetailSubtitle": "Agricultural credit scoring & loan eligibility",
+  "consentCboShort": "CBO",
+  "consentCboLastShared": "15 Apr 2026",
+  "consentAwashName": "Awash Bank",
+  "consentAwashSubtitle": "Mobile banking & savings",
+  "consentAwashLastShared": "8 Sept 2026",
+  "consentAtaName": "ATA Buyers Network",
+  "consentAtaSubtitle": "Verified commodity buyers",
+  "consentAtaShort": "ATA",
+  "consentAtaLastShared": "2 Sept 2026",
+  "consentEthioName": "Ethio Telecom AgriSMS",
+  "consentEthioSubtitle": "SMS market price alerts",
+  "consentEthioShort": "Ethio Telecom",
+  "consentEthioLastShared": "2 Sept 2026",
+  "consentNmisName": "NMIS Registry",
+  "consentNmisSubtitle": "National market info system",
+  "consentNmisShort": "NMIS",
+  "consentNmisLastShared": "Not shared yet",
+  "consentShareCrop": "Crop yield data",
+  "consentShareLand": "Land ownership",
+  "consentShareIncome": "Income history",
+  "consentShareFayda": "Fayda ID verification",
+  "consentShareTransaction": "Transaction history",
+  "consentShareBuyer": "Buyer identity",
+  "consentShareCommodity": "Commodity records",
+  "consentShareContact": "Contact number",
+  "consentSharePhone": "Phone number",
+  "consentShareAlerts": "Market price alerts",
+  "consentSharePrices": "Price submissions",
+  "consentShareLocation": "Farm location",
+  "consentCategoryCredit": "Credit & loans",
+  "consentCategoryCreditHint": "Banks & microfinance",
+  "consentCategoryMarket": "Market & buyers",
+  "consentCategoryMarketHint": "Commodity network",
+  "consentCategorySms": "SMS alerts",
+  "consentCategorySmsHint": "Weather & prices",
+  "consentHistoryFarm": "Granted · Farm profile",
+  "consentHistoryFarmWhen": "CBO · 12 Sept 2026",
+  "consentHistoryRevoked": "Revoked · Transaction history",
+  "consentHistoryRevokedWhen": "Awash · 8 Sept 2026",
+  "consentHistoryAlerts": "Granted · Market alerts",
+  "consentHistoryAlertsWhen": "Ethio Telecom · 2 Sept 2026",
+  "grievanceHelpTitle": "We are here to help!",
+  "grievanceHelpBody": "Share feedback, report issues or raise a concern.",
+  "grievanceFilterAll": "All",
+  "grievanceFilterSubmitted": "Submitted",
+  "grievanceFilterResolved": "Resolved",
+  "submitGrievance": "Submit Grievance",
+  "submitGrievanceTitle": "Submit Grievance",
+  "trackGrievance": "Track Grievance",
+  "trackGrievanceTitle": "Track Grievance",
+  "trackByReference": "Track by reference",
+  "trackIdHint": "Enter tracking ID",
+  "trackAction": "Track",
+  "trackNotFound": "No grievance found for that reference.",
+  "trackStatus": "Status",
+  "trackLastUpdate": "Last update",
+  "grievanceStatusInProgress": "In Progress",
+  "grievanceStatusAssigned": "Assigned",
+  "grievanceStatusSubmitted": "Submitted",
+  "grievanceStatusMoreInfo": "More Info",
+  "grievanceStatusAwaiting": "Awaiting You",
+  "grievanceStatusClosed": "Closed",
+  "grievanceUnauthorized": "Unauthorized data sharing",
+  "grievanceSeedBatch": "Seed batch germination",
+  "grievanceWeatherAlert": "Weather alert",
+  "grievanceSchemePayout": "Scheme payout",
+  "grievanceFertilizer": "Fertilizer subsidy",
+  "grievanceIncorrectPrice": "Incorrect market price",
+  "grievanceUnauthorizedBody": "My crop yield data was shared with a third party without my consent. I only found out when a lender referenced figures I never gave them directly.",
+  "grievanceSeedBody": "The seed batch did not germinate evenly. I need the input quality checked before I plant the rest.",
+  "grievanceWeatherBody": "The market weather alert did not match the conditions at the service point.",
+  "grievanceSchemeBody": "The scheme payout has not arrived in my account.",
+  "grievanceFertilizerBody": "I am still waiting for the fertilizer subsidy benefit to be confirmed.",
+  "grievancePriceBody": "The posted market price did not match the price I was paid.",
+  "grievanceCatInputs": "Inputs",
+  "grievanceCatInputsHint": "Seeds, fertilizer, agro-chemicals",
+  "grievanceCatSchemes": "Schemes",
+  "grievanceCatSchemesHint": "Subsidies & benefit programs",
+  "grievanceCatPayments": "Payments",
+  "grievanceCatPaymentsHint": "Payouts & transfers",
+  "grievanceCatCredit": "Credit",
+  "grievanceCatCreditHint": "Loans & data sharing",
+  "grievanceCatMarkets": "Markets",
+  "grievanceCatMarketsHint": "Prices & services",
+  "grievanceTypeRejected": "Application Unfairly Rejected",
+  "grievanceTypeDelay": "Disbursement Delay",
+  "grievanceTypeTerms": "Loan Terms Dispute",
+  "grievanceTypeMisuse": "Data Misuse / Consent Violation",
+  "grievanceTypeOther": "Other",
+  "grievanceTypeQuality": "Input Quality",
+  "grievanceTypeGermination": "Germination failure",
+  "grievanceTypeExpired": "Expired batch",
+  "grievanceTypeBenefit": "Benefit delay",
+  "grievanceTypeEligibility": "Eligibility dispute",
+  "grievanceTypeMissing": "Not Received",
+  "grievanceTypeAmount": "Wrong amount",
+  "grievanceTypeService": "Service issue",
+  "grievanceTypePrice": "Price Dispute",
+  "grievanceRegionAddis": "Addis Ababa",
+  "grievanceRegionOromia": "Oromia",
+  "grievanceRegionAmhara": "Amhara",
+  "grievanceRegionTigray": "Tigray",
+  "grievanceRegionSidama": "Sidama",
+  "grievanceWoredaAkaki": "Akaki Kality",
+  "grievanceWoredaBole": "Bole",
+  "grievanceWoredaYeka": "Yeka",
+  "grievanceWoredaKolfe": "Kolfe Keranio",
+  "grievanceWoredaAdama": "Adama",
+  "grievanceWoredaBishoftu": "Bishoftu",
+  "grievanceWoredaJimma": "Jimma",
+  "grievanceWoredaAmbo": "Ambo",
+  "grievanceWoredaBahirdar": "Bahir Dar",
+  "grievanceWoredaGondar": "Gondar",
+  "grievanceWoredaDebre": "Debre Markos",
+  "grievanceWoredaDessie": "Dessie",
+  "grievanceWoredaMekelle": "Mekelle",
+  "grievanceWoredaAdwa": "Adwa",
+  "grievanceWoredaAxum": "Axum",
+  "grievanceWoredaShire": "Shire",
+  "grievanceWoredaHawassa": "Hawassa",
+  "grievanceWoredaYirgalem": "Yirgalem",
+  "grievanceWoredaAleta": "Aleta Wondo",
+  "grievanceWoredaBensa": "Bensa",
+  "grievanceFieldCategory": "Service category",
+  "grievanceFieldType": "Type",
+  "grievanceDetailsType": "Grievance type",
+  "grievanceFieldRegion": "Region",
+  "grievanceFieldWoreda": "Woreda",
+  "grievanceFieldKebele": "Kebele / Village",
+  "grievanceFieldSubject": "Subject",
+  "grievanceFieldDescription": "Description",
+  "grievanceSubjectHint": "Brief title",
+  "grievanceDescriptionHint": "Describe the issue...",
+  "grievanceKebeleDefault": "Kebele 01",
+  "grievanceKebeleNamed": "Kebele {number}",
+  "@grievanceKebeleNamed": {
+    "placeholders": {
+      "number": { "type": "String" }
+    }
+  },
+  "grievanceStepIdentity": "Submitter Identity",
+  "grievanceStepDetails": "Grievance Details",
+  "grievanceStepReview": "Review & Submit",
+  "grievanceSaveContinue": "Save & Continue",
+  "grievanceTicketNotice": "Your ticket will be issued when you submit",
+  "grievanceFieldSubmitterType": "Submitter type",
+  "grievanceFieldChannel": "Submission channel",
+  "grievanceFieldContactNumber": "Contact number",
+  "grievanceFieldContactEmail": "Contact Email ID",
+  "grievanceEmailHint": "Enter email",
+  "grievanceFieldZone": "Zone / Sub-city",
+  "grievanceFieldProvider": "Service Provider / Branch / Office Name",
+  "grievanceFieldOutcome": "Desired outcome",
+  "grievanceFieldEvidence": "Supporting Documents / Evidence",
+  "grievanceEvidenceHint": "JPG, PNG, PDF, MP3 or WAV up to 10MB each · up to 10 files",
+  "grievanceNameHint": "Enter full name",
+  "grievanceFaydaHint": "Enter 16-digit fayda ID",
+  "grievanceZoneHint": "Select zone",
+  "grievanceWoredaHint": "Select woreda",
+  "grievanceKebeleHint": "Select kebele",
+  "grievanceProviderHint": "Search input store, cooperative, bank, or market (if applicable)",
+  "grievanceProviderEmpty": "No matching provider. Leave this empty and describe the provider in the description.",
+  "grievanceOutcomeHint": "Outcome...",
+  "grievanceReviewChannel": "Channel",
+  "grievanceReviewEmail": "Contact Email ID",
+  "grievanceReviewService": "Service & category",
+  "grievanceReviewType": "Grievance type",
+  "grievanceReviewLocation": "Location",
+  "grievanceReviewProvider": "Service provider / office",
+  "grievanceReviewOutcome": "Desired outcome",
+  "grievanceReviewAttachments": "Attachments",
+  "grievanceNoFile": "No file attached",
+  "grievanceAnonymous": "Submit anonymously — hide my name and contact details from the officers handling this grievance.",
+  "grievanceContactMe": "Officers may contact me for more information about this grievance.",
+  "grievanceConsentShare": "I consent to this grievance being shared with the relevant department for resolution. I confirm the information above is true and accurate to the best of my knowledge.",
+  "grievanceSubmitFailed": "The grievance could not be submitted. Try again.",
+  "grievanceSubmitterTitle": "Submitter Type",
+  "grievanceChannelTitle": "Submitter Channel",
+  "grievanceSubmitterAgent": "Development Agent",
+  "grievanceSubmitterFarmer": "Individual Farmer",
+  "grievanceSubmitterFpo": "FPO",
+  "grievanceSubmitterCooperative": "Cooperative",
+  "grievanceSubmitterNgo": "NGO",
+  "grievanceSubmitterWoreda": "Woreda/Kebele Body",
+  "grievanceChannelMobile": "Mobile App",
+  "grievanceChannelWeb": "Web Portal",
+  "grievancePhoneSample": "+19-3456678990",
+  "grievancePhoneHint": "Enter contact number",
+  "grievanceEmailMasked": "*********@gmail.com",
+  "attachEvidence": "Attach evidence",
+  "grievanceCategoryTitle": "Category",
+  "grievanceTypeTitle": "Type · {category}",
+  "@grievanceTypeTitle": {
+    "placeholders": {
+      "category": { "type": "String" }
+    }
+  },
+  "grievanceTypeHint": "Types available for the {category} category",
+  "@grievanceTypeHint": {
+    "placeholders": {
+      "category": { "type": "String" }
+    }
+  },
+  "grievanceRegionTitle": "Region",
+  "grievanceWoredaTitle": "Woreda · {region}",
+  "@grievanceWoredaTitle": {
+    "placeholders": {
+      "region": { "type": "String" }
+    }
+  },
+  "grievanceDescriptionHeading": "Description",
+  "grievanceTimeline": "Timeline",
+  "grievanceSynced": "Synced with the national Grievance Service.",
+  "grievanceAddComment": "Add a comment",
+  "grievanceCommentLabel": "Comment",
+  "grievanceCommentHint": "Write a comment",
+  "grievanceFiledLine": "{region} / {woreda} · Filed {date}",
+  "grievancePlaceLine": "{place} · Filed {date}",
+  "@grievancePlaceLine": {
+    "placeholders": {
+      "place": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+  "@grievanceFiledLine": {
+    "placeholders": {
+      "region": { "type": "String" },
+      "woreda": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+  "grievanceEventSubmitted": "Submitted",
+  "grievanceEventAssigned": "Assigned to officer",
+  "grievanceEventInProgress": "In progress",
+  "grievanceEventUnderReview": "Under review",
+  "grievanceDate12Apr": "12 Apr 2026",
+  "grievanceDate14Apr": "14 Apr 2026",
+  "libraryHeading": "Resource Library",
+  "libraryIntro": "Practical guidance for your farm and practices.",
+  "libraryContent": "Library content",
+  "libraryFilterAll": "All",
+  "libraryFilterGuides": "Guides",
+  "libraryFilterVideos": "Videos",
+  "libraryFilterTips": "Tips",
+  "libraryGuide": "Guide",
+  "libraryVideo": "Video",
+  "libraryTip": "Tip",
+  "libraryQuickTip": "Quick tip",
+  "libraryLowQuality": "low quality",
+  "libraryHd": "HD",
+  "libraryPlay": "Play",
+  "libraryPause": "Pause",
+  "libraryTeff": "Teff Planting Guide",
+  "libraryCompost": "Composting for Beginners",
+  "libraryMaize": "Maize Pest Management",
+  "librarySoil": "Soil Conservation",
+  "libraryDrip": "Drip Irrigation Setup",
+  "libraryCoffee": "Coffee Drying Practices",
+  "libraryMaizeHeadline": "Protect maize from pests",
+  "libraryCoffeeHeadline": "Dry coffee evenly",
+  "libraryTeffBody": "Teff thrives in well-drained loam soils. Prepare a fine seedbed, broadcast seed at 25-30 kg/ha, and plant at the onset of the main rains for the best yields.",
+  "libraryMaizeBody": "Maize can be affected by pests like stem borer and fall armyworm. Check your plants regularly and use simple, safe methods to protect your crop.",
+  "librarySoilBody": "Keep soil covered and planted so rain does not wash it away. A living cover protects the field between seasons.",
+  "libraryDripBody": "Drip lines bring water to the plant roots and waste less than flooding the field. Lay the lines along the crop rows and check them for leaks.",
+  "libraryCoffeeBody": "Dry coffee cherries in a thin layer so they do not mold. Turn them often and keep them off the soil.",
+  "libraryCompostTranscript": "Composting turns organic waste into nutrient-rich soil. Start with dry leaves and kitchen scraps. Keep the pile moist, not too wet. Turn it every 2-3 weeks. In 2-3 months, you'll have compost ready for your farm.",
+  "libraryStepSeedbed": "Prepare a fine seedbed",
+  "libraryStepSeedbedBody": "Remove weeds and stones. Make the soil fine and level.",
+  "libraryStepSow": "Sow when moisture is suitable",
+  "libraryStepSowBody": "Plant when there is enough moisture in the soil, usually after a light rain.",
+  "libraryStepLocal": "Use locally recommended",
+  "libraryStepLocalBody": "Apply 25-30 kg of seed per hectare (depending on the variety).",
+  "libraryMaizeStep1": "Check for holes, chewed leaves or webbing on the plants.",
+  "libraryMaizeStep2": "Use recommended control methods",
+  "libraryMaizeStep2Body": "Remove weeds and stones. Make the soil fine and level.",
+  "libraryMaizeStep3": "Keep your field clean",
+  "libraryMaizeStep3Body": "Remove weeds and plant debris around the field.",
+  "librarySoilStep1": "Cover bare soil",
+  "librarySoilStep1Body": "Leave crop residue or plant a cover crop after harvest.",
+  "librarySoilStep2": "Plant across the slope",
+  "librarySoilStep2Body": "Rows that follow the contour slow the water down.",
+  "librarySoilStep3": "Add compost",
+  "librarySoilStep3Body": "Compost helps the soil hold water and resist erosion.",
+  "libraryCoffeeStep1": "Use a raised bed",
+  "libraryCoffeeStep1Body": "Keep the cherries off the ground on mesh or mats.",
+  "libraryCoffeeStep2": "Turn the cherries",
+  "libraryCoffeeStep2Body": "Turn them two or three times a day so they dry evenly.",
+  "libraryCoffeeStep3": "Cover at night",
+  "libraryCoffeeStep3Body": "Pull a cover over the bed if rain is coming.",
+  "libraryPracticalSteps": "Practical steps",
+  "libraryDownloadOffline": "Download for offline",
+  "libraryDownloadVideo": "Download video",
+  "librarySave": "Save",
+  "librarySaveTip": "Save Tip",
+  "libraryTranscript": "Transcript",
+  "libraryStreamNotice": "Streaming requires internet. Downloaded videos can be watched offline.",
+  "libraryChannelTitle": "Ministry of Agriculture videos",
+  "libraryLoadMore": "Load more videos",
+  "libraryMoreVideos": "More videos",
+  "libraryVideosError": "Could not load videos. Check your connection and try again.",
+  "ethiopiaOpenAgriNet": "Ethiopia OpenAgriNet",
+  "accessToCredit": "Access to Credit",
+  "farmerPortal": "Farmer portal",
+  "createAccount": "Create Account",
+  "createAccountSubtitle": "Register as a farmer to apply for loans.",
+  "fullNameRequired": "Full name *",
+  "email": "Email",
+  "emailAddress": "Email address",
+  "emailRequiredLabel": "Email *",
+  "emailSignInHint": "You will sign in with this address.",
+  "emailHint": "Enter your email address",
+  "phoneRequiredLabel": "Phone number *",
+  "password": "Password",
+  "passwordHint": "••••••••",
+  "passwordRequiredLabel": "Password *",
+  "confirmPasswordRequired": "Confirm password *",
+  "passwordRuleLength": "At least 8 characters",
+  "passwordRuleLetter": "A letter",
+  "passwordRuleNumber": "A number",
+  "passwordRuleSymbol": "A symbol",
+  "alreadyHaveAccount": "Already have an account?",
+  "logIn": "Log in",
+  "farmerSignIn": "Sign in to your account",
+  "signInSubtitle": "Enter your credentials to access the DA portal.",
+  "rememberMe": "Remember me",
+  "forgotPassword": "Forgot password?",
+  "forgotPasswordMessage": "Password reset for this email stays on this phone until mail is available.",
+  "continueToSignIn": "Sign in",
+  "newToOan": "Don't have an account?",
+  "registerAccount": "Contact your administrator.",
+  "ministryOfAgriculture": "MINISTRY OF AGRICULTURE",
+  "federalDemocraticRepublic": "Federal Democratic Republic of Ethiopia",
+  "signInHeroTitle": "Every plot,\nevery farmer,\naccounted for.",
+  "signInPortalName": "OpenAgriNet — Development Agent Portal",
+  "signInHeroBody": "Supporting 12,450 registered farmers across six regions of Ethiopia, one recorded plot at a time.",
+  "signInCta": "Sign in",
+  "officialSecurePortal": "Official Government Secure Portal",
+  "ethiopiaAgentPortal": "ETHIOPIA AGENT PORTAL",
+  "openAgriNetBrand": "OpenAgriNet",
+  "ministryFooter": "Ministry of Agriculture — Ethiopia",
+  "contactAdministratorMessage": "Ask your kebele or woreda administrator for portal access.",
+  "partnerBanks": "Partner banks",
+  "emailRequired": "Enter the email you sign in with.",
+  "passwordRequired": "Enter your password.",
+  "phoneRequired": "Enter a phone number.",
+  "passwordsDoNotMatch": "Passwords do not match.",
+  "authNoSavedAccount": "No saved account on this phone. Connect once to sign in, or create an account here.",
+  "authUnreachable": "Could not reach the service. Your details stay on this phone.",
+  "authRejected": "Sign-in was not accepted. Check the details and try again.",
+  "authSessionExpired": "Sign in again, then search. The registry session was not saved.",
+  "sessionExpiredTitle": "Session expired",
+  "sessionExpiredMessage": "Your session has expired. Please sign in again to continue.",
+  "sessionExpiredAction": "Sign in again",
+  "authUnavailable": "The service is unavailable. Your details stay on this phone.",
+  "authStorageFailed": "This phone could not save the account. Try again.",
+  "notifFilterAll": "All",
+  "notifWeather": "Weather",
+  "notifSystem": "System",
+  "actionNeeded": "Action needed",
+  "newUpdates": "New updates",
+  "notifHeavyRain": "Heavy rain expected",
+  "notifHeavyRainBody": "Rain is expected in your area. This may affect your crops.",
+  "notifTeffPrice": "Teff price increased",
+  "notifTeffPriceBody": "Teff prices moved up in your area.",
+  "notifDataUpdated": "Your data has been updated",
+  "notifDataUpdatedBody": "A copy of your profile on this phone was updated.",
+  "notifConsentTitle": "Review your data sharing",
+  "notifConsentBody": "A provider is waiting to use your farm data.",
+  "notifEmptyTitle": "No notifications",
+  "notifEmptyMessage": "Nothing in this filter yet.",
+  "faqAnswerOffline": "This answer loads when the phone is connected. It stays on this phone after that.",
+  "onboardingPageLabel": "Page {page} of {total}",
+  "@onboardingPageLabel": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "consentManagement": "Consent management",
+  "faydaIdHint": "Fayda · 29838928923",
+  "searchAction": "Search",
+  "verifyOtpHint": "Verify now with the OTP sent.",
+  "sendOtp": "Send OTP",
+  "otpCode": "OTP",
+  "verifyOtp": "Verify OTP",
+  "faydaIdRequired": "Enter a Fayda ID.",
+  "faydaMatched": "Matched: {name} ({phone})",
+  "@faydaMatched": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "phone": { "type": "String" }
+    }
+  },
+  "faydaMatchedName": "Matched: {name}",
+  "@faydaMatchedName": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "faydaNotFound": "No farmer was found for this Fayda ID.",
+  "consentRequestFailed": "Could not reach the consent service. Try again.",
+  "pdfRequired": "Attach a signed consent PDF.",
+  "applicationSubmitFailed": "The application could not be submitted. Try again.",
+  "otpRequired": "Enter the OTP sent to your phone.",
+  "otpExpiresIn": "OTP expires in {time}",
+  "@otpExpiresIn": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "verifyOtpHintPhone": "Verify now with the OTP sent to {phone}.",
+  "@verifyOtpHintPhone": {
+    "placeholders": {
+      "phone": { "type": "String" }
+    }
+  },
+  "consentRequiredBanner": "Consent authorisation is required before applying.",
+  "requirementCropData": "Crop data consent",
+  "creditInformation": "Credit information",
+  "requestedAmount": "Requested amount",
+  "requestedAmountValue": "17,000 ETB",
+  "consentDetails": "Consent details",
+  "consentApplicantName": "Abebe",
+  "consentApplicantPhoneLine": "Phone: +18289997752",
+  "consentReason": "Consent reason",
+  "selectReason": "Select a reason",
+  "reasonLoanApplication": "Loan application",
+  "reasonCreditScoring": "Credit scoring",
+  "reasonEligibility": "Eligibility check",
+  "consentType": "Consent type",
+  "specificConsent": "Specific consent",
+  "baselineConsent": "Baseline consent",
+  "consentDuration": "Consent validation duration",
+  "duration1Month": "1 month",
+  "duration2Month": "2 month",
+  "duration6Month": "6 month",
+  "duration1Year": "1 year",
+  "uploadConsentForm": "Upload signed consent form",
+  "attachEvidence": "Attach evidence",
+  "evidenceAttached": "Consent form attached",
+  "permittedRegistryFields": "Permitted registry fields",
+  "creditAccess": "Credit Access",
+  "confirmSubmitConsent": "Confirm and Submit consent",
+  "searchHere": "Search here",
+  "agentName": "Tadesse Alemu",
+  "agentPlace": "Bako Tibe",
+  "agentKebele": "Bako Tibe kebele",
+  "agentRegion": "Oromia",
+  "agentWelcome": "Welcome back, {name}",
+  "@agentWelcome": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "placeKebele": "{name} kebele",
+  "@placeKebele": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "placeWoreda": "{name} woreda",
+  "@placeWoreda": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "agentRole": "Development Agent · {place}",
+  "@agentRole": {
+    "placeholders": {
+      "place": { "type": "String" }
+    }
+  },
+  "meherSeason": "Meher season",
+  "homeAttendance": "Today's Attendance",
+  "homeAttendanceEmpty": "No attendance record yet",
+  "homeNotStarted": "Not started",
+  "homeCheckIn": "Check-In",
+  "homeCheckInHint": "Record your time for today's field work",
+  "homeTimeSheet": "Timesheet",
+  "homeTimeSheetHint": "View your attendance history",
+  "timesheetThisMonth": "This month",
+  "timesheetWorkingDays": "working days",
+  "timesheetRecent": "RECENT RECORDS",
+  "timesheetCheckInAt": "Check-In : {time}",
+  "@timesheetCheckInAt": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "timesheetCheckOutAt": "Check-Out : {time}",
+  "@timesheetCheckOutAt": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "homeCheckInTitle": "Check-In for today?",
+  "homeCheckInBody": "Your location will be captured with the check-in time",
+  "homeCheckedIn": "Checked-In",
+  "homeWorkStarted": "Work started at",
+  "homeCheckOut": "Check-Out",
+  "homeCheckOutHint": "Tap when you finish field work",
+  "homeCheckOutTitle": "Check-Out for today?",
+  "homeCheckOutBody": "Your working hours will be recorded automatically",
+  "homeAttendanceRecorded": "Attendance recorded",
+  "homeWorkedFor": "Today you worked for",
+  "homeCheckInLabel": "CHECK-IN",
+  "homeCheckOutLabel": "CHECK-OUT",
+  "summaryLast30": "Summary · Last 30 days",
+  "summaryLast7": "Summary · Last 7 days",
+  "summaryLast90": "Summary · Last 90 days",
+  "summaryThisQuarter": "Summary · This quarter",
+  "summaryThisYear": "Summary · This year",
+  "summaryRange7": "Last 7 days",
+  "summaryRange30": "Last 30 days",
+  "summaryRange90": "Last 90 days",
+  "summaryRangeQuarter": "This quarter",
+  "summaryRangeYear": "This year",
+  "summaryApply": "Apply",
+  "visitsOfPlanned": "of {count} planned",
+  "@visitsOfPlanned": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "tasksOpenDone": "Open · {done} done",
+  "@tasksOpenDone": {
+    "placeholders": {
+      "done": { "type": "int" }
+    }
+  },
+  "tasksAllClear": "Nothing urgent or due today",
+  "tasksUrgentCount": "{count} urgent",
+  "@tasksUrgentCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "tasksDueCount": "{count} due today",
+  "@tasksDueCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "syncAllClear": "All data synced",
+  "syncPendingCount": "{count} pending",
+  "@syncPendingCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "syncFailedCount": "{count} failed",
+  "@syncFailedCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "syncConflictCount": "{count} conflicts",
+  "@syncConflictCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "syncLastReceived": "Last received {when}",
+  "@syncLastReceived": {
+    "placeholders": {
+      "when": { "type": "String" }
+    }
+  },
+  "syncJustNow": "just now",
+  "syncMinutesAgo": "{count} min ago",
+  "@syncMinutesAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "syncHoursAgo": "{count} hr ago",
+  "@syncHoursAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "syncDaysAgo": "{count} days ago",
+  "@syncDaysAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "farmVisits": "Visits",
+  "tasksLabel": "Tasks",
+  "homeVisitsCompleted": "Visits completed",
+  "homeFollowUpsCompleted": "Follow ups completed",
+  "homeAdvisoriesCompleted": "Advisories completed",
+  "homeRaisedGrievances": "Raised grievances",
+  "syncStatus": "Sync status",
+  "todaysPlan": "Today's Plan",
+  "viewCalendar": "View calendar",
+  "nothingPlanned": "Nothing planned for today",
+  "planEmptyBody": "Visits and tasks scheduled for today will show up here.",
+  "agentQuickActions": "Quick actions",
+  "yourServices": "Your services",
+  "submitCropReport": "Crop sown survey",
+  "submitCropReportHint": "Log yield and pest survey",
+  "submitLivestockReport": "Livestock survey",
+  "submitLivestockReportHint": "Log herd counts and vaccinations",
+  "startFarmVisit": "Start farm visit",
+  "startFarmVisitHint": "Activate GPS routes and inspection logs",
+  "syncQueue": "Sync queue",
+  "syncQueueHint": "Offline captures and conflicts",
+  "myFarmers": "My farmers",
+  "beneficiaries": "Model farmer",
+  "myTeams": "My teams",
+  "lifecycleMng": "Lifecycle management",
+  "myLeave": "My leave",
+  "teamLeave": "Team leave",
+  "knowledge": "Knowledge",
+  "knowledgeBase": "Knowledge base",
+  "knowledgeSearch": "Search by article...",
+  "knowledgeYoutube": "YouTube",
+  "knowledgeNoVideos": "No videos",
+  "knowledgeAll": "All",
+  "knowledgeSends": "{count} sends",
+  "@knowledgeSends": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "knowledgeBack": "Back to Knowledge Base",
+  "knowledgePublished": "Published {date}",
+  "@knowledgePublished": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "knowledgeSmsTitle": "SMS-ready snippet",
+  "knowledgeCharacters": "{count} characters",
+  "@knowledgeCharacters": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "knowledgeSegment": "{count} segment",
+  "@knowledgeSegment": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "knowledgeSegments": "{count} segments",
+  "@knowledgeSegments": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "knowledgeSmsSegment": "{count} SMS segment",
+  "@knowledgeSmsSegment": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "knowledgeSmsSegments": "{count} SMS segments",
+  "@knowledgeSmsSegments": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "knowledgeSendFarmers": "Send to farmers",
+  "knowledgeDispatchedNote": "Dispatched via the Broadcast engine and logged.",
+  "knowledgeDissemination": "Dissemination",
+  "knowledgeTotalSends": "Total sends",
+  "knowledgeLanguages": "Languages",
+  "knowledgeAudience": "Audience",
+  "knowledgeAllRegions": "All regions",
+  "knowledgeSendTitle": "Send to Farmers",
+  "knowledgeMessage": "Message",
+  "knowledgeLanguage": "Language",
+  "knowledgeChannels": "Channels",
+  "knowledgeSms": "SMS",
+  "knowledgeTelegram": "Telegram",
+  "knowledgeLivePreview": "Live SMS preview",
+  "knowledgePreviewBrand": "OPENAGRINET",
+  "knowledgePreviewNow": "now · {segments}",
+  "@knowledgePreviewNow": {
+    "placeholders": {
+      "segments": {"type": "String"}
+    }
+  },
+  "knowledgeSend": "Send",
+  "knowledgeDispatchedTitle": "Dispatched through the Broadcast engine",
+  "knowledgeDispatchedBody": "Snippet sent via SMS. The dispatch is logged to broadcast history with per-channel delivery outcomes; farmers without connectivity receive it by SMS.",
+  "profileMine": "My profile",
+  "profileOwnRecord": "Own record",
+  "profileYears": "Years of service",
+  "profileSince": "Since {when}",
+  "@profileSince": {
+    "placeholders": {
+      "when": {"type": "String"}
+    }
+  },
+  "profileKebeleAssigned": "Kebeles assigned",
+  "profileCertification": "Certifications",
+  "profileDevelopmentAgent": "Development Agent",
+  "profileDemographics": "Demographics & personal details",
+  "profileDemographicsBody": "Your identity details, as the DA Registry holds them.",
+  "profileChangeRequests": "My change requests",
+  "profileChangeRequestsBody": "Each edit you submit goes to your Woreda supervisor.",
+  "profileChangeRequestsLead": "Each edit you submit goes to your Woreda supervisor, then to the DA Registry · {count} requests",
+  "@profileChangeRequestsLead": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "profileChangeRequestsHint": "Use \"Edit profile\" to request a change to your contact details or qualifications.",
+  "profileAllStatuses": "All statuses",
+  "profilePending": "Pending",
+  "profileApproved": "Approved",
+  "profileApplied": "Applied",
+  "profileChangesRequested": "Changes requested",
+  "profileRejected": "Rejected",
+  "profileCancelled": "Cancelled",
+  "profileRegistryBadge": "Registry: {status}",
+  "@profileRegistryBadge": {
+    "placeholders": {
+      "status": {"type": "String"}
+    }
+  },
+  "profileSubmittedLine": "{name} · submitted {when}",
+  "@profileSubmittedLine": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "when": {"type": "String"}
+    }
+  },
+  "profileReason": "Reason",
+  "profileField": "Field",
+  "profileCurrent": "Current",
+  "profileRequested": "Requested",
+  "profileSupervisorDecision": "Supervisor decision",
+  "profileAppliedBy": "Applied by",
+  "profileOnDate": "on {when}",
+  "@profileOnDate": {
+    "placeholders": {
+      "when": {"type": "String"}
+    }
+  },
+  "profileSupervisorNote": "Supervisor note",
+  "profileDaRegistry": "DA Registry",
+  "profileRegistryDecision": "Registry decision",
+  "profileFamily": "Family members / dependents",
+  "profileFamilyBody": "Add or update dependents; new entries need approval.",
+  "profileQualifications": "Qualifications & learning",
+  "profileQualificationsBody": "Learning completion is reflected from the registry.",
+  "profileAddMember": "Add member",
+  "profileNoFamily": "No family members yet.",
+  "profileNewDependentsNote": "New dependents are added here and routed to your Woreda Extension Officer for approval.",
+  "profileRelationship": "Relationship",
+  "profileDateOfBirth": "Date of birth",
+  "profileDob": "DoB",
+  "profileSelect": "Select from dropdown",
+  "profileMembershipNote": "Membership is verified against the segment rule before enrolment.",
+  "profileUploadCertificate": "Upload certificate",
+  "profileCertificates": "Certificates & documents",
+  "profileCertificatesHint": "Agrilearn certificates appear automatically. Upload an external certificate.",
+  "profileNoCertificates": "No certificates yet.",
+  "profileExternalCertificate": "External certificate",
+  "profileAgrilearn": "Agrilearn",
+  "profileCertificateFile": "Certificate file",
+  "profileCertificateName": "Certificate name",
+  "profileIssuingOrganisation": "Issuing organisation",
+  "profileCertificateType": "Certificate type",
+  "profileIssueDate": "Issue date",
+  "profileExpiryDate": "Expiry date",
+  "profileReferenceId": "Reference ID",
+  "profileNote": "Note",
+  "profileAddRecord": "Add record",
+  "profileUploadFile": "Upload a file PDF/ JPG/ PNG",
+  "profileEditingNote": "Editing — changes are sent to your Woreda supervisor.",
+  "profilePhoto": "Profile Photo",
+  "profilePhotoDrop": "Drag & drop your photo here",
+  "profilePhotoHint": "Supports JPG, PNG up to 5MB. Minimum 200×200px.",
+  "profileSalutation": "Salutation",
+  "profileGivenName": "Name",
+  "profileFatherName": "Father's name",
+  "profileMarital": "Marital status",
+  "profileBirthMonth": "Month of birth (Ethiopian calendar)",
+  "profileBirthYear": "Year of birth (Ethiopian calendar)",
+  "profileEducation": "Education level",
+  "profilePosition": "Position",
+  "profileSpecialisation": "Specialisation",
+  "profileCountry": "Country",
+  "profileRegion": "Region",
+  "profileNoChanges": "No change requests",
+  "broadcast": "Broadcast",
+  "broadcastSignal": "Signal source",
+  "broadcastWoreda": "Woreda",
+  "broadcastKebele": "Kebele",
+  "broadcastRecipients": "Recipients",
+  "broadcastTitle": "Title",
+  "broadcastTitleHint": "Shown as the notification heading (3 to 140 characters).",
+  "broadcastMessage": "Message",
+  "broadcastAtLeast": "At least 5 characters",
+  "broadcastLanguagesNote": "Amharic + English supported",
+  "broadcastChannel": "Channels",
+  "broadcastInApp": "In-app",
+  "broadcastEvidence": "Evidence (optional)",
+  "broadcastEvidenceHint": "Upload a PDF, JPG, or PNG file",
+  "broadcastCompose": "Compose",
+  "broadcastWeatherNote": "Weather appears only as a source feeding this engine.",
+  "broadcastOwnWoreda": "You broadcast to your own Woreda.",
+  "broadcastAgentsIn": "Development Agents in {woreda} Woreda",
+  "@broadcastAgentsIn": {
+    "placeholders": {
+      "woreda": {"type": "String"}
+    }
+  },
+  "broadcastFarmersIn": "Farmers in {woreda} Woreda",
+  "@broadcastFarmersIn": {
+    "placeholders": {
+      "woreda": {"type": "String"}
+    }
+  },
+  "broadcastTitlePlaceholder": "e.g. Fertiliser distribution starts Monday",
+  "broadcastMessageHint": "Write the message farmers or DAs will receive...",
+  "broadcastChannelsNote": "In-app delivers to the Development Agents' notification bell (live). SMS / Telegram are not wired yet.",
+  "broadcastEvidenceTitle": "Upload evidence or drag and drop",
+  "broadcastEvidenceFiles": "Field photos or documents · PDF, JPG or PNG up to 5 MB each",
+  "broadcastComplete": "Complete every field marked * to enable Send.",
+  "broadcastClear": "Clear",
+  "broadcastSendTo": "Send to {count}",
+  "@broadcastSendTo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "broadcastReach": "Broadcasts reach a whole Woreda.",
+  "broadcastFarmerLine": "{count} farmers in {woreda} Woreda. In-app delivery reaches Development Agents only.",
+  "@broadcastFarmerLine": {
+    "placeholders": {
+      "count": {"type": "String"},
+      "woreda": {"type": "String"}
+    }
+  },
+  "broadcastAgentsOnly": "In-app delivery reaches Development Agents only.",
+  "broadcastPreviewPlaceholder": "message preview",
+  "broadcastPreviewPlace": "{name} KEBELE",
+  "@broadcastPreviewPlace": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "broadcastPreviewNow": "Now · {segments}",
+  "@broadcastPreviewNow": {
+    "placeholders": {
+      "segments": {"type": "String"}
+    }
+  },
+  "broadcastInformational": "Informational",
+  "broadcastKnowledge": "Knowledge",
+  "broadcastEmergency": "Emergency",
+  "broadcastWeather": "Weather",
+  "broadcastAllFarmers": "All farmers",
+  "broadcastAllAgents": "All Development Agents",
+  "broadcastRegion": "Region",
+  "broadcastZone": "Zone",
+  "broadcastReachAll": "Broadcasts reach every Development Agent.",
+  "broadcastReachRegion": "Broadcasts reach this region.",
+  "broadcastReachZone": "Broadcasts reach this zone.",
+  "broadcastPreviewAll": "ALL DEVELOPMENT AGENTS",
+  "broadcastPreviewRegion": "{name} REGION",
+  "@broadcastPreviewRegion": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "broadcastPreviewZone": "{name} ZONE",
+  "@broadcastPreviewZone": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "broadcastSendAll": "Send to all DAs",
+  "broadcastSent": "Broadcast sent to {count} DA(s).",
+  "@broadcastSent": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "broadcastChooseArea": "Choose an area before sending.",
+  "broadcastInvalid": "Add a title of 3 to 140 characters and a message of at least 5 characters.",
+  "broadcastReceived": "Received broadcasts",
+  "broadcastReceivedHint": "Broadcasts sent to you, newest first. Select one to open it and mark it read.",
+  "broadcastSearch": "Search Broadcast, Message, Status",
+  "broadcastNew": "New",
+  "broadcastRead": "Read",
+  "broadcastShowing": "Showing",
+  "broadcastOfCount": "of {count} broadcasts",
+  "@broadcastOfCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "broadcastPrevious": "Previous",
+  "broadcastNext": "Next",
+  "broadcastEmpty": "No broadcasts",
+  "performance": "Performance",
+  "survey": "Survey",
+  "surveySearch": "Search window, survey, lang...",
+  "surveyTemplate": "template {version}",
+  "@surveyTemplate": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "surveyWindow": "Window",
+  "surveyLanguage": "Language",
+  "surveyResponses": "Responses",
+  "surveyResponsesOf": "{collected} of {target}",
+  "@surveyResponsesOf": {
+    "placeholders": {
+      "collected": {"type": "int"},
+      "target": {"type": "int"}
+    }
+  },
+  "surveyAction": "Action",
+  "surveyCollect": "Collect response",
+  "surveyOpen": "Open",
+  "surveyClosing": "Closing soon",
+  "surveyClosed": "Closed",
+  "surveyEmpty": "No surveys",
+  "surveySelectFarmer": "Select farmer...",
+  "surveyBegin": "Select a farmer to begin",
+  "surveyQuestionsConsent": "{count} questions · consent is taken first.",
+  "@surveyQuestionsConsent": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "surveyResponseFor": "Response for {name}",
+  "@surveyResponseFor": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "surveyResponseHint": "Use Previous / Next or the question numbers. Questions marked * must be answered.",
+  "surveyAnsweredOf": "{answered} of {total} answered",
+  "@surveyAnsweredOf": {
+    "placeholders": {
+      "answered": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "surveyConsentContinue": "Farmer consents — continue",
+  "surveyConsentDecline": "Farmer declines — end response",
+  "surveyDeclinedNote": "The farmer declined, so the other questions are not asked. Ending records only the declined consent.",
+  "surveyPrevious": "Previous",
+  "surveyNext": "Next",
+  "surveySubmit": "Submit response",
+  "surveyEnd": "End response",
+  "surveyQuestionOf": "Question {current} of {total}",
+  "@surveyQuestionOf": {
+    "placeholders": {
+      "current": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "surveyQuestionLabel": "Question {number}:",
+  "@surveyQuestionLabel": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "surveyNeedsAnswer": "This question needs an answer.",
+  "surveyMissingTitle": "Some questions still need an answer",
+  "surveyMissingOne": "1 required question is not answered yet. Their numbers are marked in red.",
+  "surveyMissingMany": "{count} required questions are not answered yet. Their numbers are marked in red.",
+  "@surveyMissingMany": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "surveyProgressFarmers": "{collected} of {total} farmers",
+  "@surveyProgressFarmers": {
+    "placeholders": {
+      "collected": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "surveyMinutes": "~{minutes} min",
+  "@surveyMinutes": {
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "surveyTemplateChip": "Template {version}",
+  "@surveyTemplateChip": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "surveyLanguages": "Languages",
+  "surveyProgress": "Progress",
+  "surveySubmitted": "Response submitted",
+  "training": "Training",
+  "homeSearchEmpty": "Nothing matches that search",
+  "cropReportTitle": "Crop sown survey",
+  "livestockReportTitle": "Livestock survey",
+  "submitCropReportTitle": "Crop sown survey",
+  "submitLivestockReportTitle": "Livestock survey",
+  "cropReportIntro": "Find the farmer by Farmer ID. Their registry details fill in automatically; complete each Crop Sown stage and submit.",
+  "livestockReportIntro": "Find the farmer by Farmer ID. Their registry details fill in automatically; record herd, health, feeding and production for this season and submit.",
+  "findFarmer": "Find Farmer",
+  "findFarmerHint": "Assigned location, kebele details, and regional placement info",
+  "farmerIdLabel": "Farmer ID",
+  "farmerIdHint": "Enter farmer ID...",
+  "editAction": "Edit",
+  "changeAction": "Change",
+  "cropFarmerEdit": "Crop farmer edit",
+  "livestockFarmerEdit": "Livestock farmer edit",
+  "livestockAnimal": "Animal {number}",
+  "@livestockAnimal": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "livestockRemove": "Remove",
+  "livestockSelect": "Select {level}",
+  "@livestockSelect": {
+    "placeholders": {
+      "level": { "type": "String" }
+    }
+  },
+  "livestockRegion": "Region",
+  "livestockZone": "Zone",
+  "livestockWoreda": "Woreda",
+  "livestockKebele": "Kebele",
+  "livestockHoldingLatitude": "Holding latitude",
+  "livestockHoldingLongitude": "Holding longitude",
+  "livestockAge": "{years} Years, {months} Months",
+  "@livestockAge": {
+    "placeholders": {
+      "years": { "type": "String" },
+      "months": { "type": "String" }
+    }
+  },
+  "farmerAutoAssigned": "Auto-assigned from KPIs by the aggregation engine (backend)",
+  "fieldsAutofilled": "12 fields auto-filled for {name}",
+  "@fieldsAutofilled": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "fieldsAutofilledBody": "Taken from the farmer's Farmer Registry record and last livestock census (marked Auto-filled, read-only). Enter the remaining fields.",
+  "farmerIdRequired": "Enter a farmer ID.",
+  "farmerNotFound": "No farmer was found for this ID.",
+  "cropRecords": "Crop records",
+  "stagePlanning": "Planning",
+  "stageCultivation": "Cultivation/ Land prep",
+  "stageSowing": "Sowing",
+  "stageHarvesting": "Harvesting",
+  "cropSownTab": "Crop Sown",
+  "cropCultivationTab": "Cultivation",
+  "cropAutoFilled": "Auto-filled",
+  "cropFarmerIdentity": "Farmer Identity",
+  "cropAddressLocation": "Address / Location",
+  "cropPlanningDetails": "Crop Planning Details",
+  "cropFarmerName": "Farmer Name",
+  "cropFaydaId": "Fayda ID (FAN)",
+  "cropYear": "Crop Year",
+  "cropYearHint": "Enter crop year",
+  "cropProductionSeason": "Production Season",
+  "cropSelectProductionSeason": "Select production season",
+  "cropSelectSeason": "Select season",
+  "cropLocationHierarchy": "Location Hierarchy",
+  "cropGeoLatitude": "Geo Latitude",
+  "cropGeoLongitude": "Geo Longitude",
+  "cropEnterLatitude": "Enter geo latitude",
+  "cropEnterLongitude": "Enter geo longitude",
+  "cropSeasonMeher": "Meher",
+  "cropSeasonBelg": "Belg",
+  "cropSeasonIrrigation": "Irrigation",
+  "cropPlotNotRegistered": "Is Plot Not Registered?",
+  "cropPlotRegistered": "Is Plot registered",
+  "cropSelectPlotRegistered": "Select is plot registered",
+  "cropSelectPlotCategory": "Select plot category",
+  "cropSelectOwnership": "Select ownership type",
+  "cropSelectSoil": "Select soil fertility",
+  "cropSelectCrop": "Select crop",
+  "cropSelectCategory": "Select crop category",
+  "cropSelectVariety": "Select variety",
+  "cropSelectPrimary": "Select primary commodity",
+  "cropSelectSecondary": "Select secondary commodity",
+  "cropSelectFpcType": "Select fpc type",
+  "cropSelectAgro": "Select agro-ecological zone",
+  "cropSelectLeader": "Select leader",
+  "cropSelectCoLeader": "Select co-leader",
+  "cropSelectCoordinator": "Select coordinator",
+  "cropSelectSecretary": "Select secretary",
+  "cropCultivationDetails": "Cultivation / Land Preparation Details",
+  "cropActualCultivationGc": "Actual Cultivation Date (GC)",
+  "cropActualCultivationEc": "Actual Cultivation Date (EC)",
+  "cropActualGrowth": "Actual Growth Duration (days)",
+  "cropActualArea": "Actual Crop Area (ha)",
+  "cropActualYield": "Actual Yield (quintal)",
+  "cropCultivationType": "Cultivation Type",
+  "cropSelectCultivationType": "Select cultivation type",
+  "cropLandPrepMethod": "Land Preparation Method",
+  "cropSelectLandPrep": "Select Land Preparation Method",
+  "cropActualSeedQty": "Actual Seed Quantity (kg)",
+  "cropActualFertilizerType": "Actual Fertilizer Type",
+  "cropSelectActualFertilizer": "Select actual fertilizer type",
+  "cropActualFertilizerQty": "Actual Fertilizer Quantity (kg)",
+  "cropCultivationCluster": "Cultivation Cluster Information Details",
+  "cropEnterLandId": "Enter land id",
+  "cropEnterFpcName": "Enter fpc name",
+  "cropEnterDaName": "Enter da name",
+  "cropEnterDaMobile": "Enter da mobile number",
+  "cropEnterSupervisorName": "Enter supervisor name",
+  "cropEnterSupervisorMobile": "Enter supervisor mobile number",
+  "cropEnterPlotLat": "Enter plot latitude",
+  "cropEnterPlotLng": "Enter plot longitude",
+  "cropEnterLocalName": "Enter local name",
+  "cropEnterScientificName": "Enter scientific name",
+  "cropActualPlan": "Actual Plan (ha)",
+  "cropActualCollectedLand": "Actual Collected Land (Quintal)",
+  "cropActualCollectedQuintal": "Actual Collected Quintal",
+  "cropActualCollectedCombiner": "Actual Collected by Combiner (ha)",
+  "cropSowingDetails": "Sowing Details",
+  "cropClusterStatus": "Cluster / Non Cluster Status",
+  "cropSelectClusterStatus": "Select Cluster / Non Cluster Status",
+  "cropSeasonCluster": "Season (Cluster)",
+  "cropSelectSeasonCluster": "Select season (cluster)",
+  "cropAreaSownCluster": "Area Sown (ha) (Cluster)",
+  "cropPestOccurrence": "Pest / Disease Occurrence",
+  "cropYes": "Yes",
+  "cropNo": "No",
+  "cropAreaSown": "Area Sown (ha)",
+  "cropActualCropName": "Actual Crop Name",
+  "cropSelectActualCrop": "Select actual crop name",
+  "cropSowingDateGc": "Sowing Date (GC)",
+  "cropSowingDateEc": "Sowing Date (EC)",
+  "cropInfestationDetails": "Infestation Incident Details",
+  "cropIncidentId": "Incident Record ID",
+  "cropEnterIncidentId": "Enter incident record id",
+  "cropCropAffected": "Crop type affected",
+  "cropSelectCropAffected": "Select crop type affected",
+  "cropInfestationType": "Type of Infestation",
+  "cropSelectInfestationType": "Select type of infestation",
+  "cropPestType": "Pest Type",
+  "cropSelectPestType": "Select pest type",
+  "cropPestName": "Pest Name",
+  "cropSelectPestName": "Select pest name",
+  "cropControlPest": "Method of Control (Pest)",
+  "cropSelectControlPest": "Select method of control (pest)",
+  "cropPesticideType": "Pesticide Type",
+  "cropSelectPesticideType": "Select pesticide type",
+  "cropPesticideName": "Pesticide Name",
+  "cropEnterPesticideName": "Enter pesticide name",
+  "cropApplicationFrequency": "Frequency of Application",
+  "cropEnterApplicationFrequency": "Enter frequency of application",
+  "cropWeedType": "Weed Type",
+  "cropSelectWeedType": "Select weed type",
+  "cropWeedName": "Weed Name",
+  "cropEnterWeedName": "Enter weed name",
+  "cropControlWeed": "Method of Control (Weed)",
+  "cropSelectControlWeed": "Select method of control (weed)",
+  "cropWeedicideType": "Weedicides Type",
+  "cropSelectWeedicideType": "Select weedicides type",
+  "cropWeedicideName": "Weedicides Name",
+  "cropEnterWeedicideName": "Enter weedicides name",
+  "cropDiseaseType": "Disease Type",
+  "cropSelectDiseaseType": "Select disease type",
+  "cropDiseaseName": "Disease Name",
+  "cropEnterDiseaseName": "Enter disease name",
+  "cropControlDisease": "Method of Control (Disease)",
+  "cropSelectControlDisease": "Select method of control (disease)",
+  "cropFungicideType": "Fungicide/Bactericide Type",
+  "cropSelectFungicideType": "Select fungicide/bactericide type",
+  "cropFungicideName": "Fungicide/Bactericide Name",
+  "cropEnterFungicideName": "Enter fungicide/bactericide name",
+  "cropNutrientType": "Nutrient Type",
+  "cropSelectNutrientType": "Select nutrient type",
+  "cropNutrientName": "Nutrient Name",
+  "cropEnterNutrientName": "Enter nutrient name",
+  "cropControlNutrient": "Method of Control (Nutrient)",
+  "cropSelectControlNutrient": "Select method of control (nutrient)",
+  "cropAmendmentType": "Fertilizer/Amendment Type",
+  "cropSelectAmendmentType": "Select fertilizer/amendment type",
+  "cropAmendmentName": "Fertilizer/Amendment Name",
+  "cropEnterAmendmentName": "Enter fertilizer/amendment name",
+  "cropShockType": "Shock Type",
+  "cropSelectShockType": "Select shock type",
+  "cropShockEvent": "Shock Event Name/Description",
+  "cropEnterShockEvent": "Enter shock event name/description",
+  "cropControlClimate": "Method of Control (Climate)",
+  "cropSelectControlClimate": "Select method of control (climate)",
+  "cropRecoveryType": "Recovery Input Type",
+  "cropSelectRecoveryType": "Select recovery input type",
+  "cropRecoveryName": "Recovery Input Name",
+  "cropEnterRecoveryName": "Enter recovery input name",
+  "cropGrowthStage": "Growth Stage",
+  "cropSelectGrowthStage": "Select growth stage",
+  "cropObservationGc": "Date of Observation(GC)",
+  "cropObservationEc": "Date of Observation(EC)",
+  "cropSeverity": "Severity Level",
+  "cropSelectSeverity": "Select severity level",
+  "cropEstimatedDamage": "Estimated Crop Damage (%) or (ha)",
+  "cropEnterEstimatedDamage": "Enter estimated crop damage (%) or (ha)",
+  "cropHarvestDetails": "Harvest Details",
+  "cropMaturity": "Crop Maturity Status",
+  "cropSelectMaturity": "Select crop maturity status",
+  "cropHarvestDate": "Harvest Date",
+  "cropAreaHarvested": "Area Harvested (ha)",
+  "cropQuantityHarvested": "Quantity Harvested (quintal)",
+  "cropPostHarvestLoss": "Post-harvest Loss (%)",
+  "cropQuantityStored": "Quantity Stored (quintal)",
+  "cropQuantitySold": "Quantity Sold (quintal)",
+  "cropYieldKg": "Yield (kg/ha)",
+  "cropYieldPerformance": "Yield Performance (%)",
+  "cropFertilizerEfficiency": "Fertilizer Efficiency",
+  "cropLandUtilization": "Land Utilization Rate",
+  "cropSeedProductivity": "Seed Productivity",
+  "cropSubmitStart": "Start",
+  "cropSubmitTitle": "Submit crop report for {name}?",
+  "@cropSubmitTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cropSubmitIntro": "Review the summary below. Auto-filled registry data and your entries will be recorded together.",
+  "cropRequestSummary": "REQUEST SUMMARY",
+  "cropSubmitFarmer": "Farmer",
+  "cropSubmitCrop": "Crop",
+  "cropSubmitYearSeason": "Crop year / season",
+  "cropSubmitRegistry": "Registry data",
+  "cropSubmitRegistryValue": "Auto-filled (read-only) from Farmer, Land and Cluster records",
+  "cropSubmitEntered": "Fields you entered",
+  "cropSubmitEnteredValue": "Planning, Cultivation, Sowing and Harvesting details for this crop cycle",
+  "cropSubmitDate": "Submission date",
+  "cropSubmitNotice": "The Woreda office is notified once submitted.",
+  "cropSubmitAction": "Submit",
+  "cropSubmitSuccess": "Crop report submitted!",
+  "cropSubmitSuccessBody": "The Crop Sown report for {name} ({id}) — {crop}, {year} {season} season — has been submitted and sent to the Woreda office for review.",
+  "@cropSubmitSuccessBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      },
+      "crop": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      },
+      "season": {
+        "type": "String"
+      }
+    }
+  },
+  "cropSubmitPending": "Pending Woreda review",
+  "cropSubmitDone": "Done",
+  "cropClusterDetails": "Cluster Information Details",
+  "cropEnterClusterId": "Enter cluster id",
+  "cropVarietyLabel": "Variety",
+  "cropDateSlash": "dd/mm/yyyy",
+  "cropLandId": "Land ID",
+  "cropPlotCategory": "Plot Category",
+  "cropOwnershipType": "Ownership Type",
+  "cropTotalLandArea": "Total Land Area (ha)",
+  "cropSoilFertility": "Soil Fertility",
+  "cropRegion": "Region",
+  "cropWoreda": "Woreda",
+  "cropGps": "GPS Coordinate",
+  "cropSeason": "Season",
+  "cropStartGc": "Start GC",
+  "cropEndGc": "End GC",
+  "cropStartMonth": "Start Month",
+  "cropStartDay": "Start Day",
+  "cropEndMonth": "End Month",
+  "cropEndDay": "End Day",
+  "cropDateHint": "dd-mm-yyyy",
+  "cropCrop": "Crop",
+  "cropVariety": "Crop Variety",
+  "cropCategory": "Crop Category",
+  "cropLocalName": "Local Name",
+  "cropScientificName": "Scientific Name",
+  "cropCroppingSystem": "Cropping System",
+  "cropSelectCroppingSystem": "Select cropping system",
+  "cropPlannedDateGc": "Planned Date (GC)",
+  "cropPlannedDateEc": "Planned Date (EC)",
+  "cropGrowthDuration": "Average Growth Duration (days)",
+  "cropPlannedArea": "Planned Crop Area (ha)",
+  "cropExpectedYield": "Expected Yield (quintals)",
+  "cropSeedType": "Seed Type",
+  "cropSelectSeedType": "Select seed type",
+  "cropSeedSource": "Seed Source",
+  "cropSelectSeedSource": "Select seed source",
+  "cropSeedVariety": "Seed Variety",
+  "cropSelectSeedVariety": "Select seed variety",
+  "cropSeedQuantity": "Planned Seed Quantity (kg)",
+  "cropFertilizerType": "Planned Fertilizer Type",
+  "cropSelectFertilizer": "Select planned fertilizer type",
+  "cropFertilizerQuantity": "Planned Fertilizer Quantity (kg)",
+  "cropPlannedLabour": "Planned Labour",
+  "cropWaterSource": "Water Source",
+  "cropSelectWater": "Select water source",
+  "cropMethod": "Method",
+  "cropSelectMethod": "Select method",
+  "cropFrequency": "Frequency",
+  "cropSelectFrequency": "Select frequency",
+  "cropDaName": "DA Name",
+  "cropDaMobile": "DA Mobile Number",
+  "cropSupervisorName": "Supervisor Name",
+  "cropSupervisorMobile": "Supervisor Mobile Number",
+  "cropClusterId": "Cluster ID",
+  "cropFpcName": "FPC Name",
+  "cropEstablishingGc": "Establishing Date (GC)",
+  "cropEstablishingEc": "Establishing Date (EC)",
+  "cropSubKebele": "Sub Kebele",
+  "cropAgroZone": "Agro-ecological Zone",
+  "cropPlotLatitude": "Plot Latitude",
+  "cropPlotLongitude": "Plot Longitude",
+  "cropReference": "Reference",
+  "cropReferenceHint": "Enter reference",
+  "cropPrimaryCommodity": "Primary Commodity",
+  "cropSecondaryCommodity": "Secondary Commodity",
+  "cropFpcType": "FPC Type",
+  "cropLeader": "Leader",
+  "cropCoLeader": "Co-Leader",
+  "cropCoordinator": "Coordinator",
+  "cropSecretary": "Secretary",
+  "cropAreaTimad": "Total Cultivated Area (Timad)",
+  "cropAreaHa": "Total Cultivated Area (ha)",
+  "cropPlanHa": "Plan (ha)",
+  "cropCollectedLand": "Collected Land (Quintial)",
+  "cropCollectedQuintal": "Collected Quintal",
+  "cropCollectedCombiner": "Collected by Combiner (ha)",
+  "cropSmallholders": "Number of Smallholders",
+  "cropSaveDraft": "Save Draft",
+  "cropAutoSaved": "Auto-saved",
+  "cropPreviousStep": "Previous Step",
+  "cropSaveNext": "Save & Next",
+  "stageLivestockHolding": "Livestock Holding",
+  "stageHerdComposition": "Herd Composition",
+  "stageHealthVaccination": "Health & Vaccination",
+  "stageFeedingWater": "Feeding & Water",
+  "stageProductionSales": "Production and Sales",
+  "reportFieldZone": "Zone",
+  "reportFieldKebele": "Kebele",
+  "reportFieldProvider": "Service provider",
+  "reportProviderHint": "Enter store, bank, market ...",
+  "visitPlanner": "Visit Planner",
+  "logVisitOutcome": "Log visit outcome",
+  "planVisit": "Plan visit",
+  "visitsUploadEvidence": "Upload Evidence",
+  "visitTime": "Time",
+  "visitVisits": "Visits",
+  "visitScheduled": "SCHEDULED",
+  "visitDueToday": "DUE TODAY",
+  "visitCompleted": "COMPLETED",
+  "todaysVisits": "Today's Visits",
+  "todaysVisitsHint": "Planning ↔ actual harvest data",
+  "priorityList": "Priority List",
+  "priorityListHint": "Credit · Market-linked transactions",
+  "visitNone": "No visits on this day.",
+  "visitOutcomeSubtitle": "Visit · Lelise Gudeta · Bako Tibe kebele · 24 Jun 08:30",
+  "visitType": "Visit type",
+  "visitPurpose": "Visit purpose",
+  "visitPurposeValue": "Advisory — teff rust management",
+  "farmerResponse": "Farmer response",
+  "farmerResponseValue": "Understood — will apply",
+  "visitObserved": "What was observed",
+  "visitObservedValue": "Rust pustules on ~15% of the teff plot; farmer had not yet sprayed. Soil moisture adequate.",
+  "visitAdvice": "Advice given",
+  "visitAdviceValue": "Recommended propiconazole at label rate within 3 days; demonstrated mixing; advised resistant variety next season.",
+  "visitInputs": "Inputs/actions logged",
+  "visitInputsValue": "Fungicide advisory issued · demo done",
+  "visitNextNote": "Note",
+  "visitNextDate": "Date",
+  "visitEvidenceCategory": "Category",
+  "visitCategoryCrop": "Crop",
+  "visitCategoryLand": "Land",
+  "visitCategoryAnimal": "Animal",
+  "visitCategoryDocument": "Document",
+  "visitNextAction": "Next action",
+  "visitNextNone": "None",
+  "visitNextFollowUp": "Follow-up visit",
+  "visitNextTask": "Task",
+  "visitNext": "Next action & date",
+  "visitNextValue": "Follow-up visit · 12 Aug 2026",
+  "visitPhotos": "PHOTOS/EVIDENCE (geo-tagged)",
+  "visitUpload": "Upload a PDF, JPG, or PNG file",
+  "visitSaveDraft": "Save draft",
+  "visitSubmit": "Submit visit report",
+  "visitView": "View",
+  "visitReplace": "Replace",
+  "visitDiploma": "Diploma in Plant Science",
+  "visitDiplomaMeta": "Jimma University · issued 12 Jul 2018",
+  "visitClimate": "Climate-Smart Agriculture",
+  "visitClimateMeta": "Agrilearn · completed 03 Jun 2026",
+  "visitIpm": "Integrated Pest Management",
+  "visitIpmMeta": "Ethiopian Agricultural Transformation Institute",
+  "visitsCompletedCount": "Completed",
+  "visitsPlannedWeek": "Planned this week",
+  "visitsMissed": "Missed / rescheduled",
+  "visitsOnTime": "On-time rate",
+  "visitsAllDates": "All dates",
+  "visitsSearchHint": "Search name, farmer ID, phone ...",
+  "visitsDownload": "Download",
+  "visitsListTotal": "Visits {count} total",
+  "@visitsListTotal": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "visitsAdvanced": "Advanced Filters",
+  "visitsStart": "Start",
+  "visitsReschedule": "Reschedule",
+  "visitsCancel": "Cancel",
+  "visitsEmpty": "No visits for this date",
+  "visitsFarmer": "Farmer",
+  "visitsKebele": "Kebele",
+  "visitsPurpose": "Purpose",
+  "visitsStatus": "Status",
+  "visitsDash": "—",
+  "planFieldVisit": "Plan a field visit",
+  "planFieldVisitHint": "Plan a field visit and notify the farmer",
+  "planFarmerName": "Lelise Gudeta",
+  "planFarmerMeta": "FR-88466 · Bako Tibe, Bako",
+  "planChange": "Change",
+  "planVisitType": "Visit type*",
+  "planTypeAdvisory": "Advisory",
+  "planTypeCrop": "Crop survey",
+  "planTypeServices": "Services",
+  "planTypeFollow": "Follow-up",
+  "planPurpose": "Purpose/objective*",
+  "planPurposeValue": "Planning-round crop survey — record plot boundary and crop split",
+  "planDate": "Date*",
+  "planTime": "Time*",
+  "planDuration": "Duration",
+  "planLocation": "Location",
+  "planLocationValue": "Addis Ababa",
+  "planPriority": "Priority",
+  "planPriorityHigh": "High",
+  "planPriorityMedium": "Medium",
+  "planPriorityLow": "Low",
+  "planAutoCompiled": "Auto-compiled from submitted visit outcomes",
+  "planCancel": "Cancel",
+  "planVisitGathering": "Plan visit / gathering",
+  "planModeVisit": "Plan a visit (upto 5)",
+  "planModeGathering": "Gathering (upto 20)",
+  "planGatheringTitle": "Plan a gathering",
+  "visitsLog": "Visits log",
+  "dayVisitCount": "{count} visits",
+  "@dayVisitCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gatheringBadge": "GATHERING",
+  "visitOverdue": "Overdue",
+  "visitScheduledLabel": "Scheduled",
+  "visitDetailFailed": "This visit could not be loaded.",
+  "planInvitedFarmers": "Invited farmers*",
+  "planFarmers": "Farmers*",
+  "planGatheringName": "Title*",
+  "planVenue": "Venue*",
+  "planLandmark": "Landmark",
+  "planLatitude": "Latitude",
+  "planLongitude": "Longitude",
+  "planRemove": "Remove",
+  "planGatheringAction": "Plan gathering",
+  "gatheringPlannedTitle": "Gathering planned",
+  "gatheringTime": "Time",
+  "gatheringVenue": "Venue",
+  "gatheringStatus": "Status",
+  "gatheringAttendees": "Attendees ({count})",
+  "@gatheringAttendees": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "gatheringSmsStatus": "SMS {status}",
+  "@gatheringSmsStatus": {
+    "placeholders": {
+      "status": {"type": "String"}
+    }
+  },
+  "gatheringMarkCompleted": "Mark completed",
+  "gatheringDetailFailed": "This gathering could not be loaded.",
+  "planSelectedCount": "{count} of {limit} selected · You can select up to {limit} farmers",
+  "@planSelectedCount": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "limit": {"type": "int"}
+    }
+  },
+  "activityReport": "Activity report — 2026-W45",
+  "activityLog": "Activity log",
+  "exportReport": "Export report",
+  "visitsCompletedStat": "Visits completed",
+  "farmersReached": "Farmers reached",
+  "advisoriesIssued": "Advisories issued",
+  "issuesRaised": "Issues raised",
+  "followUps": "Follow-ups",
+  "visitPlannedTitle": "Visit Planned",
+  "draftSavedTitle": "Draft Saved",
+  "visitSavedBody": "Livestock survey visit with Lelise Gudeta on 25 Aug 2026 at 09:00 is saved as DA-VIS-2026-000129. The farmer is notified by SMS.",
+  "exportCsv": "CSV file (.csv)",
+  "exportPdf": "PDF document (.pdf)",
+  "exportExcel": "Excel spreadsheet (.xlsx)",
+  "exportAction": "Export",
+  "todaysVisitsScreen": "Today's visits",
+  "todaysVisitsArranged": "Visits you've arranged with farmers for Mon 24 June",
+  "todaysVisitsFor": "Visits you've arranged with farmers for {day}",
+  "@todaysVisitsFor": {
+    "placeholders": {
+      "day": {"type": "String"}
+    }
+  },
+  "todaysVisitLocations": "Today's Visit Locations",
+  "todaysVisitOrder": "{count} visits · {day} · in the order you arranged them",
+  "@todaysVisitOrder": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "day": {"type": "String"}
+    }
+  },
+  "visitsNotConfirmed": "Not yet confirmed",
+  "viewVisitLocations": "View visit locations",
+  "visitsArrangeNote": "You arrange and order visits directly with farmers based on their availability - the app does not assign or optimise routes.",
+  "plannedArrival": "Planned arrival · {time}",
+  "@plannedArrival": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "confirmedMorning": "Confirmed · 8:00am",
+  "confirmedAfternoon": "Confirmed · after 2 pm",
+  "tentativeSms": "Tentative · reconfirm by SMS",
+  "visitCompletedLabel": "Completed",
+  "startVisitFarmer": "Start visit · Abebe Kebede",
+  "openInMaps": "Open in maps",
+  "visitPlaceBako": "Bako Tibe, Bako Tibe",
+  "farmerBontu": "Bontu Roba",
+  "farmerChaltu": "Chaltu Dinkesa",
+  "farmerAbebe": "Abebe Kebede",
+  "farmerTadesse": "Tadesse Alemu",
+  "priorityListScreen": "Priority list",
+  "priorityListDetail": "Farmers with critical issues flagged for attention",
+  "prioritySchedule": "Schedule",
+  "issueArmyworm": "Armyworm infestation",
+  "issueSalinity": "Soil salinity test",
+  "issueIrrigation": "Irrigation audit",
+  "issueFertilizer": "Fertilizer delivery delay",
+  "syncAwaiting": "Awaiting sync",
+  "syncConflictsLabel": "Conflicts",
+  "syncConflict": "Conflict",
+  "syncFailedLabel": "Failed",
+  "syncDeviceStorage": "Device storage",
+  "syncStorageValue": "71%",
+  "syncDeviceQueue": "Device sync queue",
+  "syncDeviceQueueHint": "Everything captured on this device that hasn't reached the server",
+  "syncSearchHint": "Search here",
+  "syncAction": "Sync",
+  "syncFarmerUpdate": "Farmer update",
+  "syncFarmerDetail": "Abebe Kebede · abebe-kebede",
+  "syncVisitOutcome": "Visit outcome",
+  "syncVisitDetail": "Visit 16 Sep · Chaltu Dinkesa",
+  "syncSurveyResponse": "Survey response",
+  "syncSurveyDetail": "Meher satisfaction · chaltu-dink",
+  "syncGrievanceItem": "Grievance",
+  "syncGrievanceDetail": "On behalf of Tigist Worku",
+  "syncAwaitingCount": "4",
+  "syncConflictCountValue": "1",
+  "syncFailedCountValue": "1",
+  "farmersAssignments": "Assignments",
+  "farmersAdd": "Add new farmer",
+  "farmersSearchHint": "Search name, farmer ID, phone ...",
+  "farmersPlanGathering": "Plan a visit / gathering",
+  "farmersPlanGatheringCount": "Plan a visit / gathering ({count})",
+  "@farmersPlanGatheringCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "farmersAddModel": "Add to Model Farmers ({count})",
+  "@farmersAddModel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "farmersAddModelTitle": "Add to Model Farmers",
+  "farmersSelectedOne": "1 farmer selected",
+  "farmersSelectedMany": "{count} farmers selected",
+  "@farmersSelectedMany": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "farmersPackageRecord": "The farmer's kebele, woreda, zone and region are taken from their Farmer Registry record.",
+  "farmersLand": "Land",
+  "farmersPlots": "Plots",
+  "farmersApprovedDate": "Approved date",
+  "farmersAction": "Action",
+  "farmersView": "View",
+  "farmersEmptyTitle": "No farmers in your area yet",
+  "farmersEmptyBody": "Approved farmers in your scope appear here.",
+  "farmersPlannedWeek": "Planned this week",
+  "farmersCompleted": "Completed",
+  "farmersMissed": "Missed /rescheduled",
+  "farmersOnTime": "On-time rate",
+  "farmersPlanned": "Planned",
+  "farmersCancelled": "Cancelled",
+  "farmersCouldNotLoad": "Couldn't load this list",
+  "farmersCouldNotLoadBody": "The service did not respond. Retry, or check the sync queue.",
+  "farmersRetry": "Retry",
+  "farmersMyKebele": "My kebele",
+  "farmersLinked": "Linked farmers",
+  "farmersEffective": "Effective since",
+  "farmersAssignedBy": "Assigned by",
+  "farmersDash": "-",
+  "farmersWoredaLine": "{code} woreda",
+  "@farmersWoredaLine": {
+    "placeholders": {
+      "code": {"type": "String"}
+    }
+  },
+  "farmersNoFarmers": "No farmer assigned",
+  "farmersWoredaSupervisor": "Woreda supervisor",
+  "farmersAssignedEmpty": "—",
+  "farmersAssignmentHeading": "My assignment from supervisor",
+  "farmersAssignmentSearch": "Search Agent, DA-ID, Woreda, ...",
+  "farmersAssignedToMe": "Farmers assigned to me",
+  "farmersSerial": "S. No.",
+  "farmersAssignedCount": "{count} assigned",
+  "@farmersAssignedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "farmersAssignedSearch": "Search Farmer-ID, Farmer name, Assigned by...",
+  "farmersShowing": "Showing {from}–{to} of {total} farmers",
+  "@farmersShowing": {
+    "placeholders": {
+      "from": {"type": "int"},
+      "to": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "farmersAgentAssignment": "Agent assignment",
+  "farmersAgentAssignmentTitle": "Agent Assignment",
+  "farmersAssignFarmer": "+ Assign Farmer",
+  "farmersAssignKebele": "+ Assign Kebele",
+  "farmersKebeleTab": "Kebele assignment",
+  "farmersFarmerTab": "Farmer assignment",
+  "farmersActive": "Active",
+  "farmersKebeleAssigned": "Kebele Assigned",
+  "farmersFarmerAssigned": "Farmer Assigned",
+  "farmersEffectiveDate": "Effective date",
+  "farmersFarmerCount": "Farmer count",
+  "farmersAssignmentId": "Assignment",
+  "farmersAssignedOn": "Assigned on",
+  "farmersAssignKebeleTitle": "Assign Kebele",
+  "farmersAssignKebeleHint": "Plan a field visit and notify the farmer",
+  "farmersAssignFarmerTitle": "Assign Farmer",
+  "farmersAssignFarmerHint": "Choose the farmer and the agent",
+  "farmersRegion": "Region",
+  "farmersZone": "Zone",
+  "farmersAgent": "Agent",
+  "farmersFarmer": "Farmer",
+  "farmersReason": "Reason",
+  "farmersValidateCommit": "Validate & Commit",
+  "farmersAssignCancel": "Cancel",
+  "farmersAssignRequired": "Fill every required field.",
+  "farmersAssignmentSaved": "Assignment submitted",
+  "farmersApprovals": "Approvals",
+  "farmersAwaitingVerification": "Awaiting verification",
+  "farmersApproved": "Approved",
+  "farmersRejected": "Rejected",
+  "farmersSelfInitiated": "Self-initiated",
+  "farmersSubmittedData": "Submitted data",
+  "farmersAgentUser": "Agent user",
+  "farmersGeofence": "Geofence",
+  "farmersNotChecked": "Not checked",
+  "farmersWorkflowState": "Workflow state",
+  "farmersPending": "Pending",
+  "farmersAuditTrail": "Audit trail",
+  "farmersSubmitted": "Submitted",
+  "farmersWaitingApproval": "waiting for approval",
+  "farmersReviewerNote": "Reviewer feedback note",
+  "farmersRemarkHint": "Add a remark (kept on the assignment)...",
+  "farmersApprove": "Approve",
+  "farmersReject": "Reject",
+  "farmersKebeleAssignment": "Kebele assignment",
+  "farmersSubmittedBy": "Submitted by {name} (Agent ID: {id})",
+  "@farmersSubmittedBy": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "id": {"type": "String"}
+    }
+  },
+  "farmersAdvancedFilters": "Advanced Filters",
+  "farmersDaId": "DA-ID",
+  "farmersWoreda": "Woreda",
+  "farmersKebele": "Kebele",
+  "farmersFarmers": "Farmers",
+  "farmersSince": "since {date}",
+  "@farmersSince": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "farmersStartTitle": "Start visit",
+  "farmersStartBody": "Starting a visit checks you in at the farm. The arrival time and location are saved with the visit.",
+  "farmersArrival": "Arrival time",
+  "farmersArrivalValue": "05:08 PM",
+  "farmersGps": "GPS location",
+  "farmersGpsValue": "XXXX",
+  "farmersVisitLabel": "Visit",
+  "farmersCheckIn": "Check in",
+  "farmersPresent": "I am at the farm and {id} is present for this visit.",
+  "@farmersPresent": {
+    "placeholders": {
+      "id": {"type": "String"}
+    }
+  },
+  "farmersPlannedOn": "{id} · planned Nov 05, 2026",
+  "@farmersPlannedOn": {
+    "placeholders": {
+      "id": {"type": "String"}
+    }
+  },
+  "farmersVisitWhen": "Nov 05, 2026",
+  "farmersVisitClock": "11:30",
+  "visitsToday": "Today",
+  "farmersInProgress": "In progress",
+  "farmersMissedStatus": "Missed",
+  "farmersLogOutcome": "Log outcome",
+  "farmersVisitsTotal": "Visits {count} total",
+  "@farmersVisitsTotal": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "farmersAnyDate": "Any date",
+  "visitDetailsTitle": "Visit Details",
+  "visitInformation": "Visit Information",
+  "visitAgent": "Agent",
+  "visitWhen": "Date & time",
+  "visitPlot": "Plot reference",
+  "visitDuration": "Estimated duration",
+  "visitTimeline": "Status timeline",
+  "visitEvidence": "Evidence",
+  "visitFarmerPlace": "Farmer : {place} kebele",
+  "@visitFarmerPlace": {
+    "placeholders": {
+      "place": {"type": "String"}
+    }
+  },
+  "visitMinutes": "{count} min",
+  "@visitMinutes": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "visitGeoTag": "Geo-tag {lat}, {lng}",
+  "@visitGeoTag": {
+    "placeholders": {
+      "lat": {"type": "String"},
+      "lng": {"type": "String"}
+    }
+  },
+  "rescheduleSelect": "Select a reason",
+  "beneficiariesAdd": "Add Model farmer",
+  "beneficiariesAddSubtitle": "Link farmers from your list to a package",
+  "beneficiariesEmptyTitle": "No farmers match the selected filters",
+  "beneficiariesEmptyBody": "Clear a filter or try a different search.",
+  "beneficiariesRule": "primary crop ={crops}AND land>0.5 ha",
+  "@beneficiariesRule": {
+    "placeholders": {
+      "crops": {"type": "String"}
+    }
+  },
+  "beneficiariesSubsidyTitle": "Package 1",
+  "beneficiariesSubsidyBody": "MoA input voucher 2026/27",
+  "beneficiariesPackageCrops": "Teff, Wheat",
+  "beneficiariesPackageKebeles": "Gedo, Adea",
+  "beneficiariesSubsidyRule": "primary crop ∈ {crops} AND land ≥ 0.5 ha",
+  "@beneficiariesSubsidyRule": {
+    "placeholders": {
+      "crops": {"type": "String"}
+    }
+  },
+  "beneficiariesSubsidyCount": "142",
+  "beneficiariesCreditTitle": "Package 2",
+  "beneficiariesCreditBody": "Access to Credit (partner banks)",
+  "beneficiariesCreditRule": "Fayda verified AND no open credit application",
+  "beneficiariesCreditCount": "123",
+  "beneficiariesDroughtTitle": "Package 3",
+  "beneficiariesDroughtBody": "Emergency seed distribution",
+  "beneficiariesDroughtRule": "kebele ∈ {kebeles}",
+  "@beneficiariesDroughtRule": {
+    "placeholders": {
+      "kebeles": {"type": "String"}
+    }
+  },
+  "beneficiariesDroughtCount": "118",
+  "beneficiariesWomenTitle": "Package 4",
+  "beneficiariesWomenBody": "Livelihood grant (ATI)",
+  "beneficiariesWomenRule": "household head = female",
+  "beneficiariesWomenCount": "64",
+  "beneficiariesFarmer": "Farmers",
+  "beneficiariesSelectFarmers": "Select farmers",
+  "beneficiariesSelectAll": "Select all",
+  "beneficiariesClearAll": "Clear all",
+  "beneficiariesApply": "Apply",
+  "beneficiariesLinked": "Linked",
+  "beneficiariesAddedBy": "Added by",
+  "beneficiariesAllFarmers": "All farmers",
+  "beneficiariesFarmersChosen": "{count} farmers selected",
+  "@beneficiariesFarmersChosen": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "beneficiariesFarmerHint": "Only farmers linked to you appear here (Farmer Registry is the source of records).",
+  "beneficiariesSegment": "Package",
+  "beneficiariesSelectSegment": "Select from dropdown",
+  "beneficiariesSegmentHint": "Membership is verified against the package rule before enrolment.",
+  "beneficiariesAddAction": "Add",
+  "beneficiariesPendingStatus": "Pending verification",
+  "beneficiariesLinkedJustNow": "Just now",
+  "farmerProfileBar": "Farmer profile",
+  "farmerProfileTitle": "Farmer profile - {name}",
+  "@farmerProfileTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "farmerProfileActive": "Active",
+  "farmerProfileSource": "Sourced from Farmer Registry · read-only",
+  "farmerProfileEmailNa": "NA",
+  "farmerProfilePlanVisitBody": "Schedule a field visit",
+  "farmerProfileServices": "Services",
+  "farmerProfileServicesBody": "Credit & marketplace",
+  "farmerServicesIntro": "The farmer's credit applications with the partner bank. Assessment and disbursement stay with the lender.",
+  "farmerServicesCredit": "Credit applications",
+  "farmerServicesCount": "{count} for {id}",
+  "@farmerServicesCount": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "id": {"type": "String"}
+    }
+  },
+  "farmerServicesNew": "+ New Credit Application",
+  "farmerServicesProduct": "Product",
+  "farmerServicesAmount": "Amount",
+  "farmerServicesBank": "Bank",
+  "farmerServicesApplication": "Application {id}",
+  "@farmerServicesApplication": {
+    "placeholders": {
+      "id": {"type": "String"}
+    }
+  },
+  "farmerServicesApplicant": "Applicant",
+  "farmerServicesStatus": "Status",
+  "farmerServicesStage": "Stage",
+  "farmerServicesWoreda": "Woreda",
+  "farmerServicesKebele": "Kebele",
+  "farmerServicesSupportingDoc": "Supporting doc",
+  "farmerServicesMore": "More details",
+  "farmerServicesMobile": "Mobile",
+  "farmerServicesGender": "Gender",
+  "farmerServicesLandSize": "Land size",
+  "farmerServicesMainCrop": "Main crop",
+  "farmerServicesRepayment": "Repayment period",
+  "farmerServicesInterest": "Interest rate",
+  "farmerServicesSubmittedOn": "Submitted on",
+  "farmerServicesLead": "Lead credit information",
+  "farmerServicesLoanType": "Loan type",
+  "farmerServicesPurpose": "Purpose",
+  "farmerServicesStatusDocument": "Document verification",
+  "farmerServicesStatusDisbursement": "Disbursement",
+  "farmerServicesStatusClosed": "Closed",
+  "farmerProfileRaiseBody": "Via Grievance Service",
+  "farmerProfileRequestUpdate": "Request update",
+  "farmerProfileRequestUpdateBody": "Routed to Woreda",
+  "farmerProfileConsent": "Consent",
+  "farmerProfileConsentBody": "View or withdraw",
+  "farmerProfileTotalPlots": "Total plots",
+  "farmerProfileTotalLand": "Total land",
+  "farmerProfileVisits": "Visits",
+  "farmerProfileLastVisit": "Last visit",
+  "farmerProfileLandValue": "{area} ha",
+  "@farmerProfileLandValue": {
+    "placeholders": {
+      "area": {"type": "String"}
+    }
+  },
+  "farmerProfilePending": "{count} pending updates",
+  "@farmerProfilePending": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "farmerProfileHoldings": "Holdings",
+  "farmerProfileCropSown": "Crop details",
+  "farmerProfileLivestock": "Livestock details",
+  "farmerProfileVisitHistory": "Visit history",
+  "farmerProfileDocuments": "Documents",
+  "farmerProfileAdvisory": "Advisory",
+  "farmerProfileHoldingsTitle": "Holdings and Plots",
+  "farmerProfileNoPlots": "No plots recorded in the Farmer Registry.",
+  "farmerProfilePlot": "Plot",
+  "farmerProfileLandUse": "Land Use",
+  "farmerProfileArea": "Area",
+  "farmerProfileSoil": "Soil Fertility",
+  "farmerProfileKebele": "Kebele",
+  "farmerProfileOwnership": "Ownership",
+  "farmerProfileCropSownTab": "Crop Sown",
+  "farmerProfilePlanning": "Planning",
+  "farmerProfileCultivation": "Cultivation / Land Preparation",
+  "farmerProfileSowing": "Sowing",
+  "farmerProfileHarvest": "Harvest",
+  "farmerProfileIdentity": "Farmer Identity",
+  "farmerProfileFarmerId": "Farmer ID",
+  "farmerProfileFarmerName": "Farmer name",
+  "farmerProfileFayda": "Fayda ID (FAN)",
+  "farmerProfileCropYear": "Crop year",
+  "farmerProfileSeason": "Production season",
+  "farmerProfileAddress": "Address / Location",
+  "farmerProfileHierarchy": "Location hierarchy",
+  "farmerProfileLatitude": "Geo latitude",
+  "farmerProfileNoAdvisoryTitle": "No advisory questions yet",
+  "farmerProfileNoAdvisoryBody": "Use Plan a visit and choose the Advisory visit type to record the farmer's questions and your answers.",
+  "farmerProfileNoDocuments": "No documents",
+  "farmerProfileNoLivestockTitle": "No livestock on record",
+  "farmerProfileNoLivestockBody": "The registry returned no livestock submissions or records for {id}. A submitted Livestock survey shows here.",
+  "@farmerProfileNoLivestockBody": {
+    "placeholders": {
+      "id": {"type": "String"}
+    }
+  },
+  "farmerProfileLivestockRecord": "Livestock Record",
+  "farmerProfileLivestockId": "Livestock ID",
+  "farmerProfileStatus": "Status",
+  "farmerProfileNoRecords": "No records",
+  "farmerProfileHeadCount": "Head count (alive)",
+  "farmerProfileSurveyPersonnel": "Survey Personnel",
+  "farmerProfileDaName": "DA Name",
+  "farmerProfileDaMobile": "DA Mobile Number",
+  "farmerProfileSupervisor": "Supervisor Name",
+  "farmerProfileSupervisorMobile": "Supervisor Mobile Number",
+  "farmerProfileLocation": "Location",
+  "farmerProfileZone": "Zone",
+  "farmerProfileWoreda": "Woreda",
+  "farmerProfileTabFarmer": "Farmer",
+  "farmerProfileTabLivestock": "Livestock",
+  "farmerProfileTabHealth": "Health & Vaccination",
+  "farmerProfileTabBreeding": "Breeding & Vital Events",
+  "farmerProfileVisitHistoryTitle": "Visit History",
+  "farmerProfileDash": "—",
+  "grievanceRaise": "Raise grievance",
+  "grievanceRaiseTitle": "Raise a Grievance",
+  "grievanceRaiseBody": "Submitted to the external OAN Grievance Service — triage, re closure happen there.",
+  "grievanceReopened": "Reopened",
+  "grievanceDuplicates": "Duplicates",
+  "grievanceRejected": "Rejected",
+  "grievanceResolved": "Resolved",
+  "grievanceAllCount": "45",
+  "grievanceSubmittedCount": "0",
+  "grievanceAssignedCount": "34",
+  "grievanceReopenedCount": "1",
+  "grievanceProgressCount": "5",
+  "grievanceDuplicatesCount": "0",
+  "grievanceRejectedCount": "2",
+  "grievanceResolvedCount": "1",
+  "grievanceClosedCount": "2",
+  "grievanceTicketId": "Ticket ID",
+  "grievanceTicketValue": "0-004-0002-0",
+  "grievancePlanned": "Planned",
+  "grievanceDetails": "Details",
+  "grievanceCategory": "Category",
+  "grievanceDetailsValue": "xxx",
+  "grievanceLocation": "Location",
+  "grievanceSubmittedOn": "Submitted",
+  "grievanceAction": "Action",
+  "grievanceUpload": "Upload",
+  "grievanceUploadTitle": "Upload evidence",
+  "grievanceUploadHint": "Attach supporting documents to grievance {ticketId}",
+  "@grievanceUploadHint": {
+    "placeholders": {
+      "ticketId": {
+        "type": "String"
+      }
+    }
+  },
+  "grievanceEvidenceDocuments": "Evidence documents",
+  "grievanceEvidenceCount": "Evidence documents ({count}/10)",
+  "@grievanceEvidenceCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "grievanceVoiceRecording": "Voice recording",
+  "grievanceVoiceTitle": "Voice grievance",
+  "grievanceVoiceHint": "please listen to the attached audio recording.",
+  "grievanceDownload": "Download",
+  "grievancePlaybackSpeed": "Playback speed",
+  "grievanceReady": "Ready",
+  "grievanceOpen": "Open",
+  "grievanceRefresh": "Refresh",
+  "grievanceSavedFile": "Saved {name}",
+  "@grievanceSavedFile": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "grievanceSaveFailed": "Could not save this file.",
+  "grievanceOpenFailed": "Could not open this file.",
+  "grievanceUploadFile": "Upload a file JPG, PNG, PDF, MP3, or WAV",
+  "grievanceUploadRoom": "You can add {count} more documents. Each document must be 10 MB or smaller.",
+  "@grievanceUploadRoom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "grievanceUploadAttach": "Selected documents will be attached to {ticketId} on submission.",
+  "@grievanceUploadAttach": {
+    "placeholders": {
+      "ticketId": {
+        "type": "String"
+      }
+    }
+  },
+  "grievanceRemove": "Remove",
+  "grievanceUploadResult": "Upload evidence result",
+  "grievanceUploadSaved": "{count} documents successfully submitted",
+  "@grievanceUploadSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "grievanceUploadFailedLine": "{count} document failed to submit. You can retry the failed document.",
+  "@grievanceUploadFailedLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "grievanceSubmissionResults": "Submission results ({count} documents)",
+  "@grievanceSubmissionResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "grievanceSubmittedOk": "Successfully submitted",
+  "grievanceSubmitFailed": "Failed to submit",
+  "grievanceStatusSubmitted": "Submitted",
+  "grievanceStatusFailed": "Failed",
+  "grievanceRetryNote": "The {count} submitted documents are saved. Retrying will only resubmit the failed document; successful submissions will not be duplicated.",
+  "@grievanceRetryNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "grievanceRetryFailed": "Retry failed({count})",
+  "@grievanceRetryFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "grievanceDocumentsUploaded": "Documents uploaded",
+  "grievanceDocumentsUploadedBody": "Supporting documents for grievance {ticketId} are saved. The farmer is notified by SMS.",
+  "@grievanceDocumentsUploadedBody": {
+    "placeholders": {
+      "ticketId": {
+        "type": "String"
+      }
+    }
+  },
+  "grievanceViewDetails": "View details",
+  "grievanceLoanTitle": "Loan amount is high",
+  "grievanceMark": "XXXX",
+  "grievanceSubmittedBy": "Submitted by",
+  "grievanceSlaDue": "SLA due",
+  "grievanceStatusLabel": "Status",
+  "grievanceBadgeSubmitted": "submitted",
+  "grievanceBadgeEscalation": "escalation",
+  "grievanceBadgePartial": "Partially resolved",
+  "grievanceBadgeNote": "note",
+  "grievanceActorFarmer": "sanat Farmer Testest (Indi",
+  "grievanceActorAdmin": "Administrator",
+  "grievanceActorAlmaz": "Almaz Worku",
+  "grievanceNoteHigh": "loan amount is high d",
+  "grievanceNoteEscalated": "Case escalated to Senior Nod",
+  "grievanceNoteAction": "Action taken: The depar",
+  "grievanceNoteLower": "loan amount is not higher",
+  "grievanceVisitShort": "DA-VIS-2026-0000145",
+  "raiseOnBehalf": "On behalf of a farmer",
+  "raiseForMyself": "For myself",
+  "raiseFarmerId": "Farmer ID",
+  "raiseFarmerIdHint": "FR-...",
+  "raiseFarmerIdRule": "Required, e.g. FR-675618129549.",
+  "raiseNameHint": "Full name",
+  "raiseNameRule": "At least 2 characters.",
+  "raiseMobileHint": "09xxxxxxxxx",
+  "raiseMobileRule": "At least 6 characters.",
+  "raiseSelectRegion": "Select region",
+  "raiseSelectZone": "Select zone",
+  "raiseSelectWoreda": "Select woreda",
+  "raiseSelectKebele": "Select kebele",
+  "raiseOutcomeHint": "What resolution the submitter is seeking",
+  "raiseRequiredNote": "Complete every field marked * to enable Submit.",
+  "raiseSubmitterHint": "09:00AM",
+  "raiseSubmitterName": "Submitter name",
+  "raiseMark": "XXXXX",
+  "raiseMobile": "Contact mobile",
+  "raiseServiceCategory": "Service category",
+  "raiseGrievanceType": "Grievance type",
+  "raiseFieldRequired": "{field} is required.",
+  "@raiseFieldRequired": {
+    "placeholders": {
+      "field": {"type": "String"}
+    }
+  },
+  "raiseZone": "Zone",
+  "raiseWoreda": "Woreda",
+  "raiseKebele": "Kebele",
+  "raiseSubject": "Subject",
+  "raiseSubjectHint": "Short title",
+  "raiseSubjectRule": "At least 3 characters.",
+  "raiseDescriptionRule": "At least 20 characters.",
+  "raiseRecord": "Record",
+  "raiseRecording": "Recording",
+  "raiseStop": "Stop",
+  "raiseDelete": "Delete",
+  "raiseSelect": "Select...",
+  "raiseFromRecord": "From your DA record.",
+  "raiseKebeleCode": "Kebele code",
+  "raiseKebeleName": "Kebele name",
+  "raiseIssueHint": "What happened, where, and when",
+  "raiseVoiceNote": "Voice note",
+  "raiseVoiceHint": "Stays on this device for now; it is not sent with the grievance yet.",
+  "raiseAttachments": "Attachments",
+  "raiseAttachTitle": "Attach photos, voice recordings, or documents",
+  "raiseAttachRule": "Max 10 MB · JPG, PNG, PDF, MP3, WAV · Up to 10 files",
+  "grievanceFileTypes": "Use JPG, PNG, PDF, MP3, or WAV.",
+  "raiseBrowseFiles": "+ Browse Files",
+  "raiseAttachTooLarge": "Each file must be 10 MB or smaller.",
+  "raiseConsentShare": "The submitter consents to sharing this grievance with the Grievance Service.",
+  "raiseAnonymous": "Submit anonymously (hide the submitter's identity in reports).",
+  "raiseSaveDraft": "Save draft",
+  "rescheduleVisit": "Reschedule visit",
+  "rescheduleDate": "Date",
+  "rescheduleTime": "Time",
+  "rescheduleReason": "Reason of reschedule",
+  "rescheduleReasonValue": "XXXXX",
+  "rescheduleNotice": "{id} will be notified of the new time by SMS once confirmed.",
+  "@rescheduleNotice": {
+    "placeholders": {
+      "id": {"type": "String"}
+    }
+  },
+  "rescheduleConfirm": "Confirm",
+  "cancelVisitTitle": "Cancel Visit",
+  "cancelReason": "Reason for cancel",
+  "cancelRequired": "Required. Kept on the visit record.",
+  "cancelStays": "The visit stays in the record as Cancelled. Plan a new visit if it is still needed.",
+  "cancelKeep": "Keep visit",
+  "cancelVisitAction": "Cancel visit",
+  "teamTitle": "My team",
+  "teamAdvisors": "Advisors",
+  "teamEmptyTitle": "No team members yet",
+  "teamEmptyBody": "You will see your Kebele colleagues here once the DA Registry lists them in your Woreda.",
+  "teamMoaUnit": "MoA unit",
+  "teamRegion": "Region",
+  "teamContact": "Contact",
+  "teamLastUpdated": "Last updated",
+  "teamAction": "Action",
+  "teamMark": "xxx",
+  "teamViewDetails": "View details",
+  "teamActive": "Active",
+  "teamExpertise": "Expertise area",
+  "teamExpertiseValue": "Livestock health",
+  "teamUnitValue": "Animal Health Directorate",
+  "teamRegionValue": "Oromia",
+  "teamKebele": "Kebele",
+  "teamWoreda": "Woreda",
+  "teamWoredaValue": "Ambo",
+  "teamStatus": "Status",
+  "teamStatusValue": "Active • available in directory",
+  "teamLastUpdate": "Last update",
+  "teamLastUpdateValue": "11 Sep 2026, 10:15 EAT",
+  "teamContactChannels": "Contact Channels",
+  "teamPhone": "Phone",
+  "teamPhoneValue": "+251 91 245 6630",
+  "teamEmail": "Email",
+  "teamEmailValue": "getachew.t@moa.gov.et",
+  "teamCall": "Call advisor",
+  "teamEmailAction": "Email advisor",
+  "teamAbout": "About This Directory",
+  "teamAboutBody": "DAs can reference the expert's specialism and geographic coverage. Records are maintained outside this DA view; this is neither the DA registry nor a MoA staff HR record.",
+  "teamInitials": "TA",
+  "teamAdvisorName": "Dr. Alemayehu Bekele",
+  "teamAdvisorCode": "ADV-0101",
+  "teamCrop": "Crop protection",
+  "teamSoil": "Soil fertility",
+  "teamLivestock": "Livestock health",
+  "teamIrrigation": "Irrigation",
+  "teamHorticulture": "Horticulture",
+  "advisorAllSpecialisations": "All Specialisations",
+  "advisorAllSpecialisationsMenu": "All specialisations",
+  "advisorAllStatus": "All Status",
+  "advisorSearchSpecialisation": "Search specialisation...",
+  "advisorSearchStatus": "Search status...",
+  "advisorResetFilters": "Reset Filters",
+  "advisorApplyFilters": "Apply Filters",
+  "advisorOnLeave": "On leave",
+  "advisorAllWoredas": "All woredas",
+  "advisorSearchWoreda": "Search woreda...",
+  "visitsStatusComplete": "Completed",
+  "visitsAllKebele": "All kebeles",
+  "visitsSearchKebele": "Search kebele...",
+  "visitsCrop": "Crop",
+  "visitsAllCrop": "All crops",
+  "visitsSearchCrop": "Search crop...",
+  "visitsAllStatus": "All status",
+  "visitsSearchStatus": "Search status...",
+  "visitsDateRange": "Date range",
+  "visitsDateFrom": "From",
+  "visitsDateTo": "To",
+  "visitsYesterday": "Yesterday",
+  "visitsLast7Days": "Last 7 days",
+  "visitsLast30Days": "Last 30 days",
+  "notifUnread": "Unread",
+  "notifMarkAllRead": "Mark all read",
+  "notifSectionToday": "Today",
+  "notifSectionEarlier": "Earlier",
+  "notifLoadMore": "Load more",
+  "notifViewAll": "View all Notifications",
+  "notifLast7": "Last 7 days",
+  "notifLast30": "Last 30 days",
+  "notifAnyTime": "Any time",
+  "notifIntro": "Broadcasts, approvals, and updates from your work.",
+  "notifSearchHint": "Search notifications here ...",
+  "notifAllTypes": "All types",
+  "notifSummary": "{count} · {unread} unread",
+  "@notifSummary": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "unread": {"type": "int"}
+    }
+  },
+  "notifJustNow": "Just now",
+  "notifMinuteAgo": "1 minute ago",
+  "notifMinutesAgo": "{count} minutes ago",
+  "@notifMinutesAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "notifHourAgo": "1 hour ago",
+  "notifHoursAgo": "{count} hours ago",
+  "@notifHoursAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "profileSubmittedAt": "Submitted {when}",
+  "@profileSubmittedAt": {
+    "placeholders": {
+      "when": {"type": "String"}
+    }
+  },
+  "profileCurrentValue": "Current value",
+  "profileRequestedValue": "Requested value",
+  "profileSubmissionReason": "Submission reason",
+  "profileDecision": "Decision",
+  "profileRegistryStatus": "Registry status",
+  "profileWaitingDecision": "Waiting for a decision",
+  "profileQualification": "Qualification",
+  "profileFamilyMember": "Family member"
+}

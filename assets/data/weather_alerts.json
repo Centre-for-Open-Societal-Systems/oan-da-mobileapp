@@ -1,0 +1,32 @@
+[
+  {
+    "id": "heavy-rain",
+    "title": "Heavy Rain Warning",
+    "region": "Addis Ababa",
+    "timeframe": "Next 24h",
+    "severity": "high",
+    "icon": "bell",
+    "createdAt": "2026-10-01T06:00:00Z",
+    "expiresAt": "2027-10-01T06:00:00Z"
+  },
+  {
+    "id": "frost",
+    "title": "Frost Advisory",
+    "region": "Bale highlands",
+    "timeframe": "Tonight",
+    "severity": "medium",
+    "icon": "frost",
+    "createdAt": "2026-10-01T06:00:00Z",
+    "expiresAt": "2027-10-01T06:00:00Z"
+  },
+  {
+    "id": "heat",
+    "title": "Heat Alert",
+    "region": "Afar lowlands",
+    "timeframe": "3 days",
+    "severity": "low",
+    "icon": "heat",
+    "createdAt": "2026-10-01T06:00:00Z",
+    "expiresAt": "2027-10-01T06:00:00Z"
+  }
+]
