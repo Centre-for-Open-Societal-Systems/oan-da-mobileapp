@@ -2580,19 +2580,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get email => 'Email';
 
   @override
+  String get emailAddress => 'Email address';
+
+  @override
   String get emailRequiredLabel => 'Email *';
 
   @override
   String get emailSignInHint => 'You will sign in with this address.';
 
   @override
-  String get emailHint => 'you@example.com';
+  String get emailHint => 'Enter your email address';
 
   @override
   String get phoneRequiredLabel => 'Phone number *';
 
   @override
   String get password => 'Password';
+
+  @override
+  String get passwordHint => '••••••••';
 
   @override
   String get passwordRequiredLabel => 'Password *';
@@ -2619,30 +2625,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logIn => 'Log in';
 
   @override
-  String get farmerSignIn => 'Welcome back !';
+  String get farmerSignIn => 'Sign in to your account';
 
   @override
   String get signInSubtitle =>
-      'Log in to access your farm services, market prices, and more.';
+      'Enter your credentials to access the DA portal.';
 
   @override
   String get rememberMe => 'Remember me';
 
   @override
-  String get forgotPassword => 'Forgot Password?';
+  String get forgotPassword => 'Forgot password?';
 
   @override
   String get forgotPasswordMessage =>
       'Password reset for this email stays on this phone until mail is available.';
 
   @override
-  String get continueToSignIn => 'Continue to Sign In';
+  String get continueToSignIn => 'Sign in';
 
   @override
-  String get newToOan => 'New to OAN?';
+  String get newToOan => 'Don\'t have an account?';
 
   @override
-  String get registerAccount => 'Register account';
+  String get registerAccount => 'Contact your administrator.';
+
+  @override
+  String get ministryOfAgriculture => 'MINISTRY OF AGRICULTURE';
+
+  @override
+  String get federalDemocraticRepublic =>
+      'Federal Democratic Republic of Ethiopia';
+
+  @override
+  String get signInHeroTitle => 'Every plot,\nevery farmer,\naccounted for.';
+
+  @override
+  String get signInPortalName => 'OpenAgriNet — Development Agent Portal';
+
+  @override
+  String get signInHeroBody =>
+      'Supporting 12,450 registered farmers across six regions of Ethiopia, one recorded plot at a time.';
+
+  @override
+  String get signInCta => 'Sign in';
+
+  @override
+  String get officialSecurePortal => 'Official Government Secure Portal';
+
+  @override
+  String get ethiopiaAgentPortal => 'ETHIOPIA AGENT PORTAL';
+
+  @override
+  String get openAgriNetBrand => 'OpenAgriNet';
+
+  @override
+  String get ministryFooter => 'Ministry of Agriculture — Ethiopia';
+
+  @override
+  String get contactAdministratorMessage =>
+      'Ask your kebele or woreda administrator for portal access.';
 
   @override
   String get partnerBanks => 'Partner banks';

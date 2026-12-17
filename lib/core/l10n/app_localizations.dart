@@ -4970,6 +4970,12 @@ abstract class AppLocalizations {
   /// **'Email'**
   String get email;
 
+  /// No description provided for @emailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get emailAddress;
+
   /// No description provided for @emailRequiredLabel.
   ///
   /// In en, this message translates to:
@@ -4985,7 +4991,7 @@ abstract class AppLocalizations {
   /// No description provided for @emailHint.
   ///
   /// In en, this message translates to:
-  /// **'you@example.com'**
+  /// **'Enter your email address'**
   String get emailHint;
 
   /// No description provided for @phoneRequiredLabel.
@@ -4999,6 +5005,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Password'**
   String get password;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'••••••••'**
+  String get passwordHint;
 
   /// No description provided for @passwordRequiredLabel.
   ///
@@ -5051,13 +5063,13 @@ abstract class AppLocalizations {
   /// No description provided for @farmerSignIn.
   ///
   /// In en, this message translates to:
-  /// **'Welcome back !'**
+  /// **'Sign in to your account'**
   String get farmerSignIn;
 
   /// No description provided for @signInSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Log in to access your farm services, market prices, and more.'**
+  /// **'Enter your credentials to access the DA portal.'**
   String get signInSubtitle;
 
   /// No description provided for @rememberMe.
@@ -5069,7 +5081,7 @@ abstract class AppLocalizations {
   /// No description provided for @forgotPassword.
   ///
   /// In en, this message translates to:
-  /// **'Forgot Password?'**
+  /// **'Forgot password?'**
   String get forgotPassword;
 
   /// No description provided for @forgotPasswordMessage.
@@ -5081,20 +5093,86 @@ abstract class AppLocalizations {
   /// No description provided for @continueToSignIn.
   ///
   /// In en, this message translates to:
-  /// **'Continue to Sign In'**
+  /// **'Sign in'**
   String get continueToSignIn;
 
   /// No description provided for @newToOan.
   ///
   /// In en, this message translates to:
-  /// **'New to OAN?'**
+  /// **'Don\'t have an account?'**
   String get newToOan;
 
   /// No description provided for @registerAccount.
   ///
   /// In en, this message translates to:
-  /// **'Register account'**
+  /// **'Contact your administrator.'**
   String get registerAccount;
+
+  /// No description provided for @ministryOfAgriculture.
+  ///
+  /// In en, this message translates to:
+  /// **'MINISTRY OF AGRICULTURE'**
+  String get ministryOfAgriculture;
+
+  /// No description provided for @federalDemocraticRepublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Federal Democratic Republic of Ethiopia'**
+  String get federalDemocraticRepublic;
+
+  /// No description provided for @signInHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every plot,\nevery farmer,\naccounted for.'**
+  String get signInHeroTitle;
+
+  /// No description provided for @signInPortalName.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenAgriNet — Development Agent Portal'**
+  String get signInPortalName;
+
+  /// No description provided for @signInHeroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Supporting 12,450 registered farmers across six regions of Ethiopia, one recorded plot at a time.'**
+  String get signInHeroBody;
+
+  /// No description provided for @signInCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInCta;
+
+  /// No description provided for @officialSecurePortal.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Government Secure Portal'**
+  String get officialSecurePortal;
+
+  /// No description provided for @ethiopiaAgentPortal.
+  ///
+  /// In en, this message translates to:
+  /// **'ETHIOPIA AGENT PORTAL'**
+  String get ethiopiaAgentPortal;
+
+  /// No description provided for @openAgriNetBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenAgriNet'**
+  String get openAgriNetBrand;
+
+  /// No description provided for @ministryFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Ministry of Agriculture — Ethiopia'**
+  String get ministryFooter;
+
+  /// No description provided for @contactAdministratorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your kebele or woreda administrator for portal access.'**
+  String get contactAdministratorMessage;
 
   /// No description provided for @partnerBanks.
   ///

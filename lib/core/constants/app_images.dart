@@ -7,6 +7,10 @@ abstract final class AppImages {
   static const String btnBack = 'assets/icons/btn_back.svg';
   static const String logoSvg = 'assets/icons/app_logo.svg';
   static const String readScreen = 'assets/images/read_screen.png';
+  static const String signinHighland = 'assets/images/signin_highland.jpg';
+  static const String ministryWheat = 'assets/icons/ministry_wheat.svg';
+  static const String agentPortalSprout =
+      'assets/icons/agent_portal_sprout.svg';
 
   static const String bell = 'assets/png/bell.png';
   static const String books = 'assets/png/books.png';

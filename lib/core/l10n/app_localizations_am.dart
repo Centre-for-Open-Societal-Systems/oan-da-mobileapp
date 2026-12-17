@@ -2542,19 +2542,25 @@ class AppLocalizationsAm extends AppLocalizations {
   String get email => 'ኢሜይል';
 
   @override
+  String get emailAddress => 'የኢሜይል አድራሻ';
+
+  @override
   String get emailRequiredLabel => 'ኢሜይል *';
 
   @override
   String get emailSignInHint => 'በዚህ አድራሻ ይገባሉ።';
 
   @override
-  String get emailHint => 'you@example.com';
+  String get emailHint => 'የኢሜይል አድራሻዎን ያስገቡ';
 
   @override
   String get phoneRequiredLabel => 'ስልክ ቁጥር *';
 
   @override
   String get password => 'የይለፍ ቃል';
+
+  @override
+  String get passwordHint => '••••••••';
 
   @override
   String get passwordRequiredLabel => 'የይለፍ ቃል *';
@@ -2581,10 +2587,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get logIn => 'ይግቡ';
 
   @override
-  String get farmerSignIn => 'እንኳን በደህና ተመለሱ !';
+  String get farmerSignIn => 'ወደ መለያዎ ይግቡ';
 
   @override
-  String get signInSubtitle => 'የእርሻ አገልግሎቶችን፣ የገበያ ዋጋዎችን እና ሌሎችንም ለማግኘት ይግቡ።';
+  String get signInSubtitle => 'የ DA ፖርታል ለመድረስ የመግቢያ መረጃዎን ያስገቡ።';
 
   @override
   String get rememberMe => 'አስታውሰኝ';
@@ -2597,13 +2603,48 @@ class AppLocalizationsAm extends AppLocalizations {
       'የዚህ ኢሜይል የይለፍ ቃል ዳግም ማስጀመር ኢሜይል እስኪገኝ ድረስ በዚህ ስልክ ላይ ይቆያል።';
 
   @override
-  String get continueToSignIn => 'ለመግባት ይቀጥሉ';
+  String get continueToSignIn => 'ግባ';
 
   @override
-  String get newToOan => 'አዲስ ወደ OAN?';
+  String get newToOan => 'መለያ የለዎትም?';
 
   @override
-  String get registerAccount => 'መለያ ይመዝገቡ';
+  String get registerAccount => 'አስተዳዳሪዎን ያነጋግሩ።';
+
+  @override
+  String get ministryOfAgriculture => 'የእርሻ ሚኒስቴር';
+
+  @override
+  String get federalDemocraticRepublic => 'የኢትዮጵያ ፌዴራላዊ ዴሞክራሲያዊ ሪፐብሊክ';
+
+  @override
+  String get signInHeroTitle => 'እያንዳንዱ ቦታ፣\nእያንዳንዱ ገበሬ፣\nተመዝግቧል።';
+
+  @override
+  String get signInPortalName => 'OpenAgriNet — የልማት ወኪል ፖርታል';
+
+  @override
+  String get signInHeroBody =>
+      'በኢትዮጵያ ስድስት ክልሎች ያሉ 12,450 የተመዘገቡ ገበሬዎችን በአንድ ቦታ በአንድ በመመዝገብ እንደግፋለን።';
+
+  @override
+  String get signInCta => 'ግባ';
+
+  @override
+  String get officialSecurePortal => 'ኦፊሴላዊ የመንግስት ደህንነቱ የተጠበቀ ፖርታል';
+
+  @override
+  String get ethiopiaAgentPortal => 'የኢትዮጵያ ወኪል ፖርታል';
+
+  @override
+  String get openAgriNetBrand => 'OpenAgriNet';
+
+  @override
+  String get ministryFooter => 'የእርሻ ሚኒስቴር — ኢትዮጵያ';
+
+  @override
+  String get contactAdministratorMessage =>
+      'የፖርታል መዳረሻ ለማግኘት የቀበሌ ወይም የወረዳ አስተዳዳሪዎን ይጠይቁ።';
 
   @override
   String get partnerBanks => 'አጋር ባንኮች';

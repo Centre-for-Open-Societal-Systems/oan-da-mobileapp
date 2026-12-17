@@ -12,6 +12,7 @@ import 'package:open_agri_net/core/widgets/app_button.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/application/auth_repository.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
+import 'package:open_agri_net/features/auth/presentation/sign_in_landing_page.dart';
 import 'package:open_agri_net/features/onboarding/presentation/onboarding_page.dart';
 
 class _Offline implements ConnectivityPort {
@@ -77,7 +78,7 @@ class _AllowAuth implements AuthGateway {
 }
 
 void main() {
-  testWidgets('create account registers and opens home', (
+  testWidgets('landing opens form and contact administrator guidance', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(390, 900);
@@ -90,33 +91,25 @@ void main() {
     await _pump(tester, database);
 
     await tester.tap(find.text('Skip'));
-    await tester.pump();
-    expect(find.text('CBE'), findsOneWidget);
-    expect(find.text('OIB'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Every plot'), findsOneWidget);
+    expect(find.text('Official Government Secure Portal'), findsOneWidget);
 
-    await tester.tap(find.text('Register account'));
-    await tester.pump();
-    expect(find.text('Create Account'), findsWidgets);
+    await tester.tap(find.byKey(SignInLandingPage.signInButtonKey));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in to your account'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Contact your administrator.'),
+      120,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Contact your administrator.'));
+    await tester.pumpAndSettle();
     expect(
-      find.text('Register as a farmer to apply for loans.'),
+      find.text('Ask your kebele or woreda administrator for portal access.'),
       findsOneWidget,
     );
-
-    await tester.enterText(find.byType(TextFormField).at(0), 'Farmer Test');
-    await tester.enterText(
-      find.byType(TextFormField).at(1),
-      'farmer_test@gmail.com',
-    );
-    await tester.enterText(find.byType(TextFormField).at(2), '0911223344');
-    await tester.enterText(find.byType(TextFormField).at(3), 'Farm#2026');
-    await tester.enterText(find.byType(TextFormField).at(4), 'Farm#2026');
-    await tester.pump();
-    expect(find.text('· At least 8 characters'), findsOneWidget);
-
-    await tester.tap(find.widgetWithText(AppButton, 'Create Account'));
-    await tester.pump();
-    await tester.pump();
-    expect(find.text('Farmer Test'), findsOneWidget);
   });
 
   testWidgets('logout and delete use the amber action color', (
@@ -221,8 +214,8 @@ void main() {
     expect(find.widgetWithText(AppButton, 'Next'), findsNothing);
 
     await tester.tap(find.widgetWithText(AppButton, 'Get Started'));
-    await tester.pump();
-    expect(find.text('Welcome back !'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Every plot'), findsOneWidget);
     expect(find.text('Welcome to OpenAgriNet'), findsNothing);
 
     await _signIn(tester);
@@ -242,14 +235,14 @@ void main() {
 
     await _pump(tester, database);
     await tester.tap(find.text('Skip'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.text('Welcome back !'), findsOneWidget);
+    expect(find.textContaining('Every plot'), findsOneWidget);
     expect(find.text('Welcome to OpenAgriNet'), findsNothing);
     await _signIn(tester);
   });
 
-  testWidgets('sign in and sign up use the language pill', (
+  testWidgets('sign in form uses the language pill', (
     WidgetTester tester,
   ) async {
     final AppDatabase database = AppDatabase.memory();
@@ -257,28 +250,21 @@ void main() {
 
     await _pump(tester, database);
     await tester.tap(find.text('Skip'));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(SignInLandingPage.signInButtonKey));
+    await tester.pumpAndSettle();
 
     expect(find.text('English'), findsOneWidget);
     expect(find.text('አማርኛ'), findsOneWidget);
     expect(find.text('Afaan Oromo'), findsOneWidget);
 
     await tester.tap(find.text('አማርኛ'));
-    await tester.pump();
-    expect(find.text('እንኳን በደህና ተመለሱ !'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('ወደ መለያዎ ይግቡ'), findsOneWidget);
 
     await tester.tap(find.text('English'));
-    await tester.pump();
-    expect(find.text('Welcome back !'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('Register account'),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.tap(find.text('Register account'));
-    await tester.pump();
-    expect(find.text('Create Account'), findsWidgets);
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in to your account'), findsOneWidget);
     expect(find.text('English'), findsOneWidget);
     expect(find.text('አማርኛ'), findsOneWidget);
     expect(find.text('Afaan Oromo'), findsOneWidget);
@@ -311,10 +297,14 @@ Future<void> _pump(
 }
 
 Future<void> _signIn(WidgetTester tester) async {
+  if (find.byKey(SignInLandingPage.signInButtonKey).evaluate().isNotEmpty) {
+    await tester.tap(find.byKey(SignInLandingPage.signInButtonKey));
+    await tester.pumpAndSettle();
+  }
   await tester.enterText(find.byType(TextFormField).at(0), 'you@example.com');
   await tester.enterText(find.byType(TextFormField).at(1), 'secret');
-  await tester.tap(find.widgetWithText(AppButton, 'Continue to Sign In'));
-  await tester.pump();
+  await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+  await tester.pumpAndSettle();
   expect(find.text('Tadesse Alemu'), findsOneWidget);
 }
 

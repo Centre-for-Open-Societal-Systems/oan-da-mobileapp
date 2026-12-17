@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/accessible_tap_target.dart';
@@ -13,8 +14,9 @@ import '../application/auth_providers.dart';
 import '../application/auth_repository.dart';
 import '../application/farmer_session.dart';
 import 'auth_frame.dart';
+import 'sign_in_landing_page.dart';
 
-/// Sign in and create account, swapped in place so the home route stays put.
+/// Welcome landing, sign-in, and create-account for the DA portal.
 class FarmerAuthPage extends ConsumerStatefulWidget {
   const FarmerAuthPage({super.key});
 
@@ -22,24 +24,24 @@ class FarmerAuthPage extends ConsumerStatefulWidget {
   ConsumerState<FarmerAuthPage> createState() => _FarmerAuthPageState();
 }
 
+enum _AuthStep { landing, signIn }
+
 class _FarmerAuthPageState extends ConsumerState<FarmerAuthPage> {
-  bool _creating = false;
+  _AuthStep _step = _AuthStep.landing;
 
   @override
   Widget build(BuildContext context) {
-    if (_creating) {
-      return CreateAccountView(
-        onSignIn: () => setState(() => _creating = false),
-      );
-    }
-    return SignInView(onRegister: () => setState(() => _creating = true));
+    return switch (_step) {
+      _AuthStep.landing => SignInLandingPage(
+        onSignIn: () => setState(() => _step = _AuthStep.signIn),
+      ),
+      _AuthStep.signIn => const SignInView(),
+    };
   }
 }
 
 class SignInView extends ConsumerStatefulWidget {
-  const SignInView({super.key, required this.onRegister});
-
-  final VoidCallback onRegister;
+  const SignInView({super.key});
 
   @override
   ConsumerState<SignInView> createState() => _SignInViewState();
@@ -48,7 +50,7 @@ class SignInView extends ConsumerStatefulWidget {
 class _SignInViewState extends ConsumerState<SignInView> {
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
-  bool _remember = false;
+  bool _remember = true;
   bool _obscure = true;
   bool _resetNote = false;
   bool _busy = false;
@@ -131,29 +133,62 @@ class _SignInViewState extends ConsumerState<SignInView> {
     setState(() => _busy = false);
   }
 
+  void _contactAdministrator() {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: AuthFrame.cream,
+          title: Text(l10n.registerAccount, style: AppText.section),
+          content: Text(
+            l10n.contactAdministratorMessage,
+            style: AppText.listSubtitle.copyWith(fontSize: 14, height: 1.4),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(
+                l10n.logIn,
+                style: const TextStyle(
+                  color: AppColors.visitGreen,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return AuthFrame(
       title: l10n.farmerSignIn,
       subtitle: l10n.signInSubtitle,
+      footer: AuthLinkLine(
+        lead: l10n.newToOan,
+        action: l10n.registerAccount,
+        onTap: _contactAdministrator,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          AppTextField(
-            label: l10n.email,
+          _AuthField(
+            label: l10n.emailAddress,
             controller: _email,
-            icon: Icons.mail_outline,
             hint: l10n.emailHint,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
             errorText: _emailError,
           ),
-          const SizedBox(height: 16),
-          AppTextField(
+          const SizedBox(height: 18),
+          _AuthField(
             label: l10n.password,
             controller: _password,
-            icon: Icons.lock_outline,
+            hint: l10n.passwordHint,
             obscureText: _obscure,
             textInputAction: TextInputAction.done,
             errorText: _passwordError,
@@ -162,7 +197,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
                 : Icons.visibility_off_outlined,
             onSuffix: () => setState(() => _obscure = !_obscure),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Row(
             children: <Widget>[
               Expanded(
@@ -175,7 +210,9 @@ class _SignInViewState extends ConsumerState<SignInView> {
                         _remember
                             ? Icons.check_box
                             : Icons.check_box_outline_blank,
-                        color: _remember ? AppColors.primary : AppColors.body,
+                        color: _remember
+                            ? AppColors.visitGreen
+                            : AppColors.body,
                         size: 22,
                       ),
                       const SizedBox(width: 8),
@@ -183,9 +220,12 @@ class _SignInViewState extends ConsumerState<SignInView> {
                         child: Text(
                           l10n.rememberMe,
                           overflow: TextOverflow.ellipsis,
-                          style: AppText.listTitle.copyWith(
+                          style: TextStyle(
+                            fontFamily: AppTheme.fontFamily,
+                            color: AppTone.muted,
                             fontWeight: FontWeight.w500,
                             fontSize: 14,
+                            height: 1.2,
                           ),
                         ),
                       ),
@@ -203,11 +243,11 @@ class _SignInViewState extends ConsumerState<SignInView> {
                 },
                 child: Text(
                   l10n.forgotPassword,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontFamily: AppTheme.fontFamily,
-                    color: AppTone.link,
+                    color: AppColors.visitGreen,
                     fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     height: 1.2,
                   ),
                 ),
@@ -225,20 +265,159 @@ class _SignInViewState extends ConsumerState<SignInView> {
             const SizedBox(height: 12),
             Text(_formError!, style: _formErrorStyle),
           ],
-          const SizedBox(height: 16),
-          AppButton(
-            label: l10n.continueToSignIn,
-            trailing: Icons.arrow_forward,
-            onPressed: _busy ? null : _submit,
-          ),
-          const SizedBox(height: 16),
-          AuthLinkLine(
-            lead: l10n.newToOan,
-            action: l10n.registerAccount,
-            onTap: widget.onRegister,
+          const SizedBox(height: 22),
+          SizedBox(
+            height: 52,
+            child: FilledButton(
+              onPressed: _busy ? null : _submit,
+              style: ButtonStyle(
+                elevation: const WidgetStatePropertyAll<double>(0),
+                shadowColor: const WidgetStatePropertyAll<Color>(
+                  Color(0x00000000),
+                ),
+                overlayColor: const WidgetStatePropertyAll<Color>(
+                  Color(0x00000000),
+                ),
+                splashFactory: NoSplash.splashFactory,
+                backgroundColor: WidgetStateProperty.resolveWith<Color>((
+                  Set<WidgetState> states,
+                ) {
+                  if (states.contains(WidgetState.disabled)) {
+                    return AppColors.disabledFill;
+                  }
+                  return AppColors.visitGreen;
+                }),
+                foregroundColor: const WidgetStatePropertyAll<Color>(
+                  AppColors.onFilled,
+                ),
+                shape: const WidgetStatePropertyAll<OutlinedBorder>(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(10)),
+                  ),
+                ),
+                textStyle: const WidgetStatePropertyAll<TextStyle>(
+                  TextStyle(
+                    fontFamily: AppTheme.fontFamily,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    height: 1.2,
+                  ),
+                ),
+              ),
+              child: Text(l10n.continueToSignIn),
+            ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// White outlined fields matching the cream sign-in form.
+class _AuthField extends StatelessWidget {
+  const _AuthField({
+    required this.label,
+    required this.controller,
+    this.hint,
+    this.keyboardType,
+    this.textInputAction,
+    this.errorText,
+    this.obscureText = false,
+    this.suffixIcon,
+    this.onSuffix,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String? hint;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final String? errorText;
+  final bool obscureText;
+  final IconData? suffixIcon;
+  final VoidCallback? onSuffix;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          label.toUpperCase(),
+          style: TextStyle(
+            fontFamily: AppTheme.fontFamily,
+            color: AppColors.body,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.6,
+            height: 1.2,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: controller,
+          keyboardType: keyboardType,
+          textInputAction: textInputAction,
+          obscureText: obscureText,
+          style: const TextStyle(
+            fontFamily: AppTheme.fontFamily,
+            color: AppColors.textPrimary,
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            height: 1.3,
+          ),
+          decoration: InputDecoration(
+            isDense: true,
+            filled: true,
+            fillColor: AppColors.surface,
+            hintText: hint,
+            hintStyle: TextStyle(
+              fontFamily: AppTheme.fontFamily,
+              color: AppColors.fieldPlaceholder.withValues(alpha: 0.85),
+              fontSize: 15,
+              fontWeight: FontWeight.w400,
+              height: 1.3,
+            ),
+            errorText: errorText,
+            errorStyle: const TextStyle(
+              color: AppColors.error,
+              fontSize: 12,
+              height: 1.2,
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 14,
+            ),
+            suffixIcon: suffixIcon == null
+                ? null
+                : GestureDetector(
+                    onTap: onSuffix,
+                    behavior: HitTestBehavior.opaque,
+                    child: Icon(
+                      suffixIcon,
+                      color: AppFieldStyle.caret,
+                      size: 20,
+                    ),
+                  ),
+            border: _border(const BorderSide(color: Color(0xFFE2E8F0))),
+            enabledBorder: _border(const BorderSide(color: Color(0xFFE2E8F0))),
+            focusedBorder: _border(
+              const BorderSide(color: AppColors.visitGreen, width: 1.4),
+            ),
+            errorBorder: _border(const BorderSide(color: AppColors.error)),
+            focusedErrorBorder: _border(
+              const BorderSide(color: AppColors.error),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  OutlineInputBorder _border(BorderSide side) {
+    return OutlineInputBorder(
+      borderRadius: const BorderRadius.all(Radius.circular(8)),
+      borderSide: side,
     );
   }
 }
@@ -358,6 +537,11 @@ class _CreateAccountViewState extends ConsumerState<CreateAccountView> {
     return AuthFrame(
       title: l10n.createAccount,
       subtitle: l10n.createAccountSubtitle,
+      footer: AuthLinkLine(
+        lead: l10n.alreadyHaveAccount,
+        action: l10n.logIn,
+        onTap: widget.onSignIn,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -437,12 +621,6 @@ class _CreateAccountViewState extends ConsumerState<CreateAccountView> {
           AppButton(
             label: l10n.createAccount,
             onPressed: _busy ? null : _submit,
-          ),
-          const SizedBox(height: 16),
-          AuthLinkLine(
-            lead: l10n.alreadyHaveAccount,
-            action: l10n.logIn,
-            onTap: widget.onSignIn,
           ),
         ],
       ),

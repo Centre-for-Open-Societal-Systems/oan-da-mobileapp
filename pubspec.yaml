@@ -91,6 +91,7 @@ flutter:
   assets:
     - assets/images/app_logo.png
     - assets/images/read_screen.png
+    - assets/images/signin_highland.jpg
     - assets/png/
     - assets/png/2.0x/
     - assets/png/3.0x/

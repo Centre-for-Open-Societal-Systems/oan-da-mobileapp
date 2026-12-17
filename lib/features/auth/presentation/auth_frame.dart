@@ -1,32 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../app/providers.dart';
+import '../../../core/constants/app_images.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/accessible_tap_target.dart';
 
-/// Shared top of the sign-in and create-account screens.
+/// Cream sign-in shell with Ethiopia Agent Portal branding.
 class AuthFrame extends StatelessWidget {
   const AuthFrame({
     super.key,
     required this.title,
     required this.subtitle,
     required this.child,
+    this.showPortalHeader = true,
+    this.footer,
   });
 
   final String title;
   final String subtitle;
   final Widget child;
+  final bool showPortalHeader;
+  final Widget? footer;
+
+  static const Color cream = Color(0xFFF9F8F3);
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: pageBackground(context),
+      backgroundColor: AppTone.isDark ? AppColors.darkPage : cream,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
           child: Column(
             children: <Widget>[
               Expanded(
@@ -38,20 +48,30 @@ class AuthFrame extends StatelessWidget {
                           minHeight: constraints.maxHeight,
                         ),
                         child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
+                            if (showPortalHeader) ...<Widget>[
+                              const _PortalHeader(),
+                              const SizedBox(height: 28),
+                            ],
                             Text(
                               title,
-                              textAlign: TextAlign.center,
-                              style: AppText.pageTitle,
+                              style: TextStyle(
+                                fontFamily: AppTheme.fontFamily,
+                                color: AppTone.ink,
+                                fontSize: 26,
+                                fontWeight: FontWeight.w700,
+                                height: 1.2,
+                              ),
                             ),
                             const SizedBox(height: 8),
                             Text(
                               subtitle,
-                              textAlign: TextAlign.center,
-                              style: AppText.listSubtitle.copyWith(
+                              style: TextStyle(
+                                fontFamily: AppTheme.fontFamily,
+                                color: AppTone.muted,
                                 fontSize: 14,
+                                fontWeight: FontWeight.w400,
                                 height: 1.4,
                               ),
                             ),
@@ -59,6 +79,22 @@ class AuthFrame extends StatelessWidget {
                             const _LanguageSwitch(),
                             const SizedBox(height: 24),
                             child,
+                            if (footer != null) ...<Widget>[
+                              const SizedBox(height: 28),
+                              footer!,
+                            ],
+                            const SizedBox(height: 32),
+                            Text(
+                              l10n.ministryFooter,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: AppTheme.fontFamily,
+                                color: AppTone.muted,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w400,
+                                height: 1.3,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -70,6 +106,50 @@ class AuthFrame extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _PortalHeader extends StatelessWidget {
+  const _PortalHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Row(
+      children: <Widget>[
+        SvgPicture.asset(AppImages.agentPortalSprout, width: 40, height: 40),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                l10n.ethiopiaAgentPortal,
+                style: const TextStyle(
+                  fontFamily: AppTheme.fontFamily,
+                  color: AppColors.visitGreen,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                l10n.openAgriNetBrand,
+                style: TextStyle(
+                  fontFamily: AppTheme.fontFamily,
+                  color: AppTone.ink,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  height: 1.2,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -137,7 +217,7 @@ class _LanguageSegment extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool dark = AppTone.isDark;
-    final Color fill = dark ? AppColors.darkPositive : AppColors.primary;
+    final Color fill = dark ? AppColors.darkPositive : AppColors.visitGreen;
     final Color selectedText = dark ? AppColors.darkPage : AppColors.onFilled;
     return Semantics(
       button: true,
@@ -189,21 +269,28 @@ class AuthLinkLine extends StatelessWidget {
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
-        Text(lead, style: AppText.listSubtitle.copyWith(fontSize: 14)),
+        Text(
+          lead,
+          style: TextStyle(
+            fontFamily: AppTheme.fontFamily,
+            color: AppTone.muted,
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+            height: 1.3,
+          ),
+        ),
         const SizedBox(width: 4),
         AccessibleTapTarget(
           semanticLabel: action,
           onTap: onTap,
           child: Text(
             action,
-            style: TextStyle(
+            style: const TextStyle(
               fontFamily: AppTheme.fontFamily,
-              color: AppTone.link,
+              color: AppColors.visitGreen,
               fontSize: 14,
-              fontWeight: FontWeight.w600,
-              height: 1.2,
-              decoration: TextDecoration.underline,
-              decorationColor: AppTone.link,
+              fontWeight: FontWeight.w700,
+              height: 1.3,
             ),
           ),
         ),
