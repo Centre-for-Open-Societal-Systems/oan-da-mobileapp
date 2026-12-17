@@ -2893,5 +2893,67 @@
   "advisorApplyFilters": "Apply Filters",
   "advisorOnLeave": "On leave",
   "advisorAllWoredas": "All woredas",
-  "advisorSearchWoreda": "Search woreda..."
+  "advisorSearchWoreda": "Search woreda...",
+  "visitsStatusComplete": "Completed",
+  "visitsAllKebele": "All kebeles",
+  "visitsSearchKebele": "Search kebele...",
+  "visitsCrop": "Crop",
+  "visitsAllCrop": "All crops",
+  "visitsSearchCrop": "Search crop...",
+  "visitsAllStatus": "All status",
+  "visitsSearchStatus": "Search status...",
+  "visitsDateRange": "Date range",
+  "visitsDateFrom": "From",
+  "visitsDateTo": "To",
+  "visitsYesterday": "Yesterday",
+  "visitsLast7Days": "Last 7 days",
+  "visitsLast30Days": "Last 30 days",
+  "notifUnread": "Unread",
+  "notifMarkAllRead": "Mark all read",
+  "notifSectionToday": "Today",
+  "notifSectionEarlier": "Earlier",
+  "notifLoadMore": "Load more",
+  "notifViewAll": "View all Notifications",
+  "notifLast7": "Last 7 days",
+  "notifLast30": "Last 30 days",
+  "notifAnyTime": "Any time",
+  "notifIntro": "Broadcasts, approvals, and updates from your work.",
+  "notifSearchHint": "Search notifications here ...",
+  "notifAllTypes": "All types",
+  "notifSummary": "{count} · {unread} unread",
+  "@notifSummary": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "unread": {"type": "int"}
+    }
+  },
+  "notifJustNow": "Just now",
+  "notifMinuteAgo": "1 minute ago",
+  "notifMinutesAgo": "{count} minutes ago",
+  "@notifMinutesAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "notifHourAgo": "1 hour ago",
+  "notifHoursAgo": "{count} hours ago",
+  "@notifHoursAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "profileSubmittedAt": "Submitted {when}",
+  "@profileSubmittedAt": {
+    "placeholders": {
+      "when": {"type": "String"}
+    }
+  },
+  "profileCurrentValue": "Current value",
+  "profileRequestedValue": "Requested value",
+  "profileSubmissionReason": "Submission reason",
+  "profileDecision": "Decision",
+  "profileRegistryStatus": "Registry status",
+  "profileWaitingDecision": "Waiting for a decision",
+  "profileQualification": "Qualification",
+  "profileFamilyMember": "Family member"
 }

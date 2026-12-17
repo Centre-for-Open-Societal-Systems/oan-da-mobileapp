@@ -238,8 +238,7 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
                   controller: _search,
                   hint: l10n.farmersSearchHint,
                   onChanged: (_) => setState(() {}),
-                  onFilter: () {},
-                  onDownload: () {},
+                  showFilter: false,
                 ),
                 const SizedBox(height: 12),
                 if (_failed)
@@ -435,7 +434,9 @@ class _AssignmentCard extends StatelessWidget {
                               farmerId,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppText.listSubtitle.copyWith(fontSize: 12),
+                              style: AppText.listSubtitle.copyWith(
+                                fontSize: 12,
+                              ),
                             ),
                         ],
                       ),
@@ -513,7 +514,6 @@ class _Detail extends StatelessWidget {
     );
   }
 }
-
 
 class _Initials extends StatelessWidget {
   const _Initials(this.text, {this.size = 40});

@@ -983,10 +983,54 @@ class DaServicesApi {
   }
 
   /// Profile change requests, newest page first.
-  Future<ApiResult> profileChangeRequests({int limit = 50, int start = 0}) {
+  ///
+  /// [userId] is the IAM id, such as `…@iam.internal`.
+  Future<ApiResult> profileChangeRequests({
+    int limit = 50,
+    int start = 0,
+    String userId = '',
+  }) {
+    final String user = userId.trim();
     return client.get(
       ApiEndpoints.daProfileChangeRequests,
-      query: <String, String>{'limit': '$limit', 'start': '$start'},
+      query: <String, String>{
+        'limit': '$limit',
+        'start': '$start',
+        if (user.isNotEmpty) 'user_id': user,
+      },
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Stores one certificate or document. The form part is named `file`.
+  Future<ApiResult> uploadProfileDocument({
+    required String fileName,
+    required List<int> bytes,
+  }) {
+    final String name = fileName.trim();
+    if (name.isEmpty || bytes.isEmpty) {
+      return Future<ApiResult>.value(
+        const ApiResult(
+          statusCode: 0,
+          status: ApiStatus.invalid,
+          message: 'Use JPG, PNG, or PDF.',
+        ),
+      );
+    }
+    return client.postForm(
+      ApiEndpoints.daProfileUploads,
+      fileField: 'file',
+      files: <({String name, List<int> bytes})>[(name: name, bytes: bytes)],
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Submits one profile addition for supervisor approval.
+  Future<ApiResult> submitProfileChange(Map<String, Object?> body) {
+    return client.send(
+      method: 'POST',
+      path: ApiEndpoints.daProfileChangeRequests,
+      body: body,
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
     );
   }
@@ -1056,6 +1100,16 @@ class DaServicesApi {
     return client.get(
       ApiEndpoints.daNotifications,
       query: <String, String>{'limit': '$limit', 'start': '$start'},
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Marks the given registry notifications as read.
+  Future<ApiResult> markNotificationsRead(List<String> notificationIds) {
+    return client.send(
+      method: 'PATCH',
+      path: '${ApiEndpoints.daNotifications}/read',
+      body: <String, Object>{'notification_ids': notificationIds},
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
     );
   }
@@ -1557,6 +1611,7 @@ class DaVisit {
     required this.plannerStatus,
     required this.physicalStatus,
     required this.scheduledAt,
+    this.crop = '',
     this.regId = '',
     this.farmerName = '',
     this.confirmation = '',
@@ -1569,6 +1624,7 @@ class DaVisit {
   final String farmerName;
   final String kebele;
   final String purpose;
+  final String crop;
   final String uiStatus;
   final String plannerStatus;
   final String physicalStatus;
@@ -1739,6 +1795,11 @@ List<DaVisit> visitsFromResponse(Map<String, Object?>? json) {
               '',
           kebele: _text(row['kebele']) ?? '',
           purpose: _text(row['purpose']) ?? '',
+          crop:
+              _text(row['crop']) ??
+              _text(row['crop_name']) ??
+              _text(row['crop_type']) ??
+              '',
           uiStatus: _text(row['ui_status']) ?? '',
           plannerStatus: _text(row['planner_status']) ?? '',
           physicalStatus: _text(row['physical_status']) ?? '',
@@ -2278,11 +2339,13 @@ class DaProfileChange {
     required this.registrySyncState,
     required this.registryReference,
     required this.fields,
+    this.statusLabel = '',
   });
 
   final String name;
   final String section;
   final String status;
+  final String statusLabel;
   final String reason;
   final String decisionNote;
   final String approver;
@@ -5177,6 +5240,108 @@ class DaQualification {
   final List<DaProfileCertificate> certificates;
 }
 
+/// Reason sent with every profile addition from My profile.
+const String profileChangeReason = 'Updated from My profile';
+
+/// `Sister` and `REL_SISTER` both become `REL_SISTER`.
+String profileRelationshipCode(String label) {
+  final String trimmed = label.trim();
+  if (trimmed.isEmpty) {
+    return '';
+  }
+  final String code = trimmed
+      .toUpperCase()
+      .replaceAll(RegExp(r'[^A-Z0-9]+'), '_')
+      .replaceAll(RegExp(r'^_|_$'), '');
+  if (code.startsWith('REL_')) {
+    return code;
+  }
+  return 'REL_$code';
+}
+
+/// `Certificate` becomes `CERTIFICATE`.
+String profileEducationCode(String label) {
+  final String code = label
+      .trim()
+      .toUpperCase()
+      .replaceAll(RegExp(r'[^A-Z0-9]+'), '_')
+      .replaceAll(RegExp(r'^_|_$'), '');
+  return switch (code) {
+    'CERT' || 'CERTIFICATE' => 'CERTIFICATE',
+    'DIPLOMA' => 'DIPLOMA',
+    'DEGREE' || 'BACHELOR' || 'BACHELORS' => 'DEGREE',
+    'EDUCATION' || 'EDUCATION_LEVEL' => 'EDUCATION',
+    _ => code,
+  };
+}
+
+/// Year from an issue date such as `2014-06-01`.
+int? profilePassoutYear(String issuedOn) {
+  final DateTime? day = DateTime.tryParse(issuedOn.trim());
+  if (day == null) {
+    return null;
+  }
+  return day.year;
+}
+
+/// Body for `POST /v1/da-services/profile/change-requests` when adding a record.
+Map<String, Object?> profileAddChangeBody({
+  required String userId,
+  required String clientOpId,
+  required String section,
+  required String property,
+  required Map<String, Object?> value,
+}) {
+  return <String, Object?>{
+    'user_id': userId,
+    'section': section,
+    'action': 'add',
+    'changes': <Map<String, Object?>>[
+      <String, Object?>{'property': property, 'old': null, 'new': value},
+    ],
+    'reason': profileChangeReason,
+    'client_op_id': clientOpId,
+  };
+}
+
+/// `data.document_id` from `POST /v1/da-services/profile/uploads`.
+class DaUploadedDocument {
+  const DaUploadedDocument({
+    required this.documentId,
+    required this.fileName,
+    required this.url,
+  });
+
+  final String documentId;
+  final String fileName;
+  final String url;
+}
+
+DaUploadedDocument? daUploadedDocumentFromResponse(Map<String, Object?>? json) {
+  final Map<String, Object?>? data = _map(json?['data']);
+  final String? documentId = _text(data?['document_id']);
+  if (documentId == null) {
+    return null;
+  }
+  return DaUploadedDocument(
+    documentId: documentId,
+    fileName: _text(data?['file_name']) ?? '',
+    url: _text(data?['url']) ?? '',
+  );
+}
+
+/// Success text such as `Change request submitted` or `Document uploaded.`
+String profileResponseMessage(
+  Map<String, Object?>? json, [
+  String fallback = 'Change request submitted',
+]) {
+  final Object? message = json?['message'];
+  if (message is String && message.trim().isNotEmpty) {
+    return message.trim();
+  }
+  return fallback;
+}
+
 /// Turns registry codes such as `REL_BROTHER` and `DEVELOPMENT_AGENT` into words.
 String profileLabel(String raw) {
   final String trimmed = raw.trim();
@@ -5431,6 +5596,7 @@ List<DaProfileChange> _profileChanges(Object? raw) {
           name: _text(change['name']) ?? '',
           section: _text(change['section']) ?? '',
           status: _text(change['status']) ?? '',
+          statusLabel: _text(change['status_label']) ?? '',
           reason: _text(change['reason']) ?? '',
           decisionNote: _text(change['decision_note']) ?? '',
           approver: _text(change['approver']) ?? '',
@@ -5445,6 +5611,13 @@ List<DaProfileChange> _profileChanges(Object? raw) {
 }
 
 List<DaFieldChange> _fieldChanges(Object? raw) {
+  if (raw is List) {
+    return <DaFieldChange>[
+      for (final Object? item in raw)
+        if (_map(item) case final Map<String, Object?> change)
+          ..._listedFieldChange(change),
+    ];
+  }
   final Map<String, Object?>? changes = _map(raw);
   if (changes == null) {
     return const <DaFieldChange>[];
@@ -5459,6 +5632,81 @@ List<DaFieldChange> _fieldChanges(Object? raw) {
             toValue: _text(value['to']) ?? '',
           ),
   ];
+}
+
+const List<String> _changeFieldOrder = <String>[
+  'name',
+  'relationship',
+  'date_of_birth',
+  'education_level',
+  'passout_year',
+  'title',
+  'issued_on',
+];
+
+const Set<String> _hiddenChangeFields = <String>{'record_id', 'document_id'};
+
+List<DaFieldChange> _listedFieldChange(Map<String, Object?> change) {
+  final String property = _text(change['property']) ?? '';
+  final Object? next = change['new'];
+  final Object? previous = change['old'];
+  final Map<String, Object?>? after = _map(next);
+  final Map<String, Object?>? before = _map(previous);
+  if (after == null && before == null) {
+    if (property.isEmpty &&
+        _changeText(previous).isEmpty &&
+        _changeText(next).isEmpty) {
+      return const <DaFieldChange>[];
+    }
+    return <DaFieldChange>[
+      DaFieldChange(
+        field: property,
+        fromValue: _changeText(previous),
+        toValue: _shownChange(property, next),
+      ),
+    ];
+  }
+  final Map<String, Object?> earlier = before ?? const <String, Object?>{};
+  final Map<String, Object?> later = after ?? const <String, Object?>{};
+  final List<String> keys = <String>[
+    for (final String key in _changeFieldOrder)
+      if (earlier.containsKey(key) || later.containsKey(key)) key,
+    for (final String key in <String>{...earlier.keys, ...later.keys})
+      if (!_changeFieldOrder.contains(key) &&
+          !_hiddenChangeFields.contains(key))
+        key,
+  ];
+  return <DaFieldChange>[
+    for (final String key in keys)
+      if (_changeText(earlier[key]).isNotEmpty ||
+          _changeText(later[key]).isNotEmpty)
+        DaFieldChange(
+          field: key,
+          fromValue: _shownChange(key, earlier[key]),
+          toValue: _shownChange(key, later[key]),
+        ),
+  ];
+}
+
+String _shownChange(String field, Object? value) {
+  final String text = _changeText(value);
+  if (text.isEmpty) {
+    return '';
+  }
+  if (field == 'relationship' || field == 'education_level') {
+    return profileLabel(text);
+  }
+  return text;
+}
+
+String _changeText(Object? value) {
+  if (value is String) {
+    return value.trim();
+  }
+  if (value is num || value is bool) {
+    return value.toString();
+  }
+  return '';
 }
 
 List<FarmerLivestockEntry> farmerLivestockFromResponse(

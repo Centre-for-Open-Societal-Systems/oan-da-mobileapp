@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../../auth/application/auth_providers.dart';
+import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
+import '../../grievances/presentation/da_raise_grievance_page.dart';
 
 /// Family members from `GET /v1/da-services/profile/my_profile`.
 class DaFamilyPage extends StatefulWidget {
@@ -24,14 +30,15 @@ class _DaFamilyPageState extends State<DaFamilyPage> {
   );
 
   Future<void> _add() async {
-    final DaFamilyMember? created = await Navigator.of(context).push(
-      MaterialPageRoute<DaFamilyMember>(
-        builder: (_) => const DaAddMemberPage(),
-      ),
+    final _AddedFamily? created = await Navigator.of(context).push(
+      MaterialPageRoute<_AddedFamily>(builder: (_) => const DaAddMemberPage()),
     );
-    if (created != null && mounted) {
-      setState(() => _members.add(created));
+    if (created == null || !mounted) {
+      return;
     }
+    setState(() => _members.add(created.member));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(created.message)));
   }
 
   @override
@@ -94,18 +101,36 @@ class _DaFamilyPageState extends State<DaFamilyPage> {
   }
 }
 
-class DaAddMemberPage extends StatefulWidget {
+class _AddedFamily {
+  const _AddedFamily({required this.member, required this.message});
+
+  final DaFamilyMember member;
+  final String message;
+}
+
+class DaAddMemberPage extends ConsumerStatefulWidget {
   const DaAddMemberPage({super.key});
 
   @override
-  State<DaAddMemberPage> createState() => _DaAddMemberPageState();
+  ConsumerState<DaAddMemberPage> createState() => _DaAddMemberPageState();
 }
 
-class _DaAddMemberPageState extends State<DaAddMemberPage> {
+class _DaAddMemberPageState extends ConsumerState<DaAddMemberPage> {
   final TextEditingController _name = TextEditingController();
   String _relationship = '';
   DateTime? _birth;
   String _error = '';
+  bool _saving = false;
+
+  static const List<(String, String)> _relationships = <(String, String)>[
+    ('Spouse', 'REL_SPOUSE'),
+    ('Son', 'REL_SON'),
+    ('Daughter', 'REL_DAUGHTER'),
+    ('Brother', 'REL_BROTHER'),
+    ('Sister', 'REL_SISTER'),
+    ('Father', 'REL_FATHER'),
+    ('Mother', 'REL_MOTHER'),
+  ];
 
   @override
   void dispose() {
@@ -113,16 +138,7 @@ class _DaAddMemberPageState extends State<DaAddMemberPage> {
     super.dispose();
   }
 
-  Future<void> _pickRelationship(AppLocalizations l10n) async {
-    const List<String> options = <String>[
-      'Spouse',
-      'Son',
-      'Daughter',
-      'Brother',
-      'Sister',
-      'Father',
-      'Mother',
-    ];
+  Future<void> _pickRelationship() async {
     final String? picked = await showModalBottomSheet<String>(
       context: context,
       builder: (BuildContext context) {
@@ -130,10 +146,10 @@ class _DaAddMemberPageState extends State<DaAddMemberPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              for (final String option in options)
+              for (final (String label, String code) in _relationships)
                 ListTile(
-                  title: Text(option),
-                  onTap: () => Navigator.of(context).pop(option),
+                  title: Text(label),
+                  onTap: () => Navigator.of(context).pop(code),
                 ),
             ],
           ),
@@ -158,23 +174,93 @@ class _DaAddMemberPageState extends State<DaAddMemberPage> {
     }
   }
 
-  void _save(AppLocalizations l10n) {
+  Future<void> _save(AppLocalizations l10n) async {
+    if (_saving) {
+      return;
+    }
     final String name = _name.text.trim();
     if (name.isEmpty || _relationship.isEmpty || _birth == null) {
       setState(() => _error = l10n.cancelRequired);
       return;
     }
-    Navigator.of(context).pop(
-      DaFamilyMember(
-        id: '',
-        name: name,
-        relationship: _relationship,
-        dateOfBirth:
-            '${_birth!.year.toString().padLeft(4, '0')}-'
-            '${_birth!.month.toString().padLeft(2, '0')}-'
-            '${_birth!.day.toString().padLeft(2, '0')}',
-      ),
-    );
+    final String birth =
+        '${_birth!.year.toString().padLeft(4, '0')}-'
+        '${_birth!.month.toString().padLeft(2, '0')}-'
+        '${_birth!.day.toString().padLeft(2, '0')}';
+    setState(() {
+      _saving = true;
+      _error = '';
+    });
+    final String? failure = await _submit(l10n, name, birth);
+    if (!mounted) {
+      return;
+    }
+    if (failure != null) {
+      setState(() {
+        _saving = false;
+        _error = failure;
+      });
+      return;
+    }
+  }
+
+  /// Posts the family addition. Returns an error, or pops the page on success.
+  Future<String?> _submit(
+    AppLocalizations l10n,
+    String name,
+    String birth,
+  ) async {
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
+    if (!mounted) {
+      return '';
+    }
+    if (account == null || account.token.isEmpty) {
+      return l10n.tryAgainMoment;
+    }
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      return l10n.tryAgainMoment;
+    }
+    final String userId = registryUserId(account.serverBody);
+    if (userId.isEmpty) {
+      return l10n.tryAgainMoment;
+    }
+    final String relationship = profileRelationshipCode(_relationship);
+    try {
+      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
+          .submitProfileChange(
+            profileAddChangeBody(
+              userId: userId,
+              clientOpId: newClientOpId(),
+              section: 'Family members',
+              property: 'family:new',
+              value: <String, Object?>{
+                'name': name,
+                'relationship': relationship,
+                'date_of_birth': birth,
+              },
+            ),
+          );
+      if (!mounted) {
+        return '';
+      }
+      if (!result.ok) {
+        return result.message ?? l10n.tryAgainMoment;
+      }
+      Navigator.of(context).pop(
+        _AddedFamily(
+          member: DaFamilyMember(
+            id: '',
+            name: name,
+            relationship: relationship,
+            dateOfBirth: birth,
+          ),
+          message: profileResponseMessage(result.json),
+        ),
+      );
+      return null;
+    } on Object {
+      return l10n.tryAgainMoment;
+    }
   }
 
   @override
@@ -231,9 +317,9 @@ class _DaAddMemberPageState extends State<DaAddMemberPage> {
                           label: l10n.profileRelationship,
                           value: _relationship.isEmpty
                               ? l10n.profileSelect
-                              : _relationship,
+                              : profileLabel(_relationship),
                           filled: _relationship.isNotEmpty,
-                          onTap: () => _pickRelationship(l10n),
+                          onTap: _pickRelationship,
                         ),
                         const SizedBox(height: 14),
                         _SelectField(
@@ -261,7 +347,7 @@ class _DaAddMemberPageState extends State<DaAddMemberPage> {
                         const SizedBox(height: 14),
                         AppButton(
                           label: l10n.beneficiariesAddAction,
-                          onPressed: () => _save(l10n),
+                          onPressed: _saving ? null : () => _save(l10n),
                         ),
                         const SizedBox(height: AppButton.gap),
                         AppButton.secondary(

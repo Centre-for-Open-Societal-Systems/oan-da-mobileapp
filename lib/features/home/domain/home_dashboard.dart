@@ -43,7 +43,7 @@ class HomeDashboard {
         ),
         SummaryStat(
           id: 'followups',
-          asset: AppImages.homeStartFarmVisit,
+          asset: AppImages.followUpIcon,
           value: '0',
           label: l10n.homeFollowUpsCompleted,
         ),

@@ -262,7 +262,7 @@ void main() {
 
     expect(find.text('Tadesse Alemu'), findsOneWidget);
     expect(find.text("Today's Plan"), findsOneWidget);
-    expect(find.text('Crop sown survey'), findsNothing);
+    expect(find.text('Crop sown survey'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('My farmers'), 200);
     expect(find.text('My farmers'), findsOneWidget);
     expect(find.text('Addis Ababa'), findsNothing);

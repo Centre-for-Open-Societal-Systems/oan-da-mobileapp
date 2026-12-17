@@ -15,6 +15,7 @@ import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/core/widgets/app_back_button.dart';
 import 'package:open_agri_net/features/farmers/presentation/farmer_visits_page.dart';
 import 'package:open_agri_net/features/visits/presentation/visit_outcome_page.dart';
+import 'package:open_agri_net/features/visits/presentation/visit_upload_evidence_page.dart';
 
 void main() {
   testWidgets('my farmer visits loads today, all dates, and visit actions', (
@@ -76,6 +77,13 @@ void main() {
     expect(today.url.queryParameters.containsKey('limit'), isFalse);
     expect(find.text('Upload Evidence'), findsOneWidget);
     expect(find.text('+ Plan visit'), findsOneWidget);
+    await tester.tap(find.text('Upload Evidence'));
+    await tester.pumpAndSettle();
+    expect(find.byType(VisitUploadEvidencePage), findsOneWidget);
+    expect(find.text('Upload evidence'), findsWidgets);
+    await tester.tap(find.byType(AppBackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(VisitUploadEvidencePage), findsNothing);
     final Rect upload = tester.getRect(find.text('Upload Evidence'));
     final Rect plan = tester.getRect(find.text('+ Plan visit'));
     expect(upload.center.dy, closeTo(plan.center.dy, 4));
@@ -83,6 +91,31 @@ void main() {
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('All dates'), findsOneWidget);
     expect(find.text('No visits for this date'), findsOneWidget);
+    expect(find.byIcon(Icons.download_outlined), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.tune));
+    await tester.pumpAndSettle();
+    expect(find.text('Advanced Filters'), findsOneWidget);
+    expect(find.text('Kebele'), findsOneWidget);
+    expect(find.text('All Kebele'), findsOneWidget);
+    expect(find.text('Crop'), findsOneWidget);
+    expect(find.text('All Crop'), findsOneWidget);
+    expect(find.text('Status'), findsOneWidget);
+    expect(find.text('All Status'), findsOneWidget);
+    expect(find.text('Date Range'), findsOneWidget);
+    expect(find.text('Last 30 Days'), findsOneWidget);
+    expect(find.text('Reset Filters'), findsOneWidget);
+    expect(find.text('Apply Filters'), findsOneWidget);
+    await tester.tap(find.text('All Status'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search status...'), findsOneWidget);
+    expect(find.text('In progress'), findsOneWidget);
+    expect(find.text('Physical Visit Complete'), findsOneWidget);
+    expect(find.text('Missed'), findsOneWidget);
+    expect(find.text('Cancelled'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    expect(find.text('Advanced Filters'), findsNothing);
 
     await tester.tap(find.byKey(const Key('visits-all-dates')));
     await tester.pumpAndSettle();

@@ -1,19 +1,34 @@
+import 'dart:typed_data';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../../auth/application/auth_providers.dart';
+import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
+import '../../grievances/presentation/da_raise_grievance_page.dart';
 
 class _ListedCertificate {
   const _ListedCertificate({required this.title, required this.meta});
 
   final String title;
   final String meta;
+}
+
+class _SavedCertificate {
+  const _SavedCertificate({required this.listed, required this.message});
+
+  final _ListedCertificate listed;
+  final String message;
 }
 
 /// Qualifications and certificates from the signed-in profile.
@@ -59,14 +74,17 @@ class _DaQualificationsPageState extends State<DaQualificationsPage> {
   }
 
   Future<void> _upload() async {
-    final _ListedCertificate? created = await Navigator.of(context).push(
-      MaterialPageRoute<_ListedCertificate>(
+    final _SavedCertificate? created = await Navigator.of(context).push(
+      MaterialPageRoute<_SavedCertificate>(
         builder: (_) => const DaUploadCertificatePage(),
       ),
     );
-    if (created != null && mounted) {
-      setState(() => _added.add(created));
+    if (created == null || !mounted) {
+      return;
     }
+    setState(() => _added.add(created.listed));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(created.message)));
   }
 
   @override
@@ -267,17 +285,20 @@ class _DaQualificationsPageState extends State<DaQualificationsPage> {
   }
 }
 
-class DaUploadCertificatePage extends StatefulWidget {
+class DaUploadCertificatePage extends ConsumerStatefulWidget {
   const DaUploadCertificatePage({super.key});
 
   @override
-  State<DaUploadCertificatePage> createState() =>
+  ConsumerState<DaUploadCertificatePage> createState() =>
       _DaUploadCertificatePageState();
 }
 
-class _DaUploadCertificatePageState extends State<DaUploadCertificatePage> {
+class _DaUploadCertificatePageState
+    extends ConsumerState<DaUploadCertificatePage> {
   bool _external = true;
+  bool _saving = false;
   String _file = '';
+  Uint8List? _bytes;
   final TextEditingController _name = TextEditingController();
   final TextEditingController _organisation = TextEditingController();
   final TextEditingController _reference = TextEditingController();
@@ -305,7 +326,14 @@ class _DaUploadCertificatePageState extends State<DaUploadCertificatePage> {
       if (!mounted || file == null || file.name.trim().isEmpty) {
         return;
       }
-      setState(() => _file = file.name.trim());
+      final Uint8List bytes = await file.readAsBytes();
+      if (!mounted || bytes.isEmpty) {
+        return;
+      }
+      setState(() {
+        _file = file.name.trim();
+        _bytes = bytes;
+      });
     } on Object {
       return;
     }
@@ -362,21 +390,104 @@ class _DaUploadCertificatePageState extends State<DaUploadCertificatePage> {
     });
   }
 
-  void _save(AppLocalizations l10n) {
+  Future<void> _save(AppLocalizations l10n) async {
+    if (_saving) {
+      return;
+    }
     final String name = _name.text.trim();
+    final String level = profileEducationCode(_type);
+    final int? year = profilePassoutYear(_issued);
     if (name.isEmpty ||
         _organisation.text.trim().isEmpty ||
-        _type.isEmpty ||
-        _issued.isEmpty ||
-        (_external && _file.isEmpty)) {
+        level.isEmpty ||
+        year == null ||
+        (_external && (_bytes == null || _bytes!.isEmpty))) {
       setState(() => _error = l10n.cancelRequired);
       return;
     }
-    final String meta = <String>[
-      _organisation.text.trim(),
-      _issued,
-    ].join(' · ');
-    Navigator.of(context).pop(_ListedCertificate(title: name, meta: meta));
+    setState(() {
+      _saving = true;
+      _error = '';
+    });
+    final String? failure = await _submit(l10n, name, level, year);
+    if (!mounted) {
+      return;
+    }
+    if (failure != null) {
+      setState(() {
+        _saving = false;
+        _error = failure;
+      });
+    }
+  }
+
+  /// Uploads the file, then asks for the education record to be added.
+  Future<String?> _submit(
+    AppLocalizations l10n,
+    String name,
+    String level,
+    int year,
+  ) async {
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
+    if (!mounted) {
+      return '';
+    }
+    if (account == null || account.token.isEmpty) {
+      return l10n.tryAgainMoment;
+    }
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      return l10n.tryAgainMoment;
+    }
+    final String userId = registryUserId(account.serverBody);
+    if (userId.isEmpty) {
+      return l10n.tryAgainMoment;
+    }
+    final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+    try {
+      if (_external) {
+        final ApiResult upload = await api.uploadProfileDocument(
+          fileName: _file,
+          bytes: _bytes!,
+        );
+        if (!mounted) {
+          return '';
+        }
+        if (!upload.ok || daUploadedDocumentFromResponse(upload.json) == null) {
+          return upload.message ?? l10n.tryAgainMoment;
+        }
+      }
+      final ApiResult result = await api.submitProfileChange(
+        profileAddChangeBody(
+          userId: userId,
+          clientOpId: newClientOpId(),
+          section: 'Education records',
+          property: 'record:new',
+          value: <String, Object?>{
+            'education_level': level,
+            'passout_year': year,
+          },
+        ),
+      );
+      if (!mounted) {
+        return '';
+      }
+      if (!result.ok) {
+        return result.message ?? l10n.tryAgainMoment;
+      }
+      final String meta = <String>[
+        _organisation.text.trim(),
+        _issued,
+      ].join(' · ');
+      Navigator.of(context).pop(
+        _SavedCertificate(
+          listed: _ListedCertificate(title: name, meta: meta),
+          message: profileResponseMessage(result.json),
+        ),
+      );
+      return null;
+    } on Object {
+      return l10n.tryAgainMoment;
+    }
   }
 
   @override
@@ -516,7 +627,7 @@ class _DaUploadCertificatePageState extends State<DaUploadCertificatePage> {
                 const SizedBox(height: 16),
                 AppButton(
                   label: _external ? l10n.submit : l10n.profileAddRecord,
-                  onPressed: () => _save(l10n),
+                  onPressed: _saving ? null : () => _save(l10n),
                 ),
                 const SizedBox(height: AppButton.gap),
                 AppButton.secondary(

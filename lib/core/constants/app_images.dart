@@ -75,6 +75,7 @@ abstract final class AppImages {
   static const String modelFarmerFilter =
       'assets/icons/model_farmer_filter.svg';
   static const String todaysVisit = 'assets/icons/todays_visit.svg';
+  static const String followUpIcon = 'assets/icons/follow_up_icon.svg';
   static const String priorityList = 'assets/icons/priority_list.svg';
   static const String calendar = 'assets/icons/calendar.svg';
   static const String sortIcon = 'assets/icons/sort_icon.svg';

@@ -291,7 +291,7 @@ class _DaChangeRequestsPageState extends ConsumerState<DaChangeRequestsPage> {
     }
     try {
       final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .profileChangeRequests();
+          .profileChangeRequests(userId: registryUserId(account.serverBody));
       if (!mounted || !result.ok) {
         return;
       }
@@ -317,7 +317,7 @@ class _DaChangeRequestsPageState extends ConsumerState<DaChangeRequestsPage> {
             child: Column(
               children: <Widget>[
                 ScreenAppBar(
-                  title: l10n.profileChangeRequests,
+                  title: l10n.profileMine,
                   backgroundColor: AppTone.card,
                   foregroundColor: AppTone.ink,
                   showReadScreen: false,
@@ -345,15 +345,8 @@ class _DaChangeRequestsPageState extends ConsumerState<DaChangeRequestsPage> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            const Padding(
-                              padding: EdgeInsets.only(top: 2),
-                              child: Icon(
-                                Icons.edit_outlined,
-                                color: AppColors.primary,
-                                size: 18,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
+                            const _SectionIcon(icon: Icons.edit_outlined),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -361,33 +354,31 @@ class _DaChangeRequestsPageState extends ConsumerState<DaChangeRequestsPage> {
                                   Text(
                                     l10n.profileChangeRequests,
                                     style: AppText.listTitle.copyWith(
-                                      fontSize: 15,
+                                      fontSize: 16,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    visible.isEmpty
-                                        ? l10n.profileChangeRequestsBody
-                                        : l10n.profileChangeRequestsLead(
-                                            visible.length,
-                                          ),
+                                    l10n.profileChangeRequestsBody,
                                     style: AppText.listSubtitle.copyWith(
-                                      fontSize: 12,
+                                      fontSize: 13,
                                       height: 1.35,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            _StatusFilter(
-                              label: _filterLabel(l10n, _filter),
-                              onTap: () => _pickFilter(l10n),
-                            ),
                           ],
                         ),
                       ),
                       const Divider(height: 1, color: AppColors.buttonBorder),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+                        child: _StatusFilter(
+                          label: _filterLabel(l10n, _filter),
+                          onTap: () => _pickFilter(l10n),
+                        ),
+                      ),
                       if (visible.isEmpty)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(24, 36, 24, 40),
@@ -417,20 +408,32 @@ class _DaChangeRequestsPageState extends ConsumerState<DaChangeRequestsPage> {
                           ),
                         )
                       else
-                        for (var i = 0; i < visible.length; i++)
-                          _RequestTile(
-                            change: visible[i],
-                            open: _open.contains(_key(visible[i])),
-                            divider: i > 0,
-                            onTap: () {
-                              final String key = _key(visible[i]);
-                              setState(() {
-                                if (!_open.add(key)) {
-                                  _open.remove(key);
-                                }
-                              });
-                            },
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+                          child: Column(
+                            children: <Widget>[
+                              for (
+                                var i = 0;
+                                i < visible.length;
+                                i++
+                              ) ...<Widget>[
+                                if (i > 0) const SizedBox(height: 10),
+                                _RequestCard(
+                                  change: visible[i],
+                                  open: _open.contains(_key(visible[i])),
+                                  onTap: () {
+                                    final String key = _key(visible[i]);
+                                    setState(() {
+                                      if (!_open.add(key)) {
+                                        _open.remove(key);
+                                      }
+                                    });
+                                  },
+                                ),
+                              ],
+                            ],
                           ),
+                        ),
                     ],
                   ),
                 ),
@@ -443,7 +446,7 @@ class _DaChangeRequestsPageState extends ConsumerState<DaChangeRequestsPage> {
   }
 
   String _key(DaProfileChange change) {
-    return change.name.isEmpty ? change.createdAt : change.name;
+    return '${change.name}|${change.createdAt}|${change.section}';
   }
 
   String _filterLabel(AppLocalizations l10n, String? filter) {
@@ -509,24 +512,29 @@ class _StatusFilter extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
+      behavior: HitTestBehavior.opaque,
       child: DecoratedBox(
-        decoration: AppFieldStyle.box(AppFieldStyle.hasText(label)),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
+          border: Border.all(color: AppColors.homeCardBorder),
+        ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text(
-                label,
-                style: AppFieldStyle.textStyle(
-                  AppFieldStyle.hasText(label),
-                  fontSize: 12,
+              Expanded(
+                child: Text(
+                  label,
+                  style: AppText.listSubtitle.copyWith(
+                    fontSize: 15,
+                    color: AppColors.fieldPlaceholder,
+                  ),
                 ),
               ),
-              Icon(
+              const Icon(
                 Icons.keyboard_arrow_down,
-                size: 18,
-                color: AppFieldStyle.caret,
+                color: AppColors.fieldPlaceholder,
               ),
             ],
           ),
@@ -536,94 +544,122 @@ class _StatusFilter extends StatelessWidget {
   }
 }
 
-class _RequestTile extends StatelessWidget {
-  const _RequestTile({
+class _SectionIcon extends StatelessWidget {
+  const _SectionIcon({required this.icon});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.greenBackground,
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+      child: SizedBox.square(
+        dimension: 42,
+        child: Icon(icon, color: AppColors.primary, size: 22),
+      ),
+    );
+  }
+}
+
+class _RequestCard extends StatelessWidget {
+  const _RequestCard({
     required this.change,
     required this.open,
-    required this.divider,
     required this.onTap,
   });
 
   final DaProfileChange change;
   final bool open;
-  final bool divider;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool approved = change.registryApproval.toLowerCase() == 'approved';
-    final String fields = change.fields
-        .map((DaFieldChange field) => _fieldLabel(l10n, field.field))
-        .where((String label) => label.isNotEmpty)
-        .join(', ');
-    final String title = <String>[
-      change.section,
-      fields,
-    ].where((String part) => part.isNotEmpty).join(' · ');
+    final String title = _requestTitle(l10n, change);
     final String when = change.createdAt.isEmpty
         ? ''
-        : registryStamp(change.createdAt);
+        : _submittedAt(change.createdAt);
+    final String badge = _badgeLabel(l10n, change);
+    final Color badgeColor = _waiting(change)
+        ? AppColors.warningAction
+        : _approved(change)
+        ? AppColors.primary
+        : AppColors.priceDown;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: open && approved ? AppColors.greenBackground : AppColors.surface,
-        border: divider
-            ? const Border(top: BorderSide(color: AppColors.buttonBorder))
-            : null,
+        color: AppColors.surface,
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        border: Border.all(color: AppColors.homeCardBorder),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-              child: Column(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
-                    title.isEmpty ? l10n.profileChangeRequests : title,
-                    style: AppText.listTitle.copyWith(fontSize: 15),
-                  ),
-                  if (change.name.isNotEmpty || when.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.profileSubmittedLine(change.name, when),
-                      style: AppText.listSubtitle.copyWith(fontSize: 12),
-                    ),
-                  ],
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: <Widget>[
-                      if (change.status.isNotEmpty)
-                        _Badge(
-                          label: _statusLabel(l10n, change.status),
-                          color: const Color(0xFF1D4ED8),
-                          fill: const Color(0xFFEFF6FF),
+                  _SectionIcon(icon: _sectionIcon(change.section)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                title.isEmpty
+                                    ? l10n.profileChangeRequests
+                                    : title,
+                                style: AppText.listTitle.copyWith(fontSize: 16),
+                              ),
+                            ),
+                            Icon(
+                              open
+                                  ? Icons.keyboard_arrow_up
+                                  : Icons.keyboard_arrow_down,
+                              color: AppColors.fieldPlaceholder,
+                            ),
+                          ],
                         ),
-                      if (change.registryApproval.isNotEmpty)
-                        _Badge(
-                          label: l10n.profileRegistryBadge(
-                            _statusLabel(l10n, change.registryApproval),
+                        if (change.name.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: 4),
+                          Text(
+                            change.name,
+                            style: AppText.listSubtitle.copyWith(fontSize: 13),
                           ),
-                          color: approved
-                              ? AppColors.primary
-                              : const Color(0xFFC2410C),
-                          fill: approved
-                              ? AppColors.greenBackground
-                              : const Color(0xFFFFF7ED),
-                        ),
-                    ],
+                        ],
+                        if (when.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n.profileSubmittedAt(when),
+                            style: AppText.listSubtitle.copyWith(fontSize: 13),
+                          ),
+                        ],
+                        if (badge.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: 8),
+                          _OutlineBadge(label: badge, color: badgeColor),
+                        ],
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-          ),
-          if (open) _RequestDetail(change: change),
-        ],
+            if (open) ...<Widget>[
+              const SizedBox(height: 10),
+              _RequestDetail(change: change),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -637,129 +673,115 @@ class _RequestDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String decided = change.decidedAt.isEmpty
-        ? ''
-        : registryStamp(change.decidedAt);
-    final String registry = <String>[
-      change.registrySyncState,
-      if (change.registryReference.isNotEmpty)
-        'ref ${change.registryReference}',
-      if (decided.isNotEmpty) decided,
-    ].where((String part) => part.isNotEmpty).join(' · ');
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          const Divider(height: 1, color: AppColors.buttonBorder),
-          const SizedBox(height: 10),
-          Row(
-            children: <Widget>[
-              Expanded(flex: 3, child: _head(l10n.profileField)),
-              Expanded(flex: 4, child: _head(l10n.profileCurrent)),
-              Expanded(flex: 4, child: _head(l10n.profileRequested)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          for (final DaFieldChange field in change.fields)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Expanded(
-                    flex: 3,
-                    child: Text(
-                      _fieldLabel(l10n, field.field),
-                      style: AppText.listTitle.copyWith(fontSize: 13),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 4,
-                    child: Text(
-                      field.fromValue,
-                      style: AppText.listSubtitle.copyWith(fontSize: 13),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 4,
-                    child: Text(
-                      field.toValue,
-                      style: AppText.listTitle.copyWith(fontSize: 13),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          if (change.reason.isNotEmpty) ...<Widget>[
-            Text(l10n.profileReason, style: _label()),
-            Text(
-              change.reason,
-              style: AppText.listTitle.copyWith(fontSize: 13),
-            ),
-            const SizedBox(height: 8),
-          ],
-          if (change.approver.isNotEmpty) ...<Widget>[
-            Text(l10n.profileSupervisorDecision, style: _label()),
-            Text(
-              <String>[
-                l10n.profileAppliedBy,
-                change.approver,
-                if (decided.isNotEmpty) l10n.profileOnDate(decided),
-              ].join('\n'),
-              style: AppText.listSubtitle.copyWith(fontSize: 12, height: 1.35),
-            ),
-            const SizedBox(height: 8),
-          ],
-          if (change.decisionNote.isNotEmpty) ...<Widget>[
-            Text(l10n.profileSupervisorNote, style: _label()),
-            Text(
-              change.decisionNote,
-              style: AppText.listTitle.copyWith(fontSize: 13),
-            ),
-            const SizedBox(height: 8),
-          ],
-          if (registry.isNotEmpty) ...<Widget>[
-            Text(l10n.profileDaRegistry, style: _label()),
-            Text(registry, style: AppText.listSubtitle.copyWith(fontSize: 12)),
-          ],
-          if (change.registryApproval.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 8),
-            Text(l10n.profileRegistryDecision, style: _label()),
-            Text(
-              _statusLabel(l10n, change.registryApproval),
-              style: AppText.listTitle.copyWith(fontSize: 13),
-            ),
-          ],
-        ],
+    final String decision = _decisionLabel(l10n, change);
+    final String registry = change.registrySyncState.isNotEmpty
+        ? change.registrySyncState
+        : change.registryApproval;
+    final String dash = l10n.farmerProfileDash;
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.homeBackground,
+        borderRadius: BorderRadius.all(Radius.circular(14)),
       ),
-    );
-  }
-
-  TextStyle _label() {
-    return AppText.listSubtitle.copyWith(fontSize: 12);
-  }
-
-  Widget _head(String label) {
-    return Text(
-      label.toUpperCase(),
-      style: AppText.listSubtitle.copyWith(fontSize: 11),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+        child: Column(
+          children: <Widget>[
+            for (final DaFieldChange field in change.fields) ...<Widget>[
+              _DetailRow(
+                label: l10n.profileField,
+                value: _fieldLabel(l10n, field.field),
+              ),
+              _DetailRow(
+                label: l10n.profileCurrentValue,
+                value: field.fromValue.isEmpty ? dash : field.fromValue,
+              ),
+              _DetailRow(
+                label: l10n.profileRequestedValue,
+                value: field.toValue.isEmpty ? dash : field.toValue,
+              ),
+            ],
+            if (change.reason.isNotEmpty)
+              _DetailRow(
+                label: l10n.profileSubmissionReason,
+                value: change.reason,
+              ),
+            if (decision.isNotEmpty)
+              _DetailRow(
+                label: l10n.profileDecision,
+                value: decision,
+                valueColor: _waiting(change)
+                    ? AppColors.warningAction
+                    : AppTone.ink,
+              ),
+            if (registry.isNotEmpty)
+              _DetailRow(
+                label: l10n.profileRegistryStatus,
+                value: registry,
+                valueColor: registry.toLowerCase().contains('not sent')
+                    ? const Color(0xFF1D4ED8)
+                    : AppColors.primary,
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
 
-class _Badge extends StatelessWidget {
-  const _Badge({required this.label, required this.color, required this.fill});
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({required this.label, required this.value, this.valueColor});
+
+  final String label;
+  final String value;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Expanded(
+            flex: 5,
+            child: Text(
+              label.toUpperCase(),
+              style: AppText.listSubtitle.copyWith(
+                fontSize: 11,
+                letterSpacing: 0.2,
+                color: AppColors.body,
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 4,
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: AppText.listTitle.copyWith(
+                fontSize: 14,
+                color: valueColor ?? AppTone.ink,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OutlineBadge extends StatelessWidget {
+  const _OutlineBadge({required this.label, required this.color});
 
   final String label;
   final Color color;
-  final Color fill;
 
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: fill,
+        color: AppColors.surface,
         borderRadius: const BorderRadius.all(Radius.circular(20)),
         border: Border.all(color: color),
       ),
@@ -782,15 +804,20 @@ String _fieldLabel(AppLocalizations l10n, String field) {
   return switch (field) {
     'mobile' || 'alternate_mobile' => l10n.phoneNumber,
     'email' => l10n.email,
-    'education_tier' => l10n.profileEducation,
+    'education_tier' || 'education_level' => l10n.profileEducation,
     'specialisation' => l10n.profileSpecialisation,
+    'name' => l10n.profileGivenName,
+    'title' => l10n.profileCertificateName,
+    'relationship' => l10n.profileRelationship,
+    'date_of_birth' => l10n.profileDateOfBirth,
+    'issued_on' => l10n.profileIssueDate,
     _ => field.replaceAll('_', ' '),
   };
 }
 
 String _statusLabel(AppLocalizations l10n, String status) {
   return switch (status.toLowerCase()) {
-    'pending' => l10n.profilePending,
+    'pending' => l10n.profileWaitingDecision,
     'approved' => l10n.profileApproved,
     'applied' => l10n.profileApplied,
     'changes requested' => l10n.profileChangesRequested,
@@ -798,6 +825,104 @@ String _statusLabel(AppLocalizations l10n, String status) {
     'cancelled' => l10n.profileCancelled,
     _ => status,
   };
+}
+
+String _requestTitle(AppLocalizations l10n, DaProfileChange change) {
+  final String section = _sectionLabel(l10n, change.section);
+  final String topic = _topicLabel(l10n, change);
+  return <String>[
+    section,
+    topic,
+  ].where((String part) => part.isNotEmpty).join(' · ');
+}
+
+String _sectionLabel(AppLocalizations l10n, String section) {
+  final String lower = section.toLowerCase();
+  if (lower.contains('qualif') ||
+      lower.contains('education') ||
+      lower.contains('certificate')) {
+    return l10n.profileQualification;
+  }
+  return section;
+}
+
+String _topicLabel(AppLocalizations l10n, DaProfileChange change) {
+  if (change.section.toLowerCase().contains('family')) {
+    return l10n.profileFamilyMember;
+  }
+  if (change.fields.isEmpty) {
+    return '';
+  }
+  return _fieldLabel(l10n, change.fields.first.field);
+}
+
+IconData _sectionIcon(String section) {
+  final String lower = section.toLowerCase();
+  if (lower.contains('family')) {
+    return Icons.groups_outlined;
+  }
+  if (lower.contains('contact') ||
+      lower.contains('phone') ||
+      lower.contains('email')) {
+    return Icons.phone_outlined;
+  }
+  if (lower.contains('qualif') ||
+      lower.contains('education') ||
+      lower.contains('certificate')) {
+    return Icons.school_outlined;
+  }
+  return Icons.edit_outlined;
+}
+
+String _badgeLabel(AppLocalizations l10n, DaProfileChange change) {
+  if (change.statusLabel.isNotEmpty) {
+    return change.statusLabel;
+  }
+  return _statusLabel(l10n, change.status);
+}
+
+String _decisionLabel(AppLocalizations l10n, DaProfileChange change) {
+  if (change.decisionNote.isNotEmpty) {
+    return change.decisionNote;
+  }
+  return _badgeLabel(l10n, change);
+}
+
+bool _waiting(DaProfileChange change) {
+  final String text = '${change.status} ${change.statusLabel}'.toLowerCase();
+  return text.contains('pending') || text.contains('waiting');
+}
+
+bool _approved(DaProfileChange change) {
+  final String text = '${change.status} ${change.registryApproval}'
+      .toLowerCase();
+  return text.contains('approved') || text.contains('applied');
+}
+
+/// `15 Dec 2026 at 05:49` from a registry timestamp.
+String _submittedAt(String raw) {
+  final DateTime? parsed = DateTime.tryParse(raw);
+  if (parsed == null) {
+    return raw;
+  }
+  final DateTime time = parsed.toLocal();
+  const List<String> months = <String>[
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  final String clock =
+      '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+  return '${time.day} ${months[time.month - 1]} ${time.year} at $clock';
 }
 
 class _PhotoDrop extends StatelessWidget {

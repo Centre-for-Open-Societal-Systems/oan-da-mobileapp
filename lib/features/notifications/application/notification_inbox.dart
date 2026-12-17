@@ -38,16 +38,24 @@ class NotificationInbox {
     return remote;
   }
 
-  Future<void> markRead(String id) async {
+  Future<void> markRead(String id) {
+    return markAll(<String>[id]);
+  }
+
+  Future<void> markAll(List<String> ids) async {
+    final Set<String> marked = ids.where((String id) => id.isNotEmpty).toSet();
+    if (marked.isEmpty) {
+      return;
+    }
     final List<FarmerNotice> current = await _read() ?? <FarmerNotice>[];
     await _write(<FarmerNotice>[
       for (final FarmerNotice notice in current)
-        if (notice.id == id) notice.copyWith(read: true) else notice,
+        if (marked.contains(notice.id)) notice.copyWith(read: true) else notice,
     ]);
-    if (!await connectivity.isOnline || id.isEmpty) {
+    if (!await connectivity.isOnline) {
       return;
     }
-    await api.markRead(<String>[id]);
+    await api.markRead(marked.toList());
   }
 
   Future<void> deleteAll() async {

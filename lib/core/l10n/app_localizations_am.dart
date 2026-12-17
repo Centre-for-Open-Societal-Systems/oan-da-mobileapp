@@ -6817,4 +6817,135 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get advisorSearchWoreda => 'ወረዳ ፈልግ...';
+
+  @override
+  String get visitsStatusComplete => 'ተጠናቋል';
+
+  @override
+  String get visitsAllKebele => 'ሁሉም ቀበሌዎች';
+
+  @override
+  String get visitsSearchKebele => 'ቀበሌ ፈልግ...';
+
+  @override
+  String get visitsCrop => 'ሰብል';
+
+  @override
+  String get visitsAllCrop => 'ሁሉም ሰብሎች';
+
+  @override
+  String get visitsSearchCrop => 'ሰብል ፈልግ...';
+
+  @override
+  String get visitsAllStatus => 'ሁሉም ሁኔታ';
+
+  @override
+  String get visitsSearchStatus => 'ሁኔታ ፈልግ...';
+
+  @override
+  String get visitsDateRange => 'የቀን ክልል';
+
+  @override
+  String get visitsDateFrom => 'ከ';
+
+  @override
+  String get visitsDateTo => 'እስከ';
+
+  @override
+  String get visitsYesterday => 'ትናንት';
+
+  @override
+  String get visitsLast7Days => 'ባለፉት 7 ቀናት';
+
+  @override
+  String get visitsLast30Days => 'ባለፉት 30 ቀናት';
+
+  @override
+  String get notifUnread => 'ያልተነበበ';
+
+  @override
+  String get notifMarkAllRead => 'ሁሉንም እንደተነበበ ምልክት አድርግ';
+
+  @override
+  String get notifSectionToday => 'ዛሬ';
+
+  @override
+  String get notifSectionEarlier => 'ቀደም ብሎ';
+
+  @override
+  String get notifLoadMore => 'ተጨማሪ ጫን';
+
+  @override
+  String get notifViewAll => 'ሁሉንም ማሳወቂያዎች ይመልከቱ';
+
+  @override
+  String get notifLast7 => 'ባለፉት 7 ቀናት';
+
+  @override
+  String get notifLast30 => 'ባለፉት 30 ቀናት';
+
+  @override
+  String get notifAnyTime => 'ማንኛውም ጊዜ';
+
+  @override
+  String get notifIntro => 'ስርጭቶች፣ ማጽደቂያዎች እና ከስራዎ የሚመጡ ዝማኔዎች።';
+
+  @override
+  String get notifSearchHint => 'ማሳወቂያዎችን እዚህ ይፈልጉ ...';
+
+  @override
+  String get notifAllTypes => 'ሁሉም ዓይነቶች';
+
+  @override
+  String notifSummary(int count, int unread) {
+    return '$count · $unread ያልተነበበ';
+  }
+
+  @override
+  String get notifJustNow => 'አሁን';
+
+  @override
+  String get notifMinuteAgo => 'ከ1 ደቂቃ በፊት';
+
+  @override
+  String notifMinutesAgo(int count) {
+    return 'ከ$count ደቂቃ በፊት';
+  }
+
+  @override
+  String get notifHourAgo => 'ከ1 ሰዓት በፊት';
+
+  @override
+  String notifHoursAgo(int count) {
+    return 'ከ$count ሰዓት በፊት';
+  }
+
+  @override
+  String profileSubmittedAt(String when) {
+    return 'የቀረበው $when';
+  }
+
+  @override
+  String get profileCurrentValue => 'አሁን ያለው እሴት';
+
+  @override
+  String get profileRequestedValue => 'የተጠየቀው እሴት';
+
+  @override
+  String get profileSubmissionReason => 'የማቅረቢያ ምክንያት';
+
+  @override
+  String get profileDecision => 'ውሳኔ';
+
+  @override
+  String get profileRegistryStatus => 'የመዝገብ ሁኔታ';
+
+  @override
+  String get profileWaitingDecision => 'ውሳኔ በመጠባበቅ ላይ';
+
+  @override
+  String get profileQualification => 'ብቃት';
+
+  @override
+  String get profileFamilyMember => 'የቤተሰብ አባል';
 }

@@ -8,6 +8,7 @@ import 'package:open_agri_net/app/providers.dart';
 import 'package:open_agri_net/core/database/app_database.dart';
 import 'package:open_agri_net/core/l10n/app_localizations.dart';
 import 'package:open_agri_net/core/network/api_client.dart';
+import 'package:open_agri_net/core/network/api_result.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
@@ -61,6 +62,210 @@ void main() {
     expect(profileLabel('LIVESTOCK'), 'Livestock');
   });
 
+  test('profile additions use the change-request body', () {
+    expect(profileRelationshipCode('Sister'), 'REL_SISTER');
+    expect(profileRelationshipCode('REL_BROTHER'), 'REL_BROTHER');
+    expect(profileEducationCode('Certificate'), 'CERTIFICATE');
+    expect(profilePassoutYear('2014-06-01'), 2014);
+
+    expect(
+      profileAddChangeBody(
+        userId: 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+        clientOpId: '3d425d16-f75f-49f6-b3aa-1a35c4a57538',
+        section: 'Education records',
+        property: 'record:new',
+        value: <String, Object?>{
+          'education_level': 'CERTIFICATE',
+          'passout_year': 2014,
+        },
+      ),
+      <String, Object?>{
+        'user_id': 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+        'section': 'Education records',
+        'action': 'add',
+        'changes': <Map<String, Object?>>[
+          <String, Object?>{
+            'property': 'record:new',
+            'old': null,
+            'new': <String, Object?>{
+              'education_level': 'CERTIFICATE',
+              'passout_year': 2014,
+            },
+          },
+        ],
+        'reason': 'Updated from My profile',
+        'client_op_id': '3d425d16-f75f-49f6-b3aa-1a35c4a57538',
+      },
+    );
+    expect(
+      profileAddChangeBody(
+        userId: 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+        clientOpId: 'cd176236-9087-4ba5-bfe6-c54f1ede50a3',
+        section: 'Family members',
+        property: 'family:new',
+        value: <String, Object?>{
+          'name': 'Harpeet',
+          'relationship': 'REL_SISTER',
+          'date_of_birth': '2026-12-01',
+        },
+      )['changes'],
+      <Map<String, Object?>>[
+        <String, Object?>{
+          'property': 'family:new',
+          'old': null,
+          'new': <String, Object?>{
+            'name': 'Harpeet',
+            'relationship': 'REL_SISTER',
+            'date_of_birth': '2026-12-01',
+          },
+        },
+      ],
+    );
+  });
+
+  test('change requests read the list of field changes', () {
+    final List<DaProfileChange> changes = daChangeRequestsFromResponse(
+      <String, Object?>{
+        'status': 'success',
+        'data': <Object>[
+          <String, Object?>{
+            'name': 'DA-PCR-2026-0000146',
+            'section': 'Family members',
+            'status': 'Pending',
+            'status_label': 'Waiting for a decision',
+            'reason': 'Updated from My profile',
+            'changes': <Object>[
+              <String, Object?>{
+                'property': 'family:new',
+                'old': null,
+                'new': <String, Object?>{
+                  'date_of_birth': '2026-12-01',
+                  'name': 'Harpeet',
+                  'relationship': 'REL_SISTER',
+                },
+              },
+            ],
+          },
+          <String, Object?>{
+            'name': 'DA-PCR-2026-0000139',
+            'section': 'Education records',
+            'status': 'Pending',
+            'changes': <Object>[
+              <String, Object?>{
+                'property': 'record:new',
+                'old': null,
+                'new': <String, Object?>{
+                  'education_level': 'CERTIFICATE',
+                  'passout_year': 2014,
+                },
+              },
+            ],
+          },
+          <String, Object?>{
+            'section': 'Contact',
+            'status': 'Approved',
+            'changes': <Object>[
+              <String, Object?>{
+                'property': 'email',
+                'old': 'suresh@gmail.com',
+                'new': 'suressh@gmail.com',
+              },
+            ],
+          },
+        ],
+      },
+    );
+    expect(changes, hasLength(3));
+    expect(changes.first.statusLabel, 'Waiting for a decision');
+    expect(
+      changes.first.fields.map((DaFieldChange field) => field.field),
+      <String>['name', 'relationship', 'date_of_birth'],
+    );
+    expect(changes.first.fields[1].toValue, 'Sister');
+    expect(changes[1].fields.first.toValue, 'Certificate');
+    expect(changes[1].fields.last.toValue, '2014');
+    expect(changes.last.fields.single.field, 'email');
+    expect(changes.last.fields.single.fromValue, 'suresh@gmail.com');
+    expect(changes.last.fields.single.toValue, 'suressh@gmail.com');
+  });
+
+  test(
+    'certificate upload posts the file, then the education record',
+    () async {
+      final _Capture capture = _Capture();
+      final DaServicesApi api = DaServicesApi(
+        ApiClient(client: capture, baseUrl: 'https://example.test'),
+      );
+      capture.json = <String, Object?>{
+        'status': 'success',
+        'message': 'Document uploaded.',
+        'data': <String, Object?>{
+          'document_id': '5768c690-cf80-495a-9f64-56a35b1717c6',
+          'file_name': 'file-sample_150kB.pdf',
+          'url': 'https://garage.example/file.pdf',
+        },
+      };
+      final ApiResult uploaded = await api.uploadProfileDocument(
+        fileName: 'file-sample_150kB.pdf',
+        bytes: <int>[1, 2, 3, 4],
+      );
+      expect(uploaded.ok, isTrue);
+      final DaUploadedDocument? document = daUploadedDocumentFromResponse(
+        uploaded.json,
+      );
+      expect(document?.documentId, '5768c690-cf80-495a-9f64-56a35b1717c6');
+      expect(document?.fileName, 'file-sample_150kB.pdf');
+      final http.MultipartRequest file = capture.last! as http.MultipartRequest;
+      expect(file.method, 'POST');
+      expect(file.url.path, '/v1/da-services/profile/uploads');
+      expect(file.files, hasLength(1));
+      expect(file.files.single.field, 'file');
+      expect(file.files.single.filename, 'file-sample_150kB.pdf');
+
+      capture.json = <String, Object?>{
+        'status': 'success',
+        'message': 'Change request submitted',
+        'data': <String, Object?>{'status': 'Pending'},
+      };
+      final ApiResult submitted = await api.submitProfileChange(
+        profileAddChangeBody(
+          userId: 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+          clientOpId: '3d425d16-f75f-49f6-b3aa-1a35c4a57538',
+          section: 'Education records',
+          property: 'record:new',
+          value: <String, Object?>{
+            'education_level': 'CERTIFICATE',
+            'passout_year': 2014,
+          },
+        ),
+      );
+      expect(submitted.ok, isTrue);
+      expect(
+        profileResponseMessage(submitted.json),
+        'Change request submitted',
+      );
+      final http.Request request = capture.last! as http.Request;
+      expect(request.url.path, '/v1/da-services/profile/change-requests');
+      expect(jsonDecode(request.body), <String, Object?>{
+        'user_id': 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+        'section': 'Education records',
+        'action': 'add',
+        'changes': <Object>[
+          <String, Object?>{
+            'property': 'record:new',
+            'old': null,
+            'new': <String, Object?>{
+              'education_level': 'CERTIFICATE',
+              'passout_year': 2014,
+            },
+          },
+        ],
+        'reason': 'Updated from My profile',
+        'client_op_id': '3d425d16-f75f-49f6-b3aa-1a35c4a57538',
+      });
+    },
+  );
+
   testWidgets('demographics shows the registry profile fields', (
     WidgetTester tester,
   ) async {
@@ -79,6 +284,7 @@ void main() {
         passwordHash: 'hash',
         token: 'token',
         pending: false,
+        serverBody: '{"data":{"user":{"user":"c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal"}}}',
       ),
     );
     final _ProfileScript script = _ProfileScript();
@@ -181,24 +387,28 @@ void main() {
         (Uri uri) =>
             uri.path.endsWith('/profile/change-requests') &&
             uri.queryParameters['limit'] == '50' &&
-            uri.queryParameters['start'] == '0',
+            uri.queryParameters['start'] == '0' &&
+            uri.queryParameters['user_id'] ==
+                'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
       ),
       isTrue,
     );
     expect(find.text('Contact · Phone number'), findsNWidgets(2));
-    expect(find.text('DA-PCR-2026-0000136'), findsNothing);
-    expect(find.textContaining('DA-PCR-2026-0000136'), findsOneWidget);
-    expect(find.textContaining('DA-PCR-2026-0000125'), findsOneWidget);
-    expect(find.text('Registry: Pending'), findsOneWidget);
-    expect(find.text('Registry: Approved'), findsOneWidget);
-    expect(find.textContaining('2 requests'), findsOneWidget);
+    expect(find.text('DA-PCR-2026-0000136'), findsOneWidget);
+    expect(find.text('DA-PCR-2026-0000125'), findsOneWidget);
+    expect(find.text('Applied'), findsNWidgets(2));
+    expect(
+      find.text('Each edit you submit goes to your Woreda supervisor.'),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.textContaining('DA-PCR-2026-0000125'));
+    await tester.tap(find.text('DA-PCR-2026-0000125'));
     await tester.pumpAndSettle();
     expect(find.text('0913110402'), findsOneWidget);
     expect(find.text('+251 91 234 5678'), findsOneWidget);
     expect(find.text('Approved from frontend'), findsOneWidget);
-    expect(find.text('Updated from My profile'), findsWidgets);
+    expect(find.text('Updated from My profile'), findsOneWidget);
+    expect(find.text('Accepted'), findsOneWidget);
   });
 }
 
@@ -310,6 +520,21 @@ const Map<String, Object?> _profile = <String, Object?>{
     },
   },
 };
+
+class _Capture extends http.BaseClient {
+  http.BaseRequest? last;
+  Map<String, Object?> json = const <String, Object?>{'status': 'success'};
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    last = request;
+    return http.StreamedResponse(
+      Stream<List<int>>.value(utf8.encode(jsonEncode(json))),
+      200,
+      headers: const <String, String>{'content-type': 'application/json'},
+    );
+  }
+}
 
 class _Online implements ConnectivityPort {
   @override

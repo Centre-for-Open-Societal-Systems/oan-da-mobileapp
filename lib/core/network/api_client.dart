@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
@@ -205,12 +206,22 @@ class ApiClient {
     required String path,
     bool binary = false,
   }) async {
+    _logApi(_requestLine(request));
     try {
       final http.StreamedResponse streamed = await client
           .send(request)
           .timeout(timeout);
       final Uint8List raw = await streamed.stream.toBytes();
       final String responseBody = utf8.decode(raw, allowMalformed: true);
+      _logApi(
+        _responseLine(
+          request,
+          streamed.statusCode,
+          responseBody,
+          raw.length,
+          binary,
+        ),
+      );
       final ApiResult parsed = interpretResponse(
         statusCode: streamed.statusCode,
         body: responseBody,
@@ -239,12 +250,69 @@ class ApiClient {
       }
       return result;
     } on TimeoutException {
+      _logApi('${request.method} ${request.url} timed out');
       return const ApiResult.offline();
-    } on http.ClientException {
+    } on http.ClientException catch (error) {
+      _logApi('${request.method} ${request.url} failed: $error');
       return const ApiResult.offline();
-    } on Object {
+    } on Object catch (error) {
+      _logApi('${request.method} ${request.url} failed: $error');
       return const ApiResult.offline();
     }
+  }
+
+  String _requestLine(http.BaseRequest request) {
+    final String payload = _requestPayload(request);
+    if (payload.isEmpty) {
+      return '${request.method} ${request.url}';
+    }
+    return '${request.method} ${request.url} $payload';
+  }
+
+  String _responseLine(
+    http.BaseRequest request,
+    int statusCode,
+    String body,
+    int byteLength,
+    bool binary,
+  ) {
+    if (binary) {
+      return '${request.method} ${request.url} $statusCode <$byteLength bytes>';
+    }
+    if (body.isEmpty) {
+      return '${request.method} ${request.url} $statusCode';
+    }
+    return '${request.method} ${request.url} $statusCode $body';
+  }
+
+  String _requestPayload(http.BaseRequest request) {
+    if (request is http.Request) {
+      return request.body;
+    }
+    if (request is http.MultipartRequest) {
+      final String fields = request.fields.entries
+          .map(
+            (MapEntry<String, String> entry) => '${entry.key}=${entry.value}',
+          )
+          .join('&');
+      final String files = request.files
+          .map(
+            (http.MultipartFile file) =>
+                '${file.field}=${file.filename ?? 'file'} (${file.length} bytes)',
+          )
+          .join(', ');
+      if (fields.isEmpty && files.isEmpty) {
+        return '';
+      }
+      if (files.isEmpty) {
+        return fields;
+      }
+      if (fields.isEmpty) {
+        return 'files: $files';
+      }
+      return '$fields files: $files';
+    }
+    return '';
   }
 
   bool _sessionRejected(bool authenticated, String path, ApiResult result) {
@@ -320,6 +388,26 @@ class ApiClient {
       headers['authorization'] = 'Bearer $token';
     }
     return headers;
+  }
+}
+
+/// Prints one API line in debug builds. Long bodies are split so logcat
+/// keeps the whole payload. Auth headers are left off.
+void _logApi(String message) {
+  if (!kDebugMode) {
+    return;
+  }
+  const int chunk = 800;
+  if (message.length <= chunk) {
+    debugPrint('API $message');
+    return;
+  }
+  for (int start = 0; start < message.length; start += chunk) {
+    final int end = start + chunk < message.length
+        ? start + chunk
+        : message.length;
+    final String prefix = start == 0 ? 'API ' : 'API … ';
+    debugPrint('$prefix${message.substring(start, end)}');
   }
 }
 

@@ -1,4 +1,3 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,9 +12,11 @@ import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
 import '../../visits/presentation/plan_visit_page.dart';
+import '../../visits/presentation/visit_upload_evidence_page.dart';
 import '../../visits/presentation/visit_widgets.dart';
 import 'cancel_visit_page.dart';
 import 'farmers_widgets.dart';
+import 'visit_filters_dialog.dart';
 import '../../visits/presentation/visit_outcome_page.dart';
 import 'reschedule_visit_page.dart';
 import 'start_visit_page.dart';
@@ -42,6 +43,7 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
   String? _error;
   DateTime? _filterDay;
   String? _openId;
+  VisitFilters _filters = const VisitFilters();
   List<DaVisit> _rows = const <DaVisit>[];
 
   @override
@@ -87,10 +89,13 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
       });
     }
     try {
+      final bool ranged = _filters.from != null || _filters.to != null;
       final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
           .visits(
-            date: _today ? formatIsoDate(DateTime.now()) : null,
-            limit: _today ? null : 500,
+            date: !ranged && _today ? formatIsoDate(DateTime.now()) : null,
+            from: _filters.from == null ? null : formatIsoDate(_filters.from!),
+            to: _filters.to == null ? null : formatIsoDate(_filters.to!),
+            limit: !ranged && _today ? null : 500,
           );
       if (!mounted) {
         return;
@@ -117,19 +122,15 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
   }
 
   Future<void> _uploadEvidence() async {
-    try {
-      final PlatformFile? file = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: const <String>['jpg', 'jpeg', 'png', 'pdf'],
-      );
-      if (!mounted || file == null || file.name.trim().isEmpty) {
-        return;
-      }
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(file.name.trim())));
-    } on Object {
+    final String? saved = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (_) => const VisitUploadEvidencePage(),
+      ),
+    );
+    if (!mounted || saved == null || saved.isEmpty) {
       return;
     }
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(saved)));
   }
 
   List<Widget> _headerActions(
@@ -265,7 +266,7 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
                   controller: _search,
                   hint: l10n.farmersSearchHint,
                   onChanged: (_) => setState(() {}),
-                  onDownload: () {},
+                  onFilter: _openFilters,
                 ),
                 const SizedBox(height: 12),
                 for (var index = 0; index < visits.length; index++) ...<Widget>[
@@ -366,7 +367,7 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
                   controller: _search,
                   hint: l10n.farmersSearchHint,
                   onChanged: (_) => setState(() {}),
-                  onDownload: () {},
+                  onFilter: _openFilters,
                 ),
                 const SizedBox(height: 12),
                 _DateTabs(
@@ -374,20 +375,28 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
                   all: l10n.visitsAllDates,
                   todaySelected: _today,
                   onToday: () {
-                    if (_today) {
+                    final bool ranged =
+                        _filters.from != null || _filters.to != null;
+                    if (_today && !ranged) {
                       return;
                     }
                     setState(() {
                       _today = true;
                       _filterDay = null;
+                      _filters = _filters.withoutDates();
                     });
                     _load();
                   },
                   onAll: () {
-                    if (!_today) {
+                    final bool ranged =
+                        _filters.from != null || _filters.to != null;
+                    if (!_today && !ranged) {
                       return;
                     }
-                    setState(() => _today = false);
+                    setState(() {
+                      _today = false;
+                      _filters = _filters.withoutDates();
+                    });
                     _load();
                   },
                 ),
@@ -445,6 +454,9 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
   }
 
   bool _listed(DaVisit visit, String query) {
+    if (!visitPassesFilters(visit, _filters)) {
+      return false;
+    }
     if (_filterDay != null && !_today) {
       final DateTime? at = visit.scheduledAt;
       if (at == null ||
@@ -465,6 +477,40 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
       visit.kebele,
       visit.physicalStatus,
     ].join(' ').toLowerCase().contains(query);
+  }
+
+  List<String> _choices(String Function(DaVisit visit) read) {
+    final List<String> values = <String>[];
+    for (final DaVisit visit in _rows) {
+      final String text = read(visit).trim();
+      if (text.isNotEmpty && !values.contains(text)) {
+        values.add(text);
+      }
+    }
+    return values;
+  }
+
+  Future<void> _openFilters() async {
+    final VisitFilters? chosen = await showVisitFiltersDialog(
+      context,
+      initial: _filters,
+      kebeles: _choices((DaVisit visit) => visit.kebele),
+      crops: _choices((DaVisit visit) => visit.crop),
+    );
+    if (!mounted || chosen == null) {
+      return;
+    }
+    final bool datesChanged =
+        chosen.from != _filters.from || chosen.to != _filters.to;
+    setState(() {
+      _filters = chosen;
+      if (chosen.from != null || chosen.to != null) {
+        _today = false;
+      }
+    });
+    if (datesChanged) {
+      await _load();
+    }
   }
 
   Future<void> _pickFilter() async {

@@ -211,8 +211,8 @@ void main() {
     expect(find.text('Check-In'), findsOneWidget);
     expect(find.text("Today's Plan"), findsOneWidget);
     expect(find.text('Nothing planned for today'), findsOneWidget);
-    expect(find.text('Quick actions'), findsNothing);
-    expect(find.text('Crop sown survey'), findsNothing);
+    expect(find.text('Quick actions'), findsOneWidget);
+    expect(find.text('Crop sown survey'), findsOneWidget);
     expect(find.text('Your services'), findsOneWidget);
     expect(find.text('My farmers'), findsOneWidget);
     expect(find.byType(BottomNavigationBar), findsNothing);

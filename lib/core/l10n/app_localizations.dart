@@ -13015,6 +13015,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search woreda...'**
   String get advisorSearchWoreda;
+
+  /// No description provided for @visitsStatusComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get visitsStatusComplete;
+
+  /// No description provided for @visitsAllKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'All kebeles'**
+  String get visitsAllKebele;
+
+  /// No description provided for @visitsSearchKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'Search kebele...'**
+  String get visitsSearchKebele;
+
+  /// No description provided for @visitsCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get visitsCrop;
+
+  /// No description provided for @visitsAllCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'All crops'**
+  String get visitsAllCrop;
+
+  /// No description provided for @visitsSearchCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Search crop...'**
+  String get visitsSearchCrop;
+
+  /// No description provided for @visitsAllStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'All status'**
+  String get visitsAllStatus;
+
+  /// No description provided for @visitsSearchStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Search status...'**
+  String get visitsSearchStatus;
+
+  /// No description provided for @visitsDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get visitsDateRange;
+
+  /// No description provided for @visitsDateFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get visitsDateFrom;
+
+  /// No description provided for @visitsDateTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get visitsDateTo;
+
+  /// No description provided for @visitsYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get visitsYesterday;
+
+  /// No description provided for @visitsLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get visitsLast7Days;
+
+  /// No description provided for @visitsLast30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get visitsLast30Days;
+
+  /// No description provided for @notifUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get notifUnread;
+
+  /// No description provided for @notifMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get notifMarkAllRead;
+
+  /// No description provided for @notifSectionToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get notifSectionToday;
+
+  /// No description provided for @notifSectionEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get notifSectionEarlier;
+
+  /// No description provided for @notifLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get notifLoadMore;
+
+  /// No description provided for @notifViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all Notifications'**
+  String get notifViewAll;
+
+  /// No description provided for @notifLast7.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get notifLast7;
+
+  /// No description provided for @notifLast30.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get notifLast30;
+
+  /// No description provided for @notifAnyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get notifAnyTime;
+
+  /// No description provided for @notifIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcasts, approvals, and updates from your work.'**
+  String get notifIntro;
+
+  /// No description provided for @notifSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search notifications here ...'**
+  String get notifSearchHint;
+
+  /// No description provided for @notifAllTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get notifAllTypes;
+
+  /// No description provided for @notifSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} · {unread} unread'**
+  String notifSummary(int count, int unread);
+
+  /// No description provided for @notifJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get notifJustNow;
+
+  /// No description provided for @notifMinuteAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'1 minute ago'**
+  String get notifMinuteAgo;
+
+  /// No description provided for @notifMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} minutes ago'**
+  String notifMinutesAgo(int count);
+
+  /// No description provided for @notifHourAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour ago'**
+  String get notifHourAgo;
+
+  /// No description provided for @notifHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hours ago'**
+  String notifHoursAgo(int count);
+
+  /// No description provided for @profileSubmittedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted {when}'**
+  String profileSubmittedAt(String when);
+
+  /// No description provided for @profileCurrentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Current value'**
+  String get profileCurrentValue;
+
+  /// No description provided for @profileRequestedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested value'**
+  String get profileRequestedValue;
+
+  /// No description provided for @profileSubmissionReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Submission reason'**
+  String get profileSubmissionReason;
+
+  /// No description provided for @profileDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision'**
+  String get profileDecision;
+
+  /// No description provided for @profileRegistryStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Registry status'**
+  String get profileRegistryStatus;
+
+  /// No description provided for @profileWaitingDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a decision'**
+  String get profileWaitingDecision;
+
+  /// No description provided for @profileQualification.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualification'**
+  String get profileQualification;
+
+  /// No description provided for @profileFamilyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Family member'**
+  String get profileFamilyMember;
 }
 
 class _AppLocalizationsDelegate

@@ -12,6 +12,7 @@ import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
+import 'package:open_agri_net/core/widgets/app_back_button.dart';
 import 'package:open_agri_net/features/notifications/presentation/notifications_page.dart';
 
 void main() {
@@ -72,8 +73,55 @@ void main() {
     expect(request.url.queryParameters['start'], '0');
     expect(find.text('Test broadcast feature'), findsOneWidget);
     expect(find.text('Your contact update was approved'), findsOneWidget);
+    expect(find.text('View all Notifications'), findsOneWidget);
+    expect(find.text('Search notifications here ...'), findsNothing);
+    expect(find.text('Broadcast'), findsNothing);
+    expect(find.text('Approval'), findsNothing);
+    expect(find.byKey(const Key('notice-unread')), findsNWidgets(2));
+
+    await tester.tap(find.text('View all Notifications'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search notifications here ...'), findsOneWidget);
+    expect(find.text('All types'), findsOneWidget);
+    expect(find.text('Any time'), findsOneWidget);
     expect(find.text('Broadcast'), findsOneWidget);
     expect(find.text('Approval'), findsOneWidget);
+    expect(find.textContaining('2 unread'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(NotificationBrowsePage),
+        matching: find.byKey(const Key('notice-unread')),
+      ),
+      findsNWidgets(2),
+    );
+
+    await tester.tap(find.text('Mark all read').last);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(NotificationBrowsePage),
+        matching: find.byKey(const Key('notice-unread')),
+      ),
+      findsNothing,
+    );
+    expect(find.text('Test broadcast feature'), findsWidgets);
+    expect(find.textContaining('0 unread'), findsOneWidget);
+
+    await tester.tap(find.byType(AppBackButton).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationBrowsePage), findsNothing);
+    expect(find.byKey(const Key('notice-unread')), findsNothing);
+    final http.Request marked = script.requests.last;
+    expect(marked.method, 'PATCH');
+    expect(marked.url.path, '/v1/da-services/notifications/read');
+    final Map<String, Object?> body =
+        jsonDecode(marked.body) as Map<String, Object?>;
+    expect(
+      body['notification_ids'],
+      containsAll(<String>['DA-NTF-000000397', 'DA-NTF-000000392']),
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

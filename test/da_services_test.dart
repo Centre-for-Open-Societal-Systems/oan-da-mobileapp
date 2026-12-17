@@ -1094,6 +1094,28 @@ void main() {
       dashboardRange(DateTime(2026, 11, 4), SummarySpan.year).from,
       '2026-01-01',
     );
+    final DateTime today = DateTime(2026, 12, 11);
+    expect(dashboardRange(today).to, '2026-12-11');
+    expect(
+      dashboardRange(today, SummarySpan.last7),
+      (from: '2026-12-05', to: '2026-12-11'),
+    );
+    expect(
+      dashboardRange(today, SummarySpan.last30),
+      (from: '2026-11-12', to: '2026-12-11'),
+    );
+    expect(
+      dashboardRange(today, SummarySpan.last90),
+      (from: '2026-09-13', to: '2026-12-11'),
+    );
+    expect(
+      dashboardRange(today, SummarySpan.quarter),
+      (from: '2026-10-01', to: '2026-12-11'),
+    );
+    expect(
+      dashboardRange(today, SummarySpan.year),
+      (from: '2026-01-01', to: '2026-12-11'),
+    );
 
     final DaSummary? summary = summaryFromResponse(<String, Object?>{
       'data': <String, Object?>{
@@ -1709,6 +1731,28 @@ void main() {
     expect(find.text('2'), findsOneWidget);
     expect(find.text('4'), findsOneWidget);
     expect(find.text('15'), findsOneWidget);
+
+    await tester.tap(find.text('Summary · Last 30 days'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Last 7 days'));
+    await tester.pump();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+
+    final ({String from, String to}) week = dashboardRange(
+      DateTime.now(),
+      SummarySpan.last7,
+    );
+    expect(script.visitQueries, hasLength(6));
+    for (final Map<String, String> query in script.visitQueries.skip(3)) {
+      expect(query['status'], 'Completed');
+      expect(query['from'], week.from);
+      expect(query['to'], week.to);
+      expect(query['limit'], '500');
+      expect(query['start'], '0');
+    }
+    expect(find.text('Summary · Last 7 days'), findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
   });
 }
 
@@ -1761,6 +1805,9 @@ class _SummaryScript extends http.BaseClient {
       visitQueries.add(request.url.queryParameters);
     }
     final String? visitType = request.url.queryParameters['visit_type'];
+    final bool week =
+        request.url.queryParameters['from'] ==
+        dashboardRange(DateTime.now(), SummarySpan.last7).from;
     final Object body = path.endsWith('/visits')
         ? <String, Object?>{
             'status': 'success',
@@ -1770,6 +1817,8 @@ class _SummaryScript extends http.BaseClient {
                   ? 4
                   : visitType == 'Advisory'
                   ? 1
+                  : week
+                  ? 7
                   : 2,
               'limit': 500,
               'start': 0,

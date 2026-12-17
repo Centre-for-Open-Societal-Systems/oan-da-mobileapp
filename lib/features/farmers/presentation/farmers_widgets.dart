@@ -80,6 +80,7 @@ class FarmerSearchBar extends StatelessWidget {
     this.onDownload,
     this.onFilter,
     this.filterAsset,
+    this.showFilter = true,
   });
 
   final TextEditingController controller;
@@ -89,11 +90,14 @@ class FarmerSearchBar extends StatelessWidget {
   /// Shown beside the filter icon on the farmer list and the visit list.
   final VoidCallback? onDownload;
 
-  /// Opens the list filters. The tune icon stays visible either way.
+  /// Opens the list filters. The tune icon stays visible when [showFilter] is set.
   final VoidCallback? onFilter;
 
   /// Replaces the tune icon. Model farmer uses [AppImages.modelFarmerFilter].
   final String? filterAsset;
+
+  /// Hides the filter icon. Agent assignment leaves this off.
+  final bool showFilter;
 
   @override
   Widget build(BuildContext context) {
@@ -126,20 +130,22 @@ class FarmerSearchBar extends StatelessWidget {
             },
           ),
         ),
-        const SizedBox(width: 8),
-        GestureDetector(
-          onTap: onFilter,
-          behavior: HitTestBehavior.opaque,
-          child: filterAsset == null
-              ? const Icon(Icons.tune, color: AppColors.body, size: 22)
-              : SvgPicture.asset(
-                  filterAsset!,
-                  width: 22,
-                  height: 22,
-                  fit: BoxFit.contain,
-                  excludeFromSemantics: true,
-                ),
-        ),
+        if (showFilter) ...<Widget>[
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: onFilter,
+            behavior: HitTestBehavior.opaque,
+            child: filterAsset == null
+                ? const Icon(Icons.tune, color: AppColors.body, size: 22)
+                : SvgPicture.asset(
+                    filterAsset!,
+                    width: 22,
+                    height: 22,
+                    fit: BoxFit.contain,
+                    excludeFromSemantics: true,
+                  ),
+          ),
+        ],
         if (onDownload != null) ...<Widget>[
           const SizedBox(width: 8),
           GestureDetector(
@@ -159,7 +165,6 @@ class FarmerSearchBar extends StatelessWidget {
       ],
     );
   }
-
 }
 
 class FarmerRosterRow extends StatelessWidget {

@@ -8,10 +8,10 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/chip_strip.dart';
+import '../../../core/theme/app_field_style.dart';
+import '../../../core/widgets/app_choice_chip.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/status_pill.dart';
+import '../../../core/widgets/light_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../consents/presentation/consents_home_page.dart';
@@ -20,9 +20,16 @@ import '../../credit/presentation/credit_home_page.dart';
 import '../../market/presentation/market_home_page.dart';
 import '../../settings/presentation/settings_page.dart';
 import '../../weather/presentation/weather_alerts_page.dart';
-import '../../weather/presentation/weather_scaffold.dart';
 import '../application/notification_inbox.dart';
 import '../data/notification_catalog.dart';
+
+/// Green action label used for "Mark all read" and "Load more".
+TextStyle get _greenAction => AppText.listTitle.copyWith(
+  fontSize: 16,
+  fontWeight: FontWeight.w700,
+  height: 1.2,
+  color: AppColors.confirmFill,
+);
 
 class NotificationsPage extends ConsumerStatefulWidget {
   const NotificationsPage({super.key});
@@ -32,21 +39,16 @@ class NotificationsPage extends ConsumerStatefulWidget {
 }
 
 class _NotificationsPageState extends ConsumerState<NotificationsPage> {
-  int _filter = 0;
   final Set<String> _read = <String>{};
   List<FarmerNotice> _notices = const <FarmerNotice>[];
   final Map<String, String> _kindLabels = <String, String>{};
   bool _started = false;
   bool _ready = false;
+  bool _unreadOnly = false;
+  bool _fromRegistry = false;
+  int _limit = _previewSize;
 
-  static const List<NoticeKind?> _filters = <NoticeKind?>[
-    null,
-    NoticeKind.weather,
-    NoticeKind.credit,
-    NoticeKind.market,
-    NoticeKind.consents,
-    NoticeKind.system,
-  ];
+  static const int _previewSize = 6;
 
   @override
   void didChangeDependencies() {
@@ -70,6 +72,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
         return;
       }
       setState(() {
+        _fromRegistry = false;
         _notices = notices;
         _ready = true;
         for (final FarmerNotice notice in notices) {
@@ -113,6 +116,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                   MapEntry<String, String>(notice.id, notice.kind),
             ),
           );
+        _fromRegistry = true;
         _notices = <FarmerNotice>[
           for (final RegistryNotice notice in notices)
             FarmerNotice(
@@ -125,13 +129,11 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             ),
         ];
         _ready = true;
-        _read
-          ..clear()
-          ..addAll(
-            notices
-                .where((RegistryNotice notice) => notice.read)
-                .map((RegistryNotice notice) => notice.id),
-          );
+        _read.addAll(
+          notices
+              .where((RegistryNotice notice) => notice.read)
+              .map((RegistryNotice notice) => notice.id),
+        );
       });
       return true;
     } on Object {
@@ -139,93 +141,189 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     }
   }
 
+  Future<void> _markAllRead() async {
+    final List<String> ids = <String>[
+      for (final FarmerNotice notice in _notices)
+        if (!_read.contains(notice.id)) notice.id,
+    ];
+    if (ids.isEmpty) {
+      return;
+    }
+    setState(() {
+      _read.addAll(ids);
+      _notices = <FarmerNotice>[
+        for (final FarmerNotice notice in _notices)
+          if (ids.contains(notice.id)) notice.copyWith(read: true) else notice,
+      ];
+    });
+    if (_fromRegistry) {
+      await DaServicesApi(ref.read(apiClientProvider))
+          .markNotificationsRead(ids);
+      return;
+    }
+    await ref.read(notificationInboxProvider).markAll(ids);
+  }
+
+  Future<void> _viewAll() async {
+    final Set<String>? read = await Navigator.of(context).push<Set<String>>(
+      MaterialPageRoute<Set<String>>(
+        builder: (_) => NotificationBrowsePage(
+          notices: _notices,
+          readIds: Set<String>.of(_read),
+          kindLabels: Map<String, String>.of(_kindLabels),
+          fromRegistry: _fromRegistry,
+        ),
+      ),
+    );
+    if (!mounted || read == null) {
+      return;
+    }
+    setState(() => _read.addAll(read));
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.watch(notificationInboxProvider);
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<FarmerNotice> notices = _notices;
-    final NoticeKind? kind = _filters[_filter];
-    final List<FarmerNotice> shown = <FarmerNotice>[
-      for (final FarmerNotice notice in notices)
-        if (kind == null || notice.kind == kind) notice,
+    final DateTime now = DateTime.now();
+    final List<FarmerNotice> visible = <FarmerNotice>[
+      for (final FarmerNotice notice in _notices)
+        if (!_unreadOnly || !_read.contains(notice.id)) notice,
     ];
-    final List<FarmerNotice> actions = <FarmerNotice>[
-      for (final FarmerNotice notice in shown)
-        if (notice.action) notice,
-    ];
-    final List<FarmerNotice> updates = <FarmerNotice>[
-      for (final FarmerNotice notice in shown)
-        if (!notice.action) notice,
-    ];
+    final _NoticeGroups groups = _groupNotices(visible, now, _limit);
 
-    return WeatherScaffold(
-      title: l10n.notifications,
-      spoken: actions.isEmpty ? null : actions.first.title,
+    return Scaffold(
+      backgroundColor: pageBackground(context),
       body: Column(
         children: <Widget>[
-          const SizedBox(height: 12),
-          ChipStrip(
-            labels: <String>[
-              l10n.notifFilterAll,
-              l10n.notifWeather,
-              l10n.navCredit,
-              l10n.navMarket,
-              l10n.dataConsents,
-              l10n.notifSystem,
-            ],
-            selectedIndex: _filter,
-            onSelected: (int index) => setState(() => _filter = index),
-          ),
+          LightAppBar(title: l10n.notifications, showReadScreen: false),
           Expanded(
-            child: shown.isEmpty
-                ? Center(
-                    child: _ready
-                        ? EmptyState(
-                            icon: Icons.notifications_none,
-                            title: l10n.notifEmptyTitle,
-                            message: l10n.notifEmptyMessage,
-                          )
-                        : const CircularProgressIndicator(),
-                  )
-                : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                    children: <Widget>[
-                      if (actions.isNotEmpty) ...<Widget>[
-                        const Align(
-                          alignment: Alignment.centerLeft,
-                          child: _ActionNeeded(),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    AppChoiceChip(
+                      label: l10n.notifFilterAll,
+                      selected: !_unreadOnly,
+                      onTap: () => setState(() => _unreadOnly = false),
+                    ),
+                    const SizedBox(width: 8),
+                    AppChoiceChip(
+                      label: l10n.notifUnread,
+                      selected: _unreadOnly,
+                      onTap: () => setState(() => _unreadOnly = true),
+                    ),
+                    const Spacer(),
+                    Flexible(
+                      child: TextButton(
+                        onPressed: _markAllRead,
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.confirmFill,
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        const SizedBox(height: 10),
-                        for (final FarmerNotice notice in actions) ...<Widget>[
-                          _NoticeCard(
-                            notice: notice,
-                            kindLabel: _label(l10n, notice),
-                            unread: !_read.contains(notice.id),
-                            onTap: () => _open(notice),
-                          ),
-                          const SizedBox(height: 12),
-                        ],
-                      ],
-                      if (updates.isNotEmpty) ...<Widget>[
-                        if (actions.isNotEmpty) const SizedBox(height: 8),
-                        Text(l10n.newUpdates, style: AppText.section),
-                        const SizedBox(height: 10),
-                        for (final FarmerNotice notice in updates) ...<Widget>[
-                          _NoticeCard(
-                            notice: notice,
-                            kindLabel: _label(l10n, notice),
-                            unread: !_read.contains(notice.id),
-                            onTap: () => _open(notice),
-                          ),
-                          const SizedBox(height: 12),
-                        ],
-                      ],
-                    ],
+                        child: Text(
+                          l10n.notifMarkAllRead,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _greenAction,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (!_ready)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 32),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (groups.window.isEmpty)
+                  EmptyState(
+                    icon: Icons.notifications_none,
+                    title: l10n.notifEmptyTitle,
+                    message: l10n.notifEmptyMessage,
+                  )
+                else ...<Widget>[
+                  ..._section(
+                    l10n.notifSectionToday,
+                    groups.today,
+                    l10n,
+                    now,
+                    showKind: false,
                   ),
+                  ..._section(
+                    l10n.notifSectionEarlier,
+                    groups.earlier,
+                    l10n,
+                    now,
+                    showKind: false,
+                  ),
+                  if (groups.more)
+                    Center(
+                      child: TextButton(
+                        onPressed: () => setState(() => _limit += _previewSize),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.confirmFill,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(l10n.notifLoadMore, style: _greenAction),
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  FilledButton(
+                    onPressed: _viewAll,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onFilled,
+                      minimumSize: const Size.fromHeight(48),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                      ),
+                    ),
+                    child: Text(l10n.notifViewAll),
+                  ),
+                ],
+              ],
+            ),
           ),
         ],
       ),
     );
+  }
+
+  List<Widget> _section(
+    String title,
+    List<FarmerNotice> notices,
+    AppLocalizations l10n,
+    DateTime now, {
+    required bool showKind,
+  }) {
+    if (notices.isEmpty) {
+      return const <Widget>[];
+    }
+    return <Widget>[
+      _SectionLabel(title),
+      const SizedBox(height: 8),
+      for (final FarmerNotice notice in notices) ...<Widget>[
+        _NoticeCard(
+          notice: notice,
+          kindLabel: _label(l10n, notice),
+          when: _when(l10n, notice.createdAt, now),
+          unread: !_read.contains(notice.id),
+          showKind: showKind,
+          onTap: () => _open(notice),
+        ),
+        const SizedBox(height: 10),
+      ],
+    ];
   }
 
   String _label(AppLocalizations l10n, FarmerNotice notice) {
@@ -275,63 +373,659 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   }
 }
 
-IconData _noticeIcon(NoticeKind kind) {
-  return switch (kind) {
-    NoticeKind.weather => Icons.wb_sunny_outlined,
-    NoticeKind.credit => Icons.account_balance_outlined,
-    NoticeKind.market => Icons.storefront_outlined,
-    NoticeKind.consents => Icons.verified_user_outlined,
-    NoticeKind.system => Icons.notifications_none,
-  };
+class _NoticeGroups {
+  const _NoticeGroups({
+    required this.today,
+    required this.earlier,
+    required this.window,
+    required this.more,
+  });
+
+  final List<FarmerNotice> today;
+  final List<FarmerNotice> earlier;
+  final List<FarmerNotice> window;
+  final bool more;
 }
 
-String _noticeWhen(String raw) {
-  final DateTime? parsed = DateTime.tryParse(raw);
-  if (parsed == null) {
-    return raw;
+_NoticeGroups _groupNotices(
+  List<FarmerNotice> notices,
+  DateTime now,
+  int limit,
+) {
+  final List<FarmerNotice> today = <FarmerNotice>[
+    for (final FarmerNotice notice in notices)
+      if (_isToday(notice.createdAt, now)) notice,
+  ];
+  final List<FarmerNotice> earlier = <FarmerNotice>[
+    for (final FarmerNotice notice in notices)
+      if (!_isToday(notice.createdAt, now)) notice,
+  ];
+  final List<FarmerNotice> ordered = <FarmerNotice>[...today, ...earlier];
+  final int shown = limit < ordered.length ? limit : ordered.length;
+  final List<FarmerNotice> window = ordered.take(shown).toList();
+  return _NoticeGroups(
+    today: <FarmerNotice>[
+      for (final FarmerNotice notice in window)
+        if (_isToday(notice.createdAt, now)) notice,
+    ],
+    earlier: <FarmerNotice>[
+      for (final FarmerNotice notice in window)
+        if (!_isToday(notice.createdAt, now)) notice,
+    ],
+    window: window,
+    more: ordered.length > window.length,
+  );
+}
+
+/// Full notification list opened from View all Notifications.
+class NotificationBrowsePage extends ConsumerStatefulWidget {
+  const NotificationBrowsePage({
+    super.key,
+    required this.notices,
+    required this.readIds,
+    required this.kindLabels,
+    required this.fromRegistry,
+  });
+
+  final List<FarmerNotice> notices;
+  final Set<String> readIds;
+  final Map<String, String> kindLabels;
+  final bool fromRegistry;
+
+  @override
+  ConsumerState<NotificationBrowsePage> createState() =>
+      _NotificationBrowsePageState();
+}
+
+class _NotificationBrowsePageState
+    extends ConsumerState<NotificationBrowsePage> {
+  final TextEditingController _search = TextEditingController();
+  late List<FarmerNotice> _notices = widget.notices;
+  late final Set<String> _read = Set<String>.of(widget.readIds);
+  bool _closed = false;
+  bool _unreadOnly = false;
+  String? _type;
+  _NoticeWindow _window = _NoticeWindow.any;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
   }
-  final DateTime local = parsed.toLocal();
-  final String day = local.day.toString().padLeft(2, '0');
-  final String month = local.month.toString().padLeft(2, '0');
-  final String hour = local.hour.toString().padLeft(2, '0');
-  final String minute = local.minute.toString().padLeft(2, '0');
-  return '$day/$month/${local.year} $hour:$minute';
-}
 
-class _ActionNeeded extends StatelessWidget {
-  const _ActionNeeded();
+  void _close() {
+    if (_closed || !mounted) {
+      return;
+    }
+    _closed = true;
+    Navigator.of(context).pop(Set<String>.of(_read));
+  }
+
+  Future<void> _markAllRead() async {
+    final List<String> ids = <String>[
+      for (final FarmerNotice notice in _notices)
+        if (!_read.contains(notice.id)) notice.id,
+    ];
+    if (ids.isEmpty) {
+      return;
+    }
+    setState(() {
+      _read.addAll(ids);
+      _notices = <FarmerNotice>[
+        for (final FarmerNotice notice in _notices)
+          if (ids.contains(notice.id)) notice.copyWith(read: true) else notice,
+      ];
+    });
+    if (widget.fromRegistry) {
+      await DaServicesApi(ref.read(apiClientProvider))
+          .markNotificationsRead(ids);
+      return;
+    }
+    await ref.read(notificationInboxProvider).markAll(ids);
+  }
+
+  String _label(AppLocalizations l10n, FarmerNotice notice) {
+    final String kind = widget.kindLabels[notice.id] ?? '';
+    if (kind.isNotEmpty) {
+      return kind;
+    }
+    return noticeKindLabel(l10n, notice.kind);
+  }
+
+  bool _matches(FarmerNotice notice, String query, DateTime now) {
+    final String kind = _label(AppLocalizations.of(context), notice);
+    if (_type != null && kind.toLowerCase() != _type!.toLowerCase()) {
+      return false;
+    }
+    if (!_inWindow(notice.createdAt, now)) {
+      return false;
+    }
+    if (query.isEmpty) {
+      return true;
+    }
+    return <String>[
+      notice.title,
+      notice.message,
+      kind,
+    ].join(' ').toLowerCase().contains(query);
+  }
+
+  bool _inWindow(String raw, DateTime now) {
+    if (_window == _NoticeWindow.any) {
+      return true;
+    }
+    final DateTime? at = DateTime.tryParse(raw)?.toLocal();
+    if (at == null) {
+      return false;
+    }
+    final DateTime day = DateTime(at.year, at.month, at.day);
+    final DateTime today = DateTime(now.year, now.month, now.day);
+    return switch (_window) {
+      _NoticeWindow.today => day == today,
+      _NoticeWindow.last7 => !day.isBefore(
+        today.subtract(const Duration(days: 6)),
+      ),
+      _NoticeWindow.last30 => !day.isBefore(
+        today.subtract(const Duration(days: 29)),
+      ),
+      _NoticeWindow.any => true,
+    };
+  }
+
+  String _windowLabel(AppLocalizations l10n) {
+    return switch (_window) {
+      _NoticeWindow.today => l10n.visitsToday,
+      _NoticeWindow.last7 => l10n.notifLast7,
+      _NoticeWindow.last30 => l10n.notifLast30,
+      _NoticeWindow.any => l10n.notifAnyTime,
+    };
+  }
+
+  _NoticeWindow _windowFor(AppLocalizations l10n, String label) {
+    if (label == l10n.visitsToday) {
+      return _NoticeWindow.today;
+    }
+    if (label == l10n.notifLast7) {
+      return _NoticeWindow.last7;
+    }
+    if (label == l10n.notifLast30) {
+      return _NoticeWindow.last30;
+    }
+    return _NoticeWindow.any;
+  }
+
+  void _open(FarmerNotice notice) {
+    setState(() => _read.add(notice.id));
+    if (widget.kindLabels.containsKey(notice.id)) {
+      showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            title: Text(notice.title),
+            content: Text(notice.message),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(AppLocalizations.of(context).close),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
+    unawaited(ref.read(notificationInboxProvider).markRead(notice.id));
+    final Widget page = switch (notice.kind) {
+      NoticeKind.weather => const WeatherAlertsPage(),
+      NoticeKind.credit => const CreditHomePage(),
+      NoticeKind.market => const MarketHomePage(),
+      NoticeKind.consents => const ConsentsHomePage(),
+      NoticeKind.system => const SettingsPage(),
+    };
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: notice.kind == NoticeKind.credit
+            ? const RouteSettings(name: CreditHomePage.routeName)
+            : null,
+        builder: (_) => page,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final String label = AppLocalizations.of(context).actionNeeded;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: const BorderRadius.all(Radius.circular(100)),
-        border: Border.all(color: AppColors.priceDown),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String query = _search.text.trim().toLowerCase();
+    final DateTime now = DateTime.now();
+    final List<FarmerNotice> matched = <FarmerNotice>[
+      for (final FarmerNotice notice in _notices)
+        if (_matches(notice, query, now)) notice,
+    ];
+    final int unreadCount = matched
+        .where((FarmerNotice notice) => !_read.contains(notice.id))
+        .length;
+    final List<FarmerNotice> visible = <FarmerNotice>[
+      for (final FarmerNotice notice in matched)
+        if (!_unreadOnly || !_read.contains(notice.id)) notice,
+    ];
+    final _NoticeGroups groups = _groupNotices(visible, now, visible.length);
+    final List<String> types = <String>[];
+    for (final FarmerNotice notice in _notices) {
+      final String kind = _label(l10n, notice);
+      if (kind.isNotEmpty && !types.contains(kind)) {
+        types.add(kind);
+      }
+    }
+
+    return PopScope<Set<String>>(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, Set<String>? result) {
+        if (didPop) {
+          return;
+        }
+        _close();
+      },
+      child: Scaffold(
+        backgroundColor: pageBackground(context),
+        body: Column(
           children: <Widget>[
-            const Icon(
-              Icons.info_outline,
-              size: 16,
-              color: AppColors.priceDown,
+            LightAppBar(
+              title: l10n.notifications,
+              showReadScreen: false,
+              onBack: _close,
             ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: const TextStyle(
-                fontFamily: AppTheme.fontFamily,
-                color: AppColors.priceDown,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                height: 1.2,
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                children: <Widget>[
+                  _Intro(
+                    title: l10n.notifications,
+                    subtitle: l10n.notifIntro,
+                    markAll: l10n.notifMarkAllRead,
+                    onMarkAll: _markAllRead,
+                    onSettings: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SettingsPage(),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _search,
+                    onChanged: (_) => setState(() {}),
+                    style: AppFieldStyle.textStyle(
+                      AppFieldStyle.hasText(_search.text),
+                      fontSize: 14,
+                    ),
+                    decoration: AppFieldStyle.decoration(
+                      filled: AppFieldStyle.hasText(_search.text),
+                      hintText: l10n.notifSearchHint,
+                      prefixIcon: Icon(
+                        Icons.search,
+                        size: 20,
+                        color: AppFieldStyle.ink(
+                          AppFieldStyle.hasText(_search.text),
+                        ),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: _DropField(
+                          label: _type ?? l10n.notifAllTypes,
+                          options: <String>[l10n.notifAllTypes, ...types],
+                          onSelected: (String value) => setState(() {
+                            _type = value == l10n.notifAllTypes ? null : value;
+                          }),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _DropField(
+                          label: _windowLabel(l10n),
+                          options: <String>[
+                            l10n.notifAnyTime,
+                            l10n.visitsToday,
+                            l10n.notifLast7,
+                            l10n.notifLast30,
+                          ],
+                          onSelected: (String value) => setState(() {
+                            _window = _windowFor(l10n, value);
+                          }),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: <Widget>[
+                      AppChoiceChip(
+                        label: l10n.notifFilterAll,
+                        selected: !_unreadOnly,
+                        onTap: () => setState(() => _unreadOnly = false),
+                      ),
+                      const SizedBox(width: 8),
+                      AppChoiceChip(
+                        label: l10n.notifUnread,
+                        selected: _unreadOnly,
+                        onTap: () => setState(() => _unreadOnly = true),
+                      ),
+                      const Spacer(),
+                      Flexible(
+                        child: Text(
+                          l10n.notifSummary(matched.length, unreadCount),
+                          textAlign: TextAlign.end,
+                          style: AppText.listSubtitle.copyWith(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.visitGreen,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  if (groups.window.isEmpty)
+                    EmptyState(
+                      icon: Icons.notifications_none,
+                      title: l10n.notifEmptyTitle,
+                      message: l10n.notifEmptyMessage,
+                    )
+                  else ...<Widget>[
+                    if (groups.today.isNotEmpty) ...<Widget>[
+                      _SectionLabel(l10n.notifSectionToday),
+                      const SizedBox(height: 8),
+                      for (final FarmerNotice notice
+                          in groups.today) ...<Widget>[
+                        _NoticeCard(
+                          notice: notice,
+                          kindLabel: _label(l10n, notice),
+                          when: _when(l10n, notice.createdAt, now),
+                          unread: !_read.contains(notice.id),
+                          showKind: true,
+                          onTap: () => _open(notice),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                    ],
+                    if (groups.earlier.isNotEmpty) ...<Widget>[
+                      _SectionLabel(l10n.notifSectionEarlier),
+                      const SizedBox(height: 8),
+                      for (final FarmerNotice notice
+                          in groups.earlier) ...<Widget>[
+                        _NoticeCard(
+                          notice: notice,
+                          kindLabel: _label(l10n, notice),
+                          when: _when(l10n, notice.createdAt, now),
+                          unread: !_read.contains(notice.id),
+                          showKind: true,
+                          onTap: () => _open(notice),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                    ],
+                  ],
+                ],
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+enum _NoticeWindow { any, today, last7, last30 }
+
+bool _isToday(String raw, DateTime now) {
+  final DateTime? at = DateTime.tryParse(raw)?.toLocal();
+  if (at == null) {
+    return false;
+  }
+  return at.year == now.year && at.month == now.month && at.day == now.day;
+}
+
+String _when(AppLocalizations l10n, String raw, DateTime now) {
+  final DateTime? parsed = DateTime.tryParse(raw)?.toLocal();
+  if (parsed == null) {
+    return raw;
+  }
+  final Duration age = now.difference(parsed);
+  if (!age.isNegative && age.inMinutes < 1) {
+    return l10n.notifJustNow;
+  }
+  if (!age.isNegative && _isToday(raw, now)) {
+    if (age.inHours < 1) {
+      return age.inMinutes == 1
+          ? l10n.notifMinuteAgo
+          : l10n.notifMinutesAgo(age.inMinutes);
+    }
+    return age.inHours == 1
+        ? l10n.notifHourAgo
+        : l10n.notifHoursAgo(age.inHours);
+  }
+  const List<String> weekdays = <String>[
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
+  ];
+  const List<String> months = <String>[
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  final int hour = parsed.hour % 12 == 0 ? 12 : parsed.hour % 12;
+  final String minute = parsed.minute.toString().padLeft(2, '0');
+  final String suffix = parsed.hour >= 12 ? 'PM' : 'AM';
+  return '${weekdays[parsed.weekday - 1]}, ${parsed.day} ${months[parsed.month - 1]}, $hour:$minute $suffix';
+}
+
+bool _peopleNotice(String kind, String title) {
+  final String haystack = '$kind $title'.toLowerCase();
+  return haystack.contains('farmer') || haystack.contains('assign');
+}
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label,
+      style: AppText.listSubtitle.copyWith(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.4,
+      ),
+    );
+  }
+}
+
+class _Intro extends StatelessWidget {
+  const _Intro({
+    required this.title,
+    required this.subtitle,
+    required this.markAll,
+    required this.onMarkAll,
+    required this.onSettings,
+  });
+
+  final String title;
+  final String subtitle;
+  final String markAll;
+  final VoidCallback onMarkAll;
+  final VoidCallback onSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppTone.card,
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        border: Border.all(color: AppColors.homeCardBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+        child: Column(
+          children: <Widget>[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.greenBackground,
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                  ),
+                  child: SizedBox.square(
+                    dimension: 42,
+                    child: Icon(
+                      Icons.notifications_none,
+                      color: AppColors.visitGreen,
+                      size: 22,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        title,
+                        style: AppText.listTitle.copyWith(fontSize: 18),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: AppText.listSubtitle.copyWith(
+                          fontSize: 13,
+                          color: AppColors.visitGreen,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: AppColors.buttonBorder),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: <Widget>[
+                _OutlineButton(
+                  onTap: onSettings,
+                  child: const Icon(
+                    Icons.settings_outlined,
+                    color: AppColors.visitGreen,
+                    size: 18,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                _OutlineButton(
+                  onTap: onMarkAll,
+                  child: Text(
+                    markAll,
+                    style: AppText.listTitle.copyWith(
+                      fontSize: 13,
+                      color: AppColors.visitGreen,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OutlineButton extends StatelessWidget {
+  const _OutlineButton({required this.onTap, required this.child});
+
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          border: Border.all(color: AppColors.homeCardBorder),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+class _DropField extends StatelessWidget {
+  const _DropField({
+    required this.label,
+    required this.options,
+    required this.onSelected,
+  });
+
+  final String label;
+  final List<String> options;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String>(
+      onSelected: onSelected,
+      itemBuilder: (BuildContext context) {
+        return <PopupMenuEntry<String>>[
+          for (final String option in options)
+            PopupMenuItem<String>(value: option, child: Text(option)),
+        ];
+      },
+      child: DecoratedBox(
+        decoration: AppFieldStyle.box(false),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFieldStyle.textStyle(false, fontSize: 14),
+                ),
+              ),
+              const Icon(Icons.keyboard_arrow_down, color: AppColors.body),
+            ],
+          ),
         ),
       ),
     );
@@ -342,20 +1036,28 @@ class _NoticeCard extends StatelessWidget {
   const _NoticeCard({
     required this.notice,
     required this.kindLabel,
+    required this.when,
     required this.unread,
     required this.onTap,
+    required this.showKind,
   });
 
   final FarmerNotice notice;
   final String kindLabel;
+  final String when;
   final bool unread;
+  final bool showKind;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final Color mark = notice.action
-        ? AppColors.priceDown
-        : AppColors.buttonFill;
+    final bool people = _peopleNotice(kindLabel, notice.title);
+    final Color pillInk = people
+        ? AppColors.visitGreen
+        : const Color(0xFF3558C8);
+    final Color pillFill = people
+        ? AppColors.greenBackground
+        : const Color(0xFFE7EEFB);
     return Semantics(
       button: true,
       label: notice.title,
@@ -365,28 +1067,28 @@ class _NoticeCard extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: AppTone.card,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
-            border: Border.all(
-              color: notice.action
-                  ? AppColors.priceDown
-                  : AppColors.buttonBorder,
-            ),
+            borderRadius: const BorderRadius.all(Radius.circular(16)),
+            border: Border.all(color: AppColors.homeCardBorder),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 DecoratedBox(
                   decoration: const BoxDecoration(
                     color: AppColors.greenBackground,
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
                   ),
                   child: SizedBox.square(
-                    dimension: 40,
+                    dimension: 42,
                     child: Icon(
-                      _noticeIcon(notice.kind),
-                      color: AppColors.primary,
+                      people
+                          ? Icons.people_alt_outlined
+                          : Icons.warning_amber_rounded,
+                      color: people
+                          ? const Color(0xFF3B6FD8)
+                          : const Color(0xFFD4A017),
                       size: 22,
                     ),
                   ),
@@ -396,48 +1098,62 @@ class _NoticeCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          StatusPill(
-                            label: kindLabel,
-                            background: AppColors.creditFill,
-                            foreground: AppColors.primary,
-                          ),
-                          const Spacer(),
-                          if (unread)
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: mark,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const SizedBox.square(dimension: 8),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
                       Text(
                         notice.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.listTitle,
+                        style: AppText.listTitle.copyWith(fontSize: 15),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        notice.message,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.listSubtitle.copyWith(height: 1.35),
-                      ),
-                      if (notice.createdAt.isNotEmpty) ...<Widget>[
-                        const SizedBox(height: 4),
+                      if (notice.message.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 2),
                         Text(
-                          _noticeWhen(notice.createdAt),
+                          notice.message,
+                          style: AppText.listSubtitle.copyWith(height: 1.35),
+                        ),
+                      ],
+                      if (when.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 2),
+                        Text(
+                          when,
                           style: AppText.listSubtitle.copyWith(fontSize: 12),
+                        ),
+                      ],
+                      if (showKind && kindLabel.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 8),
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: pillFill,
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(8),
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            child: Text(
+                              kindLabel,
+                              style: AppText.listTitle.copyWith(
+                                fontSize: 12,
+                                color: pillInk,
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ],
                   ),
                 ),
+                if (unread) ...<Widget>[
+                  const SizedBox(width: 8),
+                  const DecoratedBox(
+                    key: Key('notice-unread'),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: SizedBox.square(dimension: 8),
+                  ),
+                ],
               ],
             ),
           ),

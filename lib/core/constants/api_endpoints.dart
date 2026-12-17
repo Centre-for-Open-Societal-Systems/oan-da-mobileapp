@@ -55,7 +55,7 @@ abstract final class ApiEndpoints {
 
   static const String daEnvironment = String.fromEnvironment(
     'DA_ENV',
-    defaultValue: 'development', //staging    development
+    defaultValue: 'staging', //staging    development
   );
 
   static const String daBaseUrl = daEnvironment == 'staging'
@@ -71,6 +71,7 @@ abstract final class ApiEndpoints {
   static const String daMyProfile = '/v1/da-services/profile/my_profile';
   static const String daProfileChangeRequests =
       '/v1/da-services/profile/change-requests';
+  static const String daProfileUploads = '/v1/da-services/profile/uploads';
   static const String daKnowledgeCategories =
       '/v1/da-services/knowledge-base/categories';
   static const String daKnowledgeArticles =

@@ -6909,4 +6909,135 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get advisorSearchWoreda => 'Search woreda...';
+
+  @override
+  String get visitsStatusComplete => 'Completed';
+
+  @override
+  String get visitsAllKebele => 'All kebeles';
+
+  @override
+  String get visitsSearchKebele => 'Search kebele...';
+
+  @override
+  String get visitsCrop => 'Crop';
+
+  @override
+  String get visitsAllCrop => 'All crops';
+
+  @override
+  String get visitsSearchCrop => 'Search crop...';
+
+  @override
+  String get visitsAllStatus => 'All status';
+
+  @override
+  String get visitsSearchStatus => 'Search status...';
+
+  @override
+  String get visitsDateRange => 'Date range';
+
+  @override
+  String get visitsDateFrom => 'From';
+
+  @override
+  String get visitsDateTo => 'To';
+
+  @override
+  String get visitsYesterday => 'Yesterday';
+
+  @override
+  String get visitsLast7Days => 'Last 7 days';
+
+  @override
+  String get visitsLast30Days => 'Last 30 days';
+
+  @override
+  String get notifUnread => 'Unread';
+
+  @override
+  String get notifMarkAllRead => 'Mark all read';
+
+  @override
+  String get notifSectionToday => 'Today';
+
+  @override
+  String get notifSectionEarlier => 'Earlier';
+
+  @override
+  String get notifLoadMore => 'Load more';
+
+  @override
+  String get notifViewAll => 'View all Notifications';
+
+  @override
+  String get notifLast7 => 'Last 7 days';
+
+  @override
+  String get notifLast30 => 'Last 30 days';
+
+  @override
+  String get notifAnyTime => 'Any time';
+
+  @override
+  String get notifIntro => 'Broadcasts, approvals, and updates from your work.';
+
+  @override
+  String get notifSearchHint => 'Search notifications here ...';
+
+  @override
+  String get notifAllTypes => 'All types';
+
+  @override
+  String notifSummary(int count, int unread) {
+    return '$count · $unread unread';
+  }
+
+  @override
+  String get notifJustNow => 'Just now';
+
+  @override
+  String get notifMinuteAgo => '1 minute ago';
+
+  @override
+  String notifMinutesAgo(int count) {
+    return '$count minutes ago';
+  }
+
+  @override
+  String get notifHourAgo => '1 hour ago';
+
+  @override
+  String notifHoursAgo(int count) {
+    return '$count hours ago';
+  }
+
+  @override
+  String profileSubmittedAt(String when) {
+    return 'Submitted $when';
+  }
+
+  @override
+  String get profileCurrentValue => 'Current value';
+
+  @override
+  String get profileRequestedValue => 'Requested value';
+
+  @override
+  String get profileSubmissionReason => 'Submission reason';
+
+  @override
+  String get profileDecision => 'Decision';
+
+  @override
+  String get profileRegistryStatus => 'Registry status';
+
+  @override
+  String get profileWaitingDecision => 'Waiting for a decision';
+
+  @override
+  String get profileQualification => 'Qualification';
+
+  @override
+  String get profileFamilyMember => 'Family member';
 }

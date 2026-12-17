@@ -43,6 +43,20 @@ void main() {
     expect(find.text('Agent assignment'), findsOneWidget);
     expect(find.text('Agent Assignment'), findsOneWidget);
     expect(find.text('Search name, farmer ID, phone ...'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(FarmerAssignmentsPage),
+        matching: find.byIcon(Icons.tune),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(FarmerAssignmentsPage),
+        matching: find.byIcon(Icons.download_outlined),
+      ),
+      findsNothing,
+    );
     expect(find.text('S. No.'), findsNothing);
     expect(find.text('No farmer assigned'), findsOneWidget);
     expect(find.text('+ Assign Kebele'), findsNothing);

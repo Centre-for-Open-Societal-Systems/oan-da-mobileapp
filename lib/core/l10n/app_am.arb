@@ -2660,5 +2660,67 @@
   "advisorApplyFilters": "ማጣሪያዎችን ተግብር",
   "advisorOnLeave": "በእረፍት ላይ",
   "advisorAllWoredas": "ሁሉም ወረዳዎች",
-  "advisorSearchWoreda": "ወረዳ ፈልግ..."
+  "advisorSearchWoreda": "ወረዳ ፈልግ...",
+  "visitsStatusComplete": "ተጠናቋል",
+  "visitsAllKebele": "ሁሉም ቀበሌዎች",
+  "visitsSearchKebele": "ቀበሌ ፈልግ...",
+  "visitsCrop": "ሰብል",
+  "visitsAllCrop": "ሁሉም ሰብሎች",
+  "visitsSearchCrop": "ሰብል ፈልግ...",
+  "visitsAllStatus": "ሁሉም ሁኔታ",
+  "visitsSearchStatus": "ሁኔታ ፈልግ...",
+  "visitsDateRange": "የቀን ክልል",
+  "visitsDateFrom": "ከ",
+  "visitsDateTo": "እስከ",
+  "visitsYesterday": "ትናንት",
+  "visitsLast7Days": "ባለፉት 7 ቀናት",
+  "visitsLast30Days": "ባለፉት 30 ቀናት",
+  "notifUnread": "ያልተነበበ",
+  "notifMarkAllRead": "ሁሉንም እንደተነበበ ምልክት አድርግ",
+  "notifSectionToday": "ዛሬ",
+  "notifSectionEarlier": "ቀደም ብሎ",
+  "notifLoadMore": "ተጨማሪ ጫን",
+  "notifViewAll": "ሁሉንም ማሳወቂያዎች ይመልከቱ",
+  "notifLast7": "ባለፉት 7 ቀናት",
+  "notifLast30": "ባለፉት 30 ቀናት",
+  "notifAnyTime": "ማንኛውም ጊዜ",
+  "notifIntro": "ስርጭቶች፣ ማጽደቂያዎች እና ከስራዎ የሚመጡ ዝማኔዎች።",
+  "notifSearchHint": "ማሳወቂያዎችን እዚህ ይፈልጉ ...",
+  "notifAllTypes": "ሁሉም ዓይነቶች",
+  "notifSummary": "{count} · {unread} ያልተነበበ",
+  "@notifSummary": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "unread": {"type": "int"}
+    }
+  },
+  "notifJustNow": "አሁን",
+  "notifMinuteAgo": "ከ1 ደቂቃ በፊት",
+  "notifMinutesAgo": "ከ{count} ደቂቃ በፊት",
+  "@notifMinutesAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "notifHourAgo": "ከ1 ሰዓት በፊት",
+  "notifHoursAgo": "ከ{count} ሰዓት በፊት",
+  "@notifHoursAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "profileSubmittedAt": "የቀረበው {when}",
+  "@profileSubmittedAt": {
+    "placeholders": {
+      "when": {"type": "String"}
+    }
+  },
+  "profileCurrentValue": "አሁን ያለው እሴት",
+  "profileRequestedValue": "የተጠየቀው እሴት",
+  "profileSubmissionReason": "የማቅረቢያ ምክንያት",
+  "profileDecision": "ውሳኔ",
+  "profileRegistryStatus": "የመዝገብ ሁኔታ",
+  "profileWaitingDecision": "ውሳኔ በመጠባበቅ ላይ",
+  "profileQualification": "ብቃት",
+  "profileFamilyMember": "የቤተሰብ አባል"
 }

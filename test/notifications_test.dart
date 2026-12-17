@@ -69,7 +69,9 @@ void main() {
     expect(find.text('Heavy rain expected'), findsNothing);
     expect(find.text('Teff price increased'), findsNothing);
     expect(find.text('Your data has been updated'), findsNothing);
-    expect(find.widgetWithText(AppChoiceChip, 'Data Consents'), findsOneWidget);
+    expect(find.widgetWithText(AppChoiceChip, 'All'), findsOneWidget);
+    expect(find.widgetWithText(AppChoiceChip, 'Unread'), findsOneWidget);
+    expect(find.text('Mark all read'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

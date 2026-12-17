@@ -370,8 +370,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     ].join(' · ');
     final List<DaPlanItem> plan = live?.plan ?? const <DaPlanItem>[];
     final SummarySpan span = live?.span ?? SummarySpan.last30;
-    // Quick actions stay hidden until that section is brought back.
-    const List<AgentAction> actions = <AgentAction>[];
+    final List<AgentAction> actions = <AgentAction>[
+      for (final AgentAction action in home.actions)
+        if (_hits(query, <String>[action.title, action.subtitle])) action,
+    ];
     final List<AgentService> services = <AgentService>[
       for (final AgentService service in home.services)
         if (_hits(query, <String>[service.label]))

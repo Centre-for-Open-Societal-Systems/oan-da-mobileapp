@@ -48,6 +48,7 @@ class AuthFrame extends StatelessWidget {
                           minHeight: constraints.maxHeight,
                         ),
                         child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
                             if (showPortalHeader) ...<Widget>[
