@@ -106,10 +106,8 @@ void main() {
     );
     await tester.tap(find.text('Contact your administrator.'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Ask your kebele or woreda administrator for portal access.'),
-      findsOneWidget,
-    );
+    expect(find.text('Request Portal Access'), findsOneWidget);
+    expect(find.text('Send request'), findsOneWidget);
   });
 
   testWidgets('logout and delete use the amber action color', (

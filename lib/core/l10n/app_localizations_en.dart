@@ -974,7 +974,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get security => 'Security';
 
   @override
-  String get securityHint => 'Manage your password';
+  String get securityHint => 'Manage your passwords';
 
   @override
   String get changePassword => 'Change password';
@@ -3362,10 +3362,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileKebeleAssigned => 'Kebeles assigned';
+  String get profileKebeleAssigned => 'Kebele assigned';
 
   @override
-  String get profileCertification => 'Certifications';
+  String get profileCertification => 'Certification';
 
   @override
   String get profileDevelopmentAgent => 'Development Agent';
@@ -7040,4 +7040,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileFamilyMember => 'Family member';
+
+  @override
+  String get requestPortalAccess => 'Request Portal Access';
+
+  @override
+  String get requestPortalAccessSubtitle =>
+      'Your Woreda or regional administrator will create or restore your account.';
+
+  @override
+  String get portalFullNameHint => 'Your full name';
+
+  @override
+  String get portalEmailHint => 'name@example.com';
+
+  @override
+  String get woredaOffice => 'Woreda / office';
+
+  @override
+  String get woredaOfficeHint => 'e.g. Bako Tibe Woreda Agriculture Office';
+
+  @override
+  String get woredaOfficeRequired => 'Enter the woreda or office.';
+
+  @override
+  String get requestMessage => 'Message';
+
+  @override
+  String get requestMessageHelp =>
+      'Your role (DA, supervisor...) and DA-ID if you have one.';
+
+  @override
+  String get sendRequest => 'Send request';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'Enter your username and we\'ll send you a one-time code.';
+
+  @override
+  String get username => 'Username';
+
+  @override
+  String get usernameHint => 'Enter your username';
+
+  @override
+  String get usernameRequired => 'Enter your username.';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get rememberPasswordLead => 'Remember your password?';
+
+  @override
+  String get backToSignIn => 'Back to sign in';
+
+  @override
+  String get profileSettingsBody =>
+      'Language, contrast, notifications, and account.';
 }

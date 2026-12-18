@@ -13,7 +13,11 @@ import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/core/widgets/app_back_button.dart';
+import 'package:open_agri_net/features/broadcast/presentation/broadcast_page.dart';
+import 'package:open_agri_net/features/farmers/presentation/farmer_assignments_page.dart';
 import 'package:open_agri_net/features/notifications/presentation/notifications_page.dart';
+import 'package:open_agri_net/features/profile/presentation/da_demographics_page.dart';
+import 'package:open_agri_net/features/surveys/presentation/survey_page.dart';
 
 void main() {
   testWidgets('home notifications lists every registry notice', (
@@ -114,17 +118,120 @@ void main() {
     expect(find.byType(NotificationBrowsePage), findsNothing);
     expect(find.byKey(const Key('notice-unread')), findsNothing);
     final http.Request marked = script.requests.last;
-    expect(marked.method, 'PATCH');
-    expect(marked.url.path, '/v1/da-services/notifications/read');
-    final Map<String, Object?> body =
-        jsonDecode(marked.body) as Map<String, Object?>;
-    expect(
-      body['notification_ids'],
-      containsAll(<String>['DA-NTF-000000397', 'DA-NTF-000000392']),
-    );
+    expect(marked.method, 'POST');
+    expect(marked.url.host, 'da-app.qa.oanstaging.com');
+    expect(marked.url.path, '/v1/da-services/notifications/read-all');
+    expect(marked.body, isEmpty);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
+  });
+
+  testWidgets('mark all read on the preview clears unread notices', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'DA Agent',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+      ),
+    );
+    final _Script script = _Script();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: script,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: NotificationsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('notice-unread')), findsNWidgets(2));
+
+    await tester.tap(find.text('Mark all read'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('notice-unread')), findsNothing);
+    expect(find.text('Test broadcast feature'), findsOneWidget);
+    final http.Request marked = script.requests.last;
+    expect(marked.method, 'POST');
+    expect(marked.url.host, 'da-app.qa.oanstaging.com');
+    expect(marked.url.path, '/v1/da-services/notifications/read-all');
+    expect(marked.body, isEmpty);
+
+    await tester.tap(find.text('Your contact update was approved'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(DaChangeRequestsPage), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
+  test('a notification opens its service instead of a dialog', () {
+    expect(
+      pageForRegistryNotice(
+        kind: 'Approval',
+        title: 'A change to your family members was requested',
+        message: '',
+      ),
+      isA<DaChangeRequestsPage>(),
+    );
+    expect(
+      pageForRegistryNotice(
+        kind: 'Task',
+        title: 'New survey: Survey testing -17dec',
+        message: 'Satisfaction survey',
+      ),
+      isA<SurveyPage>(),
+    );
+    expect(
+      pageForRegistryNotice(
+        kind: 'Assignment',
+        title: 'Assigned to Adi Hageray',
+        message: '',
+      ),
+      isA<FarmerAssignmentsPage>(),
+    );
+    expect(
+      pageForRegistryNotice(
+        kind: 'Broadcast',
+        title: 'Test broadcast feature',
+        message: '',
+      ),
+      isA<BroadcastPage>(),
+    );
   });
 }
 

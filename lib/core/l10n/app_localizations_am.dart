@@ -6948,4 +6948,60 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get profileFamilyMember => 'የቤተሰብ አባል';
+
+  @override
+  String get requestPortalAccess => 'የፖርታል መዳረሻ ይጠይቁ';
+
+  @override
+  String get requestPortalAccessSubtitle =>
+      'የወረዳዎ ወይም የክልል አስተዳዳሪ መለያዎን ይፈጥራል ወይም ይመልሳል።';
+
+  @override
+  String get portalFullNameHint => 'ሙሉ ስምዎ';
+
+  @override
+  String get portalEmailHint => 'name@example.com';
+
+  @override
+  String get woredaOffice => 'ወረዳ / ቢሮ';
+
+  @override
+  String get woredaOfficeHint => 'ለምሳሌ ባኮ ቲቤ ወረዳ ግብርና ቢሮ';
+
+  @override
+  String get woredaOfficeRequired => 'ወረዳ ወይም ቢሮ ያስገቡ።';
+
+  @override
+  String get requestMessage => 'መልዕክት';
+
+  @override
+  String get requestMessageHelp => 'ሚናዎ (DA፣ ተቆጣጣሪ...) እና DA-ID ካለዎት።';
+
+  @override
+  String get sendRequest => 'ጥያቄ ላክ';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'የተጠቃሚ ስምዎን ያስገቡ እና የአንድ ጊዜ ኮድ እንልክልዎታለን።';
+
+  @override
+  String get username => 'የተጠቃሚ ስም';
+
+  @override
+  String get usernameHint => 'የተጠቃሚ ስምዎን ያስገቡ';
+
+  @override
+  String get usernameRequired => 'የተጠቃሚ ስም ያስገቡ።';
+
+  @override
+  String get sendCode => 'ኮድ ላክ';
+
+  @override
+  String get rememberPasswordLead => 'የይለፍ ቃልዎን አስታውሰዋል?';
+
+  @override
+  String get backToSignIn => 'ወደ መግቢያ ተመለስ';
+
+  @override
+  String get profileSettingsBody => 'ቋንቋ፣ ንፅፅር፣ ማሳወቂያ እና መለያ።';
 }

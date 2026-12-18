@@ -53,6 +53,9 @@ abstract final class ApiEndpoints {
   static const String daStagingBaseUrl =
       'https://da-services.qa.oanstaging.com';
 
+  /// Notification read-all is served by the QA app host.
+  static const String daAppQaBaseUrl = 'https://da-app.qa.oanstaging.com';
+
   static const String daEnvironment = String.fromEnvironment(
     'DA_ENV',
     defaultValue: 'staging', //staging    development
@@ -79,6 +82,8 @@ abstract final class ApiEndpoints {
   static const String daKnowledgeVideos =
       '/v1/da-services/knowledge-base/videos';
   static const String daNotifications = '/v1/da-services/notifications';
+  static const String daNotificationsReadAll =
+      '/v1/da-services/notifications/read-all';
   static const String daBroadcast = '/v1/da-services/notifications/broadcast';
 
   static String daKnowledgeArticle(String name) {

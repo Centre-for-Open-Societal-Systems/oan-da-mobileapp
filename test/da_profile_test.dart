@@ -409,6 +409,17 @@ void main() {
     expect(find.text('Approved from frontend'), findsOneWidget);
     expect(find.text('Updated from My profile'), findsOneWidget);
     expect(find.text('Accepted'), findsOneWidget);
+
+    await tester.tap(find.byType(AppBackButton).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(AppBackButton).first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Settings'));
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('ACCESSIBILITY'), findsOneWidget);
+    expect(find.text('High contrast'), findsOneWidget);
+    expect(find.text('DATA & ACCOUNT'), findsOneWidget);
   });
 }
 

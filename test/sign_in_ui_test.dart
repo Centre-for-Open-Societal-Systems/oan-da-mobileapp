@@ -169,10 +169,42 @@ void main() {
     await tester.tap(find.text('Contact your administrator.'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Request Portal Access'), findsOneWidget);
+    expect(find.textContaining('Full name'), findsOneWidget);
+    expect(find.textContaining('Woreda / office'), findsOneWidget);
+    expect(find.text('Send request'), findsOneWidget);
+  });
+
+  testWidgets('forgot password opens the reset screen', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await _pumpSignedOut(tester, database);
+
+    await tester.tap(find.byKey(SignInLandingPage.signInButtonKey));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Forgot password?'),
+      120,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+
     expect(
-      find.text('Ask your kebele or woreda administrator for portal access.'),
+      find.text("Enter your username and we'll send you a one-time code."),
       findsOneWidget,
     );
+    expect(find.textContaining('Username'), findsOneWidget);
+    expect(find.text('Send code'), findsOneWidget);
+    expect(find.text('Back to sign in'), findsOneWidget);
   });
 }
 

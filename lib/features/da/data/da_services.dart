@@ -1114,6 +1114,17 @@ class DaServicesApi {
     );
   }
 
+  /// Marks every notification for this agent as read.
+  Future<ApiResult> markAllNotificationsRead() {
+    return client.send(
+      method: 'POST',
+      path: ApiEndpoints.daNotificationsReadAll,
+      baseUrl: ApiEndpoints.daEnvironment == 'staging'
+          ? ApiEndpoints.daAppQaBaseUrl
+          : ApiEndpoints.daDevelopmentBaseUrl,
+    );
+  }
+
   /// One knowledge article, including the HTML body.
   Future<ApiResult> knowledgeArticle(String name) {
     return client.get(

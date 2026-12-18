@@ -14,6 +14,9 @@ class MenuRow extends StatelessWidget {
     this.showChevron = true,
     this.subtitleMaxLines = 2,
     this.labelMaxLines = 1,
+    this.showSubtitle = false,
+    this.showIcon = true,
+    this.showIconWell = true,
     this.onTap,
   });
 
@@ -24,6 +27,9 @@ class MenuRow extends StatelessWidget {
   final bool showChevron;
   final int subtitleMaxLines;
   final int labelMaxLines;
+  final bool showSubtitle;
+  final bool showIcon;
+  final bool showIconWell;
   final VoidCallback? onTap;
 
   static const double iconBox = 40;
@@ -48,18 +54,27 @@ class MenuRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               child: Row(
                 children: <Widget>[
-                  DecoratedBox(
-                    decoration: const BoxDecoration(
-                      color: AppColors.greenBackground,
-                      borderRadius: BorderRadius.all(Radius.circular(12)),
-                    ),
-                    child: SizedBox(
-                      width: iconBox,
-                      height: iconBox,
-                      child: Icon(icon, color: AppColors.toggleOnEnd, size: 22),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
+                  if (showIcon) ...<Widget>[
+                    if (showIconWell)
+                      DecoratedBox(
+                        decoration: const BoxDecoration(
+                          color: AppColors.greenBackground,
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                        ),
+                        child: SizedBox(
+                          width: iconBox,
+                          height: iconBox,
+                          child: Icon(
+                            icon,
+                            color: AppColors.toggleOnEnd,
+                            size: 22,
+                          ),
+                        ),
+                      )
+                    else
+                      Icon(icon, color: AppColors.primary, size: 22),
+                    const SizedBox(width: 12),
+                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,7 +85,7 @@ class MenuRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: AppText.listTitle,
                         ),
-                       /* if (subtitle != null) ...<Widget>[
+                        if (showSubtitle && subtitle != null) ...<Widget>[
                           const SizedBox(height: 2),
                           Text(
                             subtitle!,
@@ -78,7 +93,7 @@ class MenuRow extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppText.listSubtitle,
                           ),
-                        ],*/
+                        ],
                       ],
                     ),
                   ),

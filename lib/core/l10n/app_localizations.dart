@@ -1967,7 +1967,7 @@ abstract class AppLocalizations {
   /// No description provided for @securityHint.
   ///
   /// In en, this message translates to:
-  /// **'Manage your password'**
+  /// **'Manage your passwords'**
   String get securityHint;
 
   /// No description provided for @changePassword.
@@ -6365,13 +6365,13 @@ abstract class AppLocalizations {
   /// No description provided for @profileKebeleAssigned.
   ///
   /// In en, this message translates to:
-  /// **'Kebeles assigned'**
+  /// **'Kebele assigned'**
   String get profileKebeleAssigned;
 
   /// No description provided for @profileCertification.
   ///
   /// In en, this message translates to:
-  /// **'Certifications'**
+  /// **'Certification'**
   String get profileCertification;
 
   /// No description provided for @profileDevelopmentAgent.
@@ -13261,6 +13261,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Family member'**
   String get profileFamilyMember;
+
+  /// No description provided for @requestPortalAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Portal Access'**
+  String get requestPortalAccess;
+
+  /// No description provided for @requestPortalAccessSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Woreda or regional administrator will create or restore your account.'**
+  String get requestPortalAccessSubtitle;
+
+  /// No description provided for @portalFullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your full name'**
+  String get portalFullNameHint;
+
+  /// No description provided for @portalEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'name@example.com'**
+  String get portalEmailHint;
+
+  /// No description provided for @woredaOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Woreda / office'**
+  String get woredaOffice;
+
+  /// No description provided for @woredaOfficeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Bako Tibe Woreda Agriculture Office'**
+  String get woredaOfficeHint;
+
+  /// No description provided for @woredaOfficeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the woreda or office.'**
+  String get woredaOfficeRequired;
+
+  /// No description provided for @requestMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get requestMessage;
+
+  /// No description provided for @requestMessageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role (DA, supervisor...) and DA-ID if you have one.'**
+  String get requestMessageHelp;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get sendRequest;
+
+  /// No description provided for @forgotPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username and we\'ll send you a one-time code.'**
+  String get forgotPasswordSubtitle;
+
+  /// No description provided for @username.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get username;
+
+  /// No description provided for @usernameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username'**
+  String get usernameHint;
+
+  /// No description provided for @usernameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username.'**
+  String get usernameRequired;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCode;
+
+  /// No description provided for @rememberPasswordLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember your password?'**
+  String get rememberPasswordLead;
+
+  /// No description provided for @backToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get backToSignIn;
+
+  /// No description provided for @profileSettingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Language, contrast, notifications, and account.'**
+  String get profileSettingsBody;
 }
 
 class _AppLocalizationsDelegate

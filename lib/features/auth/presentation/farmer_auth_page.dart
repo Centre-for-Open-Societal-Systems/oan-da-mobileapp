@@ -13,6 +13,7 @@ import '../../profile/application/farmer_profile.dart';
 import '../application/auth_providers.dart';
 import '../application/auth_repository.dart';
 import '../application/farmer_session.dart';
+import 'account_access_dialogs.dart';
 import 'auth_frame.dart';
 import 'sign_in_landing_page.dart';
 
@@ -52,7 +53,6 @@ class _SignInViewState extends ConsumerState<SignInView> {
   final TextEditingController _password = TextEditingController();
   bool _remember = true;
   bool _obscure = true;
-  bool _resetNote = false;
   bool _busy = false;
   String? _emailError;
   String? _passwordError;
@@ -134,31 +134,16 @@ class _SignInViewState extends ConsumerState<SignInView> {
   }
 
   void _contactAdministrator() {
-    final AppLocalizations l10n = AppLocalizations.of(context);
     showDialog<void>(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          backgroundColor: AuthFrame.cream,
-          title: Text(l10n.registerAccount, style: AppText.section),
-          content: Text(
-            l10n.contactAdministratorMessage,
-            style: AppText.listSubtitle.copyWith(fontSize: 14, height: 1.4),
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                l10n.logIn,
-                style: const TextStyle(
-                  color: AppColors.visitGreen,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+      builder: (BuildContext context) => const RequestPortalAccessDialog(),
+    );
+  }
+
+  void _forgotPassword() {
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext context) => const ForgotPasswordDialog(),
     );
   }
 
@@ -235,12 +220,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
               ),
               AccessibleTapTarget(
                 semanticLabel: l10n.forgotPassword,
-                onTap: () {
-                  setState(() {
-                    _resetNote = _emailOk;
-                    _emailError = _emailOk ? null : l10n.emailRequired;
-                  });
-                },
+                onTap: _forgotPassword,
                 child: Text(
                   l10n.forgotPassword,
                   style: const TextStyle(
@@ -254,13 +234,6 @@ class _SignInViewState extends ConsumerState<SignInView> {
               ),
             ],
           ),
-          if (_resetNote) ...<Widget>[
-            const SizedBox(height: 8),
-            Text(
-              l10n.forgotPasswordMessage,
-              style: AppText.listSubtitle.copyWith(fontSize: 13, height: 1.4),
-            ),
-          ],
           if (_formError != null) ...<Widget>[
             const SizedBox(height: 12),
             Text(_formError!, style: _formErrorStyle),

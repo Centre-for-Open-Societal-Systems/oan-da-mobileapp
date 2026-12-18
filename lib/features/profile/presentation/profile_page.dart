@@ -4,14 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
-import '../../../core/prompts/app_prompts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
-import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/screen_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
+import '../../settings/presentation/settings_page.dart';
 import '../application/farmer_profile.dart';
 import '../application/remote_profile.dart';
 import 'da_demographics_page.dart';
@@ -252,18 +251,20 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
                     );
                   },
                 ),
+                const SizedBox(height: 10),
+                _ProfileLink(
+                  icon: Icons.settings_outlined,
+                  title: l10n.settings,
+                  body: l10n.profileSettingsBody,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const SettingsPage(),
+                      ),
+                    );
+                  },
+                ),
               ],
-            ),
-          ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: AppButton.secondary(
-                label: l10n.logOut,
-                trailing: Icons.logout,
-                onPressed: () => AppPrompts.logout(context, ref),
-              ),
             ),
           ),
         ],
@@ -333,11 +334,11 @@ class _StatCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppTone.card,
-        borderRadius: const BorderRadius.all(Radius.circular(14)),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
         border: Border.all(color: AppColors.buttonBorder),
       ),
       child: ClipRRect(
-        borderRadius: const BorderRadius.all(Radius.circular(14)),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -345,46 +346,43 @@ class _StatCard extends StatelessWidget {
               ColoredBox(color: color, child: const SizedBox(width: 4)),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                  padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              label,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.listSubtitle.copyWith(
-                                fontSize: 12,
-                              ),
-                            ),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: fill,
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(12),
                           ),
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: fill,
-                              borderRadius: const BorderRadius.all(
-                                Radius.circular(10),
-                              ),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(8),
-                              child: Icon(icon, color: color, size: 18),
-                            ),
-                          ),
-                        ],
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Icon(icon, color: color, size: 20),
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.listTitle.copyWith(fontSize: 13),
+                      ),
+                      const SizedBox(height: 8),
+                      const Divider(height: 1, color: AppColors.buttonBorder),
+                      const SizedBox(height: 8),
+                      Text(
                         value,
+                        textAlign: TextAlign.center,
                         style: AppText.listTitle.copyWith(fontSize: 22),
                       ),
                       if (detail.isNotEmpty) ...<Widget>[
                         const SizedBox(height: 2),
                         Text(
                           detail,
-                          style: AppText.listSubtitle.copyWith(fontSize: 12),
+                          textAlign: TextAlign.center,
+                          style: AppText.listSubtitle.copyWith(fontSize: 11),
                         ),
                       ],
                     ],
