@@ -17,37 +17,58 @@ class ApplicationHistory extends Notifier<List<CreditApplication>> {
   List<CreditApplication> build() {
     ref.keepAlive();
     unawaited(_refresh());
-    return creditApplications;
+    return const <CreditApplication>[];
   }
+
+  /// True until the first history read finishes.
+  bool loading = true;
 
   Future<void> refresh() => _refresh();
 
   Future<void> _refresh() async {
-    final List<CreditApplication>? cached = await _read();
-    if (!await ref.read(connectivityPortProvider).isOnline) {
-      _show(cached);
-      return;
+    try {
+      final List<CreditApplication>? cached = await _read();
+      if (!ref.mounted) {
+        return;
+      }
+      if (!await ref.read(connectivityPortProvider).isOnline) {
+        _show(cached);
+        return;
+      }
+      final ApplicationsApi api = ApplicationsApi(ref.read(apiClientProvider));
+      final ApiResult result = await api.list();
+      await api.metadata();
+      if (!ref.mounted) {
+        return;
+      }
+      if (!result.ok) {
+        _show(cached);
+        return;
+      }
+      final List<CreditApplication> remote = applicationsFromResponse(
+        result.json,
+      );
+      if (remote.isEmpty) {
+        _show(cached);
+        return;
+      }
+      _show(remote);
+      await _write(remote);
+    } on Object {
+      if (!ref.mounted) {
+        return;
+      }
+      _show(await _read());
     }
-    final ApplicationsApi api = ApplicationsApi(ref.read(apiClientProvider));
-    final ApiResult result = await api.list();
-    await api.metadata();
-    if (!result.ok) {
-      _show(cached);
-      return;
-    }
-    final List<CreditApplication> remote = applicationsFromResponse(
-      result.json,
-    );
-    if (remote.isEmpty) {
-      _show(cached);
-      return;
-    }
-    _show(remote);
-    await _write(remote);
   }
 
   void _show(List<CreditApplication>? applications) {
+    if (!ref.mounted) {
+      return;
+    }
+    loading = false;
     if (applications == null || applications.isEmpty) {
+      state = const <CreditApplication>[];
       return;
     }
     state = applications;

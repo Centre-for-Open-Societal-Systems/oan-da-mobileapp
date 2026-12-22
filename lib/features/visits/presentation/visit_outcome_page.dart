@@ -47,15 +47,14 @@ class _VisitOutcomePageState extends ConsumerState<VisitOutcomePage> {
     if (_filled) {
       return;
     }
-    final AppLocalizations l10n = AppLocalizations.of(context);
     final DaVisitDetail? detail = widget.detail;
     if (detail == null) {
-      _purpose.text = l10n.visitPurposeValue;
-      _response.text = l10n.farmerResponseValue;
-      _observed.text = l10n.visitObservedValue;
-      _advice.text = l10n.visitAdviceValue;
-      _inputs.text = l10n.visitInputsValue;
-      _next.text = l10n.visitNextValue;
+      _purpose.clear();
+      _response.clear();
+      _observed.clear();
+      _advice.clear();
+      _inputs.clear();
+      _next.clear();
     } else {
       _type.text = detail.visitType;
       _purpose.text = detail.purpose;
@@ -84,9 +83,9 @@ class _VisitOutcomePageState extends ConsumerState<VisitOutcomePage> {
   String _outcomeSubtitle(AppLocalizations l10n) {
     final DaVisitDetail? detail = widget.detail;
     if (detail == null) {
-      return l10n.visitOutcomeSubtitle;
+      return '';
     }
-    final String prefix = l10n.visitOutcomeSubtitle.split('·').first.trim();
+    final String prefix = l10n.logVisitOutcome;
     final List<String> parts = <String>[
       prefix,
       if (detail.farmerName.isNotEmpty) detail.farmerName,
@@ -315,7 +314,7 @@ class _VisitOutcomePageState extends ConsumerState<VisitOutcomePage> {
             title: l10n.startFarmVisit,
             spoken: <String>[
               l10n.logVisitOutcome,
-              l10n.visitOutcomeSubtitle,
+              _outcomeSubtitle(l10n),
               l10n.visitPurpose,
               l10n.farmerResponse,
               l10n.visitObserved,

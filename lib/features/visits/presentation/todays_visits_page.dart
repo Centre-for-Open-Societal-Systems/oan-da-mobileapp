@@ -7,11 +7,12 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
-import 'visit_outcome_page.dart';
 import 'visit_widgets.dart';
 
 /// Opens the visit coordinate in Google Maps.
@@ -70,7 +71,7 @@ class _TodaysVisitsPageState extends ConsumerState<TodaysVisitsPage> {
         return;
       }
     } on Object {
-      // The sample list stays when today's visits cannot be loaded.
+      // Leave the list empty when today's visits cannot be loaded.
     }
     if (mounted) {
       setState(() => _live = false);
@@ -80,32 +81,8 @@ class _TodaysVisitsPageState extends ConsumerState<TodaysVisitsPage> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool live = _live ?? false;
-    final String arranged = live
-        ? l10n.todaysVisitsFor(_arrangedDay(DateTime.now()))
-        : l10n.todaysVisitsArranged;
-    final List<_ArrangedVisit> visits = <_ArrangedVisit>[
-      _ArrangedVisit(
-        initials: 'LG',
-        name: l10n.planFarmerName,
-        arrival: l10n.plannedArrival('08:30'),
-        status: l10n.confirmedMorning,
-        completed: l10n.visitCompletedLabel,
-      ),
-      _ArrangedVisit(
-        initials: 'BR',
-        name: l10n.farmerBontu,
-        arrival: l10n.plannedArrival('10:00'),
-        status: l10n.tentativeSms,
-        tentative: true,
-      ),
-      _ArrangedVisit(
-        initials: 'CD',
-        name: l10n.farmerChaltu,
-        arrival: l10n.plannedArrival('13:30'),
-        status: l10n.confirmedAfternoon,
-      ),
-    ];
+    final bool loading = _live == null;
+    final String arranged = l10n.todaysVisitsFor(_arrangedDay(DateTime.now()));
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
@@ -170,13 +147,11 @@ class _TodaysVisitsPageState extends ConsumerState<TodaysVisitsPage> {
                         VisitActionButton(
                           label: l10n.viewVisitLocations,
                           icon: Icons.qr_code_scanner,
-                          onPressed: () => live
-                              ? showTodayLocations(
-                                  context,
-                                  _visits,
-                                  openMaps: widget.openMaps ?? openVisitInMaps,
-                                )
-                              : showVisitLocationsSheet(context),
+                          onPressed: () => showTodayLocations(
+                            context,
+                            _visits,
+                            openMaps: widget.openMaps ?? openVisitInMaps,
+                          ),
                         ),
                       ],
                     ),
@@ -214,7 +189,18 @@ class _TodaysVisitsPageState extends ConsumerState<TodaysVisitsPage> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                if (live)
+                if (loading)
+                  const ListShimmer(key: Key('todays-visits-shimmer'), rows: 3)
+                else if (_visits.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 28),
+                    child: EmptyState(
+                      icon: Icons.event_busy_outlined,
+                      title: l10n.todaysVisitsEmptyTitle,
+                      message: l10n.todaysVisitsEmptyMessage,
+                    ),
+                  )
+                else
                   for (
                     int index = 0;
                     index < _visits.length;
@@ -222,151 +208,11 @@ class _TodaysVisitsPageState extends ConsumerState<TodaysVisitsPage> {
                   ) ...<Widget>[
                     _RegistryVisit(number: index + 1, visit: _visits[index]),
                     const SizedBox(height: 10),
-                  ]
-                else ...<Widget>[
-                  for (final _ArrangedVisit visit in visits) ...<Widget>[
-                    _VisitCard(visit: visit),
-                    const SizedBox(height: 10),
                   ],
-                  const SizedBox(height: 8),
-                  VisitActionButton(
-                    label: l10n.startVisitFarmer,
-                    icon: Icons.play_arrow_rounded,
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const VisitOutcomePage(),
-                        ),
-                      );
-                    },
-                  ),
-                ],
               ],
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ArrangedVisit {
-  const _ArrangedVisit({
-    required this.initials,
-    required this.name,
-    required this.arrival,
-    required this.status,
-    this.completed,
-    this.tentative = false,
-  });
-
-  final String initials;
-  final String name;
-  final String arrival;
-  final String status;
-  final String? completed;
-  final bool tentative;
-}
-
-class _VisitCard extends StatelessWidget {
-  const _VisitCard({required this.visit});
-
-  final _ArrangedVisit visit;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color statusColor = visit.tentative
-        ? AppColors.warningText
-        : AppColors.primary;
-    return DecoratedBox(
-      decoration: visitCardDecoration(),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            DecoratedBox(
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                shape: BoxShape.circle,
-                border: Border.fromBorderSide(
-                  BorderSide(color: AppColors.buttonBorder),
-                ),
-              ),
-              child: SizedBox.square(
-                dimension: 40,
-                child: Center(
-                  child: Text(
-                    visit.initials,
-                    style: AppText.listTitle.copyWith(
-                      color: AppColors.primary,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    visit.name,
-                    style: AppText.listTitle.copyWith(fontSize: 15),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    visit.arrival,
-                    style: AppText.listSubtitle.copyWith(fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  _StatusChip(label: visit.status, color: statusColor),
-                  if (visit.completed != null) ...<Widget>[
-                    const SizedBox(height: 6),
-                    _StatusChip(
-                      label: visit.completed!,
-                      color: AppColors.primary,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool alert = color == AppColors.warningText;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: alert ? AppColors.warningFill : AppColors.creditFill,
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Text(
-          label,
-          textAlign: TextAlign.right,
-          style: AppText.listTitle.copyWith(fontSize: 11, color: color),
-        ),
       ),
     );
   }
@@ -620,110 +466,6 @@ class _MapStop extends StatelessWidget {
               label: mapsLabel,
               icon: Icons.place_outlined,
               onTap: onMaps,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Numbered stops for the day's visits. Open in maps stays on this sheet.
-Future<void> showVisitLocationsSheet(BuildContext context) {
-  final AppLocalizations l10n = AppLocalizations.of(context);
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: AppColors.screenBackground,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-    ),
-    builder: (BuildContext sheetContext) {
-      return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              for (var index = 0; index < 3; index++) ...<Widget>[
-                _LocationRow(
-                  number: index + 1,
-                  name: l10n.planFarmerName,
-                  place: l10n.visitPlaceBako,
-                  mapsLabel: l10n.openInMaps,
-                ),
-                const SizedBox(height: 10),
-              ],
-              const SizedBox(height: 6),
-              VisitActionButton(
-                label: l10n.doneAction,
-                onPressed: () => Navigator.of(sheetContext).pop(),
-              ),
-            ],
-          ),
-        ),
-      );
-    },
-  );
-}
-
-class _LocationRow extends StatelessWidget {
-  const _LocationRow({
-    required this.number,
-    required this.name,
-    required this.place,
-    required this.mapsLabel,
-  });
-
-  final int number;
-  final String name;
-  final String place;
-  final String mapsLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: const BorderRadius.all(Radius.circular(14)),
-        border: Border.all(color: AppColors.buttonBorder),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-        child: Row(
-          children: <Widget>[
-            DecoratedBox(
-              decoration: const BoxDecoration(
-                color: AppColors.greenBackground,
-                shape: BoxShape.circle,
-              ),
-              child: SizedBox.square(
-                dimension: 36,
-                child: Center(
-                  child: Text(
-                    '$number',
-                    style: AppText.listTitle.copyWith(fontSize: 14),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(name, style: AppText.listTitle.copyWith(fontSize: 15)),
-                  Text(
-                    place,
-                    style: AppText.listSubtitle.copyWith(fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-            VisitPill(
-              label: mapsLabel,
-              icon: Icons.place_outlined,
-              onTap: () {},
             ),
           ],
         ),

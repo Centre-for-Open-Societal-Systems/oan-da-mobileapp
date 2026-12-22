@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
@@ -64,12 +65,18 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
       return;
     }
     if (account == null || account.token.isEmpty) {
-      setState(() => _checked = true);
+      setState(() {
+        _checked = true;
+        _live = true;
+      });
       return;
     }
     if (!await ref.read(connectivityPortProvider).isOnline) {
       if (mounted) {
-        setState(() => _checked = true);
+        setState(() {
+          _checked = true;
+          _live = true;
+        });
       }
       return;
     }
@@ -180,111 +187,21 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
               title: AppLocalizations.of(context).visitVisits,
               showReadScreen: false,
             ),
-            const Expanded(child: Center(child: CircularProgressIndicator())),
+            const Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
+                child: ListShimmer(
+                  key: Key('farmer-visits-shimmer'),
+                  rows: 4,
+                  showStats: true,
+                ),
+              ),
+            ),
           ],
         ),
       );
     }
-    if (_live) {
-      return _liveBody(context);
-    }
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final String query = _search.text.trim().toLowerCase();
-    final List<_ScopedVisit> visits = <_ScopedVisit>[
-      for (final _ScopedVisit visit in _visits(l10n))
-        if (query.isEmpty ||
-            visit.name.toLowerCase().contains(query) ||
-            visit.farmerId.toLowerCase().contains(query))
-          visit,
-    ];
-    return Scaffold(
-      backgroundColor: pageBackground(context),
-      body: Column(
-        children: <Widget>[
-          LightAppBar(title: l10n.visitVisits, showReadScreen: false),
-          Expanded(
-            child: ListView(
-              key: const Key('farmer-visits-list'),
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: <Widget>[
-                ..._headerActions(
-                  l10n,
-                  onPlan: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const PlanVisitPage(),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: FarmerStatCard(
-                        label: l10n.farmersPlannedWeek,
-                        value: '4',
-                        color: const Color(0xFFC2410C),
-                        icon: Icons.calendar_today_outlined,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FarmerStatCard(
-                        label: l10n.farmersCompleted,
-                        value: '1',
-                        color: AppColors.primary,
-                        icon: Icons.access_time,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: FarmerStatCard(
-                        label: l10n.farmersMissed,
-                        value: '1',
-                        color: AppColors.priceDown,
-                        icon: Icons.warning_amber_outlined,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FarmerStatCard(
-                        label: l10n.farmersOnTime,
-                        value: '71%',
-                        color: const Color(0xFF7C3AED),
-                        icon: Icons.trending_up,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                FarmerSearchBar(
-                  controller: _search,
-                  hint: l10n.farmersSearchHint,
-                  onChanged: (_) => setState(() {}),
-                  onFilter: _openFilters,
-                ),
-                const SizedBox(height: 12),
-                for (var index = 0; index < visits.length; index++) ...<Widget>[
-                  _VisitCard(
-                    visit: visits[index],
-                    open: _open == index,
-                    onToggle: () =>
-                        setState(() => _open = _open == index ? null : index),
-                    l10n: l10n,
-                  ),
-                  const SizedBox(height: 10),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+    return _liveBody(context);
   }
 
   Widget _liveBody(BuildContext context) {
@@ -421,8 +338,11 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
                 const SizedBox(height: 12),
                 if (_loading)
                   const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 24),
-                    child: Center(child: CircularProgressIndicator()),
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: ListShimmer(
+                      key: Key('farmer-visits-list-shimmer'),
+                      rows: 4,
+                    ),
                   )
                 else if (_error != null)
                   Text(_error!, style: AppText.listSubtitle)

@@ -7,10 +7,7 @@ import 'package:open_agri_net/core/l10n/app_localizations.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/core/sync/remote_sync_client.dart';
 import 'package:open_agri_net/core/sync/sync_scheduler.dart';
-import 'package:open_agri_net/core/widgets/accessible_tap_target.dart';
 import 'package:open_agri_net/core/widgets/app_button.dart';
-import 'package:open_agri_net/core/widgets/app_choice_chip.dart';
-import 'package:open_agri_net/features/grievances/presentation/grievance_detail_page.dart';
 import 'package:open_agri_net/features/grievances/presentation/grievances_home_page.dart';
 import 'package:open_agri_net/features/grievances/presentation/submit_grievance_page.dart';
 import 'package:open_agri_net/features/onboarding/application/onboarding_status.dart';
@@ -36,15 +33,6 @@ class _UnusedRemote implements RemoteSyncClient {
 class _IdleScheduler implements SyncScheduler {
   @override
   Future<void> enqueue() async {}
-}
-
-Future<void> _pop(WidgetTester tester, Finder page) async {
-  await tester.tap(
-    find.descendant(of: page, matching: find.byType(AccessibleTapTarget)).first,
-  );
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 700));
-  expect(page, findsNothing);
 }
 
 void main() {
@@ -79,40 +67,10 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('We are here to help!'), findsOneWidget);
-    expect(find.text('Unauthorized data sharing'), findsOneWidget);
-    expect(find.text('Seed batch germination'), findsOneWidget);
-
-    await tester.ensureVisible(
-      find.widgetWithText(AppChoiceChip, 'In Progress'),
-    );
-    await tester.tap(find.widgetWithText(AppChoiceChip, 'In Progress'));
-    await tester.pump();
-    expect(find.text('Unauthorized data sharing'), findsOneWidget);
+    expect(find.text('No grievances yet'), findsOneWidget);
+    expect(find.text('Unauthorized data sharing'), findsNothing);
     expect(find.text('Seed batch germination'), findsNothing);
 
-    await tester.ensureVisible(find.widgetWithText(AppChoiceChip, 'All'));
-    await tester.tap(find.widgetWithText(AppChoiceChip, 'All'));
-    await tester.pump();
-    await tester.tap(find.text('Unauthorized data sharing'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('ADDI-AKAK-CRED-12345'), findsOneWidget);
-    expect(
-      find.text(
-        'My crop yield data was shared with a third party without my consent. I only found out when a lender referenced figures I never gave them directly.',
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.text('Synced with the national Grievance Service.'),
-      findsOneWidget,
-    );
-    expect(find.text('Assigned to officer'), findsOneWidget);
-    await _pop(tester, find.byType(GrievanceDetailPage));
-
-    await tester.drag(find.byType(ListView).last, const Offset(0, -500));
-    await tester.pump();
     await tester.tap(find.text('Submit Grievance').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -231,8 +189,8 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Track'));
     await tester.pump();
-    expect(find.text('In Progress'), findsWidgets);
-    expect(find.text('14 Apr 2026'), findsOneWidget);
+    expect(find.text('No grievance found for that reference.'), findsOneWidget);
+    expect(find.text('14 Apr 2026'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);

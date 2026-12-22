@@ -597,10 +597,10 @@ class DaServicesApi {
   }
 
   /// Model farmers already linked to a package.
-  Future<ApiResult> farmerBeneficiaries({int limit = 500}) {
+  Future<ApiResult> farmerBeneficiaries({int limit = 500, int start = 0}) {
     return client.get(
       ApiEndpoints.daFarmerBeneficiaries,
-      query: <String, String>{'limit': '$limit'},
+      query: <String, String>{'limit': '$limit', 'start': '$start'},
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
     );
   }
@@ -1111,6 +1111,17 @@ class DaServicesApi {
       path: '${ApiEndpoints.daNotifications}/read',
       body: <String, Object>{'notification_ids': notificationIds},
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Marks every notification for this agent as read.
+  Future<ApiResult> markAllNotificationsRead() {
+    return client.send(
+      method: 'POST',
+      path: ApiEndpoints.daNotificationsReadAll,
+      baseUrl: ApiEndpoints.daEnvironment == 'staging'
+          ? ApiEndpoints.daAppQaBaseUrl
+          : ApiEndpoints.daDevelopmentBaseUrl,
     );
   }
 
@@ -4571,6 +4582,7 @@ class BeneficiarySegment {
     required this.shortDesc,
     required this.longDesc,
     required this.farmerCount,
+    this.eligibility = '',
   });
 
   final String name;
@@ -4578,6 +4590,7 @@ class BeneficiarySegment {
   final String shortDesc;
   final String longDesc;
   final int farmerCount;
+  final String eligibility;
 
   BeneficiarySegment copyWith({int? farmerCount}) {
     return BeneficiarySegment(
@@ -4586,6 +4599,7 @@ class BeneficiarySegment {
       shortDesc: shortDesc,
       longDesc: longDesc,
       farmerCount: farmerCount ?? this.farmerCount,
+      eligibility: eligibility,
     );
   }
 }
@@ -4612,6 +4626,7 @@ BeneficiarySegment? _segment(Map<String, Object?> item) {
     shortDesc: _text(item['short_desc']) ?? '',
     longDesc: _text(item['long_desc']) ?? '',
     farmerCount: _int(item['farmer_beneficiary_count']),
+    eligibility: _text(item['eligibility_criteria']) ?? '',
   );
 }
 
@@ -4624,6 +4639,8 @@ class FarmerBeneficiary {
     required this.woreda,
     required this.kebele,
     required this.segment,
+    this.user = '',
+    this.created = '',
   });
 
   final String farmerId;
@@ -4633,6 +4650,8 @@ class FarmerBeneficiary {
   final String woreda;
   final String kebele;
   final String segment;
+  final String user;
+  final String created;
 
   RegistryFarmer toFarmer() {
     return RegistryFarmer(
@@ -4677,6 +4696,8 @@ List<FarmerBeneficiary> farmerBeneficiariesFromResponse(
                 _text(item['beneficiary_segment']) ??
                 _text(item['segment']) ??
                 '',
+            user: _text(item['user']) ?? '',
+            created: _text(item['creation']) ?? _text(item['modified']) ?? '',
           ),
   ];
 }

@@ -5226,8 +5226,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get draftSavedTitle => 'ረቂቅ ተቀምጧል';
 
   @override
-  String get visitSavedBody =>
-      'ከሌሊሴ ጉደታ ጋር የእንስሳት ዳሰሳ ጉብኝት በ25 ኦገስት 2026 ሰዓት 09:00 እንደ DA-VIS-2026-000129 ተቀምጧል። ገበሬው በኤስኤምኤስ ይሳወቃል።';
+  String get visitSavedBody => 'ጉብኝቱ ተቀምጧል። ገበሬው በኤስኤምኤስ ይሳወቃል።';
 
   @override
   String get exportCsv => 'የCSV ፋይል (.csv)';
@@ -5872,6 +5871,25 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get beneficiariesFarmer => 'ገበሬዎች';
+
+  @override
+  String get beneficiariesClickToFilter => 'ለማጣራት ይጫኑ';
+
+  @override
+  String get beneficiariesFilterActive => 'ማጣሪያ ንቁ ነው';
+
+  @override
+  String get beneficiariesViewCriteria => 'መስፈርቶችን ይመልከቱ';
+
+  @override
+  String get beneficiariesNoDescription => 'የጥቅል መግለጫ የለም';
+
+  @override
+  String get beneficiariesCriteriaTitle => 'የብቁነት መስፈርቶች';
+
+  @override
+  String get beneficiariesNoCriteria =>
+      'ይህ ጥቅል እስካሁን የብቁነት መስፈርት የለውም።\nገበሬዎች ከመጨመራቸው በፊት አስተዳዳሪ መጨመር አለበት።';
 
   @override
   String get beneficiariesSelectFarmers => 'ገበሬዎችን ይምረጡ';
@@ -6948,4 +6966,123 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get profileFamilyMember => 'የቤተሰብ አባል';
+
+  @override
+  String get requestPortalAccess => 'የፖርታል መዳረሻ ይጠይቁ';
+
+  @override
+  String get requestPortalAccessSubtitle =>
+      'የወረዳዎ ወይም የክልል አስተዳዳሪ መለያዎን ይፈጥራል ወይም ይመልሳል።';
+
+  @override
+  String get portalFullNameHint => 'ሙሉ ስምዎ';
+
+  @override
+  String get portalEmailHint => 'name@example.com';
+
+  @override
+  String get woredaOffice => 'ወረዳ / ቢሮ';
+
+  @override
+  String get woredaOfficeHint => 'ለምሳሌ ባኮ ቲቤ ወረዳ ግብርና ቢሮ';
+
+  @override
+  String get woredaOfficeRequired => 'ወረዳ ወይም ቢሮ ያስገቡ።';
+
+  @override
+  String get requestMessage => 'መልዕክት';
+
+  @override
+  String get requestMessageHelp => 'ሚናዎ (DA፣ ተቆጣጣሪ...) እና DA-ID ካለዎት።';
+
+  @override
+  String get sendRequest => 'ጥያቄ ላክ';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'የተጠቃሚ ስምዎን ያስገቡ እና የአንድ ጊዜ ኮድ እንልክልዎታለን።';
+
+  @override
+  String get username => 'የተጠቃሚ ስም';
+
+  @override
+  String get usernameHint => 'የተጠቃሚ ስምዎን ያስገቡ';
+
+  @override
+  String get usernameRequired => 'የተጠቃሚ ስም ያስገቡ።';
+
+  @override
+  String get sendCode => 'ኮድ ላክ';
+
+  @override
+  String get rememberPasswordLead => 'የይለፍ ቃልዎን አስታውሰዋል?';
+
+  @override
+  String get backToSignIn => 'ወደ መግቢያ ተመለስ';
+
+  @override
+  String get profileSettingsBody => 'ቋንቋ፣ ንፅፅር፣ ማሳወቂያ እና መለያ።';
+
+  @override
+  String get listEmptyTitle => 'መረጃ የለም';
+
+  @override
+  String get listEmptyMessage => 'እስካሁን የሚታይ ነገር የለም።';
+
+  @override
+  String get todaysVisitsEmptyTitle => 'ዛሬ ጉብኝት የለም';
+
+  @override
+  String get todaysVisitsEmptyMessage => 'ለዛሬ የታቀዱ ጉብኝቶች እዚህ ይታያሉ።';
+
+  @override
+  String get priorityEmptyTitle => 'ቅድሚያ የሚሰጣቸው ገበሬዎች የሉም';
+
+  @override
+  String get priorityEmptyMessage => 'ትኩረት የሚፈልጉ ገበሬዎች እዚህ ይታያሉ።';
+
+  @override
+  String get advisorsEmptyTitle => 'እስካሁን አማካሪ የለም';
+
+  @override
+  String get advisorsEmptyMessage => 'በአካባቢዎ ያሉ አማካሪዎች እዚህ ይታያሉ።';
+
+  @override
+  String get applicationsEmptyTitle => 'እስካሁን ማመልከቻ የለም';
+
+  @override
+  String get applicationsEmptyMessage => 'የብድር ማመልከቻዎች እዚህ ይታያሉ።';
+
+  @override
+  String get loansEmptyTitle => 'የብድር ቅናሾች የሉም';
+
+  @override
+  String get loansEmptyMessage => 'ያሉ የብድር ምርቶች እዚህ ይታያሉ።';
+
+  @override
+  String get cartEmptyTitle => 'ጋሪዎ ባዶ ነው';
+
+  @override
+  String get cartEmptyMessage => 'የሚጨምሯቸው እቃዎች እዚህ ይታያሉ።';
+
+  @override
+  String get syncEmptyTitle => 'ለማመሳሰል የሚጠብቅ ነገር የለም';
+
+  @override
+  String get syncEmptyMessage => 'ከመስመር ውጭ የተያዙ መዝገቦች እስኪመሳሰሉ ድረስ እዚህ ይታያሉ።';
+
+  @override
+  String get libraryEmptyTitle => 'እስካሁን ግብዓት የለም';
+
+  @override
+  String get libraryEmptyMessage => 'የእውቀት ጽሑፎች እና ቪዲዮዎች እዚህ ይታያሉ።';
+
+  @override
+  String get grievanceQueueEmptyTitle => 'እስካሁን ቅሬታ የለም';
+
+  @override
+  String get grievanceQueueEmptyMessage => 'ለእርስዎ የተመደቡ ቲኬቶች እዚህ ይታያሉ።';
+
+  @override
+  String get planFarmerEmpty => 'ይህን ጉብኝት ለማቀድ ገበሬ ይምረጡ።';
 }

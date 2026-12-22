@@ -36,12 +36,12 @@ class FarmerProfile {
   });
 
   static const FarmerProfile defaults = FarmerProfile(
-    name: 'Abebe Kebede',
-    faydaId: 'FY-2026-XXXX',
-    location: 'Akaki Kality, Addis Ababa',
-    landHectares: '2.5',
-    cropIds: <String>['teff', 'wheat'],
-    livestockIds: <String>['cattle'],
+    name: '',
+    faydaId: '',
+    location: '',
+    landHectares: '',
+    cropIds: <String>[],
+    livestockIds: <String>[],
     saved: false,
   );
 
@@ -75,14 +75,7 @@ class FarmerProfile {
 
   /// Values shown on screen. Unsaved profiles follow the active language.
   FarmerProfile resolved(AppLocalizations l10n) {
-    if (saved) {
-      return this;
-    }
-    return copyWith(
-      name: l10n.farmerName,
-      faydaId: l10n.faydaIdValue,
-      location: l10n.farmerPlace,
-    );
+    return this;
   }
 
   String encode() {

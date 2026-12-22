@@ -8,6 +8,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/busy_overlay.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../../core/widgets/chip_strip.dart';
 import '../../../core/widgets/menu_row.dart';
 import '../../../core/widgets/screen_app_bar.dart';
@@ -67,7 +68,7 @@ class _GrievancesHomePageState extends ConsumerState<GrievancesHomePage> {
     ];
     if (all.isEmpty) {
       return BusyOverlay(
-        busy: _loading,
+        busy: false,
         child: Scaffold(
           backgroundColor: pageBackground(context),
           body: Column(
@@ -77,16 +78,24 @@ class _GrievancesHomePageState extends ConsumerState<GrievancesHomePage> {
                 spoken: l10n.noGrievancesYet,
               ),
               Expanded(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: EmptyState(
-                      icon: Icons.chat_bubble_outline,
-                      title: l10n.noGrievancesYet,
-                      message: l10n.noGrievancesMessage,
-                    ),
-                  ),
-                ),
+                child: _loading
+                    ? const Padding(
+                        padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
+                        child: ListShimmer(
+                          key: Key('grievances-home-shimmer'),
+                          rows: 4,
+                        ),
+                      )
+                    : Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: EmptyState(
+                            icon: Icons.chat_bubble_outline,
+                            title: l10n.noGrievancesYet,
+                            message: l10n.noGrievancesMessage,
+                          ),
+                        ),
+                      ),
               ),
               SafeArea(
                 top: false,

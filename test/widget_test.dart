@@ -197,10 +197,10 @@ void main() {
     await tester.pump();
 
     expect(find.text('Search here'), findsOneWidget);
-    expect(find.text('Tadesse Alemu'), findsOneWidget);
-    expect(find.text('TA'), findsOneWidget);
-    expect(find.text('Development Agent · Bako Tibe'), findsOneWidget);
-    expect(find.textContaining('Bako Tibe kebele'), findsOneWidget);
+    expect(find.text('Tadesse Alemu'), findsNothing);
+    expect(find.text('TA'), findsNothing);
+    expect(find.text('Development Agent · Bako Tibe'), findsNothing);
+    expect(find.textContaining('Bako Tibe kebele'), findsNothing);
     expect(find.textContaining('Meher season'), findsOneWidget);
     expect(find.text('Summary · Last 30 days'), findsOneWidget);
     expect(find.text('Visits completed'), findsOneWidget);
@@ -278,7 +278,7 @@ void main() {
     await tester.pump(Duration.zero);
   });
 
-  testWidgets('home layout setting changes service columns', (
+  testWidgets('settings shows only the accessibility and account rows', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(390, 900);
@@ -309,17 +309,20 @@ void main() {
 
     await _push(tester, const SettingsPage());
 
-    expect(find.text('Home screen layout'), findsOneWidget);
-    expect(find.text('4 per row'), findsOneWidget);
-    expect(find.text('Bigger icons, easier to read'), findsOneWidget);
-
-    await tester.tap(find.text('4 per row'));
-    await tester.pump();
-    await tester.tap(find.byType(AppBackButton).hitTestable());
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(_serviceColumns(tester), 4);
+    expect(find.text('Language'), findsOneWidget);
+    expect(find.text('High contrast'), findsNothing);
+    expect(find.text('Dark mode'), findsOneWidget);
+    expect(find.text('Notifications'), findsWidgets);
+    expect(find.text('Read Screen'), findsNothing);
+    expect(find.text('About OpenAgriNet'), findsOneWidget);
+    expect(find.text('Version 1.0.0'), findsOneWidget);
+    expect(find.text('Security'), findsOneWidget);
+    expect(find.text('Manage your passwords'), findsOneWidget);
+    expect(find.text('Export my data'), findsOneWidget);
+    expect(find.text('Download a copy of your records'), findsOneWidget);
+    expect(find.text('Log Out'), findsOneWidget);
+    expect(find.text('Home screen layout'), findsNothing);
+    expect(find.text('4 per row'), findsNothing);
   });
 
   testWidgets('a price drop uses the red change color', (
@@ -374,7 +377,7 @@ void main() {
 
     expect(find.byType(FarmerProfilePage), findsOneWidget);
     expect(find.text('My profile'), findsOneWidget);
-    expect(find.text('Log Out'), findsOneWidget);
+    expect(find.text('Log Out'), findsNothing);
     expect(find.text('Demographics & personal details'), findsOneWidget);
     expect(find.text('Land Holdings'), findsNothing);
     expect(find.text('2.5 ha'), findsNothing);
@@ -398,9 +401,9 @@ void main() {
 
     await _push(tester, const SettingsPage());
     expect(find.text('ACCESSIBILITY'), findsOneWidget);
-    expect(find.text('High contrast'), findsOneWidget);
+    expect(find.text('High contrast'), findsNothing);
     expect(find.text('Notifications'), findsWidgets);
-    expect(find.text('Hear on-screen text in your language'), findsOneWidget);
+    expect(find.text('Hear on-screen text in your language'), findsNothing);
 
     await tester.drag(find.byType(ListView).last, const Offset(0, -400));
     await tester.pump();
@@ -413,6 +416,35 @@ void main() {
     expect(find.text('Licenses'), findsOneWidget);
     expect(find.text('Privacy Policy'), findsOneWidget);
     expect(find.text('Help & support'), findsOneWidget);
+
+    await tester.tap(find.text('Terms of Service'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('SAMPLE — Terms of Service'), findsOneWidget);
+    await tester.tap(find.byType(AppBackButton).last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(find.text('Licenses'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('SAMPLE — Licenses'), findsOneWidget);
+    await tester.tap(find.byType(AppBackButton).last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(find.text('Privacy Policy'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('SAMPLE — Privacy Policy'), findsOneWidget);
+    await tester.tap(find.byType(AppBackButton).last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(find.text('Help & support'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('SAMPLE — Help & support'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);
@@ -462,6 +494,33 @@ void main() {
     await _popPage(tester, find.byType(CreditHomePage));
 
     await _openAccount(tester);
+    await tester.scrollUntilVisible(
+      find.text('Settings'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(FarmerProfilePage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.ensureVisible(find.text('Settings'));
+    await tester.tap(find.text('Settings'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(SettingsPage), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Log Out'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(SettingsPage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.ensureVisible(find.text('Log Out'));
+    await tester.pump();
     await tester.tap(find.text('Log Out'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -475,6 +534,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Log out?'), findsNothing);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SettingsPage),
+        matching: find.byType(AppBackButton),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
 
     await tester.tap(
       find.descendant(
@@ -601,7 +669,7 @@ void main() {
 
     await _openAccount(tester);
     expect(find.byType(FarmerProfilePage), findsOneWidget);
-    expect(find.text('Log Out'), findsOneWidget);
+    expect(find.text('Log Out'), findsNothing);
     expect(find.text('Demographics & personal details'), findsOneWidget);
     expect(find.text('Account information'), findsNothing);
     expect(find.text('Delete Account'), findsNothing);
@@ -617,7 +685,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     await _push(tester, const SettingsPage());
-    expect(find.text('High contrast'), findsOneWidget);
+    expect(find.text('High contrast'), findsNothing);
+    expect(find.text('Read Screen'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);
@@ -721,7 +790,8 @@ void main() {
 
     await _popPage(tester, find.byType(PestIdentifyPage));
     await _popPage(tester, find.byType(PestHomeScreen));
-    expect(find.text('Tadesse Alemu'), findsOneWidget);
+    expect(find.text('Search here'), findsOneWidget);
+    expect(find.text('Tadesse Alemu'), findsNothing);
 
     expect(await database.readSetting('pest_camera_access'), 'granted');
     await _push(tester, const PestHomeScreen());
@@ -856,7 +926,7 @@ void main() {
     expect(find.byType(FarmerProfilePage), findsOneWidget);
     expect(find.byType(ScreenAppBar), findsOneWidget);
     expect(find.text('More'), findsNothing);
-    expect(find.text('Log Out'), findsOneWidget);
+    expect(find.text('Log Out'), findsNothing);
     final Finder profileTitle = find.descendant(
       of: find.byType(ScreenAppBar),
       matching: find.text('My profile'),

@@ -154,10 +154,7 @@ LoanProduct? loanById(String? id) {
   if (id == null) {
     return null;
   }
-  for (final List<LoanProduct> source in <List<LoanProduct>>[
-    _offeredLoans,
-    loanProducts,
-  ]) {
+  for (final List<LoanProduct> source in <List<LoanProduct>>[_offeredLoans]) {
     for (final LoanProduct product in source) {
       if (product.id == id) {
         return product;
@@ -167,4 +164,19 @@ LoanProduct? loanById(String? id) {
   return null;
 }
 
-LoanProduct defaultLoan() => loanProducts.first;
+LoanProduct defaultLoan() {
+  if (_offeredLoans.isNotEmpty) {
+    return _offeredLoans.first;
+  }
+  return const LoanProduct(
+    id: '',
+    name: '',
+    shortName: '',
+    categoryId: 'other',
+    amount: '',
+    apr: '',
+    interest: '',
+    tenure: '',
+    needsIncomeConsent: false,
+  );
+}

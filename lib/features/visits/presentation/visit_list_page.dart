@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../da/data/da_services.dart';
 import '../../farmers/presentation/cancel_visit_page.dart';
@@ -173,8 +174,8 @@ class _VisitListPageState extends ConsumerState<VisitListPage> {
                 const SizedBox(height: 12),
                 if (_loading)
                   const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 28),
-                    child: Center(child: CircularProgressIndicator()),
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: ListShimmer(key: Key('visit-list-shimmer'), rows: 4),
                   )
                 else if (_error != null)
                   Text(

@@ -6,8 +6,6 @@ import 'package:open_agri_net/core/database/app_database.dart';
 import 'package:open_agri_net/core/l10n/app_localizations.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/features/da/application/da_home.dart';
-import 'package:open_agri_net/core/widgets/app_back_button.dart';
-import 'package:open_agri_net/features/grievances/presentation/da_grievance_detail_page.dart';
 import 'package:open_agri_net/features/grievances/presentation/da_grievance_queue_page.dart';
 import 'package:open_agri_net/features/grievances/presentation/da_raise_grievance_page.dart';
 import 'package:open_agri_net/features/home/presentation/dashboard_page.dart';
@@ -47,43 +45,10 @@ void main() {
 
     expect(find.byType(DaGrievanceQueuePage), findsOneWidget);
     expect(find.text('+ Raise grievance'), findsOneWidget);
-    expect(find.text('45'), findsOneWidget);
-    expect(find.text('34'), findsOneWidget);
-    expect(find.text('Rejected'), findsOneWidget);
-    expect(find.text('Resolved'), findsOneWidget);
-    expect(find.text('0-004-0002-0'), findsWidgets);
+    expect(find.text('No grievances yet'), findsOneWidget);
+    expect(find.text('0-004-0002-0'), findsNothing);
+    expect(find.text('45'), findsNothing);
 
-    final Finder list = find.descendant(
-      of: find.byKey(const Key('grievance-queue-list')),
-      matching: find.byWidgetPredicate(
-        (Widget widget) =>
-            widget is Scrollable &&
-            axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
-      ),
-    );
-    await tester.scrollUntilVisible(
-      find.text('0-004-0002-0').first,
-      200,
-      scrollable: list,
-    );
-    await tester.tap(find.text('0-004-0002-0').first);
-    await tester.pumpAndSettle();
-    expect(find.text('LOCATION'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('View'), 200, scrollable: list);
-    await tester.tap(find.text('View'));
-    await tester.pumpAndSettle();
-    expect(find.byType(DaGrievanceDetailPage), findsOneWidget);
-    expect(find.text('Loan amount is high'), findsOneWidget);
-    expect(find.text('Partially resolved'), findsOneWidget);
-    expect(find.text('loan amount is not higher'), findsOneWidget);
-    expect(find.text('Case escalated to Senior Nod'), findsOneWidget);
-
-    await tester.tap(find.byType(AppBackButton).last);
-    await tester.pumpAndSettle();
-    expect(find.byType(DaGrievanceQueuePage), findsOneWidget);
-
-    tester.state<ScrollableState>(list).position.jumpTo(0);
-    await tester.pump();
     await tester.tap(find.text('+ Raise grievance'));
     await tester.pumpAndSettle();
     expect(find.byType(DaRaiseGrievancePage), findsOneWidget);

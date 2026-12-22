@@ -1,0 +1,28 @@
+SAMPLE — Help & support
+
+This is placeholder text for the OpenAgriNet Development Agent app. Replace this file with the official support guide before release.
+
+Getting started
+Sign in with the account issued to you. Complete onboarding, then open Home to see today's plan, farmers, visits, and services.
+
+Common tasks
+- My farmers: find an assigned farmer, open the profile, and plan a visit.
+- Visits: review today's visits, start a visit, and log the outcome.
+- Surveys: submit crop sown and livestock records for a farmer.
+- Grievances: raise a ticket, attach evidence, and follow the queue.
+- Sync queue: check records that are still waiting to upload.
+
+If a list is empty
+Wait for the shimmer to finish. If no records appear, the service has not returned data yet. Pull to refresh or try again when the phone is online.
+
+Offline work
+You can keep working when the network is down. Saved records stay on this phone and sync later from the sync queue.
+
+Need more help
+Contact your supervisor or woreda agriculture office. For a farmer complaint, use Grievances in the app so the ticket is tracked.
+
+Sample contact
+Programme desk: support@example.test
+Hours: Monday to Friday, 08:30 to 17:30
+
+Last updated: 22 December 2026

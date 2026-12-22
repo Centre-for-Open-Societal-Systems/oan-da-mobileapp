@@ -260,7 +260,8 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Tadesse Alemu'), findsOneWidget);
+    expect(find.text('Tadesse Alemu'), findsNothing);
+    expect(find.text('Search here'), findsOneWidget);
     expect(find.text("Today's Plan"), findsOneWidget);
     expect(find.text('Crop sown survey'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('My farmers'), 200);

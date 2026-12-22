@@ -86,29 +86,21 @@ class _AdvisorDetailPageState extends ConsumerState<AdvisorDetailPage> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final DaExpert? advisor = _advisor;
-    final String name = advisor == null
-        ? l10n.teamAdvisorName
-        : advisor.fullName;
-    final String code = advisor == null ? l10n.teamAdvisorCode : advisor.daId;
-    final String initials = advisor == null
-        ? l10n.teamInitials
-        : _initials(advisor.fullName);
+    final String name = advisor?.fullName ?? '';
+    final String code = advisor?.daId ?? '';
+    final String initials = advisor == null ? '' : _initials(advisor.fullName);
     final String status = advisor == null
-        ? l10n.teamActive
+        ? ''
         : advisor.activeStatus.toLowerCase() == 'active'
         ? l10n.teamActive
         : advisor.activeStatus;
     final String statusValue = advisor == null
-        ? l10n.teamStatusValue
+        ? ''
         : advisor.availability.isEmpty
         ? status
         : '$status • ${advisor.availability}';
-    final String phone = advisor == null
-        ? l10n.teamPhoneValue
-        : advisor.phone.trim();
-    final String email = advisor == null
-        ? l10n.teamEmailValue
-        : advisor.email.trim();
+    final String phone = advisor?.phone.trim() ?? '';
+    final String email = advisor?.email.trim() ?? '';
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
@@ -195,32 +187,26 @@ class _AdvisorDetailPageState extends ConsumerState<AdvisorDetailPage> {
                       _Field(
                         label: l10n.teamExpertise,
                         value: advisor == null
-                            ? l10n.teamExpertiseValue
+                            ? ''
                             : _shown(advisor.specialisation),
                       ),
                       _Field(
                         label: l10n.teamMoaUnit,
-                        value: advisor == null
-                            ? l10n.teamUnitValue
-                            : _shown(advisor.unit),
+                        value: advisor == null ? '' : _shown(advisor.unit),
                       ),
                       _Field(
                         label: l10n.teamRegion,
-                        value: advisor == null
-                            ? l10n.teamRegionValue
-                            : _shown(advisor.region),
+                        value: advisor == null ? '' : _shown(advisor.region),
                       ),
                       _Field(
                         label: l10n.teamWoreda,
-                        value: advisor == null
-                            ? l10n.teamWoredaValue
-                            : _shown(advisor.woreda),
+                        value: advisor == null ? '' : _shown(advisor.woreda),
                       ),
                       _Field(label: l10n.teamStatus, value: statusValue),
                       _Field(
                         label: l10n.teamLastUpdate,
                         value: advisor == null
-                            ? l10n.teamLastUpdateValue
+                            ? ''
                             : _shown(registryDateTime(advisor.updatedAt)),
                         last: true,
                       ),

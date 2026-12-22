@@ -342,23 +342,14 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         ref.watch(localAccountProvider).value?.token.isNotEmpty ?? false;
     final String liveName = live?.agentName.trim() ?? '';
     final String savedName = _signedInName(ref);
-    final bool usingSample = liveName.isEmpty && savedName.isEmpty;
-    final String name = liveName.isNotEmpty
-        ? liveName
-        : (savedName.isNotEmpty ? savedName : home.agentName);
+    final String name = liveName.isNotEmpty ? liveName : savedName;
     final String savedPlace = _savedPlace(ref);
     final String woreda = live?.woreda.trim() ?? '';
     final String kebele = live?.kebele.trim() ?? '';
-    final String place = woreda.isNotEmpty
-        ? woreda
-        : (savedPlace.isNotEmpty
-              ? savedPlace
-              : (usingSample ? home.agentPlace : ''));
+    final String place = woreda.isNotEmpty ? woreda : savedPlace;
     final String kebeleLine = kebele.isNotEmpty
         ? l10n.placeKebele(_withoutKind(kebele, 'kebele'))
-        : (savedPlace.isNotEmpty
-              ? savedPlace
-              : (usingSample ? home.agentKebele : ''));
+        : savedPlace;
     final String role = live?.roleLabel.trim() ?? '';
     final String roleLine = role.isEmpty
         ? (place.isEmpty ? '' : l10n.agentRole(place))

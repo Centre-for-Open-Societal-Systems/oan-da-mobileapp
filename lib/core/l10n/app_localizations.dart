@@ -1967,7 +1967,7 @@ abstract class AppLocalizations {
   /// No description provided for @securityHint.
   ///
   /// In en, this message translates to:
-  /// **'Manage your password'**
+  /// **'Manage your passwords'**
   String get securityHint;
 
   /// No description provided for @changePassword.
@@ -6365,13 +6365,13 @@ abstract class AppLocalizations {
   /// No description provided for @profileKebeleAssigned.
   ///
   /// In en, this message translates to:
-  /// **'Kebeles assigned'**
+  /// **'Kebele assigned'**
   String get profileKebeleAssigned;
 
   /// No description provided for @profileCertification.
   ///
   /// In en, this message translates to:
-  /// **'Certifications'**
+  /// **'Certification'**
   String get profileCertification;
 
   /// No description provided for @profileDevelopmentAgent.
@@ -10019,7 +10019,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitSavedBody.
   ///
   /// In en, this message translates to:
-  /// **'Livestock survey visit with Lelise Gudeta on 25 Aug 2026 at 09:00 is saved as DA-VIS-2026-000129. The farmer is notified by SMS.'**
+  /// **'The visit is saved. The farmer is notified by SMS.'**
   String get visitSavedBody;
 
   /// No description provided for @exportCsv.
@@ -11221,6 +11221,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Farmers'**
   String get beneficiariesFarmer;
+
+  /// No description provided for @beneficiariesClickToFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to filter'**
+  String get beneficiariesClickToFilter;
+
+  /// No description provided for @beneficiariesFilterActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter active'**
+  String get beneficiariesFilterActive;
+
+  /// No description provided for @beneficiariesViewCriteria.
+  ///
+  /// In en, this message translates to:
+  /// **'View criteria'**
+  String get beneficiariesViewCriteria;
+
+  /// No description provided for @beneficiariesNoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'No package description'**
+  String get beneficiariesNoDescription;
+
+  /// No description provided for @beneficiariesCriteriaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligibility Criteria'**
+  String get beneficiariesCriteriaTitle;
+
+  /// No description provided for @beneficiariesNoCriteria.
+  ///
+  /// In en, this message translates to:
+  /// **'This package has no eligibility criteria yet.\nAn administrator must add them before farmers can be added.'**
+  String get beneficiariesNoCriteria;
 
   /// No description provided for @beneficiariesSelectFarmers.
   ///
@@ -13261,6 +13297,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Family member'**
   String get profileFamilyMember;
+
+  /// No description provided for @requestPortalAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Portal Access'**
+  String get requestPortalAccess;
+
+  /// No description provided for @requestPortalAccessSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Woreda or regional administrator will create or restore your account.'**
+  String get requestPortalAccessSubtitle;
+
+  /// No description provided for @portalFullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your full name'**
+  String get portalFullNameHint;
+
+  /// No description provided for @portalEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'name@example.com'**
+  String get portalEmailHint;
+
+  /// No description provided for @woredaOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Woreda / office'**
+  String get woredaOffice;
+
+  /// No description provided for @woredaOfficeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Bako Tibe Woreda Agriculture Office'**
+  String get woredaOfficeHint;
+
+  /// No description provided for @woredaOfficeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the woreda or office.'**
+  String get woredaOfficeRequired;
+
+  /// No description provided for @requestMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get requestMessage;
+
+  /// No description provided for @requestMessageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role (DA, supervisor...) and DA-ID if you have one.'**
+  String get requestMessageHelp;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get sendRequest;
+
+  /// No description provided for @forgotPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username and we\'ll send you a one-time code.'**
+  String get forgotPasswordSubtitle;
+
+  /// No description provided for @username.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get username;
+
+  /// No description provided for @usernameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username'**
+  String get usernameHint;
+
+  /// No description provided for @usernameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username.'**
+  String get usernameRequired;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCode;
+
+  /// No description provided for @rememberPasswordLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember your password?'**
+  String get rememberPasswordLead;
+
+  /// No description provided for @backToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get backToSignIn;
+
+  /// No description provided for @profileSettingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Language, contrast, notifications, and account.'**
+  String get profileSettingsBody;
+
+  /// No description provided for @listEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No data available'**
+  String get listEmptyTitle;
+
+  /// No description provided for @listEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show here yet.'**
+  String get listEmptyMessage;
+
+  /// No description provided for @todaysVisitsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits today'**
+  String get todaysVisitsEmptyTitle;
+
+  /// No description provided for @todaysVisitsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits scheduled for today will appear here.'**
+  String get todaysVisitsEmptyMessage;
+
+  /// No description provided for @priorityEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No priority farmers'**
+  String get priorityEmptyTitle;
+
+  /// No description provided for @priorityEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmers flagged for attention will appear here.'**
+  String get priorityEmptyMessage;
+
+  /// No description provided for @advisorsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No advisors yet'**
+  String get advisorsEmptyTitle;
+
+  /// No description provided for @advisorsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Advisors in your area will appear here.'**
+  String get advisorsEmptyMessage;
+
+  /// No description provided for @applicationsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No applications yet'**
+  String get applicationsEmptyTitle;
+
+  /// No description provided for @applicationsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit applications will appear here.'**
+  String get applicationsEmptyMessage;
+
+  /// No description provided for @loansEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No loan offers'**
+  String get loansEmptyTitle;
+
+  /// No description provided for @loansEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Available loan products will appear here.'**
+  String get loansEmptyMessage;
+
+  /// No description provided for @cartEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is empty'**
+  String get cartEmptyTitle;
+
+  /// No description provided for @cartEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Items you add will appear here.'**
+  String get cartEmptyMessage;
+
+  /// No description provided for @syncEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waiting to sync'**
+  String get syncEmptyTitle;
+
+  /// No description provided for @syncEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline captures will appear here until they sync.'**
+  String get syncEmptyMessage;
+
+  /// No description provided for @libraryEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No resources yet'**
+  String get libraryEmptyTitle;
+
+  /// No description provided for @libraryEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge articles and videos will appear here.'**
+  String get libraryEmptyMessage;
+
+  /// No description provided for @grievanceQueueEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No grievances yet'**
+  String get grievanceQueueEmptyTitle;
+
+  /// No description provided for @grievanceQueueEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets assigned to you will appear here.'**
+  String get grievanceQueueEmptyMessage;
+
+  /// No description provided for @planFarmerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a farmer to plan this visit.'**
+  String get planFarmerEmpty;
 }
 
 class _AppLocalizationsDelegate

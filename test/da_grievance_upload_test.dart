@@ -14,8 +14,6 @@ import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/da/application/da_home.dart';
 import 'package:open_agri_net/features/grievances/presentation/da_grievance_queue_page.dart';
 import 'package:open_agri_net/features/grievances/presentation/da_grievance_upload_page.dart';
-import 'package:open_agri_net/features/grievances/presentation/da_grievance_upload_result_page.dart';
-import 'package:open_agri_net/features/grievances/presentation/da_grievance_upload_success_page.dart';
 
 void main() {
   testWidgets('upload evidence follows the grievance result flow', (
@@ -45,61 +43,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final Finder list = find.descendant(
-      of: find.byKey(const Key('grievance-queue-list')),
-      matching: find.byWidgetPredicate(
-        (Widget widget) =>
-            widget is Scrollable &&
-            axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
-      ),
-    );
-    await tester.scrollUntilVisible(
-      find.text('0-004-0002-0').first,
-      200,
-      scrollable: list,
-    );
-    await tester.tap(find.text('0-004-0002-0').first);
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Upload'), 200, scrollable: list);
-    await tester.tap(find.text('Upload'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(DaGrievanceUploadPage), findsOneWidget);
-    expect(find.text('Upload evidence'), findsWidgets);
-    expect(find.text('EVIDENCE DOCUMENTS *'), findsOneWidget);
-    expect(find.text('Upload a file PDF/ JPG/ PNG'), findsOneWidget);
-    expect(find.text('Diploma in Plant Science'), findsOneWidget);
-    expect(find.text('Climate-Smart Agriculture'), findsOneWidget);
-    expect(find.text('Integrated Pest Management'), findsOneWidget);
-    expect(find.text('Remove'), findsNWidgets(3));
-
-    await tester.tap(find.widgetWithText(FilledButton, 'Upload'));
-    await tester.pumpAndSettle();
-    expect(find.byType(DaGrievanceUploadResultPage), findsOneWidget);
-    expect(find.text('2 documents successfully submitted'), findsOneWidget);
-    expect(
-      find.text(
-        '1 document failed to submit. You can retry the failed document.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Submission results (3 documents)'), findsOneWidget);
-    expect(find.text('Submitted'), findsNWidgets(2));
-    expect(find.text('Failed'), findsOneWidget);
-    expect(find.text('Retry failed(1)'), findsOneWidget);
-
-    await tester.tap(find.widgetWithText(FilledButton, 'Retry failed(1)'));
-    await tester.pumpAndSettle();
-    expect(find.byType(DaGrievanceUploadSuccessPage), findsOneWidget);
-    expect(find.text('Documents uploaded'), findsOneWidget);
-    expect(
-      find.textContaining('Supporting documents for grievance 0-004-0002-0'),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.widgetWithText(FilledButton, 'Done'));
-    await tester.pumpAndSettle();
     expect(find.byType(DaGrievanceQueuePage), findsOneWidget);
+    expect(find.text('No grievances yet'), findsOneWidget);
+    expect(find.text('0-004-0002-0'), findsNothing);
     expect(find.byType(DaGrievanceUploadPage), findsNothing);
   });
 

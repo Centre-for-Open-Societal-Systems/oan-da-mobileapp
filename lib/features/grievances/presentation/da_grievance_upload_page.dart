@@ -15,6 +15,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
@@ -50,10 +51,9 @@ class DaGrievanceUploadPage extends ConsumerStatefulWidget {
 }
 
 class _DaGrievanceUploadPageState extends ConsumerState<DaGrievanceUploadPage> {
-  final List<GrievanceEvidenceFile> _files = List<GrievanceEvidenceFile>.of(
-    grievanceSampleEvidence,
-  );
+  final List<GrievanceEvidenceFile> _files = <GrievanceEvidenceFile>[];
   bool _live = false;
+  bool _loading = true;
   bool _busy = false;
   String? _notice;
 
@@ -77,66 +77,74 @@ class _DaGrievanceUploadPageState extends ConsumerState<DaGrievanceUploadPage> {
   }
 
   int get _room {
-    if (_live) {
-      final int pending = _files
-          .where((GrievanceEvidenceFile file) => file.attachmentId == null)
-          .length;
-      final int room = grievanceEvidenceLimit - pending;
-      return room < 0 ? 0 : room;
-    }
-    final int room =
-        grievanceSampleEvidence.length + grievanceEvidenceLimit - _files.length;
+    final int pending = _files
+        .where((GrievanceEvidenceFile file) => file.attachmentId == null)
+        .length;
+    final int room = grievanceEvidenceLimit - pending;
     return room < 0 ? 0 : room;
   }
 
   Future<void> _load() async {
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
     if (!mounted || account == null || account.token.isEmpty) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       return;
     }
     if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       return;
     }
-    final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-        .grievanceAttachments(widget.ticketId);
-    if (!mounted) {
-      return;
-    }
-    final List<GrievanceEvidenceFile> local = _files
-        .where((GrievanceEvidenceFile file) => file.bytes != null)
-        .toList();
-    if (!result.ok) {
+    try {
+      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
+          .grievanceAttachments(widget.ticketId);
+      if (!mounted) {
+        return;
+      }
+      final List<GrievanceEvidenceFile> local = _files
+          .where((GrievanceEvidenceFile file) => file.bytes != null)
+          .toList();
+      if (!result.ok) {
+        setState(() {
+          _live = true;
+          _loading = false;
+          _notice = result.message;
+          _files
+            ..clear()
+            ..addAll(local);
+        });
+        return;
+      }
+      final List<DaGrievanceAttachment> remote =
+          grievanceAttachmentsFromResponse(result.json);
       setState(() {
         _live = true;
-        _notice = result.message;
+        _loading = false;
+        _notice = null;
         _files
           ..clear()
+          ..addAll(
+            remote.map(
+              (DaGrievanceAttachment item) => GrievanceEvidenceFile(
+                name: item.name,
+                detail: _attachmentDetail(item),
+                sizeLabel: item.sizeLabel,
+                ready: true,
+                attachmentId: item.id,
+                label: item.label.isEmpty ? null : item.label,
+              ),
+            ),
+          )
           ..addAll(local);
       });
-      return;
+    } on Object {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
     }
-    final List<DaGrievanceAttachment> remote = grievanceAttachmentsFromResponse(
-      result.json,
-    );
-    setState(() {
-      _live = true;
-      _notice = null;
-      _files
-        ..clear()
-        ..addAll(
-          remote.map(
-            (DaGrievanceAttachment item) => GrievanceEvidenceFile(
-              name: item.name,
-              detail: _attachmentDetail(item),
-              sizeLabel: item.sizeLabel,
-              ready: true,
-              attachmentId: item.id,
-              label: item.label.isEmpty ? null : item.label,
-            ),
-          ),
-        )
-        ..addAll(local);
-    });
   }
 
   Future<void> _pick() async {
@@ -464,17 +472,23 @@ class _DaGrievanceUploadPageState extends ConsumerState<DaGrievanceUploadPage> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        for (int index = 0; index < _files.length; index++)
-                          _FileRow(
-                            file: _files[index],
-                            removeLabel: l10n.grievanceRemove,
-                            viewLabel: l10n.visitView,
-                            onRemove: () =>
-                                setState(() => _files.removeAt(index)),
-                            onView: _files[index].attachmentId == null
-                                ? null
-                                : () => _view(_files[index]),
-                          ),
+                        if (_loading)
+                          const ListShimmer(
+                            key: Key('grievance-upload-shimmer'),
+                            rows: 3,
+                          )
+                        else
+                          for (int index = 0; index < _files.length; index++)
+                            _FileRow(
+                              file: _files[index],
+                              removeLabel: l10n.grievanceRemove,
+                              viewLabel: l10n.visitView,
+                              onRemove: () =>
+                                  setState(() => _files.removeAt(index)),
+                              onView: _files[index].attachmentId == null
+                                  ? null
+                                  : () => _view(_files[index]),
+                            ),
                         const SizedBox(height: 12),
                         AppButton(
                           label: l10n.grievanceUpload,

@@ -147,7 +147,7 @@ class _CropFarmerEditViewState extends ConsumerState<CropFarmerEditView> {
     super.dispose();
   }
 
-  bool get _sample => widget.farmer.id == sampleFarmer.id;
+  bool get _sample => false;
 
   void _seedPlan() {
     if (!_sample) {

@@ -1,0 +1,23 @@
+SAMPLE — Terms of Service
+
+This is placeholder text for the OpenAgriNet Development Agent app. Replace this file with the official terms before release.
+
+1. Who these terms cover
+These sample terms apply to development agents who sign in to OpenAgriNet to plan visits, record crop and livestock surveys, follow grievances, and use related field services.
+
+2. Account use
+Use only the account issued to you. Keep your password private. Do not share farmer records with people who are not authorised to see them.
+
+3. Field work
+Visit plans, survey answers, photos, and grievance notes you submit are stored for programme reporting. Enter information that you collected yourself or that the farmer confirmed.
+
+4. Offline use
+Some records stay on this phone until the device can sync. Do not uninstall the app while unsynced work is still waiting.
+
+5. Acceptable use
+Do not misuse the app, attempt to access another agent's records, or upload content that is unlawful or unrelated to the programme.
+
+6. Changes
+These sample terms may be replaced when the official Terms of Service are published.
+
+Last updated: 22 December 2026

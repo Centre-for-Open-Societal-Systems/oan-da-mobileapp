@@ -41,10 +41,19 @@ String beneficiaryPackageName(AppLocalizations l10n, String value) {
 
 /// A farmer enrolled in one package from the add screen.
 class AddedBeneficiary {
-  const AddedBeneficiary({required this.farmer, required this.segment});
+  const AddedBeneficiary({
+    required this.farmer,
+    required this.segment,
+    this.segmentId = '',
+    this.addedBy = '',
+    this.linked = '',
+  });
 
   final RegistryFarmer farmer;
   final String segment;
+  final String segmentId;
+  final String addedBy;
+  final String linked;
 }
 
 /// Enrol linked farmers in a segment. Add keeps the choice on the list.

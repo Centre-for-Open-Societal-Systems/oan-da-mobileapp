@@ -1,23 +1,56 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../app/providers.dart';
 import '../../../core/constants/app_images.dart';
+import '../../../core/database/app_database.dart';
+import '../../../core/database/sync_state.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/list_shimmer.dart';
 
 /// Offline captures waiting on this device. Opened from Sync queue.
-class SyncQueuePage extends StatefulWidget {
+class SyncQueuePage extends ConsumerStatefulWidget {
   const SyncQueuePage({super.key});
 
   @override
-  State<SyncQueuePage> createState() => _SyncQueuePageState();
+  ConsumerState<SyncQueuePage> createState() => _SyncQueuePageState();
 }
 
-class _SyncQueuePageState extends State<SyncQueuePage> {
+class _SyncQueuePageState extends ConsumerState<SyncQueuePage> {
   final TextEditingController _search = TextEditingController();
+  List<OutboxEntry> _rows = const <OutboxEntry>[];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final List<OutboxEntry> rows = await ref
+          .read(appDatabaseProvider)
+          .allOutbox();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _rows = rows;
+        _loading = false;
+      });
+    } on Object {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -30,20 +63,37 @@ class _SyncQueuePageState extends State<SyncQueuePage> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String query = _search.text.trim().toLowerCase();
     final List<_QueueItem> items = <_QueueItem>[
-      for (final _QueueItem item in _items(l10n))
+      for (final OutboxEntry row in _rows)
         if (query.isEmpty ||
-            item.title.toLowerCase().contains(query) ||
-            item.detail.toLowerCase().contains(query))
-          item,
+            row.entityType.toLowerCase().contains(query) ||
+            row.entityId.toLowerCase().contains(query))
+          _fromOutbox(l10n, row),
     ];
+    final int awaiting = _rows
+        .where(
+          (OutboxEntry row) =>
+              row.syncState == RecordSyncState.savedOnDevice.name ||
+              row.syncState == RecordSyncState.awaitingSync.name ||
+              row.syncState == RecordSyncState.syncing.name,
+        )
+        .length;
+    final int conflicts = _rows
+        .where(
+          (OutboxEntry row) =>
+              row.syncState == RecordSyncState.conflictNeedsReview.name,
+        )
+        .length;
+    final int failed = _rows
+        .where(
+          (OutboxEntry row) =>
+              row.syncState == RecordSyncState.needsCorrection.name,
+        )
+        .length;
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
         children: <Widget>[
-          LightAppBar(
-            title: l10n.syncQueue,
-            showReadScreen: false,
-          ),
+          LightAppBar(title: l10n.syncQueue, showReadScreen: false),
           Expanded(
             child: ListView(
               key: const Key('sync-queue-list'),
@@ -54,7 +104,7 @@ class _SyncQueuePageState extends State<SyncQueuePage> {
                     Expanded(
                       child: _StatCard(
                         label: l10n.syncAwaiting,
-                        value: l10n.syncAwaitingCount,
+                        value: '$awaiting',
                         color: _awaiting,
                         icon: const Icon(
                           Icons.access_time_outlined,
@@ -67,7 +117,7 @@ class _SyncQueuePageState extends State<SyncQueuePage> {
                     Expanded(
                       child: _StatCard(
                         label: l10n.syncConflictsLabel,
-                        value: l10n.syncConflictCountValue,
+                        value: '$conflicts',
                         color: _conflict,
                         icon: SvgPicture.asset(
                           AppImages.alert,
@@ -84,7 +134,7 @@ class _SyncQueuePageState extends State<SyncQueuePage> {
                     Expanded(
                       child: _StatCard(
                         label: l10n.syncFailedLabel,
-                        value: l10n.syncFailedCountValue,
+                        value: '$failed',
                         color: _failed,
                         icon: SvgPicture.asset(
                           AppImages.alertRed,
@@ -97,7 +147,7 @@ class _SyncQueuePageState extends State<SyncQueuePage> {
                     Expanded(
                       child: _StatCard(
                         label: l10n.syncDeviceStorage,
-                        value: l10n.syncStorageValue,
+                        value: '${_rows.length}',
                         color: _storage,
                         icon: SvgPicture.asset(
                           AppImages.tabletSmartphone,
@@ -168,8 +218,23 @@ class _SyncQueuePageState extends State<SyncQueuePage> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        for (final _QueueItem item in items)
-                          _QueueRow(item: item),
+                        if (_loading)
+                          const ListShimmer(
+                            key: Key('sync-queue-shimmer'),
+                            rows: 4,
+                          )
+                        else if (items.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(8, 20, 8, 24),
+                            child: EmptyState(
+                              icon: Icons.cloud_done_outlined,
+                              title: l10n.syncEmptyTitle,
+                              message: l10n.syncEmptyMessage,
+                            ),
+                          )
+                        else
+                          for (final _QueueItem item in items)
+                            _QueueRow(item: item),
                       ],
                     ),
                   ),
@@ -188,37 +253,33 @@ const Color _conflict = Color(0xFF8B4DC4);
 const Color _failed = Color(0xFFC82828);
 const Color _storage = AppColors.visitGreen;
 
-List<_QueueItem> _items(AppLocalizations l10n) {
-  return <_QueueItem>[
-    _QueueItem(
-      title: l10n.syncFarmerUpdate,
-      detail: l10n.syncFarmerDetail,
+_QueueItem _fromOutbox(AppLocalizations l10n, OutboxEntry row) {
+  final String state = row.syncState;
+  if (state == RecordSyncState.conflictNeedsReview.name) {
+    return _QueueItem(
+      title: row.entityType,
+      detail: row.entityId,
       status: l10n.syncConflict,
-      color: Color(0xFF983ED4),
-      fill: Color(0xFFFBF6FF),
-    ),
-    _QueueItem(
-      title: l10n.syncVisitOutcome,
-      detail: l10n.syncVisitDetail,
+      color: const Color(0xFF983ED4),
+      fill: const Color(0xFFFBF6FF),
+    );
+  }
+  if (state == RecordSyncState.needsCorrection.name) {
+    return _QueueItem(
+      title: row.entityType,
+      detail: row.entityId,
       status: l10n.syncFailedLabel,
-      color: Color(0xFFDC2626),
-      fill: Color(0xFFFEF2F2),
-    ),
-    _QueueItem(
-      title: l10n.syncSurveyResponse,
-      detail: l10n.syncSurveyDetail,
-      status: l10n.syncAwaiting,
-      color: Color(0xFFD97706),
-      fill: Color(0xFFFFFBEB),
-    ),
-    _QueueItem(
-      title: l10n.syncGrievanceItem,
-      detail: l10n.syncGrievanceDetail,
-      status: l10n.syncAwaiting,
-      color: Color(0xFFD97706),
-      fill: Color(0xFFFFFBEB),
-    ),
-  ];
+      color: const Color(0xFFDC2626),
+      fill: const Color(0xFFFEF2F2),
+    );
+  }
+  return _QueueItem(
+    title: row.entityType,
+    detail: row.entityId,
+    status: l10n.syncAwaiting,
+    color: const Color(0xFFD97706),
+    fill: const Color(0xFFFFFBEB),
+  );
 }
 
 class _QueueItem {
@@ -338,7 +399,6 @@ class _SearchField extends StatelessWidget {
       },
     );
   }
-
 }
 
 class _SyncButton extends StatelessWidget {
@@ -364,11 +424,7 @@ class _SyncButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                SvgPicture.asset(
-                  AppImages.refreshWhite,
-                  width: 18,
-                  height: 18,
-                ),
+                SvgPicture.asset(AppImages.refreshWhite, width: 18, height: 18),
                 const SizedBox(width: 6),
                 Text(
                   label,

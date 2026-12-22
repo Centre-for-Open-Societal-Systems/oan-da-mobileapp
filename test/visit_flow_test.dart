@@ -95,40 +95,33 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
+    final DateTime today = DateTime.now();
     expect(find.byType(VisitPlannerPage), findsOneWidget);
     expect(find.text('Visit Planner'), findsOneWidget);
     expect(find.text('Log visit outcome'), findsOneWidget);
     expect(find.text('+ Plan visit'), findsOneWidget);
-    expect(find.text('June 2026'), findsOneWidget);
-    expect(find.text('22'), findsOneWidget);
-    expect(find.text('Lelise Gudeta'), findsWidgets);
-    expect(find.text('Abebe Kebede'), findsOneWidget);
-    expect(find.text('Tedese Alemu'), findsOneWidget);
-    expect(find.text('SCHEDULED'), findsWidgets);
-    expect(find.text('DUE TODAY'), findsOneWidget);
-    expect(find.text('COMPLETED'), findsOneWidget);
+    expect(find.text(_monthYear(today)), findsOneWidget);
+    expect(find.text('${today.day}'), findsWidgets);
+    expect(find.text('Lelise Gudeta'), findsNothing);
+    expect(find.text('Abebe Kebede'), findsNothing);
+    expect(find.text('Tedese Alemu'), findsNothing);
+    expect(find.text('No visits on this day.'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('visit-next-week')));
     await tester.pump();
-    expect(find.text('28'), findsOneWidget);
     expect(find.text('No visits on this day.'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('visit-prev-week')));
     await tester.pump();
-    await tester.tap(find.text('23'));
-    await tester.pump();
     expect(find.text('No visits on this day.'), findsOneWidget);
-
-    await tester.tap(find.text('22'));
-    await tester.pump();
-    expect(find.text('Abebe Kebede'), findsOneWidget);
 
     await tester.tap(find.text('+ Plan visit'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(PlanVisitPage), findsOneWidget);
     expect(find.text('Plan a field visit'), findsOneWidget);
-    expect(find.text('Lelise Gudeta'), findsWidgets);
+    expect(find.text('Lelise Gudeta'), findsNothing);
+    expect(find.text('Select a farmer to plan this visit.'), findsOneWidget);
     expect(find.text(_slash(_calendarDay())), findsOneWidget);
     expect(find.text('09:00AM'), findsOneWidget);
     await tester.tap(find.text('Crop survey'));
@@ -145,10 +138,10 @@ void main() {
     expect(find.byType(VisitOutcomePage), findsOneWidget);
     expect(
       find.text('Visit · Lelise Gudeta · Bako Tibe kebele · 24 Jun 08:30'),
-      findsOneWidget,
+      findsNothing,
     );
-    expect(find.text('Advisory — teff rust management'), findsOneWidget);
-    expect(find.text('Understood — will apply'), findsOneWidget);
+    expect(find.text('Advisory — teff rust management'), findsNothing);
+    expect(find.text('Understood — will apply'), findsNothing);
 
     await _scroll(
       tester,
@@ -184,19 +177,15 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('View visit locations'), findsOneWidget);
-    expect(find.text('Bontu Roba'), findsOneWidget);
-    await _scroll(
-      tester,
-      const Key('todays-visits-list'),
-      find.text('Start visit · Abebe Kebede'),
-    );
-    expect(find.text('Start visit · Abebe Kebede'), findsOneWidget);
+    expect(find.text('Bontu Roba'), findsNothing);
+    expect(find.text('No visits today'), findsOneWidget);
+    expect(find.text('Start visit · Abebe Kebede'), findsNothing);
     await tester.tap(find.text('View visit locations'));
     await tester.pumpAndSettle();
-    expect(find.text('Open in maps'), findsWidgets);
-    await tester.tap(find.text('Done'));
+    expect(find.text("Today's Visit Locations"), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
-    expect(find.text('Open in maps'), findsNothing);
+    expect(find.text("Today's Visit Locations"), findsNothing);
     await tester.tap(find.byType(AppBackButton).hitTestable());
     await tester.pumpAndSettle();
 
@@ -209,7 +198,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Visit Planned'), findsOneWidget);
-    expect(find.textContaining('DA-VIS-2026-000129'), findsOneWidget);
+    expect(find.textContaining('DA-VIS-2026-000129'), findsNothing);
+    expect(find.text('The visit is saved. The farmer is notified by SMS.'), findsOneWidget);
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(find.byType(VisitPlannerPage), findsOneWidget);
@@ -244,4 +234,22 @@ String _slash(DateTime day) {
   final String date = day.day.toString().padLeft(2, '0');
   final String month = day.month.toString().padLeft(2, '0');
   return '$date/$month/${day.year}';
+}
+
+String _monthYear(DateTime day) {
+  const List<String> names = <String>[
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  return '${names[day.month - 1]} ${day.year}';
 }

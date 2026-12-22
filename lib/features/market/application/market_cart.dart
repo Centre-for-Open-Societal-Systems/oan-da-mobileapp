@@ -3,8 +3,6 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
-import '../../../core/l10n/app_localizations.dart';
-import '../data/market_catalog.dart';
 
 class CartLine {
   const CartLine({
@@ -79,19 +77,8 @@ class MarketCart extends Notifier<List<CartLine>> {
   @override
   List<CartLine> build() {
     ref.keepAlive();
-    final List<CartLine> sample = _sample();
-    _loading = _restore(sample);
-    return <CartLine>[..._posted, ...sample];
-  }
-
-  List<CartLine> _sample() {
-    final AppLocalizations l10n = lookupAppLocalizations(
-      ref.watch(appLocaleProvider),
-    );
-    return <CartLine>[
-      _line(l10n, gradeById('teff-white')!, 2),
-      _line(l10n, gradeById('coffee-washed')!, 1),
-    ];
+    _loading = _restore();
+    return const <CartLine>[];
   }
 
   Future<void> add({
@@ -134,7 +121,7 @@ class MarketCart extends Notifier<List<CartLine>> {
     }
   }
 
-  Future<void> _restore(List<CartLine> sample) async {
+  Future<void> _restore() async {
     final String? raw = await ref
         .read(appDatabaseProvider)
         .readSetting(storageKey);
@@ -142,7 +129,7 @@ class MarketCart extends Notifier<List<CartLine>> {
       return;
     }
     _posted = _decode(raw);
-    state = <CartLine>[..._posted, ...sample];
+    state = List<CartLine>.of(_posted);
   }
 
   Future<void> _writePosted() {
@@ -150,7 +137,9 @@ class MarketCart extends Notifier<List<CartLine>> {
         .read(appDatabaseProvider)
         .writeSetting(
           storageKey,
-          jsonEncode(<Object?>[for (final CartLine line in _posted) line.toJson()]),
+          jsonEncode(<Object?>[
+            for (final CartLine line in _posted) line.toJson(),
+          ]),
         );
   }
 
@@ -171,14 +160,6 @@ class MarketCart extends Notifier<List<CartLine>> {
       return <CartLine>[];
     }
   }
-}
-
-CartLine _line(AppLocalizations l10n, MarketGrade grade, int quantity) {
-  return CartLine(
-    title: gradeTitle(l10n, grade),
-    quantity: quantity,
-    unitPrice: grade.price,
-  );
 }
 
 final marketCartProvider = NotifierProvider<MarketCart, List<CartLine>>(

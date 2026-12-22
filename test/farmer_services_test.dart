@@ -45,26 +45,9 @@ void main() {
     expect(find.text('Selamawit Dawitn Tadesse'), findsOneWidget);
     expect(find.text('FR-906129387150'), findsWidgets);
     expect(find.text('Credit applications'), findsOneWidget);
-    expect(find.text('3 for FR-906129387150'), findsOneWidget);
-    expect(find.text('APP-2026-0001'), findsOneWidget);
-    expect(find.text('Document verification'), findsOneWidget);
-    expect(find.text('Disbursement'), findsOneWidget);
-    expect(find.text('Closed'), findsOneWidget);
+    expect(find.text('APP-2026-0001'), findsNothing);
+    expect(find.text('No applications yet'), findsOneWidget);
     expect(find.text('+ New Credit Application'), findsOneWidget);
-
-    await tester.tap(find.text('View').first);
-    await tester.pumpAndSettle();
-
-    expect(find.text('APPLICATION APP-2026-0001'), findsOneWidget);
-    expect(find.text('Selamawit Dawitn Tadesse'), findsOneWidget);
-    expect(find.text('MORE DETAILS'), findsOneWidget);
-    expect(find.text('+251 91 234 5678'), findsOneWidget);
-    expect(find.text('Teff'), findsOneWidget);
-    expect(find.text('Lead credit information'), findsOneWidget);
-    expect(find.text('2 for FR-906129387150'), findsOneWidget);
-    expect(find.text('CL-000311'), findsOneWidget);
-    expect(find.text('Fertilizer and improved teff seed'), findsOneWidget);
-    expect(find.text('CL-000312'), findsOneWidget);
   });
 }
 

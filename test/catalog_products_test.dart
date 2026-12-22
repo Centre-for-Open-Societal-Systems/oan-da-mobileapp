@@ -126,7 +126,7 @@ void main() {
     final List<LoanProduct> offers = container.read(loanOffersProvider);
     expect(offers.first.name, 'Agricultue Loan Products');
     expect(loanById('PROD-PB-0170-00177')?.name, 'input scheme loan product');
-    expect(loanById('seed')?.name, 'CBE Smallholder Seed Loan');
+    expect(loanById('seed'), isNull);
   });
 }
 

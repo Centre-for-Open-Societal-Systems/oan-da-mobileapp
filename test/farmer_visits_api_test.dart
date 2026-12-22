@@ -97,20 +97,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Advanced Filters'), findsOneWidget);
     expect(find.text('Kebele'), findsOneWidget);
-    expect(find.text('All Kebele'), findsOneWidget);
+    expect(find.text('All kebeles'), findsOneWidget);
     expect(find.text('Crop'), findsOneWidget);
-    expect(find.text('All Crop'), findsOneWidget);
+    expect(find.text('All crops'), findsOneWidget);
     expect(find.text('Status'), findsOneWidget);
-    expect(find.text('All Status'), findsOneWidget);
-    expect(find.text('Date Range'), findsOneWidget);
-    expect(find.text('Last 30 Days'), findsOneWidget);
+    expect(find.text('All status'), findsOneWidget);
+    expect(find.text('Date range'), findsOneWidget);
+    expect(find.text('Last 30 days'), findsOneWidget);
     expect(find.text('Reset Filters'), findsOneWidget);
     expect(find.text('Apply Filters'), findsOneWidget);
-    await tester.tap(find.text('All Status'));
+    await tester.tap(find.text('All status'));
     await tester.pumpAndSettle();
     expect(find.text('Search status...'), findsOneWidget);
     expect(find.text('In progress'), findsOneWidget);
-    expect(find.text('Physical Visit Complete'), findsOneWidget);
+    expect(find.text('Completed'), findsWidgets);
     expect(find.text('Missed'), findsOneWidget);
     expect(find.text('Cancelled'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.close));
@@ -264,7 +264,10 @@ void main() {
     final Map<String, Object?> movedBody =
         jsonDecode(moved.body) as Map<String, Object?>;
     expect(moved.url.path, endsWith('/visits/DA-VIS-2026-0000356/reschedule'));
-    expect(movedBody['date'], '2026-08-25');
+    final DateTime now = DateTime.now();
+    final String nowIso =
+        '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    expect(movedBody['date'], nowIso);
     expect(movedBody['time'], '09:00');
     expect(movedBody['reason'], 'Agent schedule conflict');
 

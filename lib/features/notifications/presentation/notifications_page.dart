@@ -12,13 +12,24 @@ import '../../../core/theme/app_field_style.dart';
 import '../../../core/widgets/app_choice_chip.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
+import '../../broadcast/presentation/broadcast_page.dart';
 import '../../consents/presentation/consents_home_page.dart';
-import '../../da/data/da_services.dart';
 import '../../credit/presentation/credit_home_page.dart';
+import '../../da/data/da_services.dart';
+import '../../farmers/presentation/beneficiaries_page.dart';
+import '../../farmers/presentation/farmer_assignments_page.dart';
+import '../../farmers/presentation/my_farmers_page.dart';
+import '../../grievances/presentation/da_grievance_queue_page.dart';
+import '../../library/presentation/library_home_page.dart';
 import '../../market/presentation/market_home_page.dart';
+import '../../profile/presentation/da_demographics_page.dart';
 import '../../settings/presentation/settings_page.dart';
+import '../../surveys/presentation/survey_page.dart';
+import '../../teams/presentation/my_team_page.dart';
+import '../../visits/presentation/visit_list_page.dart';
 import '../../weather/presentation/weather_alerts_page.dart';
 import '../application/notification_inbox.dart';
 import '../data/notification_catalog.dart';
@@ -158,7 +169,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     });
     if (_fromRegistry) {
       await DaServicesApi(ref.read(apiClientProvider))
-          .markNotificationsRead(ids);
+          .markAllNotificationsRead();
       return;
     }
     await ref.read(notificationInboxProvider).markAll(ids);
@@ -216,18 +227,14 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                     ),
                     const Spacer(),
                     Flexible(
-                      child: TextButton(
-                        onPressed: _markAllRead,
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.confirmFill,
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
+                      child: GestureDetector(
+                        onTap: _markAllRead,
+                        behavior: HitTestBehavior.opaque,
                         child: Text(
                           l10n.notifMarkAllRead,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
                           style: _greenAction,
                         ),
                       ),
@@ -237,8 +244,11 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                 const SizedBox(height: 8),
                 if (!_ready)
                   const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 32),
-                    child: Center(child: CircularProgressIndicator()),
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: ListShimmer(
+                      key: Key('notifications-shimmer'),
+                      rows: 5,
+                    ),
                   )
                 else if (groups.window.isEmpty)
                   EmptyState(
@@ -336,39 +346,11 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 
   void _open(FarmerNotice notice) {
     setState(() => _read.add(notice.id));
-    if (_kindLabels.containsKey(notice.id)) {
-      showDialog<void>(
-        context: context,
-        builder: (BuildContext dialogContext) {
-          return AlertDialog(
-            title: Text(notice.title),
-            content: Text(notice.message),
-            actions: <Widget>[
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(AppLocalizations.of(context).close),
-              ),
-            ],
-          );
-        },
-      );
-      return;
-    }
-    unawaited(ref.read(notificationInboxProvider).markRead(notice.id));
-    final Widget page = switch (notice.kind) {
-      NoticeKind.weather => const WeatherAlertsPage(),
-      NoticeKind.credit => const CreditHomePage(),
-      NoticeKind.market => const MarketHomePage(),
-      NoticeKind.consents => const ConsentsHomePage(),
-      NoticeKind.system => const SettingsPage(),
-    };
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        settings: notice.kind == NoticeKind.credit
-            ? const RouteSettings(name: CreditHomePage.routeName)
-            : null,
-        builder: (_) => page,
-      ),
+    _pushNotice(
+      context,
+      ref,
+      notice,
+      registryKind: _kindLabels[notice.id] ?? '',
     );
   }
 }
@@ -478,7 +460,7 @@ class _NotificationBrowsePageState
     });
     if (widget.fromRegistry) {
       await DaServicesApi(ref.read(apiClientProvider))
-          .markNotificationsRead(ids);
+          .markAllNotificationsRead();
       return;
     }
     await ref.read(notificationInboxProvider).markAll(ids);
@@ -556,39 +538,11 @@ class _NotificationBrowsePageState
 
   void _open(FarmerNotice notice) {
     setState(() => _read.add(notice.id));
-    if (widget.kindLabels.containsKey(notice.id)) {
-      showDialog<void>(
-        context: context,
-        builder: (BuildContext dialogContext) {
-          return AlertDialog(
-            title: Text(notice.title),
-            content: Text(notice.message),
-            actions: <Widget>[
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(AppLocalizations.of(context).close),
-              ),
-            ],
-          );
-        },
-      );
-      return;
-    }
-    unawaited(ref.read(notificationInboxProvider).markRead(notice.id));
-    final Widget page = switch (notice.kind) {
-      NoticeKind.weather => const WeatherAlertsPage(),
-      NoticeKind.credit => const CreditHomePage(),
-      NoticeKind.market => const MarketHomePage(),
-      NoticeKind.consents => const ConsentsHomePage(),
-      NoticeKind.system => const SettingsPage(),
-    };
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        settings: notice.kind == NoticeKind.credit
-            ? const RouteSettings(name: CreditHomePage.routeName)
-            : null,
-        builder: (_) => page,
-      ),
+    _pushNotice(
+      context,
+      ref,
+      notice,
+      registryKind: widget.kindLabels[notice.id] ?? '',
     );
   }
 
@@ -643,13 +597,6 @@ class _NotificationBrowsePageState
                     subtitle: l10n.notifIntro,
                     markAll: l10n.notifMarkAllRead,
                     onMarkAll: _markAllRead,
-                    onSettings: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const SettingsPage(),
-                        ),
-                      );
-                    },
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -719,6 +666,8 @@ class _NotificationBrowsePageState
                       Flexible(
                         child: Text(
                           l10n.notifSummary(matched.length, unreadCount),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.end,
                           style: AppText.listSubtitle.copyWith(
                             fontSize: 12,
@@ -838,6 +787,113 @@ String _when(AppLocalizations l10n, String raw, DateTime now) {
   return '${weekdays[parsed.weekday - 1]}, ${parsed.day} ${months[parsed.month - 1]}, $hour:$minute $suffix';
 }
 
+void _pushNotice(
+  BuildContext context,
+  WidgetRef ref,
+  FarmerNotice notice, {
+  required String registryKind,
+}) {
+  final Widget page;
+  if (registryKind.isNotEmpty) {
+    final Widget? service = pageForRegistryNotice(
+      kind: registryKind,
+      title: notice.title,
+      message: notice.message,
+    );
+    if (service == null) {
+      return;
+    }
+    page = service;
+  } else {
+    unawaited(ref.read(notificationInboxProvider).markRead(notice.id));
+    page = switch (notice.kind) {
+      NoticeKind.weather => const WeatherAlertsPage(),
+      NoticeKind.credit => const CreditHomePage(),
+      NoticeKind.market => const MarketHomePage(),
+      NoticeKind.consents => const ConsentsHomePage(),
+      NoticeKind.system => const SettingsPage(),
+    };
+  }
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      settings: notice.kind == NoticeKind.credit
+          ? const RouteSettings(name: CreditHomePage.routeName)
+          : null,
+      builder: (_) => page,
+    ),
+  );
+}
+
+/// Screen for a registry notification. The kind wins, then the title.
+Widget? pageForRegistryNotice({
+  required String kind,
+  required String title,
+  required String message,
+}) {
+  final String text = '$kind $title $message'.toLowerCase();
+  final String normalized = kind.trim().toLowerCase().replaceAll('_', ' ');
+  if (text.contains('survey')) {
+    return const SurveyPage();
+  }
+  if (text.contains('broadcast')) {
+    return const BroadcastPage();
+  }
+  if (text.contains('grievance')) {
+    return const DaGrievanceQueuePage();
+  }
+  if (text.contains('knowledge') || text.contains('library')) {
+    return const LibraryHomePage();
+  }
+  if (text.contains('visit')) {
+    return const VisitListPage();
+  }
+  if (text.contains('assign')) {
+    return const FarmerAssignmentsPage();
+  }
+  if (text.contains('family') ||
+      text.contains('qualification') ||
+      text.contains('certificate') ||
+      text.contains('demographic') ||
+      text.contains('profile') ||
+      normalized == 'approval') {
+    return const DaChangeRequestsPage();
+  }
+  if (text.contains('team')) {
+    return const MyTeamPage();
+  }
+  if (text.contains('model farmer') || text.contains('beneficiar')) {
+    return const BeneficiariesPage();
+  }
+  if (text.contains('farmer')) {
+    return const MyFarmersPage();
+  }
+  if (text.contains('weather')) {
+    return const WeatherAlertsPage();
+  }
+  if (text.contains('market') || text.contains('price')) {
+    return const MarketHomePage();
+  }
+  if (text.contains('credit') || text.contains('loan')) {
+    return const CreditHomePage();
+  }
+  if (text.contains('consent')) {
+    return const ConsentsHomePage();
+  }
+  if (normalized == 'task') {
+    return const SurveyPage();
+  }
+  return switch (serviceIdForNoticeKind(kind)) {
+    'broadcast' => const BroadcastPage(),
+    'survey' => const SurveyPage(),
+    'grievances' => const DaGrievanceQueuePage(),
+    'knowledge' => const LibraryHomePage(),
+    'teams' => const MyTeamPage(),
+    'farmers' => const MyFarmersPage(),
+    'beneficiaries' => const BeneficiariesPage(),
+    _ => null,
+  };
+}
+
 bool _peopleNotice(String kind, String title) {
   final String haystack = '$kind $title'.toLowerCase();
   return haystack.contains('farmer') || haystack.contains('assign');
@@ -867,14 +923,12 @@ class _Intro extends StatelessWidget {
     required this.subtitle,
     required this.markAll,
     required this.onMarkAll,
-    required this.onSettings,
   });
 
   final String title;
   final String subtitle;
   final String markAll;
   final VoidCallback onMarkAll;
-  final VoidCallback onSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -934,15 +988,6 @@ class _Intro extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: <Widget>[
-                _OutlineButton(
-                  onTap: onSettings,
-                  child: const Icon(
-                    Icons.settings_outlined,
-                    color: AppColors.visitGreen,
-                    size: 18,
-                  ),
-                ),
-                const SizedBox(width: 8),
                 _OutlineButton(
                   onTap: onMarkAll,
                   child: Text(

@@ -12,12 +12,14 @@ class SettingSwitchRow extends StatelessWidget {
     required this.subtitle,
     required this.value,
     required this.onChanged,
+    this.icon,
   });
 
   final String title;
   final String subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +32,10 @@ class SettingSwitchRow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
         child: Row(
           children: <Widget>[
+            if (icon != null) ...<Widget>[
+              Icon(icon, color: AppColors.primary, size: 22),
+              const SizedBox(width: 12),
+            ],
             Expanded(
               child: ExcludeSemantics(
                 child: Column(

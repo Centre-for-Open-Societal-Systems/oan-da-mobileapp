@@ -52,8 +52,5 @@ ReportFarmer? findReportFarmer(String raw) {
   if (query.isEmpty) {
     return null;
   }
-  if (query == 'FR88466' || query == '88466') {
-    return sampleFarmer;
-  }
   return null;
 }

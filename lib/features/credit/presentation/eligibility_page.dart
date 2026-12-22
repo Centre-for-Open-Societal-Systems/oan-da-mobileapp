@@ -9,7 +9,10 @@ import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/menu_row.dart';
 import '../../../core/widgets/notice_banner.dart';
 import '../application/credit_consent.dart';
+import '../application/loan_offers.dart';
 import '../data/credit_catalog.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import 'loan_offers_page.dart';
 
 class EligibilityPage extends ConsumerWidget {
@@ -19,8 +22,10 @@ class EligibilityPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool incomeGranted = ref.watch(incomeConsentProvider);
+    final List<LoanProduct> products = ref.watch(loanOffersProvider);
+    final bool loading = ref.watch(loanOffersProvider.notifier).loading;
     final List<LoanProduct> ready = <LoanProduct>[
-      for (final LoanProduct product in loanProducts)
+      for (final LoanProduct product in products)
         if (!product.needsIncomeConsent || incomeGranted) product,
     ];
 
@@ -57,22 +62,34 @@ class EligibilityPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  l10n.eligibleCount(ready.length, loanProducts.length),
+                  l10n.eligibleCount(ready.length, products.length),
                   textAlign: TextAlign.center,
                   style: AppText.listSubtitle.copyWith(fontSize: 14),
                 ),
                 const SizedBox(height: 20),
                 Text(l10n.eligibleForYou, style: AppText.section),
                 const SizedBox(height: 8),
-                for (final LoanProduct product in ready) ...<Widget>[
-                  MenuRow(
-                    icon: Icons.check,
-                    label: product.name,
-                    subtitle: product.apr,
-                    showChevron: false,
-                  ),
-                  const SizedBox(height: 10),
-                ],
+                if (loading && products.isEmpty)
+                  const ListShimmer(key: Key('eligibility-shimmer'), rows: 3)
+                else if (ready.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: EmptyState(
+                      icon: Icons.account_balance_outlined,
+                      title: l10n.loansEmptyTitle,
+                      message: l10n.loansEmptyMessage,
+                    ),
+                  )
+                else
+                  for (final LoanProduct product in ready) ...<Widget>[
+                    MenuRow(
+                      icon: Icons.check,
+                      label: product.name,
+                      subtitle: product.apr,
+                      showChevron: false,
+                    ),
+                    const SizedBox(height: 10),
+                  ],
                 if (!incomeGranted) ...<Widget>[
                   const SizedBox(height: 6),
                   NoticeBanner(

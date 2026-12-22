@@ -974,7 +974,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get security => 'Security';
 
   @override
-  String get securityHint => 'Manage your password';
+  String get securityHint => 'Manage your passwords';
 
   @override
   String get changePassword => 'Change password';
@@ -3362,10 +3362,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileKebeleAssigned => 'Kebeles assigned';
+  String get profileKebeleAssigned => 'Kebele assigned';
 
   @override
-  String get profileCertification => 'Certifications';
+  String get profileCertification => 'Certification';
 
   @override
   String get profileDevelopmentAgent => 'Development Agent';
@@ -5303,7 +5303,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visitSavedBody =>
-      'Livestock survey visit with Lelise Gudeta on 25 Aug 2026 at 09:00 is saved as DA-VIS-2026-000129. The farmer is notified by SMS.';
+      'The visit is saved. The farmer is notified by SMS.';
 
   @override
   String get exportCsv => 'CSV file (.csv)';
@@ -5956,6 +5956,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get beneficiariesFarmer => 'Farmers';
+
+  @override
+  String get beneficiariesClickToFilter => 'Click to filter';
+
+  @override
+  String get beneficiariesFilterActive => 'Filter active';
+
+  @override
+  String get beneficiariesViewCriteria => 'View criteria';
+
+  @override
+  String get beneficiariesNoDescription => 'No package description';
+
+  @override
+  String get beneficiariesCriteriaTitle => 'Eligibility Criteria';
+
+  @override
+  String get beneficiariesNoCriteria =>
+      'This package has no eligibility criteria yet.\nAn administrator must add them before farmers can be added.';
 
   @override
   String get beneficiariesSelectFarmers => 'Select farmers';
@@ -7040,4 +7059,131 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileFamilyMember => 'Family member';
+
+  @override
+  String get requestPortalAccess => 'Request Portal Access';
+
+  @override
+  String get requestPortalAccessSubtitle =>
+      'Your Woreda or regional administrator will create or restore your account.';
+
+  @override
+  String get portalFullNameHint => 'Your full name';
+
+  @override
+  String get portalEmailHint => 'name@example.com';
+
+  @override
+  String get woredaOffice => 'Woreda / office';
+
+  @override
+  String get woredaOfficeHint => 'e.g. Bako Tibe Woreda Agriculture Office';
+
+  @override
+  String get woredaOfficeRequired => 'Enter the woreda or office.';
+
+  @override
+  String get requestMessage => 'Message';
+
+  @override
+  String get requestMessageHelp =>
+      'Your role (DA, supervisor...) and DA-ID if you have one.';
+
+  @override
+  String get sendRequest => 'Send request';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'Enter your username and we\'ll send you a one-time code.';
+
+  @override
+  String get username => 'Username';
+
+  @override
+  String get usernameHint => 'Enter your username';
+
+  @override
+  String get usernameRequired => 'Enter your username.';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get rememberPasswordLead => 'Remember your password?';
+
+  @override
+  String get backToSignIn => 'Back to sign in';
+
+  @override
+  String get profileSettingsBody =>
+      'Language, contrast, notifications, and account.';
+
+  @override
+  String get listEmptyTitle => 'No data available';
+
+  @override
+  String get listEmptyMessage => 'Nothing to show here yet.';
+
+  @override
+  String get todaysVisitsEmptyTitle => 'No visits today';
+
+  @override
+  String get todaysVisitsEmptyMessage =>
+      'Visits scheduled for today will appear here.';
+
+  @override
+  String get priorityEmptyTitle => 'No priority farmers';
+
+  @override
+  String get priorityEmptyMessage =>
+      'Farmers flagged for attention will appear here.';
+
+  @override
+  String get advisorsEmptyTitle => 'No advisors yet';
+
+  @override
+  String get advisorsEmptyMessage => 'Advisors in your area will appear here.';
+
+  @override
+  String get applicationsEmptyTitle => 'No applications yet';
+
+  @override
+  String get applicationsEmptyMessage =>
+      'Credit applications will appear here.';
+
+  @override
+  String get loansEmptyTitle => 'No loan offers';
+
+  @override
+  String get loansEmptyMessage => 'Available loan products will appear here.';
+
+  @override
+  String get cartEmptyTitle => 'Your cart is empty';
+
+  @override
+  String get cartEmptyMessage => 'Items you add will appear here.';
+
+  @override
+  String get syncEmptyTitle => 'Nothing waiting to sync';
+
+  @override
+  String get syncEmptyMessage =>
+      'Offline captures will appear here until they sync.';
+
+  @override
+  String get libraryEmptyTitle => 'No resources yet';
+
+  @override
+  String get libraryEmptyMessage =>
+      'Knowledge articles and videos will appear here.';
+
+  @override
+  String get grievanceQueueEmptyTitle => 'No grievances yet';
+
+  @override
+  String get grievanceQueueEmptyMessage =>
+      'Tickets assigned to you will appear here.';
+
+  @override
+  String get planFarmerEmpty => 'Select a farmer to plan this visit.';
 }

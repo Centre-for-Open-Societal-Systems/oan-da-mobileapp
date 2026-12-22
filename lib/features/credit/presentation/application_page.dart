@@ -50,22 +50,6 @@ class _ApplicationPageState extends State<ApplicationPage> {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    if (_name.text.isEmpty) {
-      _name.text = l10n.applicantName;
-      _phone.text = l10n.applicantPhone;
-      _place.text = l10n.applicantPlace;
-      _land.text = l10n.applicantLand;
-      _fayda.text = l10n.applicantFayda;
-      _amount.text = l10n.applicationAmount;
-      _duration.text = l10n.applicationDuration;
-      _crop.text = l10n.applicationCrop;
-    }
-  }
-
-  @override
   void dispose() {
     _name.dispose();
     _phone.dispose();
@@ -220,7 +204,9 @@ class _ApplicationPageState extends State<ApplicationPage> {
                   builder: (_) => StatusScreen(
                     icon: Icons.check,
                     title: l10n.applicationSubmitted,
-                    message: l10n.applicationSubmittedMessage('APP-2026-042'),
+                    message: product.shortName.isEmpty
+                        ? l10n.applicationSubmitted
+                        : '${product.shortName} · $amount ETB',
                     primaryLabel: l10n.viewStatus,
                     onPrimary: () {
                       Navigator.of(context).push(

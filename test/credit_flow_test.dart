@@ -86,6 +86,50 @@ void main() {
 
     final AppDatabase database = AppDatabase.memory();
     addTearDown(database.close);
+    await database.writeSetting(
+      'loan_offers_cache',
+      jsonEncode(<Object?>[
+        <String, Object?>{
+          'id': 'seed',
+          'name': 'CBE Smallholder Seed Loan',
+          'shortName': 'CBE Seed Loan',
+          'categoryId': 'seed',
+          'amount': '5,000–25,000',
+          'apr': '8.5% APR',
+          'interest': '8.5% p.a.',
+          'tenure': '12 months',
+          'needsIncomeConsent': false,
+        },
+        <String, Object?>{
+          'id': 'input',
+          'name': 'CBE Agri Input Finance',
+          'shortName': 'CBE Agri Input',
+          'categoryId': 'input',
+          'amount': '10,000–50,000',
+          'apr': '9.2% APR',
+          'interest': '9.2% p.a.',
+          'tenure': '18 months',
+          'needsIncomeConsent': true,
+        },
+      ]),
+    );
+    await database.writeSetting(
+      'application_history_cache',
+      jsonEncode(<Object?>[
+        <String, Object?>{
+          'id': 'APP-2026-042',
+          'title': 'CBE Seed Loan · 20,000 ETB',
+          'subtitle': '',
+          'status': 'underReview',
+        },
+        <String, Object?>{
+          'id': 'APP-2026-031',
+          'title': 'CBE Livestock · 5,000 ETB',
+          'subtitle': '',
+          'status': 'approved',
+        },
+      ]),
+    );
 
     await tester.pumpWidget(
       ProviderScope(

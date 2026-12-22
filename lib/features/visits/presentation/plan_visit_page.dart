@@ -179,8 +179,6 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
       return;
     }
     final AppLocalizations l10n = AppLocalizations.of(context);
-    _purpose.text = l10n.planPurposeValue;
-    _location.text = l10n.planLocationValue;
     _priority = l10n.planPriorityHigh;
     _type = l10n.planTypeAdvisory;
     _filled = true;
@@ -560,15 +558,14 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
     final RegistryFarmer? farmer = _farmer;
     final String farmerName =
         farmer?.name ??
-        (_visitFarmerId.isNotEmpty ? _visitFarmerId : l10n.planFarmerName);
+        (_visitFarmerId.isNotEmpty ? _visitFarmerId : l10n.planFarmerEmpty);
     final String farmerMeta =
-        farmer?.meta ??
-        (_visitFarmerId.isNotEmpty ? _location.text : l10n.planFarmerMeta);
+        farmer?.meta ?? (_visitFarmerId.isNotEmpty ? _location.text : '');
     final String initials = farmer != null && farmer.initials.isNotEmpty
         ? farmer.initials
         : _visitFarmerId.isNotEmpty
         ? _idInitials(_visitFarmerId)
-        : 'LG';
+        : '';
     final List<String> types = <String>[
       l10n.planTypeAdvisory,
       l10n.planTypeCrop,
@@ -660,7 +657,7 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
                 if (_gathering)
                   ..._gatheringForm(l10n)
                 else ...<Widget>[
-                  if (_batch.isNotEmpty)
+                  if (_batchPinned && _batch.isNotEmpty)
                     ..._selectedFarmers(l10n, limit: 5, label: l10n.planFarmers)
                   else
                     DecoratedBox(
@@ -775,6 +772,7 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
                   ),
                   const SizedBox(height: 14),
                   _ChoiceField(
+                    key: const Key('plan-location'),
                     label: l10n.planLocation,
                     value: _location.text,
                     onTap: _selectLocation,
@@ -1191,6 +1189,7 @@ class _TypeChip extends StatelessWidget {
 
 class _ChoiceField extends StatelessWidget {
   const _ChoiceField({
+    super.key,
     required this.label,
     required this.value,
     required this.onTap,

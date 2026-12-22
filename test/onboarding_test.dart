@@ -106,10 +106,8 @@ void main() {
     );
     await tester.tap(find.text('Contact your administrator.'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Ask your kebele or woreda administrator for portal access.'),
-      findsOneWidget,
-    );
+    expect(find.text('Request Portal Access'), findsOneWidget);
+    expect(find.text('Send request'), findsOneWidget);
   });
 
   testWidgets('logout and delete use the amber action color', (
@@ -223,7 +221,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     await _pump(tester, database, settle: false);
-    expect(find.text('Tadesse Alemu'), findsOneWidget);
+    expect(find.text('Tadesse Alemu'), findsNothing);
     expect(find.text('Welcome to OpenAgriNet'), findsNothing);
   });
 
@@ -305,7 +303,7 @@ Future<void> _signIn(WidgetTester tester) async {
   await tester.enterText(find.byType(TextFormField).at(1), 'secret');
   await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
   await tester.pumpAndSettle();
-  expect(find.text('Tadesse Alemu'), findsOneWidget);
+  expect(find.text('Tadesse Alemu'), findsNothing);
 }
 
 void _expectGap(WidgetTester tester, Finder above, Finder below, double gap) {

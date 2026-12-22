@@ -27,16 +27,21 @@ class LoanOffers extends Notifier<List<LoanProduct>> {
 
   Future<void> _refresh() async {
     final List<LoanProduct>? cached = await _read();
+    if (!ref.mounted) {
+      return;
+    }
     if (!await ref.read(connectivityPortProvider).isOnline) {
-      _show(_orSample(cached));
+      _show(cached);
       return;
     }
     if (cached != null && cached.isNotEmpty) {
       _show(cached, stillLoading: true);
     }
-    final ApiResult result = await CatalogApi(
-      ref.read(apiClientProvider),
-    ).products();
+    final ApiResult result = await CatalogApi(ref.read(apiClientProvider))
+        .products();
+    if (!ref.mounted) {
+      return;
+    }
     if (!result.ok) {
       _show(cached);
       return;
@@ -50,14 +55,10 @@ class LoanOffers extends Notifier<List<LoanProduct>> {
     _show(remote);
   }
 
-  List<LoanProduct>? _orSample(List<LoanProduct>? products) {
-    if (products != null && products.isNotEmpty) {
-      return products;
-    }
-    return loanProducts;
-  }
-
   void _show(List<LoanProduct>? products, {bool stillLoading = false}) {
+    if (!ref.mounted) {
+      return;
+    }
     loading = stillLoading;
     if (products == null || products.isEmpty) {
       state = <LoanProduct>[];
@@ -68,7 +69,9 @@ class LoanOffers extends Notifier<List<LoanProduct>> {
   }
 
   Future<List<LoanProduct>?> _read() async {
-    final String? raw = await ref.read(appDatabaseProvider).readSetting(storageKey);
+    final String? raw = await ref
+        .read(appDatabaseProvider)
+        .readSetting(storageKey);
     if (raw == null || raw.isEmpty) {
       return null;
     }
@@ -91,23 +94,25 @@ class LoanOffers extends Notifier<List<LoanProduct>> {
   }
 
   Future<void> _write(List<LoanProduct> products) {
-    return ref.read(appDatabaseProvider).writeSetting(
-      storageKey,
-      jsonEncode(<Object?>[
-        for (final LoanProduct product in products)
-          <String, Object?>{
-            'id': product.id,
-            'name': product.name,
-            'shortName': product.shortName,
-            'categoryId': product.categoryId,
-            'amount': product.amount,
-            'apr': product.apr,
-            'interest': product.interest,
-            'tenure': product.tenure,
-            'needsIncomeConsent': product.needsIncomeConsent,
-          },
-      ]),
-    );
+    return ref
+        .read(appDatabaseProvider)
+        .writeSetting(
+          storageKey,
+          jsonEncode(<Object?>[
+            for (final LoanProduct product in products)
+              <String, Object?>{
+                'id': product.id,
+                'name': product.name,
+                'shortName': product.shortName,
+                'categoryId': product.categoryId,
+                'amount': product.amount,
+                'apr': product.apr,
+                'interest': product.interest,
+                'tenure': product.tenure,
+                'needsIncomeConsent': product.needsIncomeConsent,
+              },
+          ]),
+        );
   }
 }
 
@@ -116,7 +121,9 @@ LoanProduct? _fromCache(Object? raw) {
     return null;
   }
   final String id = raw['id'] is String ? (raw['id'] as String).trim() : '';
-  final String name = raw['name'] is String ? (raw['name'] as String).trim() : '';
+  final String name = raw['name'] is String
+      ? (raw['name'] as String).trim()
+      : '';
   if (id.isEmpty || name.isEmpty) {
     return null;
   }
@@ -124,7 +131,9 @@ LoanProduct? _fromCache(Object? raw) {
     id: id,
     name: name,
     shortName: raw['shortName'] is String ? raw['shortName'] as String : name,
-    categoryId: raw['categoryId'] is String ? raw['categoryId'] as String : 'other',
+    categoryId: raw['categoryId'] is String
+        ? raw['categoryId'] as String
+        : 'other',
     amount: raw['amount'] is String ? raw['amount'] as String : '',
     apr: raw['apr'] is String ? raw['apr'] as String : '',
     interest: raw['interest'] is String ? raw['interest'] as String : '',

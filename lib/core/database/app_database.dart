@@ -284,6 +284,10 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  Future<List<OutboxEntry>> allOutbox() {
+    return select(outboxEntries).get();
+  }
+
   Future<int> pendingCount() async {
     final Expression<int> count = outboxEntries.entityId.count();
     final int? value =

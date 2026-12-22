@@ -29,6 +29,8 @@ class _BeneficiariesPageState extends ConsumerState<BeneficiariesPage> {
   List<FarmerBeneficiary> _remote = const <FarmerBeneficiary>[];
   List<RegistryFarmer> _farmers = const <RegistryFarmer>[];
   List<BeneficiarySegment>? _segments;
+  Map<String, String> _teamNames = const <String, String>{};
+  String? _selectedSegment;
   bool _loading = true;
 
   @override
@@ -53,6 +55,7 @@ class _BeneficiariesPageState extends ConsumerState<BeneficiariesPage> {
         api.beneficiarySegments(),
         api.farmerBeneficiaries(),
         api.farmers(searchText: 'FR-', page: 1, pageSize: 500),
+        api.myTeamTree(),
       ]);
       if (!mounted) {
         return;
@@ -68,10 +71,31 @@ class _BeneficiariesPageState extends ConsumerState<BeneficiariesPage> {
         if (results[2].ok) {
           _farmers = farmersFromResponse(results[2].json);
         }
+        if (results[3].ok) {
+          _teamNames = _namesFromTree(teamTreeFromResponse(results[3].json));
+        }
       });
     } on Object {
       _stopLoading();
     }
+  }
+
+  Map<String, String> _namesFromTree(DaTeamNode? node) {
+    if (node == null) {
+      return const <String, String>{};
+    }
+    final Map<String, String> names = <String, String>{};
+    void walk(DaTeamNode current) {
+      if (current.user.isNotEmpty && current.fullName.isNotEmpty) {
+        names[current.user] = current.fullName;
+      }
+      for (final DaTeamNode child in current.reports) {
+        walk(child);
+      }
+    }
+
+    walk(node);
+    return names;
   }
 
   void _stopLoading() {
@@ -176,13 +200,36 @@ class _BeneficiariesPageState extends ConsumerState<BeneficiariesPage> {
     return farmer;
   }
 
-  String _segmentTitle(AppLocalizations l10n, String value) {
+  BeneficiarySegment? _segmentFor(String value) {
     for (final BeneficiarySegment segment in _segments ?? const []) {
       if (segment.name == value || segment.title == value) {
-        return segment.title;
+        return segment;
       }
     }
-    return beneficiaryPackageName(l10n, value);
+    return null;
+  }
+
+  String _segmentTitle(AppLocalizations l10n, String value) {
+    return _segmentFor(value)?.title ?? beneficiaryPackageName(l10n, value);
+  }
+
+  String _segmentId(String value) {
+    return _segmentFor(value)?.name ?? value;
+  }
+
+  String _addedBy(String user) {
+    if (user.isEmpty) {
+      return '';
+    }
+    return _teamNames[user] ?? user;
+  }
+
+  String _linkedOn(String created) {
+    final String value = created.trim();
+    if (value.isEmpty) {
+      return '';
+    }
+    return value.split(' ').first;
   }
 
   String _farmerKey(AddedBeneficiary item) {
@@ -197,32 +244,73 @@ class _BeneficiariesPageState extends ConsumerState<BeneficiariesPage> {
         AddedBeneficiary(
           farmer: _knownFarmer(item.toFarmer()),
           segment: _segmentTitle(l10n, item.segment),
+          segmentId: _segmentId(item.segment),
+          addedBy: _addedBy(item.user),
+          linked: _linkedOn(item.created),
         ),
     ];
     final Set<String> keys = remote.map(_farmerKey).toSet();
     return <AddedBeneficiary>[
       ...remote,
       for (final AddedBeneficiary item in _added)
-        if (!keys.contains(_farmerKey(item))) item,
+        if (!keys.contains(_farmerKey(item)))
+          AddedBeneficiary(
+            farmer: item.farmer,
+            segment: _segmentTitle(l10n, item.segment),
+            segmentId: item.segmentId.isEmpty
+                ? _segmentId(item.segment)
+                : item.segmentId,
+            addedBy: item.addedBy,
+            linked: item.linked,
+          ),
     ];
+  }
+
+  bool _matchesSegment(AddedBeneficiary item, String selected) {
+    final BeneficiarySegment? segment = _segmentFor(selected);
+    return item.segmentId == selected ||
+        item.segment == selected ||
+        (segment != null &&
+            (item.segmentId == segment.name || item.segment == segment.title));
   }
 
   List<AddedBeneficiary> get _visible {
     final String query = _search.text.trim().toLowerCase();
-    final List<AddedBeneficiary> source = _listed;
+    final String? selected = _selectedSegment;
+    Iterable<AddedBeneficiary> source = _listed;
+    if (selected != null && selected.isNotEmpty) {
+      source = source.where(
+        (AddedBeneficiary item) => _matchesSegment(item, selected),
+      );
+    }
     if (query.isEmpty) {
-      return source;
+      return source.toList();
     }
     return source.where((AddedBeneficiary item) {
       final String haystack = <String>[
         item.farmer.name,
         item.farmer.regId,
+        item.farmer.farmerId,
         item.farmer.phone,
         item.farmer.kebele,
         item.segment,
       ].join(' ').toLowerCase();
       return haystack.contains(query);
     }).toList();
+  }
+
+  void _toggleSegment(String name) {
+    setState(() {
+      _selectedSegment = _selectedSegment == name ? null : name;
+    });
+  }
+
+  Future<void> _showCriteria(BeneficiarySegment segment) {
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => EligibilityCriteriaPage(criteria: segment.eligibility),
+      ),
+    );
   }
 
   @override
@@ -278,55 +366,12 @@ class _BeneficiariesPageState extends ConsumerState<BeneficiariesPage> {
                   const _ModelFarmerShimmer(key: Key('model-farmer-shimmer'))
                 else ...<Widget>[
                   if (_segments != null)
-                    _PackageGrid(
-                      segments: <_Segment>[
-                        for (final BeneficiarySegment segment in _segments!)
-                          if (segment.farmerCount > 0) _packageLook(segment),
-                      ],
-                    )
-                  else ...<Widget>[
-                    _SegmentRow(
-                      left: _Segment(
-                        title: l10n.beneficiariesSubsidyTitle,
-                        rule: l10n.beneficiariesSubsidyRule(
-                          '{${l10n.beneficiariesPackageCrops}}',
-                        ),
-                        count: l10n.beneficiariesSubsidyCount,
-                        fill: AppColors.greenBackground,
-                        accent: AppColors.primary,
-                        icon: Icons.eco_outlined,
-                      ),
-                      right: _Segment(
-                        title: l10n.beneficiariesCreditTitle,
-                        rule: l10n.beneficiariesCreditRule,
-                        count: l10n.beneficiariesCreditCount,
-                        fill: const Color(0xFFEFF6FF),
-                        accent: const Color(0xFF1D4ED8),
-                        icon: Icons.credit_card_outlined,
-                      ),
+                    _PackageList(
+                      segments: _segments!,
+                      selected: _selectedSegment,
+                      onFilter: _toggleSegment,
+                      onCriteria: _showCriteria,
                     ),
-                    const SizedBox(height: 10),
-                    _SegmentRow(
-                      left: _Segment(
-                        title: l10n.beneficiariesDroughtTitle,
-                        rule: l10n.beneficiariesDroughtRule(
-                          '{${l10n.beneficiariesPackageKebeles}}',
-                        ),
-                        count: l10n.beneficiariesDroughtCount,
-                        fill: const Color(0xFFFFF7ED),
-                        accent: const Color(0xFFC2410C),
-                        icon: Icons.water_drop_outlined,
-                      ),
-                      right: _Segment(
-                        title: l10n.beneficiariesWomenTitle,
-                        rule: l10n.beneficiariesWomenRule,
-                        count: l10n.beneficiariesWomenCount,
-                        fill: const Color(0xFFF5F3FF),
-                        accent: const Color(0xFF7C3AED),
-                        icon: Icons.groups_outlined,
-                      ),
-                    ),
-                  ],
                   const SizedBox(height: 12),
                   FarmerSearchBar(
                     controller: _search,
@@ -397,7 +442,7 @@ class _BeneficiariesPageState extends ConsumerState<BeneficiariesPage> {
                                         _farmerKey(_visible[i]),
                                   )
                                   ? l10n.beneficiariesLinkedJustNow
-                                  : '',
+                                  : _visible[i].linked,
                             ),
                         ],
                       ),
@@ -456,6 +501,8 @@ class _ModelFarmerShimmerState extends State<_ModelFarmerShimmer>
       },
       child: const Column(
         children: <Widget>[
+          _ShimmerCard(),
+          SizedBox(height: 12),
           _ShimmerCard(),
           SizedBox(height: 12),
           _ShimmerBar(height: 48, radius: 12),
@@ -652,7 +699,10 @@ class _BeneficiaryRowState extends State<_BeneficiaryRow> {
                         label: l10n.beneficiariesLinked,
                         value: _value(widget.linked),
                       ),
-                      _DetailLine(label: l10n.beneficiariesAddedBy, value: '—'),
+                      _DetailLine(
+                        label: l10n.beneficiariesAddedBy,
+                        value: _value(item.addedBy),
+                      ),
                     ],
                   ),
                 ),
@@ -762,36 +812,18 @@ const List<_PackageLook> _packageLooks = <_PackageLook>[
   ),
 ];
 
-int _packageIndex(BeneficiarySegment segment) {
-  final String key = '${segment.name} ${segment.title}'.toLowerCase();
-  if (key.contains('00004') || key.contains('package 4')) {
-    return 3;
-  }
-  if (key.contains('00003') || key.contains('package 3')) {
-    return 2;
-  }
-  if (key.contains('00002') || key.contains('package 2')) {
-    return 1;
-  }
-  return 0;
-}
+class _PackageList extends StatelessWidget {
+  const _PackageList({
+    required this.segments,
+    required this.selected,
+    required this.onFilter,
+    required this.onCriteria,
+  });
 
-_Segment _packageLook(BeneficiarySegment segment) {
-  final _PackageLook look = _packageLooks[_packageIndex(segment)];
-  return _Segment(
-    title: segment.title,
-    rule: segment.shortDesc,
-    count: '${segment.farmerCount}',
-    fill: look.fill,
-    accent: look.accent,
-    icon: look.icon,
-  );
-}
-
-class _PackageGrid extends StatelessWidget {
-  const _PackageGrid({required this.segments});
-
-  final List<_Segment> segments;
+  final List<BeneficiarySegment> segments;
+  final String? selected;
+  final ValueChanged<String> onFilter;
+  final ValueChanged<BeneficiarySegment> onCriteria;
 
   @override
   Widget build(BuildContext context) {
@@ -800,11 +832,14 @@ class _PackageGrid extends StatelessWidget {
     }
     return Column(
       children: <Widget>[
-        for (var index = 0; index < segments.length; index += 2) ...<Widget>[
+        for (var index = 0; index < segments.length; index++) ...<Widget>[
           if (index > 0) const SizedBox(height: 10),
-          _SegmentRow(
-            left: segments[index],
-            right: index + 1 < segments.length ? segments[index + 1] : null,
+          _SegmentCard(
+            segment: segments[index],
+            look: _packageLooks[index % _packageLooks.length],
+            active: selected == segments[index].name,
+            onFilter: () => onFilter(segments[index].name),
+            onCriteria: () => onCriteria(segments[index]),
           ),
         ],
       ],
@@ -812,124 +847,251 @@ class _PackageGrid extends StatelessWidget {
   }
 }
 
-class _SegmentRow extends StatelessWidget {
-  const _SegmentRow({required this.left, required this.right});
+class _SegmentCard extends StatelessWidget {
+  const _SegmentCard({
+    required this.segment,
+    required this.look,
+    required this.active,
+    required this.onFilter,
+    required this.onCriteria,
+  });
 
-  final _Segment left;
-  final _Segment? right;
+  final BeneficiarySegment segment;
+  final _PackageLook look;
+  final bool active;
+  final VoidCallback onFilter;
+  final VoidCallback onCriteria;
 
   @override
   Widget build(BuildContext context) {
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Expanded(child: _SegmentCard(segment: left)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: right == null
-                ? const SizedBox.shrink()
-                : _SegmentCard(segment: right!),
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String description = segment.shortDesc.trim().isEmpty
+        ? l10n.beneficiariesNoDescription
+        : segment.shortDesc.trim();
+    return Material(
+      color: look.fill,
+      borderRadius: const BorderRadius.all(Radius.circular(16)),
+      child: InkWell(
+        onTap: onFilter,
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.all(Radius.circular(16)),
+            border: Border.all(color: look.accent, width: active ? 2 : 1.5),
           ),
-        ],
+          child: ClipRRect(
+            borderRadius: const BorderRadius.all(Radius.circular(14.5)),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  ColoredBox(
+                    color: look.accent,
+                    child: const SizedBox(width: 5),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: AppColors.surface,
+                                  borderRadius: const BorderRadius.all(
+                                    Radius.circular(10),
+                                  ),
+                                ),
+                                child: SizedBox.square(
+                                  dimension: 36,
+                                  child: Icon(
+                                    look.icon,
+                                    color: look.accent,
+                                    size: 20,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      segment.title,
+                                      style: AppText.listTitle.copyWith(
+                                        fontSize: 16,
+                                        height: 1.2,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      segment.name,
+                                      style: AppText.listSubtitle.copyWith(
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: <Widget>[
+                                  Text(
+                                    '${segment.farmerCount}',
+                                    style: AppText.listTitle.copyWith(
+                                      fontSize: 22,
+                                      color: look.accent,
+                                    ),
+                                  ),
+                                  Text(
+                                    l10n.beneficiariesFarmer.toUpperCase(),
+                                    style: AppText.listSubtitle.copyWith(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            description,
+                            style: AppText.listSubtitle.copyWith(
+                              color: AppTone.ink,
+                              fontSize: 13,
+                              height: 1.3,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          const Divider(
+                            height: 1,
+                            color: AppColors.buttonBorder,
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: <Widget>[
+                              if (active) ...<Widget>[
+                                Icon(Icons.check, size: 16, color: look.accent),
+                                const SizedBox(width: 4),
+                              ],
+                              Expanded(
+                                child: Text(
+                                  active
+                                      ? l10n.beneficiariesFilterActive
+                                      : l10n.beneficiariesClickToFilter,
+                                  style: AppText.listSubtitle.copyWith(
+                                    fontSize: 12,
+                                    color: active
+                                        ? look.accent
+                                        : AppColors.body,
+                                    fontWeight: active
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: onCriteria,
+                                behavior: HitTestBehavior.opaque,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                    horizontal: 2,
+                                  ),
+                                  child: Text(
+                                    l10n.beneficiariesViewCriteria,
+                                    style: AppText.listSubtitle.copyWith(
+                                      fontSize: 12,
+                                      color: AppColors.primary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-class _Segment {
-  const _Segment({
-    required this.title,
-    required this.rule,
-    required this.count,
-    required this.fill,
-    required this.accent,
-    required this.icon,
-  });
+/// Full-screen eligibility criteria opened from a package card.
+class EligibilityCriteriaPage extends StatelessWidget {
+  const EligibilityCriteriaPage({super.key, required this.criteria});
 
-  final String title;
-  final String rule;
-  final String count;
-  final Color fill;
-  final Color accent;
-  final IconData icon;
-}
-
-class _SegmentCard extends StatelessWidget {
-  const _SegmentCard({required this.segment});
-
-  final _Segment segment;
+  final String criteria;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: segment.fill,
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-        border: Border.all(color: segment.accent, width: 1.5),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Icon(segment.icon, color: segment.accent, size: 18),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    segment.title,
-                    style: AppText.listTitle.copyWith(
-                      fontSize: 15,
-                      height: 1.2,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (segment.rule.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 12),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  Expanded(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(8),
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String body = criteria.trim().isEmpty
+        ? l10n.beneficiariesNoCriteria
+        : criteria.trim();
+    return Scaffold(
+      backgroundColor: pageBackground(context),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+          child: Column(
+            children: <Widget>[
+              Expanded(
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          shape: BoxShape.circle,
                         ),
-                        border: Border.all(color: AppColors.buttonBorder),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 8,
-                        ),
-                        child: Text(
-                          segment.rule,
-                          style: AppText.listSubtitle.copyWith(
-                            color: AppTone.ink,
-                            fontSize: 11,
-                            height: 1.25,
+                        child: SizedBox.square(
+                          dimension: 88,
+                          child: Icon(
+                            Icons.info_outline,
+                            color: AppColors.body,
+                            size: 36,
                           ),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 20),
+                      Text(
+                        l10n.beneficiariesCriteriaTitle,
+                        textAlign: TextAlign.center,
+                        style: AppText.welcome,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        body,
+                        textAlign: TextAlign.center,
+                        style: AppText.listSubtitle.copyWith(
+                          fontSize: 14,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    segment.count,
-                    style: AppText.listTitle.copyWith(
-                      fontSize: 22,
-                      color: segment.accent,
-                    ),
-                  ),
-                ],
+                ),
+              ),
+              AppButton(
+                label: l10n.doneAction,
+                onPressed: () => Navigator.of(context).pop(),
               ),
             ],
-          ],
+          ),
         ),
       ),
     );

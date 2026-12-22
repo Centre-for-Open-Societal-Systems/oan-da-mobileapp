@@ -52,17 +52,8 @@ void main() {
 
     expect(find.byType(BeneficiariesPage), findsOneWidget);
     expect(find.text('Add Model farmer'), findsOneWidget);
-    expect(find.text('Package 1'), findsOneWidget);
-    expect(find.text('Package 2'), findsOneWidget);
-    expect(find.text('Package 3'), findsOneWidget);
-    expect(find.text('Package 4'), findsOneWidget);
-    expect(
-      find.text('primary crop ∈ {Teff, Wheat} AND land ≥ 0.5 ha'),
-      findsOneWidget,
-    );
-    expect(find.text('142'), findsOneWidget);
-    expect(find.text('123'), findsOneWidget);
-    expect(find.text('64'), findsOneWidget);
+    expect(find.text('Package 1'), findsNothing);
+    expect(find.text('142'), findsNothing);
     expect(find.text('No farmers match the selected filters'), findsOneWidget);
     expect(
       find.text('Clear a filter or try a different search.'),
@@ -212,8 +203,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('No farmers match the selected filters'), findsOneWidget);
-    expect(find.text('Package 4'), findsNothing);
-    expect(find.text('0'), findsNothing);
+    expect(find.text('Package 4'), findsOneWidget);
+    expect(find.text('BS-00004'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('Click to filter'), findsOneWidget);
 
     await tester.tap(find.text('Add Model farmer'));
     await tester.pumpAndSettle();
@@ -271,7 +264,8 @@ void main() {
         (http.BaseRequest request) =>
             request.method == 'GET' &&
             request.url.path == '/v1/da-services/farmer-beneficiaries' &&
-            request.url.queryParameters['limit'] == '500',
+            request.url.queryParameters['limit'] == '500' &&
+            request.url.queryParameters['start'] == '0',
       ),
       isTrue,
     );
@@ -353,6 +347,14 @@ void main() {
     );
     expect(linked.method, 'GET');
     expect(linked.url.queryParameters['limit'], '500');
+    expect(linked.url.queryParameters['start'], '0');
+
+    expect(
+      script.requests.any(
+        (http.Request request) => request.url.path.endsWith('/my-team/tree'),
+      ),
+      isTrue,
+    );
 
     final http.Request farmers = script.requests.singleWhere(
       (http.Request request) => request.url.path.endsWith('/farmers'),
@@ -362,16 +364,43 @@ void main() {
     expect(farmers.url.queryParameters['current_page'], '1');
     expect(farmers.url.queryParameters['page_size'], '500');
 
-    expect(find.text('Package 1'), findsNothing);
-    expect(find.text('BS-00001'), findsNothing);
-    expect(find.text('Package 2'), findsOneWidget);
-    expect(find.text('Short Desc of Package'), findsOneWidget);
+    expect(find.text('Package 1'), findsWidgets);
+    expect(find.text('BS-00001'), findsOneWidget);
+    expect(find.text('Package 2'), findsWidgets);
+    expect(find.text('BS-00002'), findsOneWidget);
+    expect(find.text('Short Desc of Package'), findsWidgets);
     expect(find.text('124'), findsOneWidget);
-    expect(find.text('0'), findsNothing);
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('Click to filter'), findsWidgets);
+    expect(find.text('View criteria'), findsWidgets);
     expect(find.text('Long Desc of Package'), findsNothing);
     expect(find.text('142'), findsNothing);
     expect(find.textContaining('photo_url'), findsNothing);
     expect(find.textContaining('minio-farmer'), findsNothing);
+    expect(find.text('Genet Bekele Mulugeta'), findsOneWidget);
+    expect(find.text('Aster Mulugeta Kebede'), findsOneWidget);
+    expect(find.text('No farmers match the selected filters'), findsNothing);
+
+    await tester.tap(find.text('BS-00002'));
+    await tester.pump();
+    expect(find.text('Filter active'), findsOneWidget);
+    expect(find.text('Genet Bekele Mulugeta'), findsOneWidget);
+    expect(find.text('Aster Mulugeta Kebede'), findsNothing);
+
+    await tester.tap(find.text('View criteria').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Eligibility Criteria'), findsOneWidget);
+    expect(
+      find.text(
+        'This package has no eligibility criteria yet.\nAn administrator must add them before farmers can be added.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('Long Desc of Package'), findsNothing);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BeneficiariesPage), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -424,8 +453,8 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('Package 2'), findsOneWidget);
-    expect(find.text('Package 1'), findsNothing);
+    expect(find.text('Package 2'), findsWidgets);
+    expect(find.text('Package 1'), findsWidgets);
     expect(find.byKey(const Key('model-farmer-shimmer')), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -587,6 +616,8 @@ class _ModelFarmerScript extends http.BaseClient {
         ? _segments
         : sent.url.path.endsWith('/farmer-beneficiaries')
         ? _linked
+        : sent.url.path.endsWith('/my-team/tree')
+        ? _teamTree
         : _farmers;
     return http.StreamedResponse(
       Stream<List<int>>.value(utf8.encode(jsonEncode(body))),
@@ -618,7 +649,48 @@ const Map<String, Object?> _segments = <String, Object?>{
 
 const Map<String, Object?> _linked = <String, Object?>{
   'status': 'success',
-  'data': <Object>[],
+  'data': <Object>[
+    <String, Object?>{
+      'beneficiary_segment': 'BS-00002',
+      'creation': '2026-12-18 11:49:12.286088',
+      'farmer_id': 'FR-2016385394',
+      'farmer_name': 'Genet Bekele Mulugeta',
+      'kebele': '10107101005',
+      'name': 'FB-00006',
+      'user': 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+      'woreda': 'ET010108',
+    },
+    <String, Object?>{
+      'beneficiary_segment': 'BS-00001',
+      'creation': '2026-12-18 11:48:42.879351',
+      'farmer_id': 'FR-2546943401',
+      'farmer_name': 'Aster Mulugeta Kebede',
+      'kebele': '10107101005',
+      'name': 'FB-00004',
+      'user': 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+      'woreda': 'ET010108',
+    },
+  ],
+};
+
+const Map<String, Object?> _teamTree = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{
+    'team': 'peers',
+    'tree': <String, Object?>{
+      'da_id': 'DA-8742537582',
+      'full_name': 'pushkar saheb',
+      'user': '04ecb9e8c937a404010491448f50b9b6@iam.internal',
+      'reports': <Object>[
+        <String, Object?>{
+          'da_id': 'DA-9627590932',
+          'full_name': 'Suresh Saheb',
+          'user': 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+          'reports': <Object>[],
+        },
+      ],
+    },
+  },
 };
 
 class _Online implements ConnectivityPort {
