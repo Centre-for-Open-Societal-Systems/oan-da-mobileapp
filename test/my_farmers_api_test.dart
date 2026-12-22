@@ -149,9 +149,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(FarmerProfilePage), findsOneWidget);
-    expect(find.text('Farmer profile - Genet Bekele Mulugeta'), findsOneWidget);
+    expect(find.text('Farmer profile'), findsOneWidget);
+    expect(find.text('Genet Bekele Mulugeta'), findsWidgets);
     expect(find.text('Shire Endaslasie town, Tigray'), findsOneWidget);
     expect(find.text('+251977961714'), findsOneWidget);
+    await tester.drag(
+      find.byKey(const Key('farmer-profile-list')),
+      const Offset(0, -500),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Holdings'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('Plot 1'), findsOneWidget);
     expect(find.textContaining('Agricultural'), findsOneWidget);
     expect(find.textContaining('High'), findsOneWidget);
@@ -374,7 +382,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(FarmerProfilePage), findsOneWidget);
-    expect(find.text('Farmer profile - Genet Bekele Mulugeta'), findsOneWidget);
+    expect(find.text('Farmer profile'), findsOneWidget);
+    expect(find.text('Genet Bekele Mulugeta'), findsWidgets);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -492,10 +501,7 @@ void main() {
       (first['client_op_id']! as String).replaceFirst('-FR-763298575803', ''),
       (second['client_op_id']! as String).replaceFirst('-FR-297590870792', ''),
     );
-    expect(
-      first['purpose'],
-      'Planning-round crop survey — record plot boundary and crop split',
-    );
+    expect(first['purpose'], '');
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

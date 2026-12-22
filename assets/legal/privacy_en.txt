@@ -1,0 +1,26 @@
+SAMPLE — Privacy Policy
+
+This is placeholder text for the OpenAgriNet Development Agent app. Replace this file with the official privacy policy before release.
+
+1. What this sample policy covers
+This sample policy describes how the Development Agent app may handle account, farmer, visit, survey, grievance, and device information.
+
+2. Information the app may use
+The app may use your agent profile, assigned farmers, visit plans, survey answers, photos, location captured during field work, grievance records, and sync status.
+
+3. Why the information is used
+Information is used to deliver programme services, keep field records, notify farmers when a visit is planned, and sync work when the phone is online.
+
+4. Where information is kept
+Some records stay on this phone so the app can work offline. When a connection is available, queued records are sent to the programme service.
+
+5. Sharing
+Farmer and programme records should be shared only with people who need them for the assigned work. This sample policy does not authorise sale of personal data.
+
+6. Your choices
+You can review profile details in the app, raise a grievance, and ask your supervisor how to correct a record.
+
+7. Contact
+For privacy questions, contact your woreda agriculture office or the OpenAgriNet programme desk. Official contact details will replace this sample note.
+
+Last updated: 22 December 2026

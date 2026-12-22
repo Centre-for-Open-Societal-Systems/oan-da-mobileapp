@@ -72,36 +72,9 @@ void main() {
     await tester.tap(find.text('Advisors'));
     await tester.pumpAndSettle();
     expect(find.byType(AdvisorsPage), findsOneWidget);
-    expect(find.text('Dr. Alemayehu Bekele'), findsOneWidget);
-    expect(find.text('ADV-0101'), findsOneWidget);
-    expect(find.text('Bekele Gutema'), findsOneWidget);
-    expect(find.text('Horticulture'), findsOneWidget);
-
-    await tester.tap(find.text('Dr. Alemayehu Bekele'));
-    await tester.pumpAndSettle();
-    expect(find.text('MOA UNIT'), findsOneWidget);
-    expect(find.text('View'), findsOneWidget);
-
-    await tester.tap(find.text('View'));
-    await tester.pumpAndSettle();
-    expect(find.byType(AdvisorDetailPage), findsOneWidget);
-    expect(find.text('TA'), findsOneWidget);
-    expect(find.text('Animal Health Directorate'), findsOneWidget);
-    expect(find.text('Oromia'), findsOneWidget);
-    expect(find.text('+251 91 245 6630'), findsOneWidget);
-    expect(find.text('getachew.t@moa.gov.et'), findsOneWidget);
-    expect(find.text('Call advisor'), findsOneWidget);
-    expect(find.text('Email advisor'), findsOneWidget);
-    expect(find.textContaining('neither the DA registry'), findsOneWidget);
-
-    await tester.tap(find.byType(AppBackButton).last);
-    await tester.pumpAndSettle();
-    expect(find.byType(AdvisorsPage), findsOneWidget);
-
-    await tester.enterText(find.byType(TextField), 'irrigation');
-    await tester.pump();
-    expect(find.text('Meseret Haile'), findsOneWidget);
+    expect(find.text('No advisors yet'), findsOneWidget);
     expect(find.text('Dr. Alemayehu Bekele'), findsNothing);
+    expect(find.text('ADV-0101'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

@@ -42,17 +42,11 @@ void main() {
 
     expect(find.byType(SyncQueuePage), findsOneWidget);
     expect(find.text('Awaiting sync'), findsWidgets);
-    expect(find.text('4'), findsOneWidget);
     expect(find.text('Conflicts'), findsOneWidget);
-    expect(find.text('71%'), findsOneWidget);
     expect(find.text('Device sync queue'), findsOneWidget);
-    expect(find.text('Farmer update'), findsOneWidget);
-    expect(find.text('Abebe Kebede · abebe-kebede'), findsOneWidget);
-    expect(find.text('Conflict'), findsOneWidget);
-    expect(find.text('Visit outcome'), findsOneWidget);
-    expect(find.text('Failed'), findsWidgets);
-    expect(find.text('Survey response'), findsOneWidget);
-    expect(find.text('Grievance'), findsOneWidget);
+    expect(find.text('Nothing waiting to sync'), findsOneWidget);
+    expect(find.text('Abebe Kebede · abebe-kebede'), findsNothing);
+    expect(find.text('Farmer update'), findsNothing);
 
     await tester.enterText(
       find.byKey(const Key('sync-queue-search')),
@@ -60,9 +54,8 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Grievance'), findsOneWidget);
+    expect(find.text('Nothing waiting to sync'), findsOneWidget);
     expect(find.text('Farmer update'), findsNothing);
-    expect(find.text('Visit outcome'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

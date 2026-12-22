@@ -7,7 +7,9 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../credit/presentation/application_page.dart';
@@ -46,7 +48,7 @@ class FarmerServicesPage extends ConsumerStatefulWidget {
 
 class _FarmerServicesPageState extends ConsumerState<FarmerServicesPage> {
   List<_CreditApplication> _applications = const <_CreditApplication>[];
-  bool _live = false;
+  bool _loading = true;
   String? _notice;
 
   @override
@@ -58,58 +60,71 @@ class _FarmerServicesPageState extends ConsumerState<FarmerServicesPage> {
   Future<void> _load() async {
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
     if (!mounted || account == null || account.token.isEmpty) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       return;
     }
     if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       return;
     }
     if (widget.farmerId.isEmpty) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       return;
     }
-    final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
-    final List<DaCreditApplication> loaded = <DaCreditApplication>[];
-    for (int page = 1; page <= 5; page++) {
-      final ApiResult result = await api.farmerCreditApplications(
-        widget.farmerId,
-        page: page,
-      );
+    try {
+      final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+      final List<DaCreditApplication> loaded = <DaCreditApplication>[];
+      for (int page = 1; page <= 5; page++) {
+        final ApiResult result = await api.farmerCreditApplications(
+          widget.farmerId,
+          page: page,
+        );
+        if (!mounted) {
+          return;
+        }
+        if (!result.ok) {
+          setState(() {
+            _loading = false;
+            _notice = result.message;
+            _applications = const <_CreditApplication>[];
+          });
+          return;
+        }
+        final DaCreditApplicationPage parsed = creditApplicationsFromResponse(
+          result.json,
+        );
+        loaded.addAll(parsed.items);
+        if (!parsed.hasNext) {
+          break;
+        }
+      }
       if (!mounted) {
         return;
       }
-      if (!result.ok) {
-        setState(() {
-          _live = true;
-          _notice = result.message;
-          _applications = const <_CreditApplication>[];
-        });
-        return;
-      }
-      final DaCreditApplicationPage parsed = creditApplicationsFromResponse(
-        result.json,
-      );
-      loaded.addAll(parsed.items);
-      if (!parsed.hasNext) {
-        break;
+      setState(() {
+        _loading = false;
+        _notice = null;
+        _applications = <_CreditApplication>[
+          for (final DaCreditApplication item in loaded) _fromApi(item),
+        ];
+      });
+    } on Object {
+      if (mounted) {
+        setState(() => _loading = false);
       }
     }
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _live = true;
-      _notice = null;
-      _applications = <_CreditApplication>[
-        for (final DaCreditApplication item in loaded) _fromApi(item),
-      ];
-    });
   }
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<_CreditApplication> applications = _live
-        ? _applications
-        : _sampleApplications(l10n);
+    final List<_CreditApplication> applications = _applications;
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
@@ -229,31 +244,47 @@ class _FarmerServicesPageState extends ConsumerState<FarmerServicesPage> {
                         ),
                       ],
                       const SizedBox(height: 14),
-                      for (int index = 0; index < applications.length; index++)
-                        Padding(
-                          padding: EdgeInsets.only(
-                            bottom: index == applications.length - 1 ? 0 : 14,
-                          ),
-                          child: _ApplicationRow(
-                            index: index + 1,
-                            application: applications[index],
-                            onView: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => _ApplicationViewPage(
-                                    application: applications[index],
-                                    applicant: widget.name,
-                                    farmerId: widget.farmerId,
-                                    woreda: widget.woreda,
-                                    kebele: widget.kebele,
-                                    phone: widget.phone,
-                                    landSize: widget.landSize,
+                      if (_loading)
+                        const ListShimmer(
+                          key: Key('farmer-services-shimmer'),
+                          rows: 3,
+                        )
+                      else if (applications.isEmpty)
+                        EmptyState(
+                          icon: Icons.description_outlined,
+                          title: l10n.applicationsEmptyTitle,
+                          message: l10n.applicationsEmptyMessage,
+                        )
+                      else
+                        for (
+                          int index = 0;
+                          index < applications.length;
+                          index++
+                        )
+                          Padding(
+                            padding: EdgeInsets.only(
+                              bottom: index == applications.length - 1 ? 0 : 14,
+                            ),
+                            child: _ApplicationRow(
+                              index: index + 1,
+                              application: applications[index],
+                              onView: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => _ApplicationViewPage(
+                                      application: applications[index],
+                                      applicant: widget.name,
+                                      farmerId: widget.farmerId,
+                                      woreda: widget.woreda,
+                                      kebele: widget.kebele,
+                                      phone: widget.phone,
+                                      landSize: widget.landSize,
+                                    ),
                                   ),
-                                ),
-                              );
-                            },
+                                );
+                              },
+                            ),
                           ),
-                        ),
                     ],
                   ),
                 ),

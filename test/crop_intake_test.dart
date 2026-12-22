@@ -206,13 +206,30 @@ class _IntakeScript extends http.BaseClient {
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     paths.add(request.url.path);
     forms.add(request.url.queryParameters['form']);
+    final Object body = request.url.path == '/v1/da-services/farmers'
+        ? _farmers
+        : _payload;
     return http.StreamedResponse(
-      Stream<List<int>>.value(utf8.encode(jsonEncode(_payload))),
+      Stream<List<int>>.value(utf8.encode(jsonEncode(body))),
       200,
       headers: const <String, String>{'content-type': 'application/json'},
     );
   }
 }
+
+const Map<String, Object?> _farmers = <String, Object?>{
+  'data': <String, Object?>{
+    'farmers': <Object?>[
+      <String, Object?>{
+        'functional_record_id': 'FR-88466',
+        'farmer_id': 'FR-88466',
+        'farmer_name': 'Registry Farmer',
+        'kebele': 'Bako',
+        'woreda': 'Tibe',
+      },
+    ],
+  },
+};
 
 const Map<String, Object?> _payload = <String, Object?>{
   'data': <String, Object?>{

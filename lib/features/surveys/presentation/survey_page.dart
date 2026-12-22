@@ -7,6 +7,7 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../../core/widgets/screen_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
@@ -26,6 +27,7 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
   List<DaSurvey> _surveys = const <DaSurvey>[];
   int _farmerTotal = 0;
   int? _open;
+  bool _loading = true;
 
   @override
   void initState() {
@@ -36,9 +38,15 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
   Future<void> _load() async {
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
     if (!mounted || account == null || account.token.isEmpty) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       return;
     }
     if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       return;
     }
     try {
@@ -56,9 +64,12 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
           _surveys = surveysFromResponse(results[0].json);
           _open = null;
         }
+        _loading = false;
       });
     } on Object {
-      return;
+      if (mounted) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -99,7 +110,9 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                   onChanged: (_) => setState(() => _open = null),
                 ),
                 const SizedBox(height: 14),
-                if (shown.isEmpty)
+                if (_loading)
+                  const ListShimmer(key: Key('survey-shimmer'), rows: 4)
+                else if (shown.isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 28),
                     child: Text(

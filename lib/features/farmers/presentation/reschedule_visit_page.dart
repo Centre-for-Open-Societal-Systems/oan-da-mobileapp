@@ -44,7 +44,7 @@ class RescheduleVisitPage extends ConsumerStatefulWidget {
 }
 
 class _RescheduleVisitPageState extends ConsumerState<RescheduleVisitPage> {
-  DateTime _date = DateTime(2026, 8, 25);
+  DateTime _date = DateTime.now();
   String _time = '09:00AM';
   String _reason = '';
   bool _saving = false;

@@ -69,11 +69,14 @@ void main() {
 
     final DateTime today = DateTime.now();
     final Map<String, String> month = script.queries.singleWhere(
-      (Map<String, String> query) => query.containsKey('from'),
+      (Map<String, String> query) =>
+          query.containsKey('from') && query['da_id'] == 'DA-5167618350',
     );
     final Map<String, String> day = script.queries.singleWhere(
       (Map<String, String> query) =>
-          query.containsKey('date') && !query.containsKey('from'),
+          query.containsKey('date') &&
+          !query.containsKey('from') &&
+          query['da_id'] == 'DA-5167618350',
     );
     expect(month['from'], formatIsoDate(DateTime(today.year, today.month)));
     expect(
@@ -84,10 +87,12 @@ void main() {
     expect(month['limit'], '500');
     expect(day['date'], formatIsoDate(today));
     expect(day['da_id'], 'DA-5167618350');
-    expect(script.paths.where((String path) => path.endsWith('/visits')), [
-      '/v1/da-services/visits',
-      '/v1/da-services/visits',
-    ]);
+    expect(
+      script.queries.where(
+        (Map<String, String> query) => query['da_id'] == 'DA-5167618350',
+      ),
+      hasLength(2),
+    );
 
     expect(find.text('Zewditu Bekele Mulugetaa'), findsOneWidget);
     expect(find.text('FR-297590870792'), findsNothing);

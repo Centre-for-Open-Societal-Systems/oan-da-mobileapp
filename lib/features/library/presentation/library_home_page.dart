@@ -9,6 +9,8 @@ import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../../core/widgets/screen_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
@@ -34,6 +36,7 @@ class _LibraryHomePageState extends ConsumerState<LibraryHomePage> {
   bool _videosFailed = false;
   bool _videosReady = false;
   bool _youtube = false;
+  bool _articlesLoading = true;
   int _filter = 0;
   String _query = '';
 
@@ -68,9 +71,15 @@ class _LibraryHomePageState extends ConsumerState<LibraryHomePage> {
     final String language = code == 'AM' ? 'AM' : 'EN';
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
     if (!mounted || account == null || account.token.isEmpty) {
+      if (mounted) {
+        setState(() => _articlesLoading = false);
+      }
       return;
     }
     if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (mounted) {
+        setState(() => _articlesLoading = false);
+      }
       return;
     }
     try {
@@ -89,8 +98,13 @@ class _LibraryHomePageState extends ConsumerState<LibraryHomePage> {
         if (results[1].ok) {
           _articles = knowledgeArticlesFromResponse(results[1].json);
         }
+        _articlesLoading = false;
       });
-    } catch (_) {}
+    } catch (_) {
+      if (mounted) {
+        setState(() => _articlesLoading = false);
+      }
+    }
   }
 
   String? get _selectedCategory {
@@ -273,7 +287,10 @@ class _LibraryHomePageState extends ConsumerState<LibraryHomePage> {
                 const SizedBox(height: 12),
                 if (_youtube) ...<Widget>[
                   if (_videosLoading && visibleVideos.isEmpty)
-                    Text(l10n.loadingEllipsis, style: AppText.listSubtitle)
+                    const ListShimmer(
+                      key: Key('library-videos-shimmer'),
+                      rows: 3,
+                    )
                   else if (_videosFailed && visibleVideos.isEmpty) ...<Widget>[
                     Text(l10n.libraryVideosError, style: AppText.listSubtitle),
                     const SizedBox(height: 12),
@@ -324,7 +341,21 @@ class _LibraryHomePageState extends ConsumerState<LibraryHomePage> {
                           ? null
                           : () => _loadVideos(start: _videos.length),
                     ),
-                ] else
+                ] else if (_articlesLoading)
+                  const ListShimmer(
+                    key: Key('library-articles-shimmer'),
+                    rows: 4,
+                  )
+                else if (visible.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 28),
+                    child: EmptyState(
+                      icon: Icons.menu_book_outlined,
+                      title: l10n.libraryEmptyTitle,
+                      message: l10n.libraryEmptyMessage,
+                    ),
+                  )
+                else
                   for (
                     var index = 0;
                     index < visible.length;

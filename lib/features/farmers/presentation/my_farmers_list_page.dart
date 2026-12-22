@@ -7,6 +7,7 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
@@ -29,6 +30,7 @@ class _MyFarmersListPageState extends ConsumerState<MyFarmersListPage> {
   final Set<String> _selected = <String>{};
   final Set<String> _expanded = <String>{};
   List<RegistryFarmer> _farmers = const <RegistryFarmer>[];
+  bool _loading = true;
   String? _openingId;
 
   @override
@@ -46,9 +48,15 @@ class _MyFarmersListPageState extends ConsumerState<MyFarmersListPage> {
   Future<void> _load() async {
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
     if (!mounted || account == null || account.token.isEmpty) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       return;
     }
     if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       return;
     }
     try {
@@ -59,7 +67,11 @@ class _MyFarmersListPageState extends ConsumerState<MyFarmersListPage> {
         page: 1,
         pageSize: pageSize,
       );
-      if (!mounted || !first.ok) {
+      if (!mounted) {
+        return;
+      }
+      if (!first.ok) {
+        setState(() => _loading = false);
         return;
       }
       final List<RegistryFarmer> farmers = farmersFromResponse(first.json);
@@ -81,9 +93,14 @@ class _MyFarmersListPageState extends ConsumerState<MyFarmersListPage> {
       if (!mounted) {
         return;
       }
-      setState(() => _farmers = farmers);
+      setState(() {
+        _farmers = farmers;
+        _loading = false;
+      });
     } on Object {
-      return;
+      if (mounted) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -143,7 +160,9 @@ class _MyFarmersListPageState extends ConsumerState<MyFarmersListPage> {
                     ],
                   ),
                 const SizedBox(height: 12),
-                if (shown.isEmpty)
+                if (_loading)
+                  const ListShimmer(key: Key('farmers-shimmer'), rows: 5)
+                else if (shown.isEmpty)
                   _EmptyFarmers(l10n: l10n)
                 else
                   DecoratedBox(

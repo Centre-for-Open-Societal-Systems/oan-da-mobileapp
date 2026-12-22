@@ -58,7 +58,7 @@ abstract final class ApiEndpoints {
 
   static const String daEnvironment = String.fromEnvironment(
     'DA_ENV',
-    defaultValue: 'staging', //staging    development
+    defaultValue: 'development', //staging    development
   );
 
   static const String daBaseUrl = daEnvironment == 'staging'

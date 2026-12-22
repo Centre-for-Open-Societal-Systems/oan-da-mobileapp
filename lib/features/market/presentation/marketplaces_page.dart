@@ -30,6 +30,7 @@ class MarketplacesPage extends StatelessWidget {
                     icon: Icons.shopping_bag_outlined,
                     label: market.nameOf(amharic),
                     subtitle: marketplaceLine(l10n, market, withDays: true),
+                    showSubtitle: true,
                     onTap: () {},
                   ),
                   const SizedBox(height: 10),

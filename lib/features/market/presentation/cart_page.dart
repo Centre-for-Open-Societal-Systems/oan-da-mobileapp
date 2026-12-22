@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/accessible_tap_target.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/menu_row.dart';
 import '../application/market_cart.dart';
@@ -31,27 +32,41 @@ class CartPage extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: <Widget>[
-                for (int index = 0; index < lines.length; index++) ...<Widget>[
-                  MenuRow(
-                    icon: Icons.shopping_cart_outlined,
-                    label: lines[index].title,
-                    subtitle: l10n.cartLineDetail(
-                      lines[index].quantity,
-                      formatGrouped(lines[index].unitPrice),
+                if (lines.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 28),
+                    child: EmptyState(
+                      icon: Icons.shopping_cart_outlined,
+                      title: l10n.cartEmptyTitle,
+                      message: l10n.cartEmptyMessage,
                     ),
-                    showChevron: false,
-                    trailing: _Quantity(
-                      amount: formatGrouped(lines[index].total),
-                      quantity: lines[index].quantity,
-                      onChanged: (int quantity) {
-                        ref
-                            .read(marketCartProvider.notifier)
-                            .setQuantity(index, quantity);
-                      },
+                  )
+                else
+                  for (
+                    int index = 0;
+                    index < lines.length;
+                    index++
+                  ) ...<Widget>[
+                    MenuRow(
+                      icon: Icons.shopping_cart_outlined,
+                      label: lines[index].title,
+                      subtitle: l10n.cartLineDetail(
+                        lines[index].quantity,
+                        formatGrouped(lines[index].unitPrice),
+                      ),
+                      showChevron: false,
+                      trailing: _Quantity(
+                        amount: formatGrouped(lines[index].total),
+                        quantity: lines[index].quantity,
+                        onChanged: (int quantity) {
+                          ref
+                              .read(marketCartProvider.notifier)
+                              .setQuantity(index, quantity);
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                ],
+                    const SizedBox(height: 10),
+                  ],
                 const SizedBox(height: 8),
                 Row(
                   children: <Widget>[

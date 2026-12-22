@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../../core/widgets/menu_row.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../application/application_history.dart';
@@ -19,6 +21,7 @@ class ApplicationHistoryPage extends ConsumerWidget {
     final List<CreditApplication> applications = ref.watch(
       applicationHistoryProvider,
     );
+    final bool loading = ref.watch(applicationHistoryProvider.notifier).loading;
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
@@ -28,28 +31,44 @@ class ApplicationHistoryPage extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               children: <Widget>[
-                for (final CreditApplication item in applications) ...<Widget>[
-                  MenuRow(
-                    icon: Icons.description_outlined,
-                    label: item.id,
-                    subtitle: item.title,
-                    showChevron: false,
-                    trailing: _HistoryBadge(
-                      status: item.status,
-                      statusLabel: item.statusLabel,
-                      l10n: l10n,
+                if (loading && applications.isEmpty)
+                  const ListShimmer(
+                    key: Key('application-history-shimmer'),
+                    rows: 3,
+                  )
+                else if (applications.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 28),
+                    child: EmptyState(
+                      icon: Icons.description_outlined,
+                      title: l10n.applicationsEmptyTitle,
+                      message: l10n.applicationsEmptyMessage,
                     ),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) =>
-                              ApplicationStatusPage(application: item),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                ],
+                  )
+                else
+                  for (final CreditApplication item
+                      in applications) ...<Widget>[
+                    MenuRow(
+                      icon: Icons.description_outlined,
+                      label: item.id,
+                      subtitle: item.title,
+                      showChevron: false,
+                      trailing: _HistoryBadge(
+                        status: item.status,
+                        statusLabel: item.statusLabel,
+                        l10n: l10n,
+                      ),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                ApplicationStatusPage(application: item),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                  ],
               ],
             ),
           ),

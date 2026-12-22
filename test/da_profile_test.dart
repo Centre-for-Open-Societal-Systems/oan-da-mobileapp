@@ -418,7 +418,8 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('ACCESSIBILITY'), findsOneWidget);
-    expect(find.text('High contrast'), findsOneWidget);
+    expect(find.text('High contrast'), findsNothing);
+    expect(find.text('Read Screen'), findsNothing);
     expect(find.text('DATA & ACCOUNT'), findsOneWidget);
   });
 }

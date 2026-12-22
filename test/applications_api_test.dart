@@ -84,7 +84,7 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    expect(container.read(applicationHistoryProvider).first.id, 'APP-2026-042');
+    expect(container.read(applicationHistoryProvider), isEmpty);
     await container.read(applicationHistoryProvider.notifier).refresh();
 
     final List<CreditApplication> history = container.read(

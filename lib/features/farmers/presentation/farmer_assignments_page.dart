@@ -7,6 +7,7 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
@@ -33,6 +34,7 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
   String _signedInName = '';
   String _signedInDaId = '';
   bool _failed = false;
+  bool _loading = true;
 
   @override
   void initState() {
@@ -43,6 +45,9 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
   Future<void> _load() async {
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
     if (!mounted || account == null) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       return;
     }
     _signedInName = account.fullName.trim();
@@ -51,6 +56,7 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
       setState(() {
         _rows = const <DaFarmerAssignment>[];
         _failed = false;
+        _loading = false;
       });
       return;
     }
@@ -59,6 +65,7 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
         setState(() {
           _rows = const <DaFarmerAssignment>[];
           _failed = false;
+          _loading = false;
         });
       }
       return;
@@ -114,6 +121,7 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
       _rows = page.items;
       _open = page.items.isEmpty ? <String>{} : <String>{page.items.first.id};
       _failed = page.items.isEmpty && (assigned == null || !assigned.ok);
+      _loading = false;
     });
   }
 
@@ -241,7 +249,9 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
                   showFilter: false,
                 ),
                 const SizedBox(height: 12),
-                if (_failed)
+                if (_loading)
+                  const ListShimmer(key: Key('assignments-shimmer'), rows: 4)
+                else if (_failed)
                   _Retry(label: l10n.farmersCouldNotLoad, onTap: _load)
                 else if (shown.isEmpty)
                   Padding(

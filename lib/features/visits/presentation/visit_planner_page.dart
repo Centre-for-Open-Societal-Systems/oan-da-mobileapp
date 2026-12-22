@@ -9,6 +9,7 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/auth_api.dart';
 import '../../auth/data/local_account.dart';
@@ -30,14 +31,10 @@ class VisitPlannerPage extends ConsumerStatefulWidget {
 }
 
 class _VisitPlannerPageState extends ConsumerState<VisitPlannerPage> {
-  late DateTime _day = DateTime(
-    sampleVisitDay.year,
-    sampleVisitDay.month,
-    sampleVisitDay.day,
-  );
+  late DateTime _day = DateTime.now();
   bool _earliestFirst = true;
   bool _live = false;
-  bool _loading = false;
+  bool _loading = true;
   bool _showLog = true;
   String _daId = '';
   bool _namesLoaded = false;
@@ -55,9 +52,15 @@ class _VisitPlannerPageState extends ConsumerState<VisitPlannerPage> {
   Future<void> _prepare() async {
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
     if (!mounted || account == null || account.token.isEmpty) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       return;
     }
     if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       return;
     }
     String daId = account.daId;
@@ -183,12 +186,7 @@ class _VisitPlannerPageState extends ConsumerState<VisitPlannerPage> {
     final MaterialLocalizations material = MaterialLocalizations.of(context);
     final DateTime week = startOfWeek(_day);
     final String month = _monthLabel(Localizations.localeOf(context), _day);
-    final List<FarmVisit> agenda = _live
-        ? const <FarmVisit>[]
-        : (_sampleAgenda(_day)..sort((FarmVisit a, FarmVisit b) {
-            final int order = a.time.compareTo(b.time);
-            return _earliestFirst ? order : -order;
-          }));
+    const List<FarmVisit> agenda = <FarmVisit>[];
     final List<DayLogEntry> log = _live
         ? _dayLog(_dayVisits, _gatherings, _names, _earliestFirst)
         : const <DayLogEntry>[];
@@ -373,7 +371,10 @@ class _VisitPlannerPageState extends ConsumerState<VisitPlannerPage> {
                         if (_loading)
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 12),
-                            child: Center(child: CircularProgressIndicator()),
+                            child: ListShimmer(
+                              key: Key('visit-planner-shimmer'),
+                              rows: 3,
+                            ),
                           )
                         else if (showLog)
                           DayVisitLog(
@@ -614,13 +615,6 @@ Map<String, String> _farmerNames(List<RegistryFarmer> farmers) {
     }
   }
   return names;
-}
-
-List<FarmVisit> _sampleAgenda(DateTime day) {
-  if (!isSampleVisitDay(day)) {
-    return <FarmVisit>[];
-  }
-  return <FarmVisit>[...sampleVisits];
 }
 
 List<DayLogEntry> _dayLog(

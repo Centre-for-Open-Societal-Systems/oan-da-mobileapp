@@ -26,7 +26,7 @@ class AssistantPage extends ConsumerWidget {
     final String name = _firstName(
       ref.watch(farmerProfileProvider).maybeWhen(
         data: (FarmerProfile profile) => profile.resolved(l10n).name,
-        orElse: () => l10n.farmerName,
+        orElse: () => '',
       ),
     );
     final String hello = l10n.assistantHello(name);

@@ -68,9 +68,9 @@ void main() {
     await _scroll(
       tester,
       const Key('plan-visit-list'),
-      find.text('Addis Ababa'),
+      find.byKey(const Key('plan-location')),
     );
-    await tester.tap(find.text('Addis Ababa'));
+    await tester.tap(find.byKey(const Key('plan-location')));
     await tester.pumpAndSettle();
 
     expect(script.paths, <String>[

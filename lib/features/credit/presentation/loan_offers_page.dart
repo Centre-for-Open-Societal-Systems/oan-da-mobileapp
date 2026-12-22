@@ -4,8 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/chip_strip.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
-import '../../../core/widgets/loading_skeleton.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../../core/widgets/menu_row.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../application/credit_consent.dart';
@@ -54,32 +55,45 @@ class _LoanOffersPageState extends ConsumerState<LoanOffersPage> {
                   labels: labels,
                   selectedIndex: ids.indexOf(_category),
                   padding: EdgeInsets.zero,
-                  onSelected: (int index) => setState(() => _category = ids[index]),
+                  onSelected: (int index) =>
+                      setState(() => _category = ids[index]),
                 ),
                 const SizedBox(height: 16),
                 if (loading && visible.isEmpty)
-                  LoadingSkeleton(label: l10n.loadingEllipsis),
-                for (final LoanProduct product in visible) ...<Widget>[
-                  MenuRow(
-                    icon: Icons.account_balance_outlined,
-                    label: product.name,
-                    subtitle: product.offerLine,
-                    showChevron: false,
-                    trailing: _OfferBadge(
-                      needsConsent: product.needsIncomeConsent && !incomeGranted,
-                      eligible: l10n.loanEligible,
-                      consent: l10n.consentNeeded,
+                  const ListShimmer(key: Key('loan-offers-shimmer'), rows: 3)
+                else if (visible.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 28),
+                    child: EmptyState(
+                      icon: Icons.account_balance_outlined,
+                      title: l10n.loansEmptyTitle,
+                      message: l10n.loansEmptyMessage,
                     ),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => LoanDetailPage(productId: product.id),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                ],
+                  )
+                else
+                  for (final LoanProduct product in visible) ...<Widget>[
+                    MenuRow(
+                      icon: Icons.account_balance_outlined,
+                      label: product.name,
+                      subtitle: product.offerLine,
+                      showChevron: false,
+                      trailing: _OfferBadge(
+                        needsConsent:
+                            product.needsIncomeConsent && !incomeGranted,
+                        eligible: l10n.loanEligible,
+                        consent: l10n.consentNeeded,
+                      ),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                LoanDetailPage(productId: product.id),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                  ],
               ],
             ),
           ),

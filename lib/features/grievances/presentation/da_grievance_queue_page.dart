@@ -7,7 +7,9 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
@@ -37,6 +39,7 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
   int? _open;
   List<DaGrievanceCard>? _cards;
   List<DaGrievanceTicket>? _tickets;
+  bool _loading = true;
 
   @override
   void initState() {
@@ -53,9 +56,21 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
   Future<void> _load() async {
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
     if (!mounted || account == null || account.token.isEmpty) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _tickets = const <DaGrievanceTicket>[];
+        });
+      }
       return;
     }
     if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _tickets = const <DaGrievanceTicket>[];
+        });
+      }
       return;
     }
     final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
@@ -68,40 +83,35 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
         final List<DaGrievanceCard> cards = grievanceCardsFromResponse(
           summary.json,
         );
-        if (cards.isNotEmpty) {
-          setState(() => _cards = cards);
-        }
+        setState(() => _cards = cards);
       }
     } on Object {
-      // The sample cards stay until a summary body arrives.
+      // Summary counts stay empty when the service does not answer.
     }
     try {
       final ApiResult list = await api.grievances();
-      if (!mounted || !list.ok) {
+      if (!mounted) {
         return;
       }
-      setState(() => _tickets = grievancesFromResponse(list.json));
+      setState(() {
+        _loading = false;
+        _tickets = list.ok
+            ? grievancesFromResponse(list.json)
+            : const <DaGrievanceTicket>[];
+      });
     } on Object {
-      return;
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _tickets = const <DaGrievanceTicket>[];
+        });
+      }
     }
   }
 
   List<_Row> _rows(AppLocalizations l10n) {
-    final List<DaGrievanceTicket>? tickets = _tickets;
-    if (tickets == null) {
-      return List<_Row>.generate(
-        5,
-        (_) => _Row(
-          id: l10n.grievanceTicketValue,
-          status: l10n.grievancePlanned,
-          details: l10n.grievanceDetailsValue,
-          category: l10n.grievanceDetailsValue,
-          location: l10n.grievanceDetailsValue,
-          submitted: l10n.grievanceDetailsValue,
-          complainant: '',
-        ),
-      );
-    }
+    final List<DaGrievanceTicket> tickets =
+        _tickets ?? const <DaGrievanceTicket>[];
     return <_Row>[
       for (final DaGrievanceTicket ticket in tickets)
         _Row(
@@ -160,62 +170,76 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
                   },
                 ),
                 const SizedBox(height: 12),
-                if (cards == null)
-                  const _SampleStats()
-                else
-                  _LiveStats(cards: cards),
-                const SizedBox(height: 12),
-                FarmerSearchBar(
-                  controller: _search,
-                  hint: l10n.farmersSearchHint,
-                  onChanged: (_) => setState(() => _open = null),
-                ),
-                const SizedBox(height: 12),
-                if (rows.isNotEmpty)
-                  DecoratedBox(
-                    decoration: visitCardDecoration(),
-                    child: Column(
-                      children: <Widget>[
-                        for (
-                          int index = 0;
-                          index < rows.length;
-                          index++
-                        ) ...<Widget>[
-                          if (index > 0)
-                            const Divider(
-                              height: 1,
-                              thickness: 1,
-                              color: AppColors.homeCardBorder,
-                            ),
-                          _Ticket(
-                            row: rows[index],
-                            open: _open == index,
-                            onToggle: () => setState(() {
-                              _open = _open == index ? null : index;
-                            }),
-                            onUpload: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => DaGrievanceUploadPage(
-                                    ticketId: rows[index].id,
-                                  ),
-                                ),
-                              );
-                            },
-                            onView: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => DaGrievanceDetailPage(
-                                    ticket: rows[index].ticket,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ],
-                      ],
-                    ),
+                if (_loading)
+                  const ListShimmer(
+                    key: Key('grievance-queue-shimmer'),
+                    rows: 4,
+                    showStats: true,
+                  )
+                else ...<Widget>[
+                  if (cards != null) _LiveStats(cards: cards),
+                  if (cards != null) const SizedBox(height: 12),
+                  FarmerSearchBar(
+                    controller: _search,
+                    hint: l10n.farmersSearchHint,
+                    onChanged: (_) => setState(() => _open = null),
                   ),
+                  const SizedBox(height: 12),
+                  if (rows.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 28),
+                      child: EmptyState(
+                        icon: Icons.report_gmailerrorred_outlined,
+                        title: l10n.grievanceQueueEmptyTitle,
+                        message: l10n.grievanceQueueEmptyMessage,
+                      ),
+                    )
+                  else if (rows.isNotEmpty)
+                    DecoratedBox(
+                      decoration: visitCardDecoration(),
+                      child: Column(
+                        children: <Widget>[
+                          for (
+                            int index = 0;
+                            index < rows.length;
+                            index++
+                          ) ...<Widget>[
+                            if (index > 0)
+                              const Divider(
+                                height: 1,
+                                thickness: 1,
+                                color: AppColors.homeCardBorder,
+                              ),
+                            _Ticket(
+                              row: rows[index],
+                              open: _open == index,
+                              onToggle: () => setState(() {
+                                _open = _open == index ? null : index;
+                              }),
+                              onUpload: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => DaGrievanceUploadPage(
+                                      ticketId: rows[index].id,
+                                    ),
+                                  ),
+                                );
+                              },
+                              onView: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => DaGrievanceDetailPage(
+                                      ticket: rows[index].ticket,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                ],
               ],
             ),
           ),

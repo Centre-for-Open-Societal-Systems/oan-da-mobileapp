@@ -71,15 +71,10 @@ class _ApplicationStatusPageState extends ConsumerState<ApplicationStatusPage> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final CreditApplication? item = _item;
-    final LoanProduct seed = defaultLoan();
-    final String id = item?.id ?? 'APP-2026-042';
+    final String id = item?.id ?? '';
     final String status = item?.status ?? 'underReview';
-    final String headline = item == null
-        ? '${seed.name} · ${l10n.applicationAmount} ETB'
-        : _headline(item);
-    final String note = item == null
-        ? '${l10n.applicationNote} · ${l10n.purposeFertilizer}'
-        : item.purpose;
+    final String headline = item == null ? '' : _headline(item);
+    final String note = item == null ? '' : item.purpose;
     final _Badge badge = _badge(l10n, status, item?.statusLabel ?? '');
     final int reached = _reached(status, item?.currentStep ?? 0);
     return BusyOverlay(

@@ -8,7 +8,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
@@ -34,6 +36,7 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
   final TextEditingController _search = TextEditingController();
   List<DaExpert> _experts = const <DaExpert>[];
   String _supervisor = '';
+  bool _loading = true;
   int? _open;
 
   @override
@@ -45,15 +48,25 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
   Future<void> _load() async {
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
     if (!mounted || account == null || account.token.isEmpty) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       return;
     }
     if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       return;
     }
     try {
       final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
           .myTeam(limit: 50, start: 0);
-      if (!mounted || !result.ok) {
+      if (!mounted) {
+        return;
+      }
+      if (!result.ok) {
+        setState(() => _loading = false);
         return;
       }
       final DaTeamDirectory directory = teamDirectoryFromResponse(result.json);
@@ -63,9 +76,12 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
         ];
         _supervisor = directory.supervisorName;
         _open = null;
+        _loading = false;
       });
     } on Object {
-      return;
+      if (mounted) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -154,7 +170,9 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
                   ),
                 ],
                 const SizedBox(height: 12),
-                if (shown.isEmpty)
+                if (_loading)
+                  const ListShimmer(key: Key('my-team-shimmer'), rows: 4)
+                else if (shown.isEmpty)
                   DecoratedBox(
                     decoration: visitCardDecoration(),
                     child: Padding(
@@ -428,7 +446,7 @@ class _AdvisorsPageState extends ConsumerState<AdvisorsPage> {
   final Set<String> _specialisations = <String>{};
   final Set<String> _statuses = <String>{};
   final Set<String> _woredas = <String>{};
-  bool _live = false;
+  bool _loading = true;
   int _ticket = 0;
   int? _open;
 
@@ -445,27 +463,7 @@ class _AdvisorsPageState extends ConsumerState<AdvisorsPage> {
   }
 
   Future<void> _exportAdvisors() {
-    final List<DaExpert> people = _live
-        ? _experts
-        : <DaExpert>[
-            for (final _Advisor advisor in _sample(
-              AppLocalizations.of(context),
-            ))
-              DaExpert(
-                daId: advisor.code,
-                fullName: advisor.name,
-                email: '',
-                phone: '',
-                specialisation: advisor.specialty,
-                activeStatus: '',
-                region: advisor.region,
-                zone: '',
-                woreda: '',
-                kebele: '',
-                language: '',
-                unit: advisor.unit,
-              ),
-          ];
+    final List<DaExpert> people = _experts;
     return shareDirectory(
       context,
       people: people,
@@ -497,9 +495,15 @@ class _AdvisorsPageState extends ConsumerState<AdvisorsPage> {
       return;
     }
     if (account == null || account.token.isEmpty) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       return;
     }
     if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       return;
     }
     if (!mounted || ticket != _ticket) {
@@ -513,51 +517,27 @@ class _AdvisorsPageState extends ConsumerState<AdvisorsPage> {
             woreda: woreda,
             specialisation: specialisation,
           );
-      if (!mounted || ticket != _ticket || !result.ok) {
+      if (!mounted || ticket != _ticket) {
+        return;
+      }
+      if (!result.ok) {
+        setState(() => _loading = false);
         return;
       }
       final List<DaExpert> advisors = advisorsFromResponse(result.json);
       setState(() {
-        _live = true;
         _experts = advisors;
         if (fresh) {
           _catalog = advisors;
         }
         _open = null;
+        _loading = false;
       });
     } on Object {
-      return;
+      if (mounted && ticket == _ticket) {
+        setState(() => _loading = false);
+      }
     }
-  }
-
-  List<_Advisor> _sample(AppLocalizations l10n) {
-    return <_Advisor>[
-      _Advisor(
-        name: 'Dr. Alemayehu Bekele',
-        code: 'ADV-0101',
-        specialty: l10n.teamCrop,
-      ),
-      _Advisor(
-        name: 'Tsehay Wondimu',
-        code: 'ADV-0102',
-        specialty: l10n.teamSoil,
-      ),
-      _Advisor(
-        name: 'Dr. Getachew Tolera',
-        code: 'ADV-0103',
-        specialty: l10n.teamLivestock,
-      ),
-      _Advisor(
-        name: 'Meseret Haile',
-        code: 'ADV-0104',
-        specialty: l10n.teamIrrigation,
-      ),
-      _Advisor(
-        name: 'Bekele Gutema',
-        code: 'ADV-0105',
-        specialty: l10n.teamHorticulture,
-      ),
-    ];
   }
 
   Future<void> _openFilters() async {
@@ -570,7 +550,7 @@ class _AdvisorsPageState extends ConsumerState<AdvisorsPage> {
       ),
       builder: (BuildContext context) {
         return _AdvisorFilterSheet(
-          catalog: _live ? _catalog : const <DaExpert>[],
+          catalog: _catalog,
           specialisations: _specialisations,
           statuses: _statuses,
           woredas: _woredas,
@@ -598,19 +578,6 @@ class _AdvisorsPageState extends ConsumerState<AdvisorsPage> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String query = _search.text.trim().toLowerCase();
-    final List<_Advisor> shown = <_Advisor>[
-      for (final _Advisor advisor in _sample(l10n))
-        if ((query.isEmpty ||
-                advisor.name.toLowerCase().contains(query) ||
-                advisor.code.toLowerCase().contains(query) ||
-                advisor.specialty.toLowerCase().contains(query)) &&
-            (_specialisations.isEmpty ||
-                _specialisations.contains(advisor.specialty)) &&
-            _statuses.isEmpty &&
-            _woredas.isEmpty)
-          advisor,
-    ];
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
@@ -632,47 +599,25 @@ class _AdvisorsPageState extends ConsumerState<AdvisorsPage> {
                   onDownload: () => _exportAdvisors(),
                 ),
                 const SizedBox(height: 12),
-                if (_live)
-                  _experts.isEmpty
-                      ? _EmptyTeam(l10n: l10n)
-                      : DecoratedBox(
-                          decoration: visitCardDecoration(),
-                          child: Column(
-                            children: <Widget>[
-                              for (
-                                int index = 0;
-                                index < _experts.length;
-                                index++
-                              )
-                                _AdvisorRow(
-                                  advisor: _advisorFrom(_experts[index]),
-                                  open: _open == index,
-                                  divider: index > 0,
-                                  onToggle: () => setState(() {
-                                    _open = _open == index ? null : index;
-                                  }),
-                                  onView: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder: (_) => AdvisorDetailPage(
-                                          advisor: _experts[index],
-                                          openExternal: widget.openExternal,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                            ],
-                          ),
-                        )
-                else if (shown.isNotEmpty)
+                if (_loading)
+                  const ListShimmer(key: Key('advisors-shimmer'), rows: 5)
+                else if (_experts.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 28),
+                    child: EmptyState(
+                      icon: Icons.groups_outlined,
+                      title: l10n.advisorsEmptyTitle,
+                      message: l10n.advisorsEmptyMessage,
+                    ),
+                  )
+                else
                   DecoratedBox(
                     decoration: visitCardDecoration(),
                     child: Column(
                       children: <Widget>[
-                        for (int index = 0; index < shown.length; index++)
+                        for (int index = 0; index < _experts.length; index++)
                           _AdvisorRow(
-                            advisor: shown[index],
+                            advisor: _advisorFrom(_experts[index]),
                             open: _open == index,
                             divider: index > 0,
                             onToggle: () => setState(() {
@@ -681,7 +626,10 @@ class _AdvisorsPageState extends ConsumerState<AdvisorsPage> {
                             onView: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute<void>(
-                                  builder: (_) => const AdvisorDetailPage(),
+                                  builder: (_) => AdvisorDetailPage(
+                                    advisor: _experts[index],
+                                    openExternal: widget.openExternal,
+                                  ),
                                 ),
                               );
                             },

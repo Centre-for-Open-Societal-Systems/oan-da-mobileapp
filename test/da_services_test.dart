@@ -1485,12 +1485,12 @@ void main() {
       find.textContaining('Bako Tibe kebele · Meher season'),
       findsOneWidget,
     );
-    expect(find.textContaining('of 1 planned'), findsOneWidget);
-    expect(find.textContaining('Open · 0 done'), findsOneWidget);
-    expect(find.text('Nothing urgent or due today'), findsOneWidget);
-    expect(find.text('All data synced'), findsOneWidget);
-    expect(find.textContaining('Last received'), findsOneWidget);
-    expect(find.textContaining('min ago'), findsOneWidget);
+    expect(find.text('Visits completed'), findsOneWidget);
+    expect(find.text('Follow ups completed'), findsOneWidget);
+    expect(find.text('Advisories completed'), findsOneWidget);
+    expect(find.text('Raised grievances'), findsOneWidget);
+    expect(find.text('0'), findsWidgets);
+    expect(find.text('Nothing planned for today'), findsOneWidget);
   });
 
   testWidgets('view calendar opens the registry visits', (
@@ -1498,16 +1498,31 @@ void main() {
   ) async {
     final AppDatabase database = AppDatabase.memory();
     addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'DA Agent',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+        daId: 'DA-5167618350',
+      ),
+    );
     final _VisitScript script = _VisitScript();
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           appDatabaseProvider.overrideWithValue(database),
-          connectivityPortProvider.overrideWithValue(_Offline()),
+          connectivityPortProvider.overrideWithValue(_Online()),
           daHomeProvider.overrideWith(_RegistryHome.new),
           apiClientProvider.overrideWithValue(
-            ApiClient(client: script, baseUrl: 'https://example.test'),
+            ApiClient(
+              client: script,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
           ),
         ],
         child: const MaterialApp(
@@ -1519,19 +1534,17 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.calendar_today_outlined));
+    await tester.ensureVisible(find.text('View calendar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('View calendar'));
     await tester.pumpAndSettle();
 
-    expect(script.paths, <String>['/v1/da-services/visits']);
-    expect(script.dates.single, formatIsoDate(DateTime.now()));
-    expect(find.textContaining('Planning-round crop survey'), findsOneWidget);
-    expect(find.text('Planned'), findsOneWidget);
-    expect(find.textContaining('9a2ddcb2'), findsOneWidget);
-    expect(find.text('—'), findsWidgets);
-
-    await tester.tap(find.text('All dates'));
-    await tester.pumpAndSettle();
-    expect(script.dates.last, isNull);
+    expect(find.byType(VisitPlannerPage), findsOneWidget);
+    expect(script.paths, contains('/v1/da-services/visits'));
+    expect(script.dates, contains(formatIsoDate(DateTime.now())));
+    expect(find.text('DUE TODAY'), findsWidgets);
+    expect(find.textContaining('9a2ddcb2'), findsWidgets);
+    expect(find.text('09:00'), findsWidgets);
   });
 
   testWidgets('today plan calendar opens the farm visit planner', (

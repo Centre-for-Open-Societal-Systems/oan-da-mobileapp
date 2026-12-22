@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../../core/widgets/screen_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
@@ -597,8 +598,8 @@ class _BroadcastPageState extends ConsumerState<BroadcastPage> {
         const SizedBox(height: 12),
         if (!_receivedReady)
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(child: CircularProgressIndicator()),
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: ListShimmer(key: Key('broadcast-shimmer'), rows: 3),
           )
         else if (shown.isEmpty)
           Padding(

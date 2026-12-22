@@ -12,6 +12,7 @@ import '../../../core/theme/app_field_style.dart';
 import '../../../core/widgets/app_choice_chip.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../broadcast/presentation/broadcast_page.dart';
@@ -167,9 +168,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       ];
     });
     if (_fromRegistry) {
-      await DaServicesApi(
-        ref.read(apiClientProvider),
-      ).markAllNotificationsRead();
+      await DaServicesApi(ref.read(apiClientProvider))
+          .markAllNotificationsRead();
       return;
     }
     await ref.read(notificationInboxProvider).markAll(ids);
@@ -244,8 +244,11 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                 const SizedBox(height: 8),
                 if (!_ready)
                   const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 32),
-                    child: Center(child: CircularProgressIndicator()),
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: ListShimmer(
+                      key: Key('notifications-shimmer'),
+                      rows: 5,
+                    ),
                   )
                 else if (groups.window.isEmpty)
                   EmptyState(
@@ -343,7 +346,12 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 
   void _open(FarmerNotice notice) {
     setState(() => _read.add(notice.id));
-    _pushNotice(context, ref, notice, registryKind: _kindLabels[notice.id] ?? '');
+    _pushNotice(
+      context,
+      ref,
+      notice,
+      registryKind: _kindLabels[notice.id] ?? '',
+    );
   }
 }
 
@@ -451,9 +459,8 @@ class _NotificationBrowsePageState
       ];
     });
     if (widget.fromRegistry) {
-      await DaServicesApi(
-        ref.read(apiClientProvider),
-      ).markAllNotificationsRead();
+      await DaServicesApi(ref.read(apiClientProvider))
+          .markAllNotificationsRead();
       return;
     }
     await ref.read(notificationInboxProvider).markAll(ids);

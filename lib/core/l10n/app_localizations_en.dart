@@ -5303,7 +5303,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visitSavedBody =>
-      'Livestock survey visit with Lelise Gudeta on 25 Aug 2026 at 09:00 is saved as DA-VIS-2026-000129. The farmer is notified by SMS.';
+      'The visit is saved. The farmer is notified by SMS.';
 
   @override
   String get exportCsv => 'CSV file (.csv)';
@@ -5956,6 +5956,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get beneficiariesFarmer => 'Farmers';
+
+  @override
+  String get beneficiariesClickToFilter => 'Click to filter';
+
+  @override
+  String get beneficiariesFilterActive => 'Filter active';
+
+  @override
+  String get beneficiariesViewCriteria => 'View criteria';
+
+  @override
+  String get beneficiariesNoDescription => 'No package description';
+
+  @override
+  String get beneficiariesCriteriaTitle => 'Eligibility Criteria';
+
+  @override
+  String get beneficiariesNoCriteria =>
+      'This package has no eligibility criteria yet.\nAn administrator must add them before farmers can be added.';
 
   @override
   String get beneficiariesSelectFarmers => 'Select farmers';
@@ -7098,4 +7117,73 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileSettingsBody =>
       'Language, contrast, notifications, and account.';
+
+  @override
+  String get listEmptyTitle => 'No data available';
+
+  @override
+  String get listEmptyMessage => 'Nothing to show here yet.';
+
+  @override
+  String get todaysVisitsEmptyTitle => 'No visits today';
+
+  @override
+  String get todaysVisitsEmptyMessage =>
+      'Visits scheduled for today will appear here.';
+
+  @override
+  String get priorityEmptyTitle => 'No priority farmers';
+
+  @override
+  String get priorityEmptyMessage =>
+      'Farmers flagged for attention will appear here.';
+
+  @override
+  String get advisorsEmptyTitle => 'No advisors yet';
+
+  @override
+  String get advisorsEmptyMessage => 'Advisors in your area will appear here.';
+
+  @override
+  String get applicationsEmptyTitle => 'No applications yet';
+
+  @override
+  String get applicationsEmptyMessage =>
+      'Credit applications will appear here.';
+
+  @override
+  String get loansEmptyTitle => 'No loan offers';
+
+  @override
+  String get loansEmptyMessage => 'Available loan products will appear here.';
+
+  @override
+  String get cartEmptyTitle => 'Your cart is empty';
+
+  @override
+  String get cartEmptyMessage => 'Items you add will appear here.';
+
+  @override
+  String get syncEmptyTitle => 'Nothing waiting to sync';
+
+  @override
+  String get syncEmptyMessage =>
+      'Offline captures will appear here until they sync.';
+
+  @override
+  String get libraryEmptyTitle => 'No resources yet';
+
+  @override
+  String get libraryEmptyMessage =>
+      'Knowledge articles and videos will appear here.';
+
+  @override
+  String get grievanceQueueEmptyTitle => 'No grievances yet';
+
+  @override
+  String get grievanceQueueEmptyMessage =>
+      'Tickets assigned to you will appear here.';
+
+  @override
+  String get planFarmerEmpty => 'Select a farmer to plan this visit.';
 }

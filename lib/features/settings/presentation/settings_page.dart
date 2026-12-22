@@ -68,18 +68,6 @@ class SettingsPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 10),
                 SettingSwitchRow(
-                  icon: Icons.contrast,
-                  title: l10n.highContrast,
-                  subtitle: l10n.highContrastHint,
-                  value: preferences.highContrast,
-                  onChanged: (bool value) {
-                    ref
-                        .read(appPreferencesProvider.notifier)
-                        .setHighContrast(value);
-                  },
-                ),
-                const SizedBox(height: 10),
-                SettingSwitchRow(
                   icon: Icons.dark_mode_outlined,
                   title: l10n.darkMode,
                   subtitle: l10n.darkModeHint,
@@ -102,18 +90,6 @@ class SettingsPage extends ConsumerWidget {
                     ref
                         .read(appPreferencesProvider.notifier)
                         .setNotifications(false);
-                  },
-                ),
-                const SizedBox(height: 10),
-                SettingSwitchRow(
-                  icon: Icons.record_voice_over_outlined,
-                  title: l10n.readScreen,
-                  subtitle: l10n.readScreenHint,
-                  value: preferences.readScreen,
-                  onChanged: (bool value) {
-                    ref
-                        .read(appPreferencesProvider.notifier)
-                        .setReadScreen(value);
                   },
                 ),
                 const SizedBox(height: 20),

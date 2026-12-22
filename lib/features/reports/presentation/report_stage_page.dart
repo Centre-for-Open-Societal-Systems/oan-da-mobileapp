@@ -5,7 +5,9 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../../core/widgets/picker_field.dart';
 import '../../grievances/data/grievance_catalog.dart';
 import '../../grievances/presentation/grievance_pickers.dart';
@@ -34,7 +36,7 @@ class ReportStagePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final String? form = intakeForm;
     if (form == null || form.isEmpty) {
-      return _SampleStageForm(title: title);
+      return _MissingStage(title: title);
     }
     final AsyncValue<CropIntakeForm?> intake = ref.watch(
       cropStageIntakeProvider(form),
@@ -45,18 +47,52 @@ class ReportStagePage extends ConsumerWidget {
     if (intake.isLoading || saved.isLoading) {
       return Scaffold(
         backgroundColor: pageBackground(context),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const Padding(
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
+          child: ListShimmer(rows: 4),
+        ),
       );
     }
     final CropIntakeForm? loaded = intake.asData?.value;
     if (loaded == null) {
-      return _SampleStageForm(title: title);
+      return _MissingStage(title: title);
     }
     return ReportIntakeForm(
       title: title,
       form: loaded,
       farmerId: farmerId,
       values: saved.asData?.value ?? const CropFieldValues(),
+    );
+  }
+}
+
+class _MissingStage extends StatelessWidget {
+  const _MissingStage({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: pageBackground(context),
+      body: Column(
+        children: <Widget>[
+          LightAppBar(title: title),
+          Expanded(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: EmptyState(
+                  icon: Icons.description_outlined,
+                  title: l10n.listEmptyTitle,
+                  message: l10n.listEmptyMessage,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -6,6 +6,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../weather/presentation/weather_scaffold.dart';
 import '../../../core/widgets/menu_row.dart';
+import '../data/legal_documents.dart';
+import 'legal_document_page.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -50,26 +52,42 @@ class AboutPage extends StatelessWidget {
           MenuRow(
             icon: Icons.description_outlined,
             label: l10n.termsOfService,
-            onTap: () {},
+            onTap: () =>
+                _open(context, LegalDocumentKind.terms, l10n.termsOfService),
           ),
           const SizedBox(height: 10),
-          MenuRow(icon: Icons.info_outline, label: l10n.licenses, onTap: () {}),
+          MenuRow(
+            icon: Icons.info_outline,
+            label: l10n.licenses,
+            onTap: () =>
+                _open(context, LegalDocumentKind.licenses, l10n.licenses),
+          ),
           const SizedBox(height: 10),
           MenuRow(
             icon: Icons.shield_outlined,
             label: l10n.privacyPolicy,
-            onTap: () {},
+            onTap: () =>
+                _open(context, LegalDocumentKind.privacy, l10n.privacyPolicy),
           ),
           const SizedBox(height: 10),
           MenuRow(
             icon: Icons.help_outline,
             label: l10n.helpAndSupport,
-            onTap: () {},
+            onTap: () =>
+                _open(context, LegalDocumentKind.help, l10n.helpAndSupport),
           ),
         ],
       ),
     );
   }
+}
+
+void _open(BuildContext context, LegalDocumentKind kind, String title) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => LegalDocumentPage(kind: kind, title: title),
+    ),
+  );
 }
 
 class _Mark extends StatelessWidget {

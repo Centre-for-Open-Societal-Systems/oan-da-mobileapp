@@ -13,6 +13,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
@@ -123,7 +124,30 @@ class _DaGrievanceDetailPageState extends ConsumerState<DaGrievanceDetailPage> {
   Widget build(BuildContext context) {
     final DaGrievanceTicket? ticket = widget.ticket;
     if (ticket == null && _detail == null) {
-      return _sample(context);
+      final AppLocalizations l10n = AppLocalizations.of(context);
+      return Scaffold(
+        backgroundColor: pageBackground(context),
+        body: Column(
+          children: <Widget>[
+            LightAppBar(
+              title: l10n.grievanceViewDetails,
+              showReadScreen: false,
+            ),
+            Expanded(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: EmptyState(
+                    icon: Icons.report_gmailerrorred_outlined,
+                    title: l10n.grievanceQueueEmptyTitle,
+                    message: l10n.grievanceQueueEmptyMessage,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
     }
     return _live(context, ticket);
   }

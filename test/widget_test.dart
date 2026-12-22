@@ -197,10 +197,10 @@ void main() {
     await tester.pump();
 
     expect(find.text('Search here'), findsOneWidget);
-    expect(find.text('Tadesse Alemu'), findsOneWidget);
-    expect(find.text('TA'), findsOneWidget);
-    expect(find.text('Development Agent · Bako Tibe'), findsOneWidget);
-    expect(find.textContaining('Bako Tibe kebele'), findsOneWidget);
+    expect(find.text('Tadesse Alemu'), findsNothing);
+    expect(find.text('TA'), findsNothing);
+    expect(find.text('Development Agent · Bako Tibe'), findsNothing);
+    expect(find.textContaining('Bako Tibe kebele'), findsNothing);
     expect(find.textContaining('Meher season'), findsOneWidget);
     expect(find.text('Summary · Last 30 days'), findsOneWidget);
     expect(find.text('Visits completed'), findsOneWidget);
@@ -310,10 +310,10 @@ void main() {
     await _push(tester, const SettingsPage());
 
     expect(find.text('Language'), findsOneWidget);
-    expect(find.text('High contrast'), findsOneWidget);
+    expect(find.text('High contrast'), findsNothing);
     expect(find.text('Dark mode'), findsOneWidget);
     expect(find.text('Notifications'), findsWidgets);
-    expect(find.text('Read Screen'), findsOneWidget);
+    expect(find.text('Read Screen'), findsNothing);
     expect(find.text('About OpenAgriNet'), findsOneWidget);
     expect(find.text('Version 1.0.0'), findsOneWidget);
     expect(find.text('Security'), findsOneWidget);
@@ -401,9 +401,9 @@ void main() {
 
     await _push(tester, const SettingsPage());
     expect(find.text('ACCESSIBILITY'), findsOneWidget);
-    expect(find.text('High contrast'), findsOneWidget);
+    expect(find.text('High contrast'), findsNothing);
     expect(find.text('Notifications'), findsWidgets);
-    expect(find.text('Hear on-screen text in your language'), findsOneWidget);
+    expect(find.text('Hear on-screen text in your language'), findsNothing);
 
     await tester.drag(find.byType(ListView).last, const Offset(0, -400));
     await tester.pump();
@@ -416,6 +416,35 @@ void main() {
     expect(find.text('Licenses'), findsOneWidget);
     expect(find.text('Privacy Policy'), findsOneWidget);
     expect(find.text('Help & support'), findsOneWidget);
+
+    await tester.tap(find.text('Terms of Service'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('SAMPLE — Terms of Service'), findsOneWidget);
+    await tester.tap(find.byType(AppBackButton).last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(find.text('Licenses'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('SAMPLE — Licenses'), findsOneWidget);
+    await tester.tap(find.byType(AppBackButton).last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(find.text('Privacy Policy'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('SAMPLE — Privacy Policy'), findsOneWidget);
+    await tester.tap(find.byType(AppBackButton).last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(find.text('Help & support'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('SAMPLE — Help & support'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);
@@ -490,6 +519,8 @@ void main() {
           )
           .first,
     );
+    await tester.ensureVisible(find.text('Log Out'));
+    await tester.pump();
     await tester.tap(find.text('Log Out'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -654,7 +685,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     await _push(tester, const SettingsPage());
-    expect(find.text('High contrast'), findsOneWidget);
+    expect(find.text('High contrast'), findsNothing);
+    expect(find.text('Read Screen'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);
@@ -758,7 +790,8 @@ void main() {
 
     await _popPage(tester, find.byType(PestIdentifyPage));
     await _popPage(tester, find.byType(PestHomeScreen));
-    expect(find.text('Tadesse Alemu'), findsOneWidget);
+    expect(find.text('Search here'), findsOneWidget);
+    expect(find.text('Tadesse Alemu'), findsNothing);
 
     expect(await database.readSetting('pest_camera_access'), 'granted');
     await _push(tester, const PestHomeScreen());
