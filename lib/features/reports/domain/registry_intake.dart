@@ -22,6 +22,7 @@ class RegistryIntakeSection {
     required this.registerId,
     required this.isList,
     required this.requiredForSubmit,
+    required this.tableRequired,
     required this.fields,
     required this.addLabel,
   });
@@ -31,8 +32,12 @@ class RegistryIntakeSection {
   final String registerId;
   final bool isList;
   final bool requiredForSubmit;
+  final bool tableRequired;
   final List<RegistryIntakeField> fields;
   final String addLabel;
+
+  /// List sections that the schema does not require can stay empty.
+  bool get needsRecord => !isList || requiredForSubmit || tableRequired;
 }
 
 class RegistryIntakeOption {
@@ -82,6 +87,7 @@ class RegistryIntakeField {
     required this.options,
     required this.source,
     required this.condition,
+    this.requireWhen,
     required this.parentKey,
     required this.pattern,
     required this.patternMessage,
@@ -99,6 +105,7 @@ class RegistryIntakeField {
   final List<RegistryIntakeOption> options;
   final RegistryIntakeSource? source;
   final RegistryIntakeCondition? condition;
+  final RegistryIntakeCondition? requireWhen;
   final String parentKey;
   final String pattern;
   final String patternMessage;
@@ -107,7 +114,10 @@ class RegistryIntakeField {
   final String equalsMessage;
 
   bool get chooses =>
-      widget == 'select' || widget == 'multi-select' || options.isNotEmpty;
+      widget == 'select' ||
+      widget == 'radio' ||
+      widget == 'multi-select' ||
+      options.isNotEmpty;
 
   bool get picksDate => widget == 'date';
 
@@ -121,7 +131,7 @@ class RegistryIntakeField {
       return true;
     }
     final Object? actual = values[rule.field];
-    if (actual == null || actual.toString().trim().isEmpty) {
+    if (_blank(actual)) {
       return true;
     }
     return _matches(actual, rule);
@@ -134,12 +144,13 @@ class RegistryIntakeField {
     if (required) {
       return true;
     }
-    final RegistryIntakeCondition? rule = condition;
-    if (rule == null || rule.action != 'require') {
+    final RegistryIntakeCondition? rule =
+        requireWhen ?? (condition?.action == 'require' ? condition : null);
+    if (rule == null) {
       return false;
     }
     final Object? actual = values[rule.field];
-    if (actual == null || actual.toString().trim().isEmpty) {
+    if (_blank(actual)) {
       return true;
     }
     return _matches(actual, rule);
@@ -258,11 +269,19 @@ RegistryIntakeSection? _section(Map<String, Object?>? section) {
   }
   final List<RegistryIntakeField> fields = <RegistryIntakeField>[];
   String addLabel = '';
-  _collectFields(schema['panels'], fields, (String label) {
-    if (addLabel.isEmpty) {
-      addLabel = label;
-    }
-  });
+  bool tableRequired = false;
+  _collectFields(
+    schema['panels'],
+    fields,
+    onAddLabel: (String label) {
+      if (addLabel.isEmpty) {
+        addLabel = label;
+      }
+    },
+    onTableRequired: (bool required) {
+      tableRequired = tableRequired || required;
+    },
+  );
   final String title = _text(schema['section-title']).isNotEmpty
       ? _text(schema['section-title'])
       : _text(section['section_description']);
@@ -274,6 +293,7 @@ RegistryIntakeSection? _section(Map<String, Object?>? section) {
         : _text(section['register_id']),
     isList: section['is_list'] == true,
     requiredForSubmit: schema['section-required-for-submit'] == true,
+    tableRequired: tableRequired,
     fields: fields,
     addLabel: addLabel,
   );
@@ -281,15 +301,21 @@ RegistryIntakeSection? _section(Map<String, Object?>? section) {
 
 void _collectFields(
   Object? panels,
-  List<RegistryIntakeField> fields,
-  void Function(String label) onAddLabel,
-) {
+  List<RegistryIntakeField> fields, {
+  required void Function(String label) onAddLabel,
+  required void Function(bool required) onTableRequired,
+}) {
   for (final Object? panel in _list(panels)) {
     final Map<String, Object?>? panelMap = _map(panel);
     if (panelMap == null) {
       continue;
     }
-    _collectFields(panelMap['panels'], fields, onAddLabel);
+    _collectFields(
+      panelMap['panels'],
+      fields,
+      onAddLabel: onAddLabel,
+      onTableRequired: onTableRequired,
+    );
     for (final Object? widget in _list(panelMap['widgets'])) {
       final Map<String, Object?>? widgetMap = _map(widget);
       if (widgetMap == null) {
@@ -297,7 +323,11 @@ void _collectFields(
       }
       if (_text(widgetMap['widget']) == 'dialog-table' ||
           _text(widgetMap['widget-type']) == 'dialog-table') {
-        final String add = _text(widgetMap['widget-data-add-label']);
+        onTableRequired(widgetMap['widget-required'] == true);
+        final String add = _firstText(<Object?>[
+          widgetMap['widget-data-dialog-title-add'],
+          widgetMap['widget-data-add-label'],
+        ]);
         if (add.isNotEmpty) {
           onAddLabel(add);
         }
@@ -312,12 +342,145 @@ void _collectFields(
         }
         continue;
       }
+      if (_text(widgetMap['widget']) == 'geo-hierarchy') {
+        fields.addAll(_geoHierarchyFields(widgetMap));
+        continue;
+      }
+      if (_text(widgetMap['widget']) == 'oan-geo-point') {
+        fields.addAll(_geoPointFields(widgetMap, fields));
+        continue;
+      }
       final RegistryIntakeField? field = _field(widgetMap, fromColumn: false);
       if (field != null) {
         fields.add(field);
       }
     }
   }
+}
+
+List<RegistryIntakeField> _geoHierarchyFields(Map<String, Object?> raw) {
+  final bool required = raw['widget-required'] == true;
+  final bool readOnly = raw['widget-readonly'] == true;
+  return <RegistryIntakeField>[
+    _plainField(
+      key: 'region',
+      label: 'Region',
+      widget: 'select',
+      required: required,
+      readOnly: readOnly,
+      source: const RegistryIntakeSource(
+        dataType: 'geo',
+        fieldName: 'region',
+        parent: 'ET',
+        dependsOnParent: false,
+      ),
+    ),
+    _plainField(
+      key: 'zone',
+      label: 'Zone',
+      widget: 'select',
+      required: required,
+      readOnly: readOnly,
+      parentKey: 'region',
+      source: const RegistryIntakeSource(
+        dataType: 'geo',
+        fieldName: 'zone',
+        parent: 'region',
+        dependsOnParent: true,
+      ),
+    ),
+    _plainField(
+      key: 'woreda',
+      label: 'Woreda',
+      widget: 'select',
+      required: required,
+      readOnly: readOnly,
+      parentKey: 'zone',
+      source: const RegistryIntakeSource(
+        dataType: 'geo',
+        fieldName: 'woreda',
+        parent: 'zone',
+        dependsOnParent: true,
+      ),
+    ),
+    _plainField(
+      key: 'kebele',
+      label: 'Kebele',
+      widget: 'select',
+      required: required,
+      readOnly: readOnly,
+      parentKey: 'woreda',
+      source: const RegistryIntakeSource(
+        dataType: 'geo',
+        fieldName: 'kebele',
+        parent: 'woreda',
+        dependsOnParent: true,
+      ),
+    ),
+  ];
+}
+
+List<RegistryIntakeField> _geoPointFields(
+  Map<String, Object?> raw,
+  List<RegistryIntakeField> existing,
+) {
+  final Map<String, Object?> paths =
+      _map(raw['widget-data-path']) ?? const <String, Object?>{};
+  final String latitude = _leaf(paths['latitude']).isEmpty
+      ? 'latitude'
+      : _leaf(paths['latitude']);
+  final String longitude = _leaf(paths['longitude']).isEmpty
+      ? 'longitude'
+      : _leaf(paths['longitude']);
+  final Set<String> keys = <String>{
+    for (final RegistryIntakeField field in existing) field.key,
+  };
+  return <RegistryIntakeField>[
+    if (!keys.contains(latitude))
+      _plainField(
+        key: latitude,
+        label: 'Latitude',
+        widget: 'text',
+        required: false,
+        readOnly: raw['widget-readonly'] == true,
+      ),
+    if (!keys.contains(longitude))
+      _plainField(
+        key: longitude,
+        label: 'Longitude',
+        widget: 'text',
+        required: false,
+        readOnly: raw['widget-readonly'] == true,
+      ),
+  ];
+}
+
+RegistryIntakeField _plainField({
+  required String key,
+  required String label,
+  required String widget,
+  required bool required,
+  required bool readOnly,
+  String parentKey = '',
+  RegistryIntakeSource? source,
+}) {
+  return RegistryIntakeField(
+    key: key,
+    label: label,
+    widget: widget,
+    required: required,
+    readOnly: readOnly,
+    placeholder: '',
+    options: const <RegistryIntakeOption>[],
+    source: source,
+    condition: null,
+    parentKey: parentKey,
+    pattern: '',
+    patternMessage: '',
+    maxLength: 0,
+    equalsPath: '',
+    equalsMessage: '',
+  );
 }
 
 RegistryIntakeField? _field(
@@ -328,7 +491,9 @@ RegistryIntakeField? _field(
     return null;
   }
   final String widget = _text(raw['widget']);
-  if (widget == 'oan-geo-point' || widget == 'dialog-table') {
+  if (widget == 'oan-geo-point' ||
+      widget == 'dialog-table' ||
+      widget == 'geo-hierarchy') {
     return null;
   }
   final String key = fromColumn
@@ -379,22 +544,31 @@ RegistryIntakeField? _field(
     }
   }
   final Map<String, Object?>? optionsMap = _map(raw['widget-data-options']);
-  final Map<String, Object?>? conditionMap = _map(optionsMap?['condition']);
+  final List<RegistryIntakeCondition> rules = _conditions(optionsMap);
   RegistryIntakeCondition? condition;
-  if (conditionMap != null) {
-    condition = RegistryIntakeCondition(
-      field: _text(conditionMap['field']),
-      operator: _text(conditionMap['operator']),
-      value: conditionMap['value'],
-      action: _text(optionsMap?['action']),
-    );
+  RegistryIntakeCondition? requireWhen;
+  for (final RegistryIntakeCondition rule in rules) {
+    if (rule.action == 'show' && condition == null) {
+      condition = rule;
+    }
+    if (rule.action == 'require' && requireWhen == null) {
+      requireWhen = rule;
+    }
   }
+  condition ??= rules.isEmpty ? null : rules.first;
   final Map<String, Object?> validation =
       _map(raw['widget-data-validation']) ?? const <String, Object?>{};
   final Map<String, Object?> equals =
       _map(validation['equals']) ?? const <String, Object?>{};
   final Map<String, Object?> equalsValue =
       _map(equals['value']) ?? const <String, Object?>{};
+  final String parentFromSchema = _text(raw['oan-parent-column']);
+  final String parentFromSource = source?.parent ?? '';
+  final String parentKey = parentFromSchema.isNotEmpty
+      ? parentFromSchema
+      : (parentFromSource.isEmpty || parentFromSource == 'ET'
+            ? ''
+            : parentFromSource);
   return RegistryIntakeField(
     key: key,
     label: _text(raw['widget-label']).isEmpty
@@ -407,7 +581,8 @@ RegistryIntakeField? _field(
     options: options,
     source: source,
     condition: condition,
-    parentKey: _text(raw['oan-parent-column']),
+    requireWhen: requireWhen,
+    parentKey: parentKey,
     pattern: _text(validation['pattern']),
     patternMessage: _text(validation['patternMessage']),
     maxLength: _int(validation['maxLength'], 0),
@@ -416,11 +591,81 @@ RegistryIntakeField? _field(
   );
 }
 
+List<RegistryIntakeCondition> _conditions(Map<String, Object?>? optionsMap) {
+  if (optionsMap == null) {
+    return const <RegistryIntakeCondition>[];
+  }
+  final List<RegistryIntakeCondition> rules = <RegistryIntakeCondition>[];
+  for (final Object? item in _list(optionsMap['actions'])) {
+    final Map<String, Object?>? actionMap = _map(item);
+    final RegistryIntakeCondition? rule = _condition(
+      _map(actionMap?['condition']),
+      _text(actionMap?['action']),
+    );
+    if (rule != null) {
+      rules.add(rule);
+    }
+  }
+  final RegistryIntakeCondition? single = _condition(
+    _map(optionsMap['condition']),
+    _text(optionsMap['action']),
+  );
+  if (single != null) {
+    rules.add(single);
+  }
+  return rules;
+}
+
+RegistryIntakeCondition? _condition(
+  Map<String, Object?>? conditionMap,
+  String action,
+) {
+  if (conditionMap == null) {
+    return null;
+  }
+  final String field = _text(conditionMap['field']);
+  if (field.isEmpty) {
+    return null;
+  }
+  return RegistryIntakeCondition(
+    field: field,
+    operator: _text(conditionMap['operator']),
+    value: conditionMap['value'],
+    action: action,
+  );
+}
+
 bool _matches(Object? actual, RegistryIntakeCondition rule) {
-  if (rule.operator != 'equals') {
+  if (rule.operator == 'contains') {
+    return _contains(actual, rule.value);
+  }
+  if (rule.operator != 'equals' && rule.operator.isNotEmpty) {
     return false;
   }
-  final Object? expected = rule.value;
+  return _same(actual, rule.value);
+}
+
+bool _contains(Object? actual, Object? expected) {
+  if (actual is List) {
+    for (final Object? item in actual) {
+      if (_same(item, expected)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  final String text = actual?.toString() ?? '';
+  if (text.contains(',')) {
+    for (final String part in text.split(',')) {
+      if (_same(part.trim(), expected)) {
+        return true;
+      }
+    }
+  }
+  return _same(actual, expected);
+}
+
+bool _same(Object? actual, Object? expected) {
   if (expected is bool) {
     if (actual is bool) {
       return actual == expected;
@@ -428,7 +673,33 @@ bool _matches(Object? actual, RegistryIntakeCondition rule) {
     final String text = actual?.toString().toLowerCase() ?? '';
     return expected ? text == 'true' : text == 'false';
   }
-  return (actual?.toString() ?? '') == (expected?.toString() ?? '');
+  if (actual is bool) {
+    return _same(expected, actual);
+  }
+  return _alias(actual?.toString() ?? '') == _alias(expected?.toString() ?? '');
+}
+
+String _alias(String value) {
+  switch (value) {
+    case 'INFT_NUTRIENT_DEFICIENCY':
+    case 'INFESTATION_TYPE_NUTRIENT':
+      return 'INFESTATION_TYPE_NUTRIENT';
+    case 'INFT_CLIMATIC_SHOCK':
+    case 'INFESTATION_TYPE_CLIMATE':
+      return 'INFESTATION_TYPE_CLIMATE';
+    default:
+      return value;
+  }
+}
+
+bool _blank(Object? value) {
+  if (value == null) {
+    return true;
+  }
+  if (value is List) {
+    return value.isEmpty;
+  }
+  return value.toString().trim().isEmpty;
 }
 
 String _leaf(Object? path) {
@@ -461,7 +732,20 @@ String _text(Object? value) {
   if (value == null) {
     return '';
   }
+  if (value is Map || value is List) {
+    return '';
+  }
   return value.toString().trim();
+}
+
+String _firstText(List<Object?> values) {
+  for (final Object? value in values) {
+    final String text = _text(value);
+    if (text.isNotEmpty) {
+      return text;
+    }
+  }
+  return '';
 }
 
 int _int(Object? value, int fallback) {

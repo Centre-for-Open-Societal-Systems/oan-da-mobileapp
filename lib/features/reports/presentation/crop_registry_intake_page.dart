@@ -178,9 +178,11 @@ class _CropRegistryIntakePageState
     for (final RegistryIntakeSection section in schema.sections) {
       final Map<String, Object?> row = _blank(section);
       _applyAutofill(section, row, 0);
-      _records[section.id] = section.isList
-          ? <Map<String, Object?>>[row]
-          : <Map<String, Object?>>[row];
+      if (section.isList && !section.needsRecord) {
+        _records[section.id] = <Map<String, Object?>>[];
+        continue;
+      }
+      _records[section.id] = <Map<String, Object?>>[row];
       if (section.isList) {
         _expanded.add('${section.id}:0');
       }
@@ -218,7 +220,8 @@ class _CropRegistryIntakePageState
       return;
     }
     final bool hasSeason = section.fields.any(
-      (RegistryIntakeField field) => field.key == 'season',
+      (RegistryIntakeField field) =>
+          field.key == 'season' || field.key.endsWith('_season'),
     );
     if (!hasSeason) {
       return;
@@ -227,30 +230,56 @@ class _CropRegistryIntakePageState
         _records[section.id] ?? const <Map<String, Object?>>[];
     for (int index = 0; index < rows.length; index++) {
       final Map<String, Object?> row = rows[index];
-      if (_text(row['season']).isNotEmpty) {
-        continue;
+      for (final RegistryIntakeField field in section.fields) {
+        if (field.key != 'season' && !field.key.endsWith('_season')) {
+          continue;
+        }
+        if (_text(row[field.key]).isNotEmpty) {
+          continue;
+        }
+        row[field.key] = season;
+        _autofilled
+            .putIfAbsent('${section.id}:$index', () => <String>{})
+            .add(field.key);
+        final TextEditingController? controller =
+            _controllers['${section.id}:$index:${field.key}'];
+        if (controller != null) {
+          controller.text = season;
+        }
       }
-      row['season'] = season;
-      _autofilled
-          .putIfAbsent('${section.id}:$index', () => <String>{})
-          .add('season');
     }
   }
 
-  String _cultivationLandId() {
+  String _priorLandId({String equalsPath = ''}) {
     final RegistryIntakeForm? schema = _schema;
     if (schema == null) {
       return '';
     }
-    for (final RegistryIntakeSection section in schema.sections) {
-      if (!section.id.contains('cultivation_details')) {
-        continue;
+    if (equalsPath.isNotEmpty) {
+      final List<String> parts = equalsPath.split('.');
+      final String registerId = parts.isEmpty ? '' : parts.first;
+      final String fieldKey = parts.isEmpty ? 'land_id' : parts.last;
+      for (final RegistryIntakeSection section in schema.sections) {
+        if (section.registerId != registerId) {
+          continue;
+        }
+        for (final Map<String, Object?> row
+            in _records[section.id] ?? const <Map<String, Object?>>[]) {
+          final String value = _text(row[fieldKey]);
+          if (value.isNotEmpty) {
+            return value;
+          }
+        }
       }
+    }
+    for (final RegistryIntakeSection section in schema.sections) {
       for (final Map<String, Object?> row
           in _records[section.id] ?? const <Map<String, Object?>>[]) {
-        final String landId = _text(row['land_id']);
-        if (landId.isNotEmpty) {
-          return landId;
+        for (final String key in <String>['land_id', 'cluster_land_id']) {
+          final String value = _text(row[key]);
+          if (value.isNotEmpty) {
+            return value;
+          }
         }
       }
     }
@@ -258,12 +287,14 @@ class _CropRegistryIntakePageState
   }
 
   void _carryLandId(RegistryIntakeSection section) {
-    if (!section.fields.any(
-      (RegistryIntakeField field) => field.key == 'cluster_id',
-    )) {
+    final List<RegistryIntakeField> landFields = <RegistryIntakeField>[
+      for (final RegistryIntakeField field in section.fields)
+        if (field.key == 'land_id' || field.key == 'cluster_land_id') field,
+    ];
+    if (landFields.isEmpty) {
       return;
     }
-    final String landId = _cultivationLandId();
+    final String landId = _priorLandId();
     if (landId.isEmpty) {
       return;
     }
@@ -271,17 +302,19 @@ class _CropRegistryIntakePageState
         _records[section.id] ?? const <Map<String, Object?>>[];
     for (int index = 0; index < rows.length; index++) {
       final Map<String, Object?> row = rows[index];
-      if (_text(row['land_id']).isNotEmpty) {
-        continue;
-      }
-      row['land_id'] = landId;
-      _autofilled
-          .putIfAbsent('${section.id}:$index', () => <String>{})
-          .add('land_id');
-      final TextEditingController? controller =
-          _controllers['${section.id}:$index:land_id'];
-      if (controller != null) {
-        controller.text = landId;
+      for (final RegistryIntakeField field in landFields) {
+        if (_text(row[field.key]).isNotEmpty) {
+          continue;
+        }
+        row[field.key] = landId;
+        _autofilled
+            .putIfAbsent('${section.id}:$index', () => <String>{})
+            .add(field.key);
+        final TextEditingController? controller =
+            _controllers['${section.id}:$index:${field.key}'];
+        if (controller != null) {
+          controller.text = landId;
+        }
       }
     }
   }
@@ -301,14 +334,16 @@ class _CropRegistryIntakePageState
       'zone': _farmer.zone,
       'woreda': _farmer.woreda,
       'kebele': _farmer.kebele,
+      'cluster_region': _farmer.region,
+      'cluster_zone': _farmer.zone,
+      'cluster_woreda': _farmer.woreda,
+      'cluster_kebele': _farmer.kebele,
       'farmer_name': _farmer.name,
       if (_farmer.landHectares > 0)
         'land_area': _farmer.landHectares.toString(),
       if (_farmer.phone.isNotEmpty) 'phone': _farmer.phone,
-      if (section.fields.any(
-        (RegistryIntakeField field) => field.key == 'cluster_id',
-      ))
-        'land_id': _cultivationLandId(),
+      'land_id': _priorLandId(),
+      'cluster_land_id': _priorLandId(),
     };
     final Set<String> filled = <String>{};
     for (final RegistryIntakeField field in section.fields) {
@@ -363,7 +398,7 @@ class _CropRegistryIntakePageState
     _options[key] = <RegistryIntakeOption>[
       for (final MasterValue row in masterDataFromResponse(result.json))
         RegistryIntakeOption(
-          id: row.id.isNotEmpty ? row.id : row.code,
+          id: row.code.isNotEmpty ? row.code : row.id,
           label: row.name,
         ),
     ];
@@ -412,6 +447,25 @@ class _CropRegistryIntakePageState
     if (match != null && match.id != current) {
       row[field.key] = match.id;
     }
+  }
+
+  bool _fieldVisible(
+    RegistryIntakeSection section,
+    RegistryIntakeField field,
+    Map<String, Object?> row,
+  ) {
+    if (!field.visibleIn(row)) {
+      return false;
+    }
+    final RegistryIntakeCondition? rule = field.condition;
+    if (rule == null || rule.action != 'show') {
+      return true;
+    }
+    final RegistryIntakeField? controller = _fieldByKey(section, rule.field);
+    if (controller == null || identical(controller, field)) {
+      return true;
+    }
+    return _fieldVisible(section, controller, row);
   }
 
   RegistryIntakeField? _fieldByKey(RegistryIntakeSection section, String key) {
@@ -654,6 +708,9 @@ class _CropRegistryIntakePageState
   Future<bool> _saveSection(RegistryIntakeSection section) {
     final List<Map<String, Object?>> rows =
         _records[section.id] ?? const <Map<String, Object?>>[];
+    if (section.isList && rows.isEmpty && !section.needsRecord) {
+      return Future<bool>.value(true);
+    }
     return _post(section, <Map<String, Object?>>[
       for (final Map<String, Object?> row in rows)
         <String, Object?>{
@@ -716,8 +773,8 @@ class _CropRegistryIntakePageState
   ) {
     final Map<String, Object?> payload = <String, Object?>{};
     for (final RegistryIntakeField field in section.fields) {
-      if (!field.visibleIn(row) ||
-          field.readOnly && _text(row[field.key]).isEmpty) {
+      if (!_fieldVisible(section, field, row) ||
+          (field.readOnly && _text(row[field.key]).isEmpty)) {
         continue;
       }
       final Object? encoded = _encode(field, row[field.key]);
@@ -760,17 +817,12 @@ class _CropRegistryIntakePageState
   String? _validate(RegistryIntakeSection section, AppLocalizations l10n) {
     final List<Map<String, Object?>> rows =
         _records[section.id] ?? const <Map<String, Object?>>[];
-    if (section.isList && section.requiredForSubmit && rows.isEmpty) {
-      return l10n.cropFieldRequired;
-    }
-    if (section.isList &&
-        section.fields.any((RegistryIntakeField field) => field.required) &&
-        rows.isEmpty) {
+    if (section.isList && section.needsRecord && rows.isEmpty) {
       return l10n.cropFieldRequired;
     }
     for (final Map<String, Object?> row in rows) {
       for (final RegistryIntakeField field in section.fields) {
-        if (!field.visibleIn(row)) {
+        if (!_fieldVisible(section, field, row)) {
           continue;
         }
         final String value = field.picksMany
@@ -780,7 +832,7 @@ class _CropRegistryIntakePageState
           return '${field.label}: ${l10n.cropFieldRequired}';
         }
         if (field.equalsPath.isNotEmpty && value.isNotEmpty) {
-          final String expected = _cultivationLandId();
+          final String expected = _priorLandId(equalsPath: field.equalsPath);
           if (expected.isNotEmpty && value != expected) {
             return field.equalsMessage.isEmpty
                 ? field.label
@@ -965,8 +1017,7 @@ class _CropRegistryIntakePageState
 
   void _removeRecord(RegistryIntakeSection section, int index) {
     final List<Map<String, Object?>> rows = _records[section.id]!;
-    if (rows.length <= 1 &&
-        section.fields.any((RegistryIntakeField f) => f.required)) {
+    if (rows.length <= 1 && section.needsRecord) {
       return;
     }
     setState(() {
@@ -1227,9 +1278,11 @@ class _CropRegistryIntakePageState
           ),
           icon: const Icon(Icons.add),
           label: Text(
-            section.title.toLowerCase().contains('cluster')
-                ? l10n.cropAddCluster
-                : l10n.cropAddCultivation,
+            section.addLabel.isEmpty
+                ? (section.title.toLowerCase().contains('cluster')
+                      ? l10n.cropAddCluster
+                      : l10n.cropAddCultivation)
+                : section.addLabel,
           ),
         ),
       ),
@@ -1316,7 +1369,7 @@ class _CropRegistryIntakePageState
     final Map<String, Object?> row = _records[section.id]![index];
     final List<RegistryIntakeField> visible = <RegistryIntakeField>[
       for (final RegistryIntakeField field in sectionFields)
-        if (field.visibleIn(row)) field,
+        if (_fieldVisible(section, field, row)) field,
     ];
     final List<Widget> children = <Widget>[];
     for (final RegistryIntakeField field in visible) {
