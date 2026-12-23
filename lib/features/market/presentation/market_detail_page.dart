@@ -4,6 +4,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/detail_line.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/menu_row.dart';
@@ -75,7 +76,8 @@ class MarketDetailPage extends StatelessWidget {
                 ),
                 DetailLine(
                   label: l10n.priceField,
-                  value: '${formatGrouped(grade.price)} ${gradeUnit(l10n, grade)}',
+                  value:
+                      '${formatGrouped(grade.price)} ${gradeUnit(l10n, grade)}',
                 ),
                 DetailLine(
                   label: l10n.weeklyChange,
@@ -113,9 +115,7 @@ class MarketDetailPage extends StatelessWidget {
                   label: l10n.setPriceAlert,
                   trailing: Icons.notifications_none,
                   onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.priceAlertSaved)),
-                    );
+                    openAppSuccessPage(context, title: l10n.priceAlertSaved);
                   },
                 ),
               ],

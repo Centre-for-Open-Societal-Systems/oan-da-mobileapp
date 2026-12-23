@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/export/export_delivery.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
@@ -8,15 +9,19 @@ import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/list_shimmer.dart';
+import '../../../core/widgets/search_clear_button.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../da/data/da_services.dart';
 import '../../farmers/presentation/cancel_visit_page.dart';
+import '../data/visit_export.dart';
 import 'plan_visit_page.dart';
 import 'visit_widgets.dart';
 
 /// Registry visit list for one day, opened from the dashboard calendar.
 class VisitListPage extends ConsumerStatefulWidget {
-  const VisitListPage({super.key});
+  const VisitListPage({super.key, this.shareExport});
+
+  final Future<void> Function(String filename, List<int> bytes)? shareExport;
 
   @override
   ConsumerState<VisitListPage> createState() => _VisitListPageState();
@@ -54,7 +59,7 @@ class _VisitListPageState extends ConsumerState<VisitListPage> {
     }
     try {
       final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .visits(date: _allDates ? null : formatIsoDate(_day));
+          .visitsAll(date: _allDates ? null : formatIsoDate(_day));
       if (!mounted) {
         return;
       }
@@ -77,6 +82,18 @@ class _VisitListPageState extends ConsumerState<VisitListPage> {
         _error = null;
       });
     }
+  }
+
+  Future<void> _export(List<DaVisit> visits) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return deliverTableExport(
+      context,
+      baseName: 'visits',
+      headers: visitExportHeaders,
+      rows: visitExportRows(visits, l10n),
+      title: l10n.visitVisits,
+      shareExport: widget.shareExport,
+    );
   }
 
   Future<void> _pickStatus() async {
@@ -147,6 +164,7 @@ class _VisitListPageState extends ConsumerState<VisitListPage> {
                   filterLabel: l10n.visitsAdvanced,
                   downloadLabel: l10n.visitsDownload,
                   onFilter: _pickStatus,
+                  onDownload: () => _export(shown),
                 ),
                 const SizedBox(height: 12),
                 _DateTabs(
@@ -430,6 +448,7 @@ class _SearchRow extends StatelessWidget {
     required this.filterLabel,
     required this.downloadLabel,
     required this.onFilter,
+    required this.onDownload,
   });
 
   final String hint;
@@ -437,6 +456,7 @@ class _SearchRow extends StatelessWidget {
   final String filterLabel;
   final String downloadLabel;
   final VoidCallback onFilter;
+  final VoidCallback onDownload;
 
   @override
   Widget build(BuildContext context) {
@@ -465,6 +485,7 @@ class _SearchRow extends StatelessWidget {
                     focusedBorder: InputBorder.none,
                     isDense: true,
                     filled: false,
+                    suffixIcon: SearchClearButton(controller: controller),
                     contentPadding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                 ),
@@ -475,9 +496,10 @@ class _SearchRow extends StatelessWidget {
         const SizedBox(width: 4),
         _IconTap(icon: Icons.tune, label: filterLabel, onTap: onFilter),
         _IconTap(
+          key: const Key('visit-list-download'),
           icon: Icons.download_outlined,
           label: downloadLabel,
-          onTap: () {},
+          onTap: onDownload,
         ),
       ],
     );
@@ -486,6 +508,7 @@ class _SearchRow extends StatelessWidget {
 
 class _IconTap extends StatelessWidget {
   const _IconTap({
+    super.key,
     required this.icon,
     required this.label,
     required this.onTap,
@@ -665,7 +688,7 @@ class _VisitCard extends StatelessWidget {
                   ),
                   if (status.label.isNotEmpty) ...<Widget>[
                     const SizedBox(width: 8),
-                    _StatusPill(status.label, status.color),
+                    Flexible(child: _StatusPill(status.label, status.color)),
                   ],
                   Icon(
                     expanded ? Icons.expand_less : Icons.expand_more,
@@ -731,8 +754,11 @@ class _VisitCard extends StatelessWidget {
   DaVisit visit,
   AppLocalizations l10n,
 ) {
-  final String raw =
-      (visit.uiStatus.isEmpty ? visit.physicalStatus : visit.uiStatus).trim();
+  final String physical = visit.physicalStatus.trim();
+  if (physical.isNotEmpty) {
+    return (label: physical, color: _statusColor(physical));
+  }
+  final String raw = visit.uiStatus.trim();
   final String lower = raw.toLowerCase();
   if (lower.contains('complete')) {
     return (label: l10n.visitsCompletedCount, color: AppColors.primary);
@@ -744,6 +770,17 @@ class _VisitCard extends StatelessWidget {
     return (label: l10n.visitsNotConfirmed, color: AppColors.body);
   }
   return (label: raw, color: AppColors.body);
+}
+
+Color _statusColor(String raw) {
+  final String lower = raw.toLowerCase();
+  if (lower.contains('complete')) {
+    return AppColors.primary;
+  }
+  if (lower.contains('planned')) {
+    return const Color(0xFF2563EB);
+  }
+  return AppColors.body;
 }
 
 String _initials(String name) {
@@ -812,6 +849,9 @@ class _StatusPill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         child: Text(
           label,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.right,
           style: AppText.listTitle.copyWith(fontSize: 12, color: color),
         ),
       ),

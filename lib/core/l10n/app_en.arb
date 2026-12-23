@@ -28,6 +28,7 @@
   "amharicShort": "አማ",
   "delete": "Delete",
   "close": "Close",
+  "searchClear": "Clear search",
   "storageError": "Local storage could not be opened. Restart the app and try again.",
   "noteRequired": "Enter a note before saving.",
   "noteTooLong": "Notes are limited to 500 characters.",
@@ -391,6 +392,7 @@
   "passwordChanged": "Password changed successfully.",
   "passwordChangeFailed": "The password could not be changed. Try again.",
   "doneAction": "Done",
+  "okAction": "OK",
   "passwordOtpNote": "We'll send a one-time code to confirm your number.",
   "aboutApp": "About OpenAgriNet",
   "aboutTagline": "Ethiopia Farmer Platform",
@@ -1166,6 +1168,7 @@
   "homeWorkedFor": "Today you worked for",
   "homeCheckInLabel": "CHECK-IN",
   "homeCheckOutLabel": "CHECK-OUT",
+  "summaryTitle": "Summary",
   "summaryLast30": "Summary · Last 30 days",
   "summaryLast7": "Summary · Last 7 days",
   "summaryLast90": "Summary · Last 90 days",
@@ -1275,8 +1278,10 @@
   "teamLeave": "Team leave",
   "knowledge": "Knowledge",
   "knowledgeBase": "Knowledge base",
-  "knowledgeSearch": "Search by article...",
+  "knowledgeSearch": "Search here...",
   "knowledgeYoutube": "YouTube",
+  "knowledgeArticles": "Articles",
+  "knowledgeYoutubeVideos": "Youtube videos",
   "knowledgeNoVideos": "No videos",
   "knowledgeAll": "All",
   "knowledgeSends": "{count} sends",
@@ -1446,6 +1451,7 @@
   "profileEducation": "Education level",
   "profilePosition": "Position",
   "profileSpecialisation": "Specialisation",
+  "profileTelegram": "Telegram number",
   "profileCountry": "Country",
   "profileRegion": "Region",
   "profileNoChanges": "No change requests",
@@ -1548,9 +1554,22 @@
   "broadcastInvalid": "Add a title of 3 to 140 characters and a message of at least 5 characters.",
   "broadcastReceived": "Received broadcasts",
   "broadcastReceivedHint": "Broadcasts sent to you, newest first. Select one to open it and mark it read.",
-  "broadcastSearch": "Search Broadcast, Message, Status",
+  "broadcastSearch": "Search broadcast by title ...",
   "broadcastNew": "New",
   "broadcastRead": "Read",
+  "broadcastSentOn": "Sent",
+  "broadcastReceivedOn": "Received",
+  "broadcastSource": "Source",
+  "broadcastEvidenceLabel": "Evidence",
+  "broadcastDownload": "Download",
+  "broadcastSavedFile": "Saved {name}",
+  "@broadcastSavedFile": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "broadcastSaveFailed": "Could not save this file.",
+  "broadcastTelegramUnavailable": "Telegram delivery is not available yet; use In-App or SMS.",
   "broadcastShowing": "Showing",
   "broadcastOfCount": "of {count} broadcasts",
   "@broadcastOfCount": {
@@ -2016,6 +2035,59 @@
   "logVisitOutcome": "Log visit outcome",
   "planVisit": "Plan visit",
   "visitsUploadEvidence": "Upload Evidence",
+  "visitEvidenceSearchHint": "Search for a grievance, review its details, then upload your documents.",
+  "visitEvidenceId": "Grievance ID",
+  "visitEvidenceIdHint": "Enter ID...",
+  "visitEvidenceDocumentsSaved": "Supporting documents for grievance {ticketId} are saved.",
+  "@visitEvidenceDocumentsSaved": {
+    "placeholders": {
+      "ticketId": {
+        "type": "String"
+      }
+    }
+  },
+  "visitEvidenceVerified": "Grievance verified. You can now upload documents.",
+  "visitEvidenceFound": "Grievance found · {id}",
+  "@visitEvidenceFound": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "visitEvidenceSubmittedOn": "Submitted on",
+  "visitEvidenceBrowse": "Click to browse or drag and drop documents",
+  "visitEvidenceResultTitle": "Evidence submission result",
+  "visitEvidenceResultReview": "Review the submission status of your {count, plural, =1{1 document} other{{count} documents}} for grievance {ticketId}.",
+  "@visitEvidenceResultReview": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "ticketId": {
+        "type": "String"
+      }
+    }
+  },
+  "visitEvidenceUploadedCount": "{count, plural, =1{1 document uploaded} other{{count} documents uploaded}}",
+  "@visitEvidenceUploadedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitEvidenceAllAttached": "All documents are attached to the grievance. Each is scanned for viruses and can be opened from the grievance once the scan is complete.",
+  "visitEvidenceSubmissionResults": "{count, plural, =1{Submission results (1 document)} other{Submission results ({count} documents)}}",
+  "@visitEvidenceSubmissionResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitEvidenceScanning": "Uploaded, scanning for viruses",
+  "visitEvidenceUploaded": "Uploaded",
   "visitTime": "Time",
   "visitVisits": "Visits",
   "visitScheduled": "SCHEDULED",
@@ -2127,10 +2199,19 @@
   "planInvitedFarmers": "Invited farmers*",
   "planFarmers": "Farmers*",
   "planGatheringName": "Title*",
+  "planGatheringTitleHint": "Enter a gathering title",
+  "planGatheringPurpose": "Purpose/objective",
+  "planGatheringPurposeHint": "Enter the purpose of the gathering",
   "planVenue": "Venue*",
+  "planVenueHint": "Enter the venue",
   "planLandmark": "Landmark",
+  "planLandmarkHint": "Enter a landmark",
   "planLatitude": "Latitude",
+  "planLatitudeHint": "Enter latitude",
   "planLongitude": "Longitude",
+  "planLongitudeHint": "Enter longitude",
+  "planLatLngBoth": "Enter both latitude and longitude, or leave both empty.",
+  "planEmptyNa": "NA",
   "planRemove": "Remove",
   "planGatheringAction": "Plan gathering",
   "gatheringPlannedTitle": "Gathering planned",
@@ -2151,6 +2232,33 @@
   },
   "gatheringMarkCompleted": "Mark completed",
   "gatheringDetailFailed": "This gathering could not be loaded.",
+  "planSearchFarmers": "Search name, phone, kebele...",
+  "planSearchAction": "Search",
+  "planTickFarmers": "Tick the farmers to visit. Select more than one to plan a batch visit.",
+  "planBatchTypeHint": "The visit type below is the same for every farmer. Date, time, duration, purpose and location are set on each farmer above.",
+  "planTypeCropSurvey": "Crop Survey",
+  "planTypeLivestock": "Livestock Survey",
+  "planPurposeObjective": "Purpose / objective *",
+  "planPurposeHint": "Enter the purpose of the visit",
+  "planTodayOrLater": "Today or later.",
+  "planPriorityReason": "Priority reason",
+  "planPriorityReasonHint": "e.g. Overdue by 4 days",
+  "planPlotReference": "Plot reference *",
+  "planFromPlots": "From the farmer's registered plots",
+  "planNoGps": "This plot has no GPS in its land record",
+  "planFromPickedPlot": "From the picked plot",
+  "planNoPlots": "No plots registered",
+  "planNoPlotBlocked": "This farmer has no registered plot, so a visit cannot be planned.",
+  "planNotifySms": "Notify the farmer by SMS",
+  "planSelectPlot": "Select a plot",
+  "planSelectedMark": "Selected ✓",
+  "planHaHeads": "{hectares} ha · — {heads} heads",
+  "@planHaHeads": {
+    "placeholders": {
+      "hectares": {"type": "String"},
+      "heads": {"type": "int"}
+    }
+  },
   "planSelectedCount": "{count} of {limit} selected · You can select up to {limit} farmers",
   "@planSelectedCount": {
     "placeholders": {
@@ -2169,6 +2277,26 @@
   "visitPlannedTitle": "Visit Planned",
   "draftSavedTitle": "Draft Saved",
   "visitSavedBody": "The visit is saved. The farmer is notified by SMS.",
+  "visitPlannedBody": "{type} visit with {farmer} on {date} at {time} is saved as {id}. The farmer is notified by SMS.",
+  "@visitPlannedBody": {
+    "placeholders": {
+      "type": {"type": "String"},
+      "farmer": {"type": "String"},
+      "date": {"type": "String"},
+      "time": {"type": "String"},
+      "id": {"type": "String"}
+    }
+  },
+  "visitPlannedBodyNoId": "{type} visit with {farmer} on {date} at {time} is saved. The farmer is notified by SMS.",
+  "@visitPlannedBodyNoId": {
+    "placeholders": {
+      "type": {"type": "String"},
+      "farmer": {"type": "String"},
+      "date": {"type": "String"},
+      "time": {"type": "String"}
+    }
+  },
+  "planLocationCodesMissing": "Location codes are missing for this farmer, so the visit cannot be planned.",
   "exportCsv": "CSV file (.csv)",
   "exportPdf": "PDF document (.pdf)",
   "exportExcel": "Excel spreadsheet (.xlsx)",
@@ -2356,6 +2484,19 @@
   "farmersApprove": "Approve",
   "farmersReject": "Reject",
   "farmersKebeleAssignment": "Kebele assignment",
+  "farmersRecentAssignmentActivity": "RECENT ASSIGNMENT ACTIVITY",
+  "farmersAssignedToYou": "{name} assigned to you",
+  "@farmersAssignedToYou": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "farmersKebeleAssignedToYou": "{kebele} Kebele assigned to you",
+  "@farmersKebeleAssignedToYou": {
+    "placeholders": {
+      "kebele": {"type": "String"}
+    }
+  },
   "farmersSubmittedBy": "Submitted by {name} (Agent ID: {id})",
   "@farmersSubmittedBy": {
     "placeholders": {
@@ -2409,6 +2550,7 @@
   "farmersAnyDate": "Any date",
   "visitDetailsTitle": "Visit Details",
   "visitInformation": "Visit Information",
+  "visitIdLabel": "Visit ID",
   "visitAgent": "Agent",
   "visitWhen": "Date & time",
   "visitPlot": "Plot reference",
@@ -2474,10 +2616,15 @@
   "beneficiariesWomenRule": "household head = female",
   "beneficiariesWomenCount": "64",
   "beneficiariesFarmer": "Farmers",
+  "beneficiariesFarmerField": "Farmer",
   "beneficiariesClickToFilter": "Click to filter",
   "beneficiariesFilterActive": "Filter active",
+  "beneficiariesSelected": "Selected",
+  "beneficiariesAllFarmersFilter": "All Farmers",
+  "beneficiariesAllPackages": "All Packages",
   "beneficiariesViewCriteria": "View criteria",
   "beneficiariesNoDescription": "No package description",
+  "beneficiariesNoPackageInfo": "No package info provided",
   "beneficiariesCriteriaTitle": "Eligibility Criteria",
   "beneficiariesNoCriteria": "This package has no eligibility criteria yet.\nAn administrator must add them before farmers can be added.",
   "beneficiariesSelectFarmers": "Select farmers",
@@ -2498,6 +2645,17 @@
   "beneficiariesSelectSegment": "Select from dropdown",
   "beneficiariesSegmentHint": "Membership is verified against the package rule before enrolment.",
   "beneficiariesAddAction": "Add",
+  "beneficiariesConfirmEligibility": "Confirm eligibility",
+  "beneficiariesFarmerOf": "{package} · Farmer {index} of {total}",
+  "@beneficiariesFarmerOf": {
+    "placeholders": {
+      "package": {"type": "String"},
+      "index": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "beneficiariesTickCriteria": "Tick each criterion this farmer meets:",
+  "beneficiariesConfirmAndAdd": "Confirm and add",
   "beneficiariesPendingStatus": "Pending verification",
   "beneficiariesLinkedJustNow": "Just now",
   "farmerProfileBar": "Farmer profile",
@@ -2877,6 +3035,7 @@
   "teamPhone": "Phone",
   "teamPhoneValue": "+251 91 245 6630",
   "teamEmail": "Email",
+  "teamAvailability": "Availability",
   "teamEmailValue": "getachew.t@moa.gov.et",
   "teamCall": "Call advisor",
   "teamEmailAction": "Email advisor",
@@ -3000,5 +3159,42 @@
   "libraryEmptyMessage": "Knowledge articles and videos will appear here.",
   "grievanceQueueEmptyTitle": "No grievances yet",
   "grievanceQueueEmptyMessage": "Tickets assigned to you will appear here.",
-  "planFarmerEmpty": "Select a farmer to plan this visit."
+  "planFarmerEmpty": "Select a farmer to plan this visit.",
+  "grievanceAllKebele": "All Kebele",
+  "grievanceAllCrop": "All Crop",
+  "grievanceAllStatus": "All Status",
+  "grievanceAllCategories": "All Categories",
+  "grievanceAllStatuses": "All Statuses",
+  "grievanceDateRange": "Date Range",
+  "grievanceClearDates": "Clear dates",
+  "grievanceFromDate": "From date",
+  "grievanceToDate": "To date",
+  "grievanceLast7Days": "Last 7 Days",
+  "grievanceLast30Days": "Last 30 Days",
+  "raiseYourArea": "Your area (from your account): {area}",
+  "@raiseYourArea": {
+    "placeholders": {
+      "area": {"type": "String"}
+    }
+  },
+  "grievanceSubmitSuccessTitle": "Submitted to the Grievance Service",
+  "grievanceSubmitSuccessBody": "External case ID {ticket}. Status is sourced from the Grievance Service; the submitter is notified on every change.\nReference: {ticket}",
+  "@grievanceSubmitSuccessBody": {
+    "placeholders": {
+      "ticket": {"type": "String"}
+    }
+  },
+  "beneficiariesAddedTitle": "Model farmer added",
+  "beneficiariesAddedBody": "{count} farmer(s) added to the selected package.",
+  "@beneficiariesAddedBody": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "familyMemberAddedTitle": "Family member added",
+  "familyMemberAddedBody": "The family member was added and sent for approval.",
+  "certificateAddedTitle": "Certificate added",
+  "certificateAddedBody": "The certificate was added and sent for approval.",
+  "raiseFarmerName": "Farmer name",
+  "raiseFarmerSearchHint": "Search name, Farmer-ID or phone"
 }

@@ -197,17 +197,32 @@ class AccountStore implements ApiCredentials {
 
   /// Drops the server session and keeps the account for the next offline sign-in.
   Future<void> clearSecrets() async {
+    await clearSession();
+  }
+
+  /// Drops the server session and the previous user's saved display fields.
+  ///
+  /// Email and password hash stay so the same phone can sign in again.
+  Future<void> clearSession() async {
     final LocalAccount? current = await read();
     if (current == null) {
       return;
     }
     await save(
       current.copyWith(
+        fullName: '',
+        phone: '',
+        role: LocalAccount.farmerRole,
         token: '',
         sessionId: '',
         authToken: '',
         refreshToken: '',
         csrfToken: '',
+        serverBody: '',
+        kebele: '',
+        woreda: '',
+        region: '',
+        daId: '',
       ),
     );
   }

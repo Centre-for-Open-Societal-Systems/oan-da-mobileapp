@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_theme.dart';
 
-/// Filled inputs are light green with green text. Empty inputs are white,
-/// outlined, with grey placeholder text.
+/// Inputs stay white with a border. Filled text is dark; empty text is the
+/// placeholder grey. Focus uses the green caret colour on the border.
 abstract final class AppFieldStyle {
   static const double radius = 16;
 
@@ -15,14 +15,14 @@ abstract final class AppFieldStyle {
     if (AppTone.isDark) {
       return AppColors.darkCard;
     }
-    return filled ? AppColors.greenBackground : AppColors.surface;
+    return AppColors.surface;
   }
 
   static Color ink(bool filled) {
     if (AppTone.isDark) {
-      return filled ? AppColors.darkPositive : AppColors.darkMuted;
+      return filled ? AppColors.darkInk : AppColors.darkMuted;
     }
-    return filled ? AppColors.visitGreen : AppColors.fieldPlaceholder;
+    return filled ? AppColors.textPrimary : AppColors.fieldPlaceholder;
   }
 
   static Color get caret =>
@@ -34,6 +34,7 @@ abstract final class AppFieldStyle {
   static TextStyle textStyle(bool filled, {double fontSize = 15}) {
     return TextStyle(
       fontFamily: AppTheme.fontFamily,
+      fontFamilyFallback: AppTheme.fontFamilyFallback,
       color: ink(filled),
       fontSize: fontSize,
       fontWeight: FontWeight.w600,

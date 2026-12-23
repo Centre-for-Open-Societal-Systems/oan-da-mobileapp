@@ -112,6 +112,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                   l10n.onboardingSkip,
                   style: TextStyle(
                     fontFamily: AppTheme.fontFamily,
+                    fontFamilyFallback: AppTheme.fontFamilyFallback,
                     color: AppTone.muted,
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
@@ -213,6 +214,7 @@ class _SlideView extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: AppTheme.fontFamily,
+                        fontFamilyFallback: AppTheme.fontFamilyFallback,
                         color: AppTone.ink,
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
@@ -225,6 +227,7 @@ class _SlideView extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: AppTheme.fontFamily,
+                        fontFamilyFallback: AppTheme.fontFamilyFallback,
                         color: AppTone.muted,
                         fontSize: 13,
                         fontWeight: FontWeight.w400,

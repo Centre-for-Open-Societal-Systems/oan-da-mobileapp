@@ -17,6 +17,7 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
@@ -40,6 +41,7 @@ class DaRaiseGrievancePage extends ConsumerStatefulWidget {
 
 class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
   final TextEditingController _farmerId = TextEditingController();
+  final TextEditingController _farmerName = TextEditingController();
   final TextEditingController _name = TextEditingController();
   final TextEditingController _mobile = TextEditingController();
   String _kebeleName = '';
@@ -52,21 +54,21 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
   bool _anonymous = false;
   bool _submitting = false;
   String _error = '';
+  String _email = '';
+  String _fallbackName = '';
+  String _fallbackPhone = '';
   String _areaId = '';
   String _regionName = '';
   String _zoneName = '';
   String _woredaName = '';
   int _placeLoad = 0;
   List<DaKebeleArea> _regions = const <DaKebeleArea>[];
-  List<DaKebeleArea> _zones = const <DaKebeleArea>[];
-  List<DaKebeleArea> _woredas = const <DaKebeleArea>[];
-  List<DaKebeleArea> _kebeles = const <DaKebeleArea>[];
   final String _clientOpId = newClientOpId();
   DaGrievanceOptions? _options;
   String? _submitter;
   String? _category;
   String? _type;
-  String _priority = 'medium';
+  final String _priority = 'medium';
   final List<_RaisedFile> _attachments = <_RaisedFile>[];
   bool _hasVoice = false;
   Uint8List? _voiceBytes;
@@ -80,6 +82,7 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
   @override
   void dispose() {
     _farmerId.dispose();
+    _farmerName.dispose();
     _name.dispose();
     _mobile.dispose();
     _subject.dispose();
@@ -150,42 +153,6 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     );
   }
 
-  Future<void> _loadPlaces(String parent, String level) async {
-    final int ticket = ++_placeLoad;
-    final LocalAccount? account = await ref.read(accountStoreProvider).read();
-    if (!mounted || account == null || account.token.isEmpty) {
-      return;
-    }
-    if (!await ref.read(connectivityPortProvider).isOnline) {
-      return;
-    }
-    try {
-      final String field = switch (level) {
-        'woreda' => 'woreda',
-        'kebele' => 'kebele',
-        _ => 'zone',
-      };
-      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .masterData(dataType: 'geo', fieldName: field, parent: parent);
-      if (!mounted || ticket != _placeLoad || !result.ok) {
-        return;
-      }
-      final List<DaKebeleArea> areas = _masterAreas(result.json);
-      setState(() {
-        switch (level) {
-          case 'woreda':
-            _woredas = areas;
-          case 'kebele':
-            _kebeles = areas;
-          default:
-            _zones = areas;
-        }
-      });
-    } on Object {
-      return;
-    }
-  }
-
   void _useMode(bool forFarmer) {
     setState(() {
       _forFarmer = forFarmer;
@@ -207,20 +174,32 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     final String name = account.fullName.trim().isNotEmpty
         ? account.fullName.trim()
         : (profile?.fullName ?? '');
-    final String phone = <String>[
-      profile?.mobile ?? '',
-      agentPhoneFromMe(accountDetail),
-      account.phone,
-      agentPhoneFromMe(jsonObject(account.serverBody)),
-    ].map((String value) => value.trim()).firstWhere(
-      (String value) => value.isNotEmpty,
-      orElse: () => '',
-    );
+    final String phone =
+        <String>[
+              profile?.mobile ?? '',
+              agentPhoneFromMe(accountDetail),
+              account.phone,
+              agentPhoneFromMe(jsonObject(account.serverBody)),
+            ]
+            .map((String value) => value.trim())
+            .firstWhere((String value) => value.isNotEmpty, orElse: () => '');
     if (_name.text.trim().isEmpty && name.isNotEmpty) {
       _name.text = name;
     }
     if (_mobile.text.trim().isEmpty && phone.isNotEmpty) {
       _mobile.text = phone;
+    }
+    final String email = <String>[profile?.email ?? '', account.email]
+        .map((String value) => value.trim())
+        .firstWhere((String value) => value.isNotEmpty, orElse: () => '');
+    if (_email.isEmpty && email.isNotEmpty) {
+      _email = email;
+    }
+    if (_fallbackName.isEmpty && name.isNotEmpty) {
+      _fallbackName = name;
+    }
+    if (_fallbackPhone.isEmpty && phone.isNotEmpty) {
+      _fallbackPhone = phone;
     }
   }
 
@@ -300,11 +279,8 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     }
     setState(() {
       _regionName = region.name;
-      _zones = zones;
       _zoneName = zone?.name ?? '';
-      _woredas = woredas;
       _woredaName = woreda?.name ?? '';
-      _kebeles = kebeles;
       _kebeleName = kebele?.name ?? '';
       _areaId = kebele == null ? '' : _kebeleAreaId(kebele.code);
     });
@@ -546,249 +522,28 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
                           ],
                         ),
                         const SizedBox(height: 14),
+                        _areaLine(l10n),
+                        const SizedBox(height: 14),
                         if (_forFarmer) ...<Widget>[
-                          _Entry(
+                          _Menu(
                             label: l10n.raiseFarmerId,
-                            controller: _farmerId,
-                            hint: l10n.raiseFarmerIdHint,
-                            caption: l10n.raiseFarmerIdRule,
+                            value: _farmerId.text.trim().isEmpty
+                                ? l10n.raiseSelect
+                                : _farmerId.text.trim(),
+                            chosen: _farmerId.text.trim().isNotEmpty,
+                            onTap: _pickFarmer,
+                          ),
+                          const SizedBox(height: 12),
+                          _Entry(
+                            label: l10n.raiseFarmerName,
+                            controller: _farmerName,
+                            hint: l10n.raiseNameHint,
+                            readOnly: true,
                           ),
                           const SizedBox(height: 12),
                         ],
-                        _Menu(
-                          label: l10n.grievanceFieldSubmitterType,
-                          value: _choiceLabel(
-                            l10n,
-                            _submitter,
-                            l10n.raiseSelect,
-                            catalog: (String id) =>
-                                grievanceSubmitterName(l10n, id),
-                          ),
-                          chosen: _submitter != null,
-                          onTap: () => _choose(
-                            title: l10n.grievanceFieldSubmitterType,
-                            ids: _submitterIds(),
-                            selected: _submitter,
-                            label: (String id) => _choiceLabel(
-                              l10n,
-                              id,
-                              id,
-                              catalog: (String item) =>
-                                  grievanceSubmitterName(l10n, item),
-                            ),
-                            onPicked: (String id) => _submitter = id,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        _Entry(
-                          label: l10n.raiseSubmitterName,
-                          controller: _name,
-                          hint: l10n.raiseNameHint,
-                          caption: l10n.raiseNameRule,
-                        ),
-                        const SizedBox(height: 12),
-                        _Entry(
-                          label: l10n.raiseMobile,
-                          controller: _mobile,
-                          hint: l10n.raiseMobileHint,
-                          keyboard: TextInputType.phone,
-                          caption: l10n.raiseMobileRule,
-                        ),
-                        const SizedBox(height: 12),
-                        _Menu(
-                          label: l10n.raiseServiceCategory,
-                          value: _choiceLabel(
-                            l10n,
-                            _category,
-                            _options == null
-                                ? l10n.raiseMark
-                                : l10n.raiseSelect,
-                            catalog: (String id) =>
-                                grievanceCategoryName(l10n, id),
-                          ),
-                          chosen: _category != null,
-                          onTap: () => _choose(
-                            title: l10n.raiseServiceCategory,
-                            ids: _categoryIds(),
-                            selected: _category,
-                            label: (String id) => _choiceLabel(
-                              l10n,
-                              id,
-                              id,
-                              catalog: (String item) =>
-                                  grievanceCategoryName(l10n, item),
-                            ),
-                            onPicked: (String id) {
-                              _category = id;
-                              _type = null;
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        _Menu(
-                          label: l10n.raiseGrievanceType,
-                          value: _choiceLabel(
-                            l10n,
-                            _type,
-                            _options == null
-                                ? l10n.raiseMark
-                                : l10n.raiseSelect,
-                            catalog: (String id) => grievanceTypeName(l10n, id),
-                          ),
-                          chosen: _type != null,
-                          onTap: () => _choose(
-                            title: l10n.raiseGrievanceType,
-                            ids: _typeIds(),
-                            selected: _type,
-                            label: (String id) => _choiceLabel(
-                              l10n,
-                              id,
-                              id,
-                              catalog: (String item) =>
-                                  grievanceTypeName(l10n, item),
-                            ),
-                            onPicked: (String id) => _type = id,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        _Menu(
-                          label: l10n.planPriority,
-                          value: _priorityLabel(l10n, _priority),
-                          chosen: true,
-                          onTap: () => _choose(
-                            title: l10n.planPriority,
-                            ids: const <String>['high', 'medium', 'low'],
-                            selected: _priority,
-                            label: (String id) => _priorityLabel(l10n, id),
-                            onPicked: (String id) => _priority = id,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        _placeMenu(
-                          label: l10n.grievanceFieldRegion,
-                          selected: _regionName,
-                          empty: l10n.raiseSelectRegion,
-                          areas: _regions,
-                          onPicked: (DaKebeleArea area) {
-                            _regionName = area.name;
-                            _zoneName = '';
-                            _woredaName = '';
-                            _areaId = '';
-                            _kebeleName = '';
-                            _zones = const <DaKebeleArea>[];
-                            _woredas = const <DaKebeleArea>[];
-                            _kebeles = const <DaKebeleArea>[];
-                            _loadPlaces(area.id, 'zone');
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                        _placeMenu(
-                          label: l10n.raiseZone,
-                          selected: _zoneName,
-                          empty: l10n.raiseSelectZone,
-                          areas: _zones,
-                          onPicked: (DaKebeleArea area) {
-                            _zoneName = area.name;
-                            _woredaName = '';
-                            _areaId = '';
-                            _kebeleName = '';
-                            _woredas = const <DaKebeleArea>[];
-                            _kebeles = const <DaKebeleArea>[];
-                            _loadPlaces(area.id, 'woreda');
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                        _placeMenu(
-                          label: l10n.raiseWoreda,
-                          selected: _woredaName,
-                          empty: l10n.raiseSelectWoreda,
-                          areas: _woredas,
-                          onPicked: (DaKebeleArea area) {
-                            _woredaName = area.name;
-                            _areaId = '';
-                            _kebeleName = '';
-                            _kebeles = const <DaKebeleArea>[];
-                            _loadPlaces(area.id, 'kebele');
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                        _placeMenu(
-                          label: l10n.raiseKebele,
-                          selected: _kebeleName,
-                          empty: l10n.raiseSelectKebele,
-                          areas: _kebeles,
-                          onPicked: (DaKebeleArea area) {
-                            _areaId = _kebeleAreaId(area.code);
-                            _kebeleName = area.name;
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                        _Entry(
-                          label: l10n.raiseSubject,
-                          controller: _subject,
-                          hint: l10n.raiseSubjectHint,
-                          caption: l10n.raiseSubjectRule,
-                        ),
-                        const SizedBox(height: 12),
-                        _Entry(
-                          label: l10n.grievanceDescriptionHeading,
-                          controller: _description,
-                          hint: l10n.raiseIssueHint,
-                          required: !_hasVoice,
-                          caption: _hasVoice ? null : l10n.raiseDescriptionRule,
-                        ),
-                        const SizedBox(height: 12),
-                        _Label(l10n.raiseVoiceNote, required: false),
-                        const SizedBox(height: 8),
-                        _VoiceNote(
-                          onChanged: (Uint8List? bytes) {
-                            setState(() {
-                              _hasVoice = bytes != null;
-                              _voiceBytes = bytes != null && bytes.isNotEmpty
-                                  ? bytes
-                                  : null;
-                            });
-                          },
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.raiseVoiceHint,
-                          style: AppText.listSubtitle.copyWith(
-                            fontSize: 12,
-                            height: 1.35,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          l10n.raiseAttachments,
-                          style: AppText.listTitle.copyWith(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        _AttachmentPicker(onBrowse: _pickAttachments),
-                        for (
-                          int index = 0;
-                          index < _attachments.length;
-                          index++
-                        )
-                          Padding(
-                            padding: const EdgeInsets.only(top: 10),
-                            child: _AttachmentRow(
-                              file: _attachments[index],
-                              removeLabel: l10n.grievanceRemove,
-                              onRemove: () =>
-                                  setState(() => _attachments.removeAt(index)),
-                            ),
-                          ),
-                        const SizedBox(height: 12),
-                        _Entry(
-                          label: l10n.grievanceFieldOutcome,
-                          controller: _outcome,
-                          hint: l10n.raiseOutcomeHint,
-                          required: false,
-                        ),
+                        ..._userFields(l10n),
+                        ..._identityFields(l10n),
                         const SizedBox(height: 12),
                         _Check(
                           checked: _consent,
@@ -851,53 +606,184 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     );
   }
 
-  Widget _placeMenu({
-    required String label,
-    required String selected,
-    required String empty,
-    required List<DaKebeleArea> areas,
-    required ValueChanged<DaKebeleArea> onPicked,
-  }) {
-    return _Menu(
-      label: label,
-      value: selected.isEmpty ? empty : selected,
-      chosen: selected.isNotEmpty,
-      onTap: () => _choose(
-        title: label,
-        selected: areas
-            .where((DaKebeleArea area) => area.name == selected)
-            .map((DaKebeleArea area) => area.id)
-            .firstOrNull,
-        ids: <String>[
-          for (final DaKebeleArea area in areas)
-            if (area.id.isNotEmpty) area.id,
+  Widget _areaLine(AppLocalizations l10n) {
+    final String area = <String>[
+      _regionName,
+      _zoneName,
+      _woredaName,
+      _kebeleName,
+    ].where((String part) => part.trim().isNotEmpty).join(' › ');
+    final String prefix = l10n.raiseYourArea('');
+    return Text.rich(
+      TextSpan(
+        style: AppText.listSubtitle.copyWith(
+          fontSize: 13,
+          height: 1.35,
+          color: AppTone.ink,
+        ),
+        children: <InlineSpan>[
+          TextSpan(text: prefix),
+          TextSpan(
+            text: area,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
         ],
-        label: (String id) {
-          for (final DaKebeleArea area in areas) {
-            if (area.id == id) {
-              return area.name.isEmpty ? id : area.name;
-            }
-          }
-          return id;
-        },
-        onPicked: (String id) {
-          for (final DaKebeleArea area in areas) {
-            if (area.id == id) {
-              onPicked(area);
-              return;
-            }
-          }
-        },
       ),
     );
   }
 
-  String _priorityLabel(AppLocalizations l10n, String id) {
-    return switch (id) {
-      'high' => l10n.planPriorityHigh,
-      'low' => l10n.planPriorityLow,
-      _ => l10n.planPriorityMedium,
-    };
+  List<Widget> _userFields(AppLocalizations l10n) {
+    return <Widget>[
+      _Entry(
+        label: l10n.raiseSubject,
+        controller: _subject,
+        hint: l10n.raiseSubjectHint,
+        caption: l10n.raiseSubjectRule,
+      ),
+      const SizedBox(height: 12),
+      _Entry(
+        label: l10n.grievanceDescriptionHeading,
+        controller: _description,
+        hint: l10n.raiseIssueHint,
+        required: !_hasVoice,
+        caption: _hasVoice ? null : l10n.raiseDescriptionRule,
+      ),
+      const SizedBox(height: 12),
+      _Label(l10n.raiseVoiceNote, required: false),
+      const SizedBox(height: 8),
+      _VoiceNote(
+        onChanged: (Uint8List? bytes) {
+          setState(() {
+            _hasVoice = bytes != null;
+            _voiceBytes = bytes != null && bytes.isNotEmpty ? bytes : null;
+          });
+        },
+      ),
+      const SizedBox(height: 8),
+      Text(
+        l10n.raiseVoiceHint,
+        style: AppText.listSubtitle.copyWith(fontSize: 12, height: 1.35),
+      ),
+      const SizedBox(height: 16),
+      Text(
+        l10n.raiseAttachments,
+        style: AppText.listTitle.copyWith(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      const SizedBox(height: 10),
+      _AttachmentPicker(onBrowse: _pickAttachments),
+      for (int index = 0; index < _attachments.length; index++)
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: _AttachmentRow(
+            file: _attachments[index],
+            removeLabel: l10n.grievanceRemove,
+            onRemove: () => setState(() => _attachments.removeAt(index)),
+          ),
+        ),
+      const SizedBox(height: 12),
+      _Entry(
+        label: l10n.grievanceFieldOutcome,
+        controller: _outcome,
+        hint: l10n.raiseOutcomeHint,
+        required: false,
+      ),
+      const SizedBox(height: 12),
+    ];
+  }
+
+  List<Widget> _identityFields(AppLocalizations l10n) {
+    return <Widget>[
+      _Menu(
+        label: l10n.grievanceFieldSubmitterType,
+        value: _choiceLabel(
+          l10n,
+          _submitter,
+          l10n.raiseSelect,
+          catalog: (String id) => grievanceSubmitterName(l10n, id),
+        ),
+        chosen: _submitter != null,
+        onTap: () => _choose(
+          title: l10n.grievanceFieldSubmitterType,
+          ids: _submitterIds(),
+          selected: _submitter,
+          label: (String id) => _choiceLabel(
+            l10n,
+            id,
+            id,
+            catalog: (String item) => grievanceSubmitterName(l10n, item),
+          ),
+          onPicked: (String id) => _submitter = id,
+        ),
+      ),
+      const SizedBox(height: 12),
+      _Entry(
+        label: l10n.raiseSubmitterName,
+        controller: _name,
+        hint: l10n.raiseNameHint,
+        caption: l10n.raiseNameRule,
+      ),
+      const SizedBox(height: 12),
+      _Entry(
+        label: l10n.raiseMobile,
+        controller: _mobile,
+        hint: l10n.raiseMobileHint,
+        keyboard: TextInputType.phone,
+        caption: l10n.raiseMobileRule,
+      ),
+      const SizedBox(height: 12),
+      _Menu(
+        label: l10n.raiseServiceCategory,
+        value: _choiceLabel(
+          l10n,
+          _category,
+          _options == null ? l10n.raiseMark : l10n.raiseSelect,
+          catalog: (String id) => grievanceCategoryName(l10n, id),
+        ),
+        chosen: _category != null,
+        onTap: () => _choose(
+          title: l10n.raiseServiceCategory,
+          ids: _categoryIds(),
+          selected: _category,
+          label: (String id) => _choiceLabel(
+            l10n,
+            id,
+            id,
+            catalog: (String item) => grievanceCategoryName(l10n, item),
+          ),
+          onPicked: (String id) {
+            _category = id;
+            _type = null;
+          },
+        ),
+      ),
+      const SizedBox(height: 12),
+      _Menu(
+        label: l10n.raiseGrievanceType,
+        value: _choiceLabel(
+          l10n,
+          _type,
+          _options == null ? l10n.raiseMark : l10n.raiseSelect,
+          catalog: (String id) => grievanceTypeName(l10n, id),
+        ),
+        chosen: _type != null,
+        onTap: () => _choose(
+          title: l10n.raiseGrievanceType,
+          ids: _typeIds(),
+          selected: _type,
+          label: (String id) => _choiceLabel(
+            l10n,
+            id,
+            id,
+            catalog: (String item) => grievanceTypeName(l10n, item),
+          ),
+          onPicked: (String id) => _type = id,
+        ),
+      ),
+      const SizedBox(height: 12),
+    ];
   }
 
   String _priorityValue() {
@@ -906,6 +792,25 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       'low' => 'Low',
       _ => 'Medium',
     };
+  }
+
+  Future<void> _pickFarmer() async {
+    final RegistryFarmer? farmer = await Navigator.of(context)
+        .push<RegistryFarmer>(
+          MaterialPageRoute<RegistryFarmer>(
+            builder: (_) => const _FarmerPickPage(),
+          ),
+        );
+    if (!mounted || farmer == null) {
+      return;
+    }
+    final String id = farmer.regId.trim().isNotEmpty
+        ? farmer.regId.trim()
+        : farmer.farmerId.trim();
+    setState(() {
+      _farmerId.text = id;
+      _farmerName.text = farmer.name.trim();
+    });
   }
 
   Future<void> _pickAttachments() async {
@@ -1026,10 +931,7 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
         _payload(),
         files: <({String name, List<int> bytes})>[
           if (_voiceBytes != null)
-            (
-              name: grievanceVoiceFileName(_voiceBytes!),
-              bytes: _voiceBytes!,
-            ),
+            (name: grievanceVoiceFileName(_voiceBytes!), bytes: _voiceBytes!),
           for (final _RaisedFile file in _attachments)
             if (grievanceAttachmentAllowed(file.name))
               (name: file.name, bytes: file.bytes),
@@ -1054,6 +956,20 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       }
       final String? ticket = grievanceRaisedTicketId(result);
       debugPrint('Raise grievance submitted: ${ticket ?? result.statusCode}');
+      final String caseId = ticket ?? '';
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => AppSuccessPage(
+            title: l10n.grievanceSubmitSuccessTitle,
+            message: caseId.isEmpty
+                ? l10n.grievanceSubmittedOk
+                : l10n.grievanceSubmitSuccessBody(caseId),
+          ),
+        ),
+      );
+      if (!mounted) {
+        return;
+      }
       if (Navigator.of(context).canPop()) {
         Navigator.of(context).pop(ticket ?? true);
       }
@@ -1071,15 +987,22 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
 
   Map<String, Object?> _payload() {
     final String area = grievanceAdministrativeArea(areaId: _areaId, code: '');
+    final String name = _name.text.trim().isNotEmpty
+        ? _name.text.trim()
+        : _fallbackName;
+    final String mobile = _mobile.text.trim().isNotEmpty
+        ? _mobile.text.trim()
+        : _fallbackPhone;
     return <String, Object?>{
       'subject': _subject.text.trim(),
       'description': _description.text.trim(),
-      'priority': _priorityValue(),
+      if (_forFarmer) 'priority': _priorityValue(),
       'raised_for': _forFarmer ? 'Farmer' : 'Self',
       if (_forFarmer) 'farmer_id': _farmerId.text.trim(),
       'submitter_type': _submitter ?? '',
-      'submitter_name': _name.text.trim(),
-      'contact_mobile': _mobile.text.trim(),
+      'submitter_name': name,
+      'contact_mobile': mobile,
+      if (!_forFarmer) 'contact_email': _email,
       'administrative_area': area,
       'administrative_unit': _registryCode(_kebeleName) ? '' : _kebeleName,
       'service_category': _category ?? '',
@@ -1284,6 +1207,171 @@ class _Entry extends StatelessWidget {
   }
 }
 
+class _FarmerPickPage extends ConsumerStatefulWidget {
+  const _FarmerPickPage();
+
+  @override
+  ConsumerState<_FarmerPickPage> createState() => _FarmerPickPageState();
+}
+
+class _FarmerPickPageState extends ConsumerState<_FarmerPickPage> {
+  final TextEditingController _search = TextEditingController();
+  List<RegistryFarmer> _farmers = const <RegistryFarmer>[];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
+    if (!mounted || account == null || account.token.isEmpty) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+      return;
+    }
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+      return;
+    }
+    try {
+      final ApiResult listed = await DaServicesApi(ref.read(apiClientProvider))
+          .farmersAll(searchText: '', pageSize: 500);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _farmers = listed.ok
+            ? farmersFromResponse(listed.json)
+            : const <RegistryFarmer>[];
+        _loading = false;
+      });
+    } on Object {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
+
+  bool _matches(RegistryFarmer farmer, String query) {
+    final String haystack = <String>[
+      farmer.name,
+      farmer.regId,
+      farmer.farmerId,
+      farmer.phone,
+    ].join(' ').toLowerCase();
+    return haystack.contains(query);
+  }
+
+  String _rowId(RegistryFarmer farmer) {
+    if (farmer.regId.trim().isNotEmpty) {
+      return farmer.regId.trim();
+    }
+    return farmer.farmerId.trim();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String query = _search.text.trim().toLowerCase();
+    final List<RegistryFarmer> shown = <RegistryFarmer>[
+      for (final RegistryFarmer farmer in _farmers)
+        if (query.isEmpty || _matches(farmer, query)) farmer,
+    ];
+    return Scaffold(
+      backgroundColor: pageBackground(context),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          LightAppBar(title: l10n.raiseFarmerId, showReadScreen: false),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: ListenableBuilder(
+              listenable: _search,
+              builder: (BuildContext context, Widget? _) {
+                final bool filled = AppFieldStyle.hasText(_search.text);
+                return TextField(
+                  key: const Key('raise-farmer-search'),
+                  controller: _search,
+                  onChanged: (_) => setState(() {}),
+                  style: AppFieldStyle.textStyle(filled),
+                  decoration: AppFieldStyle.decoration(
+                    filled: filled,
+                    hintText: l10n.raiseFarmerSearchHint,
+                  ),
+                );
+              },
+            ),
+          ),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    itemCount: shown.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    itemBuilder: (BuildContext context, int index) {
+                      final RegistryFarmer farmer = shown[index];
+                      final String id = _rowId(farmer);
+                      final String meta = <String>[
+                        id,
+                        farmer.kebele.trim(),
+                      ].where((String part) => part.isNotEmpty).join(' · ');
+                      return Material(
+                        color: AppColors.statusFill,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(12),
+                        ),
+                        child: InkWell(
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(12),
+                          ),
+                          onTap: () => Navigator.of(context).pop(farmer),
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  farmer.name,
+                                  style: AppText.listTitle.copyWith(
+                                    fontSize: 16,
+                                  ),
+                                ),
+                                if (meta.isNotEmpty) ...<Widget>[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    meta,
+                                    style: AppText.listSubtitle.copyWith(
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ChoicePage extends StatelessWidget {
   const _ChoicePage({
     required this.title,
@@ -1311,25 +1399,25 @@ class _ChoicePage extends StatelessWidget {
                 children: <Widget>[
                   for (final String id in ids)
                     ListTile(
-                    selected: id == selected,
-                    selectedTileColor: AppColors.greenBackground,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(12)),
-                    ),
-                    title: Text(
-                      label(id),
-                      style: AppText.listTitle.copyWith(
-                        color: id == selected ? AppColors.visitGreen : null,
+                      selected: id == selected,
+                      selectedTileColor: AppColors.greenBackground,
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
                       ),
-                    ),
-                    trailing: id == selected
-                        ? const Icon(
-                            Icons.check,
-                            color: AppColors.visitGreen,
-                            size: 22,
-                          )
-                        : null,
-                    onTap: () => Navigator.of(context).pop(id),
+                      title: Text(
+                        label(id),
+                        style: AppText.listTitle.copyWith(
+                          color: id == selected ? AppColors.visitGreen : null,
+                        ),
+                      ),
+                      trailing: id == selected
+                          ? const Icon(
+                              Icons.check,
+                              color: AppColors.visitGreen,
+                              size: 22,
+                            )
+                          : null,
+                      onTap: () => Navigator.of(context).pop(id),
                     ),
                 ],
               ),
@@ -1583,24 +1671,20 @@ class _VoiceNoteState extends State<_VoiceNote> {
       final Uint8List pcm = _joinPcm(_pcmChunks);
       _pcmChunks = <Uint8List>[];
       if (pcm.isNotEmpty) {
-        bytes = grievanceWavFromPcm(
-          pcm,
-          sampleRate: _captureRate,
-          channels: 1,
-        );
+        bytes = grievanceWavFromPcm(pcm, sampleRate: _captureRate, channels: 1);
         debugPrint('Grievance voice captured ${pcm.length} pcm bytes');
       } else {
         bytes = await _readClip(path);
-        debugPrint(
-          'Grievance voice file ${bytes?.length ?? 0} bytes at $path',
-        );
+        debugPrint('Grievance voice file ${bytes?.length ?? 0} bytes at $path');
       }
       if (bytes != null && bytes.isNotEmpty) {
         final Uint8List recorded = bytes;
         final Uint8List? mp3 = await grievanceWavToMp3(recorded).timeout(
           const Duration(seconds: 20),
           onTimeout: () {
-            debugPrint('Grievance voice MP3 encode timed out; WAV will be sent');
+            debugPrint(
+              'Grievance voice MP3 encode timed out; WAV will be sent',
+            );
             return null;
           },
         );

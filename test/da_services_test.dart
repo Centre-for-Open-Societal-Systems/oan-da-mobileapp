@@ -112,6 +112,88 @@ void main() {
     );
   });
 
+  test('today attendance allows one check-in and one check-out', () {
+    final DateTime day = DateTime(2026, 12, 23);
+    const AttendancePunch open = AttendancePunch(
+      checkIn: '08:15:00',
+      checkOut: '',
+      daId: 'da-1',
+      hoursLogged: '',
+      kebele: 'ET01010805',
+      punchedDate: '2026-12-23',
+      status: 'Checked In',
+      user: 'da@example.com',
+      userName: 'Selamawit Tesfaye Girma',
+    );
+    const AttendancePunch closed = AttendancePunch(
+      checkIn: '08:15:00',
+      checkOut: '17:02:11',
+      daId: 'da-1',
+      hoursLogged: '8h 47m',
+      kebele: 'ET01010805',
+      punchedDate: '2026-12-23',
+      status: 'Checked Out',
+      user: 'da@example.com',
+      userName: 'Selamawit Tesfaye Girma',
+    );
+    const AttendancePunch yesterday = AttendancePunch(
+      checkIn: '08:00:00',
+      checkOut: '17:00:00',
+      daId: 'da-1',
+      hoursLogged: '9h 0m',
+      kebele: 'ET01010805',
+      punchedDate: '2026-12-22',
+      status: 'Checked Out',
+      user: 'da@example.com',
+      userName: 'Selamawit Tesfaye Girma',
+    );
+
+    final AttendanceDay empty = attendanceDayFromRecords(day: day);
+    expect(empty.canCheckIn, isTrue);
+    expect(empty.canCheckOut, isFalse);
+
+    final AttendanceDay checkedIn = attendanceDayFromRecords(
+      day: day,
+      today: const AttendanceToday(
+        id: 'DA-ATP-1',
+        nextAction: 'Punch Out',
+        punchedDate: '2026-12-23',
+        punchedTime: '08:15:00',
+      ),
+      punches: const <AttendancePunch>[open, yesterday],
+    );
+    expect(checkedIn.canCheckIn, isFalse);
+    expect(checkedIn.canCheckOut, isTrue);
+    expect(checkedIn.checkedIn, DateTime(2026, 12, 23, 8, 15));
+
+    final AttendanceDay checkedOut = attendanceDayFromRecords(
+      day: day,
+      today: const AttendanceToday(
+        id: 'DA-ATP-1',
+        nextAction: 'Punch In',
+        punchedDate: '2026-12-23',
+        punchedTime: '17:02:11',
+      ),
+      punches: const <AttendancePunch>[closed],
+    );
+    expect(checkedOut.canCheckIn, isFalse);
+    expect(checkedOut.canCheckOut, isFalse);
+    expect(checkedOut.checkedOut, DateTime(2026, 12, 23, 17, 2, 11));
+
+    final AttendanceDay nextDay = attendanceDayFromRecords(
+      day: DateTime(2026, 12, 24),
+      punches: const <AttendancePunch>[closed],
+    );
+    expect(nextDay.canCheckIn, isTrue);
+
+    final AttendanceDay kept = mergeAttendanceDay(
+      checkedOut,
+      const AttendanceDay(),
+    );
+    expect(kept.canCheckIn, isFalse);
+    expect(kept.checkedOut, checkedOut.checkedOut);
+  });
+
   testWidgets('timesheet loads the month of attendance punches', (
     WidgetTester tester,
   ) async {
@@ -306,7 +388,7 @@ void main() {
     expect(find.text('Visits 2 total'), findsOneWidget);
     expect(find.text('Abdulahi Shukri Zakir'), findsOneWidget);
     expect(find.text('AS'), findsOneWidget);
-    expect(find.text('Completed'), findsWidgets);
+    expect(find.text('Physical Visit Complete'), findsOneWidget);
     expect(find.text('Kedija Jemal Redwan'), findsOneWidget);
     expect(find.text('KJ'), findsOneWidget);
     expect(find.text('Planned'), findsOneWidget);
@@ -450,6 +532,7 @@ void main() {
     expect(punchInBody['kebele'], 'ET01010805');
     expect(punchInBody['lat'], 0);
     expect(punchInBody['lng'], 0);
+    expect(find.text('Check-In'), findsNothing);
     expect(find.text('Check-Out'), findsOneWidget);
 
     await tester.tap(find.text('Check-Out').first);
@@ -473,7 +556,133 @@ void main() {
 
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
-    expect(find.text('Check-In'), findsOneWidget);
+    expect(find.text('Check-In'), findsNothing);
+    expect(find.text('Check-Out'), findsNothing);
+    expect(find.text('Attendance recorded'), findsOneWidget);
+    expect(
+      script.requests.where(
+        (http.Request request) =>
+            request.method == 'POST' &&
+            request.url.path.endsWith('/attendance-punches'),
+      ),
+      hasLength(2),
+    );
+  });
+
+  testWidgets('today punch rows block a second check-in or check-out', (
+    WidgetTester tester,
+  ) async {
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'Selamawit Tesfaye Girma',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+        region: 'ET01',
+        woreda: 'ET010108',
+        kebele: 'ET01010805',
+      ),
+    );
+    final String today = formatIsoDate(DateTime.now());
+    final _PunchScript checkedIn = _PunchScript()
+      ..next = 'Punch Out'
+      ..checkIn = '08:15:00'
+      ..punchedDate = today;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: checkedIn,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DashboardPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Check-In'), findsNothing);
+    expect(find.text('Check-Out'), findsOneWidget);
+    expect(
+      checkedIn.requests.where(
+        (http.Request request) =>
+            request.method == 'POST' &&
+            request.url.path.endsWith('/attendance-punches'),
+      ),
+      isEmpty,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+
+    final AppDatabase closedDatabase = AppDatabase.memory();
+    addTearDown(closedDatabase.close);
+    await AccountStore(closedDatabase).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'Selamawit Tesfaye Girma',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+        region: 'ET01',
+        woreda: 'ET010108',
+        kebele: 'ET01010805',
+      ),
+    );
+    final _PunchScript checkedOut = _PunchScript()
+      ..next = 'Punch In'
+      ..checkIn = '08:15:00'
+      ..checkOut = '17:02:11'
+      ..punchedDate = today;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(closedDatabase),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: checkedOut,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(closedDatabase),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DashboardPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Check-In'), findsNothing);
+    expect(find.text('Check-Out'), findsNothing);
+    expect(find.text('Attendance recorded'), findsOneWidget);
+    expect(
+      checkedOut.requests.where(
+        (http.Request request) =>
+            request.method == 'POST' &&
+            request.url.path.endsWith('/attendance-punches'),
+      ),
+      isEmpty,
+    );
   });
 
   test('agent login stores the token and then loads /me', () async {
@@ -570,6 +779,8 @@ void main() {
     expect(page.first.complainant, 'Suresh Saheb');
     expect(page.first.status, 'In Progress');
     expect(page.first.submittedLabel, '6 Dec 2026');
+    expect(page.first.kebele, 'Lekatit');
+    expect(page.first.crop, isEmpty);
 
     final List<DaGrievanceCard> cards = grievanceCardsFromResponse(
       <String, Object?>{
@@ -918,7 +1129,9 @@ void main() {
     );
     expect(
       catalog?.categories
-          .firstWhere((DaGrievanceCategoryOption item) => item.label == 'Credit')
+          .firstWhere(
+            (DaGrievanceCategoryOption item) => item.label == 'Credit',
+          )
           .subcategories,
       <String>['Interest Rate Discrepancy'],
     );
@@ -927,8 +1140,7 @@ void main() {
         const ApiResult(
           statusCode: 422,
           status: ApiStatus.invalid,
-          body:
-              '{"code":"VALIDATION_ERROR","details":{"":"Grievance type Interest Rate Discrepancy belongs to category Credit, not Land and tenure."},"message":"Validation failed"}',
+          body: '{"code":"VALIDATION_ERROR","details":{"":"Grievance type Interest Rate Discrepancy belongs to category Credit, not Land and tenure."},"message":"Validation failed"}',
         ),
       ),
       'Grievance type Interest Rate Discrepancy belongs to category Credit, not Land and tenure.',
@@ -1096,26 +1308,26 @@ void main() {
     );
     final DateTime today = DateTime(2026, 12, 11);
     expect(dashboardRange(today).to, '2026-12-11');
-    expect(
-      dashboardRange(today, SummarySpan.last7),
-      (from: '2026-12-05', to: '2026-12-11'),
-    );
-    expect(
-      dashboardRange(today, SummarySpan.last30),
-      (from: '2026-11-12', to: '2026-12-11'),
-    );
-    expect(
-      dashboardRange(today, SummarySpan.last90),
-      (from: '2026-09-13', to: '2026-12-11'),
-    );
-    expect(
-      dashboardRange(today, SummarySpan.quarter),
-      (from: '2026-10-01', to: '2026-12-11'),
-    );
-    expect(
-      dashboardRange(today, SummarySpan.year),
-      (from: '2026-01-01', to: '2026-12-11'),
-    );
+    expect(dashboardRange(today, SummarySpan.last7), (
+      from: '2026-12-05',
+      to: '2026-12-11',
+    ));
+    expect(dashboardRange(today, SummarySpan.last30), (
+      from: '2026-11-12',
+      to: '2026-12-11',
+    ));
+    expect(dashboardRange(today, SummarySpan.last90), (
+      from: '2026-09-13',
+      to: '2026-12-11',
+    ));
+    expect(dashboardRange(today, SummarySpan.quarter), (
+      from: '2026-10-01',
+      to: '2026-12-11',
+    ));
+    expect(dashboardRange(today, SummarySpan.year), (
+      from: '2026-01-01',
+      to: '2026-12-11',
+    ));
 
     final DaSummary? summary = summaryFromResponse(<String, Object?>{
       'data': <String, Object?>{
@@ -1658,7 +1870,16 @@ void main() {
     );
     await tester.pump();
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Broadcast'), 400);
+    await tester.scrollUntilVisible(
+      find.text('Broadcast'),
+      400,
+      scrollable: find
+          .descendant(
+            of: find.byType(SingleChildScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
 
     expect(
@@ -1667,7 +1888,16 @@ void main() {
     );
     expect(find.bySemanticsLabel('Broadcast, 1'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Survey'), 400);
+    await tester.scrollUntilVisible(
+      find.text('Survey'),
+      400,
+      scrollable: find
+          .descendant(
+            of: find.byType(SingleChildScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Survey'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(r'Survey,')), findsNothing);
@@ -1745,7 +1975,7 @@ void main() {
     expect(find.text('4'), findsOneWidget);
     expect(find.text('15'), findsOneWidget);
 
-    await tester.tap(find.text('Summary · Last 30 days'));
+    await tester.tap(find.text('Last 30 days'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Last 7 days'));
     await tester.pump();
@@ -1764,7 +1994,7 @@ void main() {
       expect(query['limit'], '500');
       expect(query['start'], '0');
     }
-    expect(find.text('Summary · Last 7 days'), findsOneWidget);
+    expect(find.text('Last 7 days'), findsOneWidget);
     expect(find.text('7'), findsOneWidget);
   });
 }
@@ -2079,6 +2309,10 @@ class _TimesheetScript extends http.BaseClient {
 class _PunchScript extends http.BaseClient {
   final List<http.Request> requests = <http.Request>[];
   String next = 'Punch In';
+  String punchedDate = '2026-11-24';
+  String punchedTime = '15:29:10';
+  String checkIn = '';
+  String checkOut = '';
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
@@ -2090,7 +2324,16 @@ class _PunchScript extends http.BaseClient {
     if (path.endsWith('/attendance-punches') && sent.method == 'POST') {
       final Map<String, Object?> posted =
           jsonDecode(sent.body) as Map<String, Object?>;
-      next = posted['action'] == 'Punch In' ? 'Punch Out' : 'Punch In';
+      punchedDate = '${posted['punched_date'] ?? punchedDate}';
+      punchedTime = '${posted['punched_time'] ?? punchedTime}';
+      if (posted['action'] == 'Punch In') {
+        next = 'Punch Out';
+        checkIn = punchedTime;
+        checkOut = '';
+      } else {
+        next = 'Punch In';
+        checkOut = punchedTime;
+      }
       status = 201;
       body = <String, Object?>{
         'status': 'success',
@@ -2103,10 +2346,34 @@ class _PunchScript extends http.BaseClient {
         'data': <String, Object?>{
           'id': 'DA-ATP-2026-0000453',
           'next_action': next,
-          'punched_date': '2026-11-24',
-          'punched_time': '15:29:10',
+          'punched_date': punchedDate,
+          'punched_time': punchedTime,
         },
       };
+    } else if (path.endsWith('/attendance-punches') && sent.method == 'GET') {
+      body = checkIn.isEmpty && checkOut.isEmpty
+          ? <String, Object?>{
+              'status': 'success',
+              'data': <Object?>[],
+              'meta': <String, Object?>{'limit': 50, 'start': 0, 'total': 0},
+            }
+          : <String, Object?>{
+              'status': 'success',
+              'data': <Object?>[
+                <String, Object?>{
+                  'check_in': checkIn,
+                  'check_out': checkOut,
+                  'da_id': '4c75d12f-3fb9-4aca-a1e6-0e8413c90b25',
+                  'hours_logged': '',
+                  'kebele': 'ET01010805',
+                  'punched_date': punchedDate,
+                  'status': checkOut.isEmpty ? 'Checked In' : 'Checked Out',
+                  'user': 'da@example.com',
+                  'user_name': 'Selamawit Tesfaye Girma',
+                },
+              ],
+              'meta': <String, Object?>{'limit': 50, 'start': 0, 'total': 1},
+            };
     } else if (path.endsWith('/profile/me')) {
       body = <String, Object?>{
         'status': 'success',

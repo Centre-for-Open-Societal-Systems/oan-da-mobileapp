@@ -528,6 +528,7 @@ class _OutlineChoice extends StatelessWidget {
               label,
               style: TextStyle(
                 fontFamily: AppTheme.fontFamily,
+                fontFamilyFallback: AppTheme.fontFamilyFallback,
                 color: foreground,
                 fontSize: 14,
                 fontWeight: FontWeight.w500,

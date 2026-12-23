@@ -103,7 +103,6 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
                   foregroundColor: AppTone.ink,
                   showReadScreen: false,
                 ),
-                const Divider(height: 1, color: AppColors.buttonBorder),
               ],
             ),
           ),

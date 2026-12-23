@@ -52,7 +52,7 @@ class _OpenAgriAppState extends ConsumerState<OpenAgriApp>
     AppTone.brightness = darkMode ? Brightness.dark : Brightness.light;
     SessionPrompt.bind(
       onSignInAgain: () {
-        ref.read(accountStoreProvider).clearSecrets();
+        clearSignedInUser(ref);
         ref.read(farmerSessionProvider.notifier).signOut();
       },
     );

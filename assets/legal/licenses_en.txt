@@ -17,6 +17,6 @@ Third-party packages
 This app uses Flutter and other open-source packages. Each package keeps its own license. The official release should list those notices here.
 
 Fonts and media
-Noto Sans Condensed is used for on-screen text. Icons, photos, and sample field content in this build are placeholders unless a separate credit is published.
+Noto Sans and Noto Sans Ethiopic are used for on-screen text. Icons, photos, and sample field content in this build are placeholders unless a separate credit is published.
 
 Last updated: 22 December 2026

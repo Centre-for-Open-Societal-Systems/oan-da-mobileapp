@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/accessible_tap_target.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/menu_row.dart';
@@ -84,9 +85,7 @@ class CartPage extends ConsumerWidget {
                   label: l10n.checkout,
                   trailing: Icons.shopping_bag_outlined,
                   onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.savedToHistory)),
-                    );
+                    openAppSuccessPage(context, title: l10n.savedToHistory);
                   },
                 ),
               ],

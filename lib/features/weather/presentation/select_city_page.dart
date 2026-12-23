@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/accessible_tap_target.dart';
+import '../../../core/widgets/search_clear_button.dart';
 import '../../../core/widgets/option_row.dart';
 import '../application/saved_cities.dart';
 import '../application/weather_providers.dart';
@@ -22,6 +23,13 @@ class SelectCityPage extends ConsumerStatefulWidget {
 
 class _SelectCityPageState extends ConsumerState<SelectCityPage> {
   String _query = '';
+  final TextEditingController _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +39,7 @@ class _SelectCityPageState extends ConsumerState<SelectCityPage> {
         ref.watch(savedCitiesProvider).value ?? const <City>[];
     final Color background = AppTone.isDark
         ? AppColors.darkPage
-        : AppColors.surface;
+        : AppColors.screenBackground;
     return WeatherScaffold(
       title: l10n.selectCity,
       light: true,
@@ -41,6 +49,7 @@ class _SelectCityPageState extends ConsumerState<SelectCityPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: TextField(
+              controller: _search,
               style: AppFieldStyle.textStyle(AppFieldStyle.hasText(_query)),
               decoration: AppFieldStyle.decoration(
                 filled: AppFieldStyle.hasText(_query),
@@ -49,6 +58,10 @@ class _SelectCityPageState extends ConsumerState<SelectCityPage> {
                   Icons.search,
                   color: AppFieldStyle.ink(AppFieldStyle.hasText(_query)),
                   size: 22,
+                ),
+                suffixIcon: SearchClearButton(
+                  controller: _search,
+                  onCleared: () => setState(() => _query = ''),
                 ),
                 contentPadding: const EdgeInsets.symmetric(vertical: 14),
               ),

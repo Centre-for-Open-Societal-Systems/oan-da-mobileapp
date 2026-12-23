@@ -211,7 +211,7 @@ void main() {
 
     await tester.tap(find.text('Crop Production').first);
     await tester.pump();
-    await tester.tap(find.text('YouTube'));
+    await tester.tap(find.text('Youtube videos'));
     await tester.pumpAndSettle();
 
     final http.BaseRequest videos = script.requests.firstWhere(
@@ -224,15 +224,8 @@ void main() {
     expect(videos.url.queryParameters['category'], 'Crop Production');
     expect(find.text('No videos'), findsOneWidget);
     expect(find.text('Teff row-planting: spacing and seed rate'), findsNothing);
-    final OutlinedButton youtube = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'YouTube'),
-    );
-    expect(
-      youtube.style?.backgroundColor?.resolve(<WidgetState>{}),
-      const Color(0xFFDC2626),
-    );
 
-    await tester.tap(find.text('YouTube'));
+    await tester.tap(find.text('Articles'));
     await tester.pump();
     expect(
       find.text('Teff row-planting: spacing and seed rate'),

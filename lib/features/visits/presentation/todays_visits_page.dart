@@ -59,7 +59,7 @@ class _TodaysVisitsPageState extends ConsumerState<TodaysVisitsPage> {
     }
     try {
       final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .visits(date: formatIsoDate(DateTime.now()));
+          .visitsAll(date: formatIsoDate(DateTime.now()));
       if (!mounted) {
         return;
       }

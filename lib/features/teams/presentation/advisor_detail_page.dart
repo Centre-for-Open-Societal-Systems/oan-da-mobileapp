@@ -91,14 +91,17 @@ class _AdvisorDetailPageState extends ConsumerState<AdvisorDetailPage> {
     final String initials = advisor == null ? '' : _initials(advisor.fullName);
     final String status = advisor == null
         ? ''
+        : advisor.activeStatus.trim().isEmpty
+        ? 'NA'
         : advisor.activeStatus.toLowerCase() == 'active'
         ? l10n.teamActive
         : advisor.activeStatus;
-    final String statusValue = advisor == null
+    final String availability = advisor == null
         ? ''
-        : advisor.availability.isEmpty
-        ? status
-        : '$status • ${advisor.availability}';
+        : advisor.availability.trim().isEmpty
+        ? 'NA'
+        : advisor.availability;
+    final String statusValue = advisor == null ? '' : '$status • $availability';
     final String phone = advisor?.phone.trim() ?? '';
     final String email = advisor?.email.trim() ?? '';
     return Scaffold(
@@ -228,7 +231,11 @@ class _AdvisorDetailPageState extends ConsumerState<AdvisorDetailPage> {
                         const SizedBox(height: 12),
                         _Contact(label: l10n.teamPhone, value: _shown(phone)),
                         const SizedBox(height: 8),
-                        _Contact(label: l10n.teamEmail, value: _shown(email)),
+                        _Contact(
+                          label: l10n.teamEmail,
+                          value: _shown(email),
+                          fillRemaining: true,
+                        ),
                         const SizedBox(height: 14),
                         Row(
                           children: <Widget>[
@@ -289,7 +296,7 @@ class _AdvisorDetailPageState extends ConsumerState<AdvisorDetailPage> {
 }
 
 String _shown(String value) {
-  return value.trim().isEmpty ? '—' : value.trim();
+  return value.trim().isEmpty ? 'NA' : value.trim();
 }
 
 /// `tel:+251912345678` for the device dialer. Spaces in the registry phone are removed.
@@ -366,28 +373,35 @@ class _Field extends StatelessWidget {
 }
 
 class _Contact extends StatelessWidget {
-  const _Contact({required this.label, required this.value});
+  const _Contact({
+    required this.label,
+    required this.value,
+    this.fillRemaining = false,
+  });
 
   final String label;
   final String value;
+  final bool fillRemaining;
 
   @override
   Widget build(BuildContext context) {
+    final Text labelText = Text(
+      label,
+      style: AppText.listSubtitle.copyWith(fontSize: 13),
+    );
+    final Text valueText = Text(
+      value,
+      textAlign: TextAlign.right,
+      style: AppText.listTitle.copyWith(fontSize: 13),
+    );
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Expanded(
-          child: Text(
-            label,
-            style: AppText.listSubtitle.copyWith(fontSize: 13),
-          ),
-        ),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.right,
-            style: AppText.listTitle.copyWith(fontSize: 13),
-          ),
-        ),
+        if (fillRemaining) labelText else Expanded(child: labelText),
+        if (fillRemaining)
+          Expanded(child: valueText)
+        else
+          Flexible(child: valueText),
       ],
     );
   }

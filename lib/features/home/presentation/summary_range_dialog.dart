@@ -126,6 +126,7 @@ class _RangeRow extends StatelessWidget {
                   label,
                   style: TextStyle(
                     fontFamily: AppTheme.fontFamily,
+                    fontFamilyFallback: AppTheme.fontFamilyFallback,
                     color: ink,
                     fontSize: 16,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w500,

@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/search_clear_button.dart';
 import '../../da/data/da_services.dart';
 
 class FarmerStatCard extends StatelessWidget {
@@ -124,6 +125,10 @@ class FarmerSearchBar extends StatelessWidget {
                     minWidth: 36,
                     minHeight: 40,
                   ),
+                  suffixIcon: SearchClearButton(
+                    controller: controller,
+                    onCleared: () => onChanged(''),
+                  ),
                   contentPadding: const EdgeInsets.symmetric(vertical: 10),
                 ),
               );
@@ -133,6 +138,7 @@ class FarmerSearchBar extends StatelessWidget {
         if (showFilter) ...<Widget>[
           const SizedBox(width: 8),
           GestureDetector(
+            key: const Key('farmer-search-filter'),
             onTap: onFilter,
             behavior: HitTestBehavior.opaque,
             child: filterAsset == null

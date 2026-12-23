@@ -14,7 +14,7 @@ void main() {
   testWidgets('grievances service opens the queue', (
     WidgetTester tester,
   ) async {
-    tester.view.physicalSize = const Size(390, 900);
+    tester.view.physicalSize = const Size(390, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -58,7 +58,11 @@ void main() {
     expect(find.text('FR-...'), findsNothing);
     expect(find.text('Select...'), findsOneWidget);
     expect(find.text('Short title'), findsOneWidget);
-    expect(find.text('Medium'), findsOneWidget);
+    expect(find.text('Medium'), findsNothing);
+    expect(
+      find.textContaining('Your area (from your account):'),
+      findsOneWidget,
+    );
     expect(
       find.text(
         'Stays on this device for now; it is not sent with the grievance yet.',
@@ -68,9 +72,11 @@ void main() {
 
     await tester.tap(find.text('On behalf of a farmer'));
     await tester.pump();
-    expect(find.text('FR-...'), findsOneWidget);
-    expect(find.text('Select region'), findsOneWidget);
-    expect(find.text('Select kebele'), findsOneWidget);
+    expect(find.text('FR-...'), findsNothing);
+    expect(find.text('Select region'), findsNothing);
+    expect(find.text('Select kebele'), findsNothing);
+    expect(find.textContaining('FARMER ID'), findsOneWidget);
+    expect(find.textContaining('FARMER NAME'), findsOneWidget);
 
     await tester.tap(find.text('For myself'));
     await tester.pump();
@@ -89,6 +95,7 @@ void main() {
       200,
       scrollable: raise,
     );
+    await tester.ensureVisible(find.textContaining('SERVICE CATEGORY'));
     await tester.tap(find.textContaining('SERVICE CATEGORY'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Credit'));

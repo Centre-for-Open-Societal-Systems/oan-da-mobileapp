@@ -4,6 +4,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_select_menu.dart';
 import '../domain/crop_geo.dart';
 
 /// Label row used above crop-sown and livestock fields.
@@ -216,135 +217,28 @@ class ReportMenuField extends StatelessWidget {
   final VoidCallback onOpen;
   final Future<void> Function(String id) onSelect;
 
-  Widget _menuList() {
-    final Widget list = Column(
-      children: <Widget>[
-        if (hint.isNotEmpty)
-          _ReportMenuOption(
-            label: hint,
-            selected: false,
-            muted: true,
-            onTap: () => onSelect(''),
-          ),
-        for (final CropGeoValue option in options)
-          _ReportMenuOption(
-            label: option.name,
-            selected: option.id == selectedId,
-            onTap: () => onSelect(option.id),
-          ),
-      ],
-    );
-    if (options.length <= 6) {
-      return list;
-    }
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 280),
-      child: SingleChildScrollView(child: list),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final bool filled = AppFieldStyle.hasText(value);
     return ReportFieldLabel(
       label: label,
       required: required,
       auto: auto,
-      child: DecoratedBox(
-        decoration: AppFieldStyle.box(filled).copyWith(
-          border: Border.all(
-            color: open || (highlight && filled)
-                ? AppColors.visitGreen
-                : AppFieldStyle.edge,
-            width: open || (highlight && filled) ? 1.5 : 1,
-          ),
-        ),
-        child: Column(
-          children: <Widget>[
-            GestureDetector(
-              onTap: onOpen,
-              behavior: HitTestBehavior.opaque,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          filled ? value : hint,
-                          style: AppFieldStyle.textStyle(filled),
-                        ),
-                      ),
-                      Icon(
-                        open
-                            ? Icons.keyboard_arrow_up
-                            : Icons.keyboard_arrow_down,
-                        color: AppFieldStyle.caret,
-                        size: 22,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            if (open)
-              DecoratedBox(
-                decoration: const BoxDecoration(
-                  border: Border(
-                    top: BorderSide(color: AppColors.buttonBorder),
-                  ),
-                ),
-                child: _menuList(),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ReportMenuOption extends StatelessWidget {
-  const _ReportMenuOption({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.muted = false,
-  });
-
-  final String label;
-  final bool selected;
-  final bool muted;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: ColoredBox(
-        color: selected ? AppColors.greenBackground : AppColors.surface,
-        child: SizedBox(
-          width: double.infinity,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            child: Text(
-              label,
-              style: AppText.listSubtitle.copyWith(
-                color: selected
-                    ? AppColors.primary
-                    : muted
-                    ? AppColors.body
-                    : AppColors.textSecondary,
-                fontSize: 15,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              ),
-            ),
-          ),
-        ),
+      child: AppSelectMenu(
+        label: '',
+        hint: hint,
+        value: value,
+        open: open,
+        emphasized: highlight,
+        panelHint: hint,
+        options: <AppSelectOption>[
+          for (final CropGeoValue option in options)
+            AppSelectOption(id: option.id, label: option.name),
+        ],
+        selectedId: selectedId,
+        onOpen: onOpen,
+        onSelect: (String id) {
+          onSelect(id);
+        },
       ),
     );
   }

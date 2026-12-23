@@ -75,7 +75,7 @@ class GrievanceApi {
   /// Follows `has_next` so the list is not limited to the first page.
   Future<List<GrievanceRecord>?> loadAll() async {
     final List<GrievanceRecord> items = <GrievanceRecord>[];
-    for (int page = 1; page <= 20; page++) {
+    for (int page = 1; page <= 50; page++) {
       final ApiResult result = await this.page(page);
       final GrievancePage? parsed = grievancesFromResponse(result.json);
       if (!result.ok || parsed == null) {

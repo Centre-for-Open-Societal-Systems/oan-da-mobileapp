@@ -79,7 +79,7 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
       final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
       final List<ApiResult> results = await Future.wait(<Future<ApiResult>>[
         api.survey(widget.surveyId),
-        api.farmers(searchText: 'FR-', page: 1, pageSize: 500),
+        api.farmersAll(searchText: 'FR-', pageSize: 500),
       ]);
       if (!mounted) {
         return;
@@ -273,7 +273,6 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
             foregroundColor: AppTone.ink,
             showReadScreen: false,
           ),
-          const Divider(height: 1, color: AppColors.buttonBorder),
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())

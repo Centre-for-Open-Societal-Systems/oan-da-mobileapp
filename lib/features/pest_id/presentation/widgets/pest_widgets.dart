@@ -84,18 +84,9 @@ class PestOfflineBar extends StatelessWidget {
   }
 }
 
-/// Capture, identifying, and results use a light bar. Home stays green.
-ScreenAppBar pestLightBar({
-  required String title,
-  required String spoken,
-}) {
-  return ScreenAppBar(
-    title: title,
-    spoken: spoken,
-    backgroundColor: AppTone.page,
-    foregroundColor: AppTone.ink,
-    readScreenColor: AppColors.primary,
-  );
+/// Capture, identifying, results, and Pest ID home share the white bar.
+ScreenAppBar pestLightBar({required String title, required String spoken}) {
+  return ScreenAppBar(title: title, spoken: spoken);
 }
 
 class PestIconBadge extends StatelessWidget {

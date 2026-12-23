@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
 import '../../../core/network/api_result.dart';
+import '../../../core/network/list_paging.dart';
 import '../../auth/application/auth_providers.dart';
 import '../data/applications_api.dart';
 import '../data/credit_catalog.dart';
@@ -36,18 +37,39 @@ class ApplicationHistory extends Notifier<List<CreditApplication>> {
         return;
       }
       final ApplicationsApi api = ApplicationsApi(ref.read(apiClientProvider));
-      final ApiResult result = await api.list();
+      final List<CreditApplication> remote = <CreditApplication>[];
+      const int pageSize = 100;
+      var failed = false;
+      for (var page = 1; page <= 50; page++) {
+        final ApiResult result = await api.list(page: page, pageSize: pageSize);
+        if (!ref.mounted) {
+          return;
+        }
+        if (!result.ok) {
+          failed = remote.isEmpty;
+          break;
+        }
+        final List<CreditApplication> batch = applicationsFromResponse(
+          result.json,
+        );
+        remote.addAll(batch);
+        if (!shouldFetchNextPage(
+          pageLength: batch.length,
+          pageSize: pageSize,
+          loaded: remote.length,
+          total: listTotalFromMeta(result.json),
+        )) {
+          break;
+        }
+      }
       await api.metadata();
       if (!ref.mounted) {
         return;
       }
-      if (!result.ok) {
+      if (failed) {
         _show(cached);
         return;
       }
-      final List<CreditApplication> remote = applicationsFromResponse(
-        result.json,
-      );
       if (remote.isEmpty) {
         _show(cached);
         return;

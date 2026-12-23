@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../about/presentation/about_page.dart';
 import '../../../core/constants/app_config.dart';
+import '../../../core/export/export_delivery.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/network/api_result.dart';
 import '../../../core/prompts/app_prompts.dart';
 import '../../../app/providers.dart';
 import '../../../core/theme/app_colors.dart';
@@ -11,12 +13,17 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/menu_row.dart';
 import '../../../core/widgets/screen_app_bar.dart';
 import '../../../core/widgets/setting_switch_row.dart';
+import '../../auth/application/auth_providers.dart';
+import '../../auth/data/local_account.dart';
+import '../../da/data/da_services.dart';
 import '../application/app_preferences.dart';
 import 'change_password_page.dart';
 import 'select_language_page.dart';
 
 class SettingsPage extends ConsumerWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, this.shareExport});
+
+  final Future<void> Function(String filename, List<int> bytes)? shareExport;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,7 +50,6 @@ class SettingsPage extends ConsumerWidget {
                   foregroundColor: AppTone.ink,
                   showReadScreen: false,
                 ),
-                const Divider(height: 1, color: AppColors.buttonBorder),
               ],
             ),
           ),
@@ -73,7 +79,9 @@ class SettingsPage extends ConsumerWidget {
                   subtitle: l10n.darkModeHint,
                   value: preferences.darkMode,
                   onChanged: (bool value) {
-                    ref.read(appPreferencesProvider.notifier).setDarkMode(value);
+                    ref
+                        .read(appPreferencesProvider.notifier)
+                        .setDarkMode(value);
                   },
                 ),
                 const SizedBox(height: 10),
@@ -130,7 +138,7 @@ class SettingsPage extends ConsumerWidget {
                   subtitle: l10n.exportMyDataHint,
                   showIcon: false,
                   showSubtitle: true,
-                  onTap: () {},
+                  onTap: () => _exportMyData(context, ref, shareExport),
                 ),
                 const SizedBox(height: 20),
                 OutlinedButton.icon(
@@ -211,4 +219,79 @@ class _SectionLabel extends StatelessWidget {
       child: Text(text.toUpperCase(), style: AppText.meta),
     );
   }
+}
+
+Future<void> _exportMyData(
+  BuildContext context,
+  WidgetRef ref,
+  Future<void> Function(String filename, List<int> bytes)? shareExport,
+) async {
+  final AppLocalizations l10n = AppLocalizations.of(context);
+  final LocalAccount? account = await ref.read(accountStoreProvider).read();
+  DaOwnProfile? profile;
+  try {
+    if (account != null &&
+        account.token.isNotEmpty &&
+        await ref.read(connectivityPortProvider).isOnline) {
+      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
+          .profileMe();
+      if (result.ok) {
+        profile = daOwnProfileFromResponse(result.json);
+      }
+    }
+  } on Object {
+    profile = null;
+  }
+  if (!context.mounted) {
+    return;
+  }
+  final String name = profile != null && profile.fullName.isNotEmpty
+      ? profile.fullName
+      : (account?.fullName ?? '');
+  final String email = profile != null && profile.email.isNotEmpty
+      ? profile.email
+      : (account?.email ?? '');
+  final String phone = profile != null && profile.mobile.isNotEmpty
+      ? profile.mobile
+      : (account?.phone ?? '');
+  final String daId = profile != null && profile.daId.isNotEmpty
+      ? profile.daId
+      : (account?.daId ?? '');
+  final String kebele = profile != null && profile.kebeleName.isNotEmpty
+      ? profile.kebeleName
+      : (account?.kebele ?? '');
+  final String woreda = profile != null && profile.woredaName.isNotEmpty
+      ? profile.woredaName
+      : (account?.woreda ?? '');
+  final String region = profile != null && profile.regionName.isNotEmpty
+      ? profile.regionName
+      : (account?.region ?? '');
+  return deliverTableExport(
+    context,
+    baseName: 'my-data',
+    title: l10n.exportMyData,
+    headers: const <String>[
+      'Name',
+      'DA ID',
+      'Email',
+      'Phone',
+      'Kebele',
+      'Woreda',
+      'Region',
+      'Role',
+    ],
+    rows: <List<String>>[
+      <String>[
+        name,
+        daId,
+        email,
+        phone,
+        kebele,
+        woreda,
+        region,
+        account?.role ?? '',
+      ],
+    ],
+    shareExport: shareExport,
+  );
 }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/network/api_result.dart';
+import '../../../core/network/list_paging.dart';
 import '../../../core/sync/connectivity_port.dart';
 import '../../auth/application/auth_providers.dart';
 import '../data/notification_catalog.dart';
@@ -29,11 +30,29 @@ class NotificationInbox {
     if (!await connectivity.isOnline) {
       return cached ?? const <FarmerNotice>[];
     }
-    final ApiResult result = await api.list();
-    if (!result.ok) {
-      return cached ?? const <FarmerNotice>[];
+    final List<FarmerNotice> remote = <FarmerNotice>[];
+    const int limit = 20;
+    var start = 0;
+    for (var page = 0; page < 50; page++) {
+      final ApiResult result = await api.list(limit: limit, start: start);
+      if (!result.ok) {
+        if (remote.isEmpty) {
+          return cached ?? const <FarmerNotice>[];
+        }
+        break;
+      }
+      final List<FarmerNotice> batch = noticesFromResponse(result.json);
+      remote.addAll(batch);
+      if (!shouldFetchNextPage(
+        pageLength: batch.length,
+        pageSize: limit,
+        loaded: remote.length,
+        total: listTotalFromMeta(result.json),
+      )) {
+        break;
+      }
+      start += batch.length;
     }
-    final List<FarmerNotice> remote = noticesFromResponse(result.json);
     await _write(remote);
     return remote;
   }

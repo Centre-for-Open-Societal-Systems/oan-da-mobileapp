@@ -29,9 +29,14 @@ abstract final class AppPrompts {
         primaryLabel: l10n.logOut,
         secondaryLabel: l10n.cancel,
         onPrimary: () {
-          ref.read(accountStoreProvider).clearSecrets();
-          ref.read(farmerSessionProvider.notifier).signOut();
-          Navigator.of(context).popUntil((Route<void> route) => route.isFirst);
+          () async {
+            await clearSignedInUser(ref);
+            await ref.read(farmerSessionProvider.notifier).signOut();
+            if (context.mounted) {
+              Navigator.of(context)
+                  .popUntil((Route<void> route) => route.isFirst);
+            }
+          }();
         },
         onSecondary: () => Navigator.of(context).maybePop(),
       ),

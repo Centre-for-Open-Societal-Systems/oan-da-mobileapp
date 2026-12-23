@@ -128,7 +128,7 @@ void main() {
       final ColoredBox forecastBar = tester
           .element(find.text('Weather Forecast'))
           .findAncestorWidgetOfExactType<ColoredBox>()!;
-      expect(forecastBar.color, AppColors.primary);
+      expect(forecastBar.color, AppColors.surface);
 
       await tester.tap(find.text('Addis Ababa · Home'));
       await tester.pumpAndSettle();
@@ -146,7 +146,7 @@ void main() {
             ),
           )
           .findAncestorWidgetOfExactType<ColoredBox>()!;
-      expect(detailBar.color, AppColors.screenBackground);
+      expect(detailBar.color, AppColors.surface);
 
       await tester.tap(
         find.descendant(
@@ -194,7 +194,7 @@ void main() {
       expect(cityBar.color, AppColors.surface);
       expect(
         tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor,
-        AppColors.surface,
+        AppColors.screenBackground,
       );
       expect(find.byIcon(Icons.check), findsOneWidget);
       expect(find.byIcon(Icons.delete_outline), findsNWidgets(2));
@@ -264,8 +264,46 @@ void main() {
     expect(find.text('Search here'), findsOneWidget);
     expect(find.text("Today's Plan"), findsOneWidget);
     expect(find.text('Crop sown survey'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('My farmers'), 200);
+    expect(find.text('Check-In'), findsOneWidget);
+    expect(find.byKey(const Key('home-card-toggle')), findsNothing);
+    expect(find.byIcon(Icons.keyboard_arrow_up), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(SingleChildScrollView),
+        matching: find.textContaining('Meher season'),
+      ),
+      findsOneWidget,
+    );
+    final Offset identityBefore = tester.getTopLeft(
+      find.textContaining('Meher season'),
+    );
+    final Offset searchBefore = tester.getTopLeft(find.text('Search here'));
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -180),
+    );
+    await tester.pump();
+    expect(
+      tester.getTopLeft(find.textContaining('Meher season')).dy,
+      lessThan(identityBefore.dy),
+    );
+    expect(tester.getTopLeft(find.text('Search here')).dy, searchBefore.dy);
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Search here'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('My farmers'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(SingleChildScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(find.text('My farmers'), findsOneWidget);
+    expect(find.text('Search here'), findsOneWidget);
     expect(find.text('Addis Ababa'), findsNothing);
   });
 }

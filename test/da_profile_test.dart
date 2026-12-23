@@ -25,6 +25,7 @@ void main() {
           'da_id': 'DA-9627590932',
           'full_name': 'Suresh Saheb',
           'position': 'DEVELOPMENT_AGENT',
+          'telegram_number': '0947248199',
           'photo': 'https://example.test/photo.png',
           'family_members': <Object>[
             <String, Object?>{
@@ -52,6 +53,7 @@ void main() {
     });
     expect(profile?.fullName, 'Suresh Saheb');
     expect(profileLabel(profile!.position), 'Development Agent');
+    expect(profile.telegramNumber, '0947248199');
     expect(profile.photoUrl, 'https://example.test/photo.png');
     expect(profile.family, hasLength(1));
     expect(profile.family.first.name, 'nikky');
@@ -60,6 +62,73 @@ void main() {
     expect(profile.qualifications.first.certificates.first.name, 'Bus.png');
     expect(profileLabel('CERTIFICATE'), 'Certificate');
     expect(profileLabel('LIVESTOCK'), 'Livestock');
+  });
+
+  test('profile field edits use the change-request update body', () {
+    expect(profileRegistryCode('Livestock'), 'LIVESTOCK');
+    expect(profileRegistryCode('Crop Production'), 'CROP_PRODUCTION');
+    expect(profileRegistryCode('Crop production'), 'CROP_PRODUCTION');
+    expect(profileRegistryCode('Single'), 'SINGLE');
+    expect(profileRegistryCode('Married'), 'MARRIED');
+    expect(profileRegistryCode('married'), 'MARRIED');
+    expect(profileRegistryCode('Livestock'), 'LIVESTOCK');
+    expect(profileStoredPhone('0911234411'), '0911234411');
+    expect(profileStoredPhone('+251 91 123 4411'), '0911234411');
+    expect(profileStoredPhone('+251911234411'), '0911234411');
+    expect(profileStoredPhone('0947248199'), '0947248199');
+    expect(profileStoredPhone('+251 94 724 8199'), '0947248199');
+    expect(profileMaritalOptions, <String>[
+      'Single',
+      'Married',
+      'Widowed',
+      'Divorced',
+      'Separated',
+    ]);
+    expect(profileSpecialisationOptions, <String>[
+      'Crop production',
+      'Livestock',
+      'Natural resources',
+      'Agronomy',
+      'Horticulture',
+      'Other',
+    ]);
+    expect(
+      profileOptionLabel('LIVESTOCK', profileSpecialisationOptions),
+      'Livestock',
+    );
+    expect(profileOptionLabel('SINGLE', profileMaritalOptions), 'Single');
+    expect(profileEditSections['marital_status'], 'Identity');
+    expect(profileEditSections['mobile'], 'Contact');
+    expect(profileEditSections['telegram'], 'Contact');
+    expect(profileEditSections['specialisation'], 'Qualifications');
+    expect(
+      profileUpdateChangeBody(
+        userId: 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+        clientOpId: '3d425d16-f75f-49f6-b3aa-1a35c4a57538',
+        section: 'Qualifications',
+        changes: <Map<String, Object?>>[
+          profileFieldChange(
+            property: 'specialisation',
+            oldValue: 'LIVESTOCK',
+            newValue: 'CROP_PRODUCTION',
+          ),
+        ],
+      ),
+      <String, Object?>{
+        'user_id': 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+        'section': 'Qualifications',
+        'action': 'update',
+        'changes': <Map<String, Object?>>[
+          <String, Object?>{
+            'property': 'specialisation',
+            'old': 'LIVESTOCK',
+            'new': 'CROP_PRODUCTION',
+          },
+        ],
+        'reason': 'Updated from My profile',
+        'client_op_id': '3d425d16-f75f-49f6-b3aa-1a35c4a57538',
+      },
+    );
   });
 
   test('profile additions use the change-request body', () {
@@ -269,7 +338,7 @@ void main() {
   testWidgets('demographics shows the registry profile fields', (
     WidgetTester tester,
   ) async {
-    tester.view.physicalSize = const Size(400, 1600);
+    tester.view.physicalSize = const Size(400, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -363,7 +432,11 @@ void main() {
     expect(find.text('Single'), findsOneWidget);
     expect(find.text('Megabit'), findsOneWidget);
     expect(find.text('1990'), findsOneWidget);
-    expect(find.text('+251 91 234 5678'), findsOneWidget);
+    expect(find.text('0911234411'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('profile-telegram-field')));
+    expect(find.byKey(const Key('profile-telegram-field')), findsOneWidget);
+    expect(find.text('TELEGRAM NUMBER'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '0947248199'), findsOneWidget);
     expect(
       find.text('svctest.selamawit.0913110402@example.org'),
       findsOneWidget,
@@ -422,14 +495,209 @@ void main() {
     expect(find.text('Read Screen'), findsNothing);
     expect(find.text('DATA & ACCOUNT'), findsOneWidget);
   });
+
+  testWidgets('demographics edit submits only the pencil fields', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'Selamawit Tesfaye Girma',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+        serverBody: '{"data":{"user":{"user":"c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal"}}}',
+      ),
+    );
+    final _ProfileScript script = _ProfileScript();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: script,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: FarmerProfilePage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Demographics & personal details'));
+    await tester.tap(find.text('Demographics & personal details'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsNothing);
+    await tester.ensureVisible(find.text('Edit'));
+    await tester.tap(find.text('Edit'));
+    await tester.pump();
+
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(find.byKey(const Key('profile-marital-picker')), findsOneWidget);
+    expect(find.byKey(const Key('profile-phone-field')), findsOneWidget);
+    expect(find.byKey(const Key('profile-telegram-field')), findsOneWidget);
+    expect(
+      find.byKey(const Key('profile-specialisation-picker')),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(TextField, '0911234411'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '0947248199'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Single'), findsNothing);
+    expect(find.widgetWithText(TextField, 'Livestock'), findsNothing);
+    expect(find.widgetWithText(TextField, 'Female'), findsNothing);
+    expect(find.text('Single'), findsOneWidget);
+    expect(find.text('Livestock'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Mrs'), findsNothing);
+    expect(
+      find.widgetWithText(
+        TextField,
+        'svctest.selamawit.0913110402@example.org',
+      ),
+      findsNothing,
+    );
+    expect(find.widgetWithText(TextField, 'Amhara'), findsNothing);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, '0911234411'),
+      '+251 91 234 5678',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, '0947248199'),
+      '+251 91 100 0000',
+    );
+    await tester.ensureVisible(find.byKey(const Key('profile-marital-picker')));
+    await tester.tap(find.byKey(const Key('profile-marital-picker')));
+    await tester.pumpAndSettle();
+    expect(find.text('Married'), findsOneWidget);
+    expect(find.text('Widowed'), findsOneWidget);
+    expect(find.text('Divorced'), findsOneWidget);
+    expect(find.text('Separated'), findsOneWidget);
+    await tester.tap(find.text('Married'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(
+      find.byKey(const Key('profile-specialisation-picker')),
+    );
+    await tester.tap(find.byKey(const Key('profile-specialisation-picker')));
+    await tester.pumpAndSettle();
+    expect(find.text('Crop production'), findsOneWidget);
+    expect(find.text('Natural resources'), findsOneWidget);
+    expect(find.text('Agronomy'), findsOneWidget);
+    expect(find.text('Horticulture'), findsOneWidget);
+    expect(find.text('Other'), findsOneWidget);
+    await tester.tap(find.text('Crop production'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Add'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+    await tester.pumpAndSettle();
+
+    expect(script.posts, hasLength(3));
+    expect(
+      script.posts.map((Map<String, Object?> body) => body['section']),
+      <String>['Identity', 'Contact', 'Qualifications'],
+    );
+    expect(script.posts[0]['action'], 'update');
+    expect(script.posts[0]['reason'], 'Updated from My profile');
+    expect(
+      script.posts[0]['user_id'],
+      'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+    );
+    expect(script.posts[0]['changes'], <Map<String, Object?>>[
+      <String, Object?>{
+        'property': 'marital_status',
+        'old': 'SINGLE',
+        'new': 'MARRIED',
+      },
+    ]);
+    expect(script.posts[1]['section'], 'Contact');
+    expect(script.posts[1]['action'], 'update');
+    expect(script.posts[1]['reason'], 'Updated from My profile');
+    expect(script.posts[1]['changes'], <Map<String, Object?>>[
+      <String, Object?>{
+        'property': 'mobile',
+        'old': '0911234411',
+        'new': '0912345678',
+      },
+      <String, Object?>{
+        'property': 'telegram',
+        'old': '0947248199',
+        'new': '0911000000',
+      },
+    ]);
+    expect(script.posts[2]['section'], 'Qualifications');
+    expect(script.posts[2]['changes'], <Map<String, Object?>>[
+      <String, Object?>{
+        'property': 'specialisation',
+        'old': 'LIVESTOCK',
+        'new': 'CROP_PRODUCTION',
+      },
+    ]);
+    expect(
+      script.posts.every(
+        (Map<String, Object?> body) =>
+            (body['client_op_id'] as String).isNotEmpty,
+      ),
+      isTrue,
+    );
+    expect(find.text('Change request submitted'), findsOneWidget);
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Single'), findsOneWidget);
+    expect(find.text('0911234411'), findsOneWidget);
+    expect(find.text('0947248199'), findsOneWidget);
+    expect(find.text('Livestock'), findsOneWidget);
+    expect(find.text('Married'), findsNothing);
+    expect(find.text('0912345678'), findsNothing);
+    expect(find.text('0911000000'), findsNothing);
+    expect(find.text('Crop Production'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+  });
 }
 
 class _ProfileScript extends http.BaseClient {
   final List<Uri> uris = <Uri>[];
+  final List<Map<String, Object?>> posts = <Map<String, Object?>>[];
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     uris.add(request.url);
+    if (request.method == 'POST' &&
+        request.url.path.endsWith('/change-requests') &&
+        request is http.Request) {
+      posts.add(jsonDecode(request.body) as Map<String, Object?>);
+      return http.StreamedResponse(
+        Stream<List<int>>.value(
+          utf8.encode(
+            jsonEncode(<String, Object?>{
+              'status': 'success',
+              'message': 'Change request submitted',
+              'data': <String, Object?>{'status': 'Pending'},
+            }),
+          ),
+        ),
+        200,
+        headers: const <String, String>{'content-type': 'application/json'},
+      );
+    }
     final Object body = request.url.path.endsWith('/change-requests')
         ? _requests
         : request.url.path.endsWith('/my_profile') ||
@@ -522,7 +790,8 @@ const Map<String, Object?> _profile = <String, Object?>{
       'kebele': 'ET01010805',
       'kebele_name': 'Kutaber',
       'marital_status': 'Single',
-      'mobile': '+251 91 234 5678',
+      'mobile': '0911234411',
+      'telegram_number': '0947248199',
       'position': 'Senior development agent',
       'region_name': 'Amhara',
       'salutation': 'Mrs',

@@ -63,9 +63,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       backgroundColor: pageBackground(context),
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        leading: Navigator.of(context).canPop()
-            ? const AppBackButton(color: AppColors.onFilled)
-            : null,
+        leading: Navigator.of(context).canPop() ? const AppBackButton() : null,
         title: Text(l10n.homeTitle),
         actions: <Widget>[
           AccessibleTapTarget(
@@ -78,7 +76,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             child: Text(
               l10n.englishShort,
               style: const TextStyle(
-                color: AppColors.onFilled,
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -93,12 +91,20 @@ class _HomePageState extends ConsumerState<HomePage> {
             child: Text(
               l10n.amharicShort,
               style: const TextStyle(
-                color: AppColors.onFilled,
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
               ),
             ),
           ),
         ],
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(
+            height: 1,
+            thickness: 1,
+            color: AppColors.buttonBorder,
+          ),
+        ),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

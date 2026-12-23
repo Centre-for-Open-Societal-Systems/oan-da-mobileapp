@@ -474,6 +474,7 @@ class _SearchButton extends StatelessWidget {
         ),
         textStyle: const TextStyle(
           fontFamily: AppTheme.fontFamily,
+          fontFamilyFallback: AppTheme.fontFamilyFallback,
           fontSize: 15,
           fontWeight: FontWeight.w500,
         ),

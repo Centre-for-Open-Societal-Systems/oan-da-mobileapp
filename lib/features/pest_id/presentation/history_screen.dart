@@ -9,6 +9,7 @@ import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/chip_strip.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../../../core/widgets/search_clear_button.dart';
 import '../application/pest_id_providers.dart';
 import '../domain/pest_prediction.dart';
 import 'widgets/pest_widgets.dart';
@@ -81,6 +82,10 @@ class _PestHistoryScreenState extends ConsumerState<PestHistoryScreen> {
                     Icons.search,
                     color: AppFieldStyle.ink(AppFieldStyle.hasText(_query)),
                     size: 22,
+                  ),
+                  suffixIcon: SearchClearButton(
+                    controller: _search,
+                    onCleared: () => setState(() => _query = ''),
                   ),
                   contentPadding: const EdgeInsets.symmetric(vertical: 14),
                 ),
@@ -185,7 +190,11 @@ class _PestHistoryScreenState extends ConsumerState<PestHistoryScreen> {
         crop: l10n.cropWheat,
         level: _Level.medium,
       ),
-      _ResultCard(name: l10n.aphidName, crop: l10n.cropWheat, level: _Level.low),
+      _ResultCard(
+        name: l10n.aphidName,
+        crop: l10n.cropWheat,
+        level: _Level.low,
+      ),
       _ResultCard(
         name: l10n.rustDisease,
         crop: l10n.cropCowpea,
@@ -269,11 +278,7 @@ class _ResultTile extends StatelessWidget {
     final (Color fill, Color ink, String label) = switch (card.level) {
       _Level.high => (AppColors.highBadgeFill, AppColors.error, high),
       _Level.medium => (AppColors.warningFill, AppColors.warningText, medium),
-      _Level.low => (
-        AppColors.greenBackground,
-        AppColors.toggleOnEnd,
-        low,
-      ),
+      _Level.low => (AppColors.greenBackground, AppColors.toggleOnEnd, low),
     };
     return DecoratedBox(
       decoration: BoxDecoration(

@@ -6,6 +6,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_error_alert.dart';
 import 'analyzing_screen.dart';
 import '../data/image_source_service.dart';
 import 'widgets/pest_widgets.dart';
@@ -155,8 +156,9 @@ class _PestIdentifyPageState extends ConsumerState<PestIdentifyPage>
       if (_apply(recovered) || !mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).photoUnavailable)),
+      await showAppErrorAlert(
+        context,
+        AppLocalizations.of(context).photoUnavailable,
       );
     } finally {
       if (mounted) {

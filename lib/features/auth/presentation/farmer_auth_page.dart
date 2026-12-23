@@ -9,7 +9,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/accessible_tap_target.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../da/application/da_home.dart';
 import '../../profile/application/farmer_profile.dart';
+import '../../profile/application/remote_profile.dart';
 import '../application/auth_providers.dart';
 import '../application/auth_repository.dart';
 import '../application/farmer_session.dart';
@@ -119,14 +121,15 @@ class _SignInViewState extends ConsumerState<SignInView> {
     await ref
         .read(farmerSessionProvider.notifier)
         .signIn(rememberEmail: _remember, email: _email.text);
-    final String name = attempt.account?.fullName ?? '';
+    final String name = attempt.account?.fullName.trim() ?? '';
+    await ref.read(farmerProfileProvider.notifier).clear();
     if (name.isNotEmpty) {
-      final FarmerProfile current =
-          ref.read(farmerProfileProvider).value ?? FarmerProfile.defaults;
       await ref
           .read(farmerProfileProvider.notifier)
-          .save(current.copyWith(name: name));
+          .save(FarmerProfile.defaults.copyWith(name: name));
     }
+    ref.invalidate(daHomeProvider);
+    ref.invalidate(remoteProfileProvider);
     if (!mounted) {
       return;
     }
@@ -207,6 +210,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: AppTheme.fontFamily,
+                            fontFamilyFallback: AppTheme.fontFamilyFallback,
                             color: AppTone.muted,
                             fontWeight: FontWeight.w500,
                             fontSize: 14,
@@ -225,6 +229,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
                   l10n.forgotPassword,
                   style: const TextStyle(
                     fontFamily: AppTheme.fontFamily,
+                    fontFamilyFallback: AppTheme.fontFamilyFallback,
                     color: AppColors.visitGreen,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -271,6 +276,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
                 textStyle: const WidgetStatePropertyAll<TextStyle>(
                   TextStyle(
                     fontFamily: AppTheme.fontFamily,
+                    fontFamilyFallback: AppTheme.fontFamilyFallback,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     height: 1.2,
@@ -319,6 +325,7 @@ class _AuthField extends StatelessWidget {
           label.toUpperCase(),
           style: TextStyle(
             fontFamily: AppTheme.fontFamily,
+            fontFamilyFallback: AppTheme.fontFamilyFallback,
             color: AppColors.body,
             fontSize: 12,
             fontWeight: FontWeight.w700,
@@ -334,6 +341,7 @@ class _AuthField extends StatelessWidget {
           obscureText: obscureText,
           style: const TextStyle(
             fontFamily: AppTheme.fontFamily,
+            fontFamilyFallback: AppTheme.fontFamilyFallback,
             color: AppColors.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w500,
@@ -346,6 +354,7 @@ class _AuthField extends StatelessWidget {
             hintText: hint,
             hintStyle: TextStyle(
               fontFamily: AppTheme.fontFamily,
+              fontFamilyFallback: AppTheme.fontFamilyFallback,
               color: AppColors.fieldPlaceholder.withValues(alpha: 0.85),
               fontSize: 15,
               fontWeight: FontWeight.w400,
@@ -603,6 +612,7 @@ class _CreateAccountViewState extends ConsumerState<CreateAccountView> {
 
 const TextStyle _formErrorStyle = TextStyle(
   fontFamily: AppTheme.fontFamily,
+  fontFamilyFallback: AppTheme.fontFamilyFallback,
   color: AppColors.error,
   fontSize: 13,
   fontWeight: FontWeight.w500,
@@ -635,6 +645,7 @@ class _Rule extends StatelessWidget {
       '· $label',
       style: TextStyle(
         fontFamily: AppTheme.fontFamily,
+        fontFamilyFallback: AppTheme.fontFamilyFallback,
         color: color,
         fontSize: 12,
         fontWeight: FontWeight.w500,

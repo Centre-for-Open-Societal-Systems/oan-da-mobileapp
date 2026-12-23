@@ -145,15 +145,15 @@ class _InfoPage extends StatelessWidget {
                             color: AppColors.buttonBorder,
                           ),
                           const SizedBox(height: 16),
-                        for (final (String label, String value)
-                            in rows) ...<Widget>[
-                          _ReadOnlyField(
-                            label: label,
-                            value: value.trim().isEmpty ? emptyLabel : value,
-                            muted: value.trim().isEmpty,
-                          ),
-                          const SizedBox(height: 14),
-                        ],
+                          for (final (String label, String value)
+                              in rows) ...<Widget>[
+                            _ReadOnlyField(
+                              label: label,
+                              value: value.trim().isEmpty ? emptyLabel : value,
+                              muted: value.trim().isEmpty,
+                            ),
+                            const SizedBox(height: 14),
+                          ],
                           if (message != null && message!.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8),
@@ -211,6 +211,7 @@ class _ReadOnlyField extends StatelessWidget {
                 value,
                 style: TextStyle(
                   fontFamily: AppTheme.fontFamily,
+                  fontFamilyFallback: AppTheme.fontFamilyFallback,
                   color: muted ? AppColors.hint : AppColors.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.w400,

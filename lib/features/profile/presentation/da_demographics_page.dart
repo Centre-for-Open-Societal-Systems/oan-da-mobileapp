@@ -10,10 +10,14 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_select_menu.dart';
+import '../../../core/widgets/app_success_page.dart';
+import '../../../core/widgets/busy_overlay.dart';
 import '../../../core/widgets/screen_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
+import '../../grievances/presentation/da_raise_grievance_page.dart';
 
 /// Identity fields from `GET /v1/da-services/profile/my_profile`.
 class DaDemographicsPage extends ConsumerStatefulWidget {
@@ -28,12 +32,58 @@ class DaDemographicsPage extends ConsumerStatefulWidget {
 class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
   DaOwnProfile? _profile;
   bool _editing = false;
+  bool _saving = false;
+  String _error = '';
+  final TextEditingController _mobile = TextEditingController();
+  final TextEditingController _telegram = TextEditingController();
+  String _marital = '';
+  String _specialisation = '';
+  String _openMenu = '';
 
   @override
   void initState() {
     super.initState();
     _profile = widget.profile;
+    _fillEditors(_profile);
     _load();
+  }
+
+  @override
+  void dispose() {
+    _mobile.dispose();
+    _telegram.dispose();
+    super.dispose();
+  }
+
+  void _fillEditors(DaOwnProfile? profile) {
+    _marital = profileOptionLabel(
+      profile?.maritalStatus ?? '',
+      profileMaritalOptions,
+    );
+    _mobile.text = (profile?.mobile ?? '').trim();
+    _telegram.text = (profile?.telegramNumber ?? '').trim();
+    _specialisation = profileOptionLabel(
+      profile?.specialisation ?? '',
+      profileSpecialisationOptions,
+    );
+  }
+
+  void _startEdit() {
+    _fillEditors(_profile);
+    setState(() {
+      _editing = true;
+      _openMenu = '';
+      _error = '';
+    });
+  }
+
+  void _cancelEdit() {
+    _fillEditors(_profile);
+    setState(() {
+      _editing = false;
+      _openMenu = '';
+      _error = '';
+    });
   }
 
   Future<void> _load() async {
@@ -54,9 +104,143 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
       if (profile == null) {
         return;
       }
-      setState(() => _profile = profile);
+      if (_editing) {
+        return;
+      }
+      setState(() {
+        _profile = profile;
+        _fillEditors(profile);
+      });
     } on Object {
       return;
+    }
+  }
+
+  Future<void> _save(AppLocalizations l10n) async {
+    if (_saving || !_editing) {
+      return;
+    }
+    final DaOwnProfile? profile = _profile;
+    final String maritalNew = profileRegistryCode(_marital);
+    final String maritalOld = profileRegistryCode(profile?.maritalStatus ?? '');
+    final String mobileNew = profileStoredPhone(_mobile.text);
+    final String mobileOld = profileStoredPhone(profile?.mobile ?? '');
+    final String telegramNew = profileStoredPhone(_telegram.text);
+    final String telegramOld = profileStoredPhone(
+      profile?.telegramNumber ?? '',
+    );
+    final String specialisationNew = profileRegistryCode(_specialisation);
+    final String specialisationOld = profileRegistryCode(
+      profile?.specialisation ?? '',
+    );
+    if (maritalNew.isEmpty || mobileNew.isEmpty || specialisationNew.isEmpty) {
+      setState(() => _error = l10n.cancelRequired);
+      return;
+    }
+    final Map<String, List<Map<String, Object?>>> grouped =
+        <String, List<Map<String, Object?>>>{};
+    void addChange(String property, String oldValue, String newValue) {
+      if (oldValue == newValue) {
+        return;
+      }
+      final String section = profileEditSections[property] ?? '';
+      if (section.isEmpty) {
+        return;
+      }
+      grouped
+          .putIfAbsent(section, () => <Map<String, Object?>>[])
+          .add(
+            profileFieldChange(
+              property: property,
+              oldValue: oldValue,
+              newValue: newValue,
+            ),
+          );
+    }
+
+    addChange('marital_status', maritalOld, maritalNew);
+    addChange('mobile', mobileOld, mobileNew);
+    addChange('telegram', telegramOld, telegramNew);
+    addChange('specialisation', specialisationOld, specialisationNew);
+    if (grouped.isEmpty) {
+      _cancelEdit();
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = '';
+    });
+    final String? failure = await _submit(l10n, grouped);
+    if (!mounted) {
+      return;
+    }
+    if (failure != null) {
+      setState(() {
+        _saving = false;
+        _error = failure;
+      });
+      return;
+    }
+    setState(() {
+      _saving = false;
+      _editing = false;
+      _fillEditors(_profile);
+    });
+  }
+
+  Future<String?> _submit(
+    AppLocalizations l10n,
+    Map<String, List<Map<String, Object?>>> grouped,
+  ) async {
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
+    if (!mounted) {
+      return '';
+    }
+    if (account == null || account.token.isEmpty) {
+      return l10n.tryAgainMoment;
+    }
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      return l10n.tryAgainMoment;
+    }
+    final String userId = registryUserId(account.serverBody);
+    if (userId.isEmpty) {
+      return l10n.tryAgainMoment;
+    }
+    final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+    String message = 'Change request submitted';
+    try {
+      for (final MapEntry<String, List<Map<String, Object?>>> entry
+          in grouped.entries) {
+        final ApiResult result = await api.submitProfileChange(
+          profileUpdateChangeBody(
+            userId: userId,
+            clientOpId: newClientOpId(),
+            section: entry.key,
+            changes: entry.value,
+          ),
+        );
+        if (!mounted) {
+          return '';
+        }
+        if (!result.ok) {
+          return result.message ?? l10n.tryAgainMoment;
+        }
+        message = profileResponseMessage(result.json);
+      }
+      if (!mounted) {
+        return '';
+      }
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => AppSuccessPage(
+            title: message,
+            message: l10n.profileChangeRequestsBody,
+          ),
+        ),
+      );
+      return null;
+    } on Object {
+      return l10n.tryAgainMoment;
     }
   }
 
@@ -72,191 +256,274 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
     final String year = profile == null || profile.birthYearEc == 0
         ? l10n.farmerProfileDash
         : '${profile.birthYearEc}';
-    return Scaffold(
-      backgroundColor: pageBackground(context),
-      body: Column(
-        children: <Widget>[
-          ColoredBox(
-            color: pageBackground(context),
-            child: Column(
-              children: <Widget>[
-                ScreenAppBar(
-                  title: l10n.profileMine,
-                  backgroundColor: pageBackground(context),
-                  foregroundColor: AppTone.ink,
-                  showReadScreen: false,
-                ),
-                const Divider(height: 1, color: AppColors.buttonBorder),
-              ],
-            ),
-          ),
-          Expanded(
-            child: ListView(
-              key: const Key('da-demographics-list'),
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-              children: <Widget>[
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: AppTone.card,
-                    borderRadius: const BorderRadius.all(Radius.circular(16)),
-                    border: Border.all(color: AppColors.buttonBorder),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 16, 14, 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            const DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: AppColors.greenBackground,
-                                shape: BoxShape.circle,
-                              ),
-                              child: SizedBox.square(
-                                dimension: 36,
-                                child: Icon(
-                                  Icons.person_outline,
-                                  color: AppColors.primary,
-                                  size: 20,
+    return BusyOverlay(
+      busy: _saving,
+      child: Scaffold(
+        backgroundColor: pageBackground(context),
+        body: Column(
+          children: <Widget>[
+            ScreenAppBar(title: l10n.profileMine, showReadScreen: false),
+            Expanded(
+              child: ListView(
+                key: const Key('da-demographics-list'),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                children: <Widget>[
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppTone.card,
+                      borderRadius: const BorderRadius.all(Radius.circular(16)),
+                      border: Border.all(color: AppColors.buttonBorder),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 16, 14, 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              const DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: AppColors.greenBackground,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: SizedBox.square(
+                                  dimension: 36,
+                                  child: Icon(
+                                    Icons.person_outline,
+                                    color: AppColors.primary,
+                                    size: 20,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Text(
-                                    l10n.profileDemographics,
-                                    style: AppText.listTitle.copyWith(
-                                      fontSize: 15,
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      l10n.profileDemographics,
+                                      style: AppText.listTitle.copyWith(
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      l10n.profileEditingNote,
+                                      style: AppText.listSubtitle.copyWith(
+                                        fontSize: 12,
+                                        height: 1.35,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (!_editing)
+                                GestureDetector(
+                                  onTap: _startEdit,
+                                  behavior: HitTestBehavior.opaque,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(left: 8),
+                                    child: Text(
+                                      l10n.editAction,
+                                      style: AppText.listTitle.copyWith(
+                                        fontSize: 14,
+                                        color: AppColors.primary,
+                                      ),
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    l10n.profileEditingNote,
-                                    style: AppText.listSubtitle.copyWith(
-                                      fontSize: 12,
-                                      height: 1.35,
-                                    ),
-                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            l10n.profilePhoto,
+                            style: AppText.listTitle.copyWith(fontSize: 14),
+                          ),
+                          const SizedBox(height: 8),
+                          _PhotoDrop(photoUrl: profile?.photoUrl ?? ''),
+                          const SizedBox(height: 16),
+                          _ValueField(
+                            label: l10n.profileSalutation,
+                            value: show(profile?.salutation ?? ''),
+                          ),
+                          _ValueField(
+                            label: l10n.profileGivenName,
+                            value: show(profile?.firstName ?? ''),
+                          ),
+                          _ValueField(
+                            label: l10n.profileFatherName,
+                            value: show(profile?.fatherName ?? ''),
+                          ),
+                          _ValueField(
+                            label: l10n.farmerProfileFayda,
+                            value: show(profile?.faydaId ?? ''),
+                          ),
+                          _ValueField(
+                            label: l10n.gender,
+                            value: show(profile?.gender ?? ''),
+                          ),
+                          if (_editing)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 14),
+                              child: AppSelectMenu(
+                                key: const Key('profile-marital-picker'),
+                                label: l10n.profileMarital,
+                                hint: l10n.profileSelect,
+                                value: _marital,
+                                open: _openMenu == 'marital',
+                                panelHint: l10n.profileSelect,
+                                options: <AppSelectOption>[
+                                  for (final String option
+                                      in profileMaritalOptions)
+                                    AppSelectOption(id: option, label: option),
                                 ],
+                                selectedId: _marital,
+                                onOpen: () => setState(
+                                  () => _openMenu = _openMenu == 'marital'
+                                      ? ''
+                                      : 'marital',
+                                ),
+                                onSelect: (String value) => setState(() {
+                                  _marital = value;
+                                  _openMenu = '';
+                                }),
+                              ),
+                            )
+                          else
+                            _ValueField(
+                              label: l10n.profileMarital,
+                              value: show(profile?.maritalStatus ?? ''),
+                            ),
+                          _ValueField(
+                            label: l10n.profileBirthMonth,
+                            value: show(profile?.birthMonthName ?? ''),
+                          ),
+                          _ValueField(
+                            label: l10n.profileBirthYear,
+                            value: year,
+                          ),
+                          if (_editing)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 14),
+                              child: _EditText(
+                                key: const Key('profile-phone-field'),
+                                label: l10n.phoneNumber,
+                                controller: _mobile,
+                              ),
+                            )
+                          else
+                            _ValueField(
+                              label: l10n.phoneNumber,
+                              value: show(profile?.mobile ?? ''),
+                            ),
+                          if (_editing)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 14),
+                              child: _EditText(
+                                key: const Key('profile-telegram-field'),
+                                label: l10n.profileTelegram,
+                                controller: _telegram,
+                              ),
+                            )
+                          else
+                            _ValueField(
+                              label: l10n.profileTelegram,
+                              value: (profile?.telegramNumber ?? '').trim(),
+                            ),
+                          _ValueField(
+                            label: l10n.email,
+                            value: show(profile?.email ?? ''),
+                          ),
+                          _ValueField(
+                            label: l10n.profilePosition,
+                            value: show(profile?.position ?? ''),
+                          ),
+                          if (_editing)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 14),
+                              child: AppSelectMenu(
+                                key: const Key('profile-specialisation-picker'),
+                                label: l10n.profileSpecialisation,
+                                hint: l10n.profileSelect,
+                                value: _specialisation,
+                                open: _openMenu == 'specialisation',
+                                panelHint: l10n.profileSelect,
+                                options: <AppSelectOption>[
+                                  for (final String option
+                                      in profileSpecialisationOptions)
+                                    AppSelectOption(id: option, label: option),
+                                ],
+                                selectedId: _specialisation,
+                                onOpen: () => setState(
+                                  () =>
+                                      _openMenu = _openMenu == 'specialisation'
+                                      ? ''
+                                      : 'specialisation',
+                                ),
+                                onSelect: (String value) => setState(() {
+                                  _specialisation = value;
+                                  _openMenu = '';
+                                }),
+                              ),
+                            )
+                          else
+                            _ValueField(
+                              label: l10n.profileSpecialisation,
+                              value: show(profile?.specialisation ?? ''),
+                            ),
+                          _ValueField(
+                            label: l10n.profileCountry,
+                            value: show(profile?.country ?? ''),
+                          ),
+                          _ValueField(
+                            label: l10n.profileRegion,
+                            value: show(profile?.regionName ?? ''),
+                          ),
+                          _ValueField(
+                            label: l10n.farmerProfileZone,
+                            value: show(profile?.zoneName ?? ''),
+                          ),
+                          _ValueField(
+                            label: l10n.farmerProfileWoreda,
+                            value: show(profile?.woredaName ?? ''),
+                          ),
+                          _ValueField(
+                            label: l10n.farmerProfileKebele,
+                            value: show(profile?.kebeleName ?? ''),
+                          ),
+                          if (_error.isNotEmpty) ...<Widget>[
+                            Text(
+                              _error,
+                              style: AppText.listSubtitle.copyWith(
+                                color: AppColors.priceDown,
                               ),
                             ),
-                            if (!_editing)
-                              GestureDetector(
-                                onTap: () => setState(() => _editing = true),
-                                behavior: HitTestBehavior.opaque,
-                                child: Padding(
-                                  padding: const EdgeInsets.only(left: 8),
-                                  child: Text(
-                                    l10n.editAction,
-                                    style: AppText.listTitle.copyWith(
-                                      fontSize: 14,
-                                      color: AppColors.primary,
-                                    ),
-                                  ),
-                                ),
-                              ),
+                            const SizedBox(height: 8),
                           ],
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          l10n.profilePhoto,
-                          style: AppText.listTitle.copyWith(fontSize: 14),
-                        ),
-                        const SizedBox(height: 8),
-                        _PhotoDrop(photoUrl: profile?.photoUrl ?? ''),
-                        const SizedBox(height: 16),
-                        _ValueField(
-                          label: l10n.profileSalutation,
-                          value: show(profile?.salutation ?? ''),
-                        ),
-                        _ValueField(
-                          label: l10n.profileGivenName,
-                          value: show(profile?.firstName ?? ''),
-                        ),
-                        _ValueField(
-                          label: l10n.profileFatherName,
-                          value: show(profile?.fatherName ?? ''),
-                        ),
-                        _ValueField(
-                          label: l10n.farmerProfileFayda,
-                          value: show(profile?.faydaId ?? ''),
-                        ),
-                        _ValueField(
-                          label: l10n.gender,
-                          value: show(profile?.gender ?? ''),
-                        ),
-                        _ValueField(
-                          label: l10n.profileMarital,
-                          value: show(profile?.maritalStatus ?? ''),
-                        ),
-                        _ValueField(
-                          label: l10n.profileBirthMonth,
-                          value: show(profile?.birthMonthName ?? ''),
-                        ),
-                        _ValueField(label: l10n.profileBirthYear, value: year),
-                        _ValueField(
-                          label: l10n.phoneNumber,
-                          value: show(profile?.mobile ?? ''),
-                        ),
-                        _ValueField(
-                          label: l10n.email,
-                          value: show(profile?.email ?? ''),
-                        ),
-                        _ValueField(
-                          label: l10n.profilePosition,
-                          value: show(profile?.position ?? ''),
-                        ),
-                        _ValueField(
-                          label: l10n.profileSpecialisation,
-                          value: show(profile?.specialisation ?? ''),
-                        ),
-                        _ValueField(
-                          label: l10n.profileCountry,
-                          value: show(profile?.country ?? ''),
-                        ),
-                        _ValueField(
-                          label: l10n.profileRegion,
-                          value: show(profile?.regionName ?? ''),
-                        ),
-                        _ValueField(
-                          label: l10n.farmerProfileZone,
-                          value: show(profile?.zoneName ?? ''),
-                        ),
-                        _ValueField(
-                          label: l10n.farmerProfileWoreda,
-                          value: show(profile?.woredaName ?? ''),
-                        ),
-                        _ValueField(
-                          label: l10n.farmerProfileKebele,
-                          value: show(profile?.kebeleName ?? ''),
-                        ),
-                        AppButton(
-                          label: l10n.beneficiariesAddAction,
-                          onPressed: _editing
-                              ? () => setState(() => _editing = false)
-                              : null,
-                        ),
-                        const SizedBox(height: AppButton.gap),
-                        AppButton.secondary(
-                          label: l10n.cancel,
-                          onPressed: _editing
-                              ? () => setState(() => _editing = false)
-                              : null,
-                        ),
-                        const SizedBox(height: 8),
-                      ],
+                          AppButton(
+                            label: l10n.beneficiariesAddAction,
+                            onPressed: _editing && !_saving
+                                ? () => _save(l10n)
+                                : null,
+                          ),
+                          const SizedBox(height: AppButton.gap),
+                          AppButton.secondary(
+                            label: l10n.cancel,
+                            onPressed: _editing && !_saving
+                                ? _cancelEdit
+                                : null,
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -291,7 +558,7 @@ class _DaChangeRequestsPageState extends ConsumerState<DaChangeRequestsPage> {
     }
     try {
       final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .profileChangeRequests(userId: registryUserId(account.serverBody));
+          .profileChangeRequestsAll(userId: registryUserId(account.serverBody));
       if (!mounted || !result.ok) {
         return;
       }
@@ -322,7 +589,6 @@ class _DaChangeRequestsPageState extends ConsumerState<DaChangeRequestsPage> {
                   foregroundColor: AppTone.ink,
                   showReadScreen: false,
                 ),
-                const Divider(height: 1, color: AppColors.buttonBorder),
               ],
             ),
           ),
@@ -806,6 +1072,7 @@ String _fieldLabel(AppLocalizations l10n, String field) {
     'email' => l10n.email,
     'education_tier' || 'education_level' => l10n.profileEducation,
     'specialisation' => l10n.profileSpecialisation,
+    'marital_status' => l10n.profileMarital,
     'name' => l10n.profileGivenName,
     'title' => l10n.profileCertificateName,
     'relationship' => l10n.profileRelationship,
@@ -1018,6 +1285,52 @@ class _DashedBorderPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// White bordered input used by Raise grievance empty fields.
+InputDecoration _editDecoration() {
+  final OutlineInputBorder border = OutlineInputBorder(
+    borderRadius: const BorderRadius.all(Radius.circular(AppFieldStyle.radius)),
+    borderSide: BorderSide(color: AppFieldStyle.edge),
+  );
+  return InputDecoration(
+    isDense: true,
+    filled: true,
+    fillColor: AppTone.card,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    border: border,
+    enabledBorder: border,
+    focusedBorder: OutlineInputBorder(
+      borderRadius: const BorderRadius.all(
+        Radius.circular(AppFieldStyle.radius),
+      ),
+      borderSide: BorderSide(color: AppFieldStyle.caret),
+    ),
+  );
+}
+
+class _EditText extends StatelessWidget {
+  const _EditText({super.key, required this.label, required this.controller});
+
+  final String label;
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(label.toUpperCase(), style: AppText.meta),
+        const SizedBox(height: 8),
+        TextField(
+          controller: controller,
+          keyboardType: TextInputType.phone,
+          style: AppText.listTitle.copyWith(fontSize: 16, color: AppTone.ink),
+          decoration: _editDecoration(),
+        ),
+      ],
+    );
+  }
 }
 
 class _ValueField extends StatelessWidget {

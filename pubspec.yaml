@@ -92,6 +92,9 @@ flutter:
     - assets/images/app_logo.png
     - assets/images/read_screen.png
     - assets/images/signin_highland.jpg
+    - assets/images/home_my_farmers.jpg
+    - assets/images/home_model_farmer.jpg
+    - assets/images/home_plan_map.jpg
     - assets/png/
     - assets/png/2.0x/
     - assets/png/3.0x/
@@ -102,15 +105,27 @@ flutter:
     - assets/pest_knowledge.json
 
   fonts:
-    - family: Noto Sans Condensed
+    - family: Noto Sans
       fonts:
-        - asset: assets/fonts/NotoSans_Condensed-Light.ttf
+        - asset: assets/fonts/NotoSans-Light.ttf
           weight: 300
-        - asset: assets/fonts/NotoSans_Condensed-Regular.ttf
+        - asset: assets/fonts/NotoSans-Regular.ttf
           weight: 400
-        - asset: assets/fonts/NotoSans_Condensed-Medium.ttf
+        - asset: assets/fonts/NotoSans-Medium.ttf
           weight: 500
-        - asset: assets/fonts/NotoSans_Condensed-SemiBold.ttf
+        - asset: assets/fonts/NotoSans-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/NotoSans_Condensed-Bold.ttf
+        - asset: assets/fonts/NotoSans-Bold.ttf
+          weight: 700
+    - family: Noto Sans Ethiopic
+      fonts:
+        - asset: assets/fonts/NotoSansEthiopic-Light.ttf
+          weight: 300
+        - asset: assets/fonts/NotoSansEthiopic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansEthiopic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansEthiopic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansEthiopic-Bold.ttf
           weight: 700

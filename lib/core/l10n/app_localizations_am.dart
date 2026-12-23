@@ -76,6 +76,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get close => 'ዝጋ';
 
   @override
+  String get searchClear => 'ፍለጋ አጽዳ';
+
+  @override
   String get storageError => 'የአካባቢ ማከማቻን መክፈት አልተቻለም። መተግበሪያውን እንደገና ይክፈቱ።';
 
   @override
@@ -1013,6 +1016,9 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get doneAction => 'ተጠናቋል';
+
+  @override
+  String get okAction => 'እሺ';
 
   @override
   String get passwordOtpNote => 'ቁጥርዎን ለማረጋገጥ የአንድ ጊዜ ኮድ እንልካለን።';
@@ -2994,6 +3000,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get homeCheckOutLabel => 'መውጫ';
 
   @override
+  String get summaryTitle => 'ማጠቃለያ';
+
+  @override
   String get summaryLast30 => 'ማጠቃለያ · ያለፉ 30 ቀናት';
 
   @override
@@ -3178,10 +3187,16 @@ class AppLocalizationsAm extends AppLocalizations {
   String get knowledgeBase => 'የእውቀት ማዕከል';
 
   @override
-  String get knowledgeSearch => 'በጽሑፍ ይፈልጉ...';
+  String get knowledgeSearch => 'እዚህ ይፈልጉ...';
 
   @override
   String get knowledgeYoutube => 'YouTube';
+
+  @override
+  String get knowledgeArticles => 'ጽሑፎች';
+
+  @override
+  String get knowledgeYoutubeVideos => 'የYouTube ቪዲዮዎች';
 
   @override
   String get knowledgeNoVideos => 'ቪዲዮ የለም';
@@ -3523,6 +3538,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get profileSpecialisation => 'ልዩ ሙያ';
 
   @override
+  String get profileTelegram => 'የቴሌግራም ቁጥር';
+
+  @override
   String get profileCountry => 'ሀገር';
 
   @override
@@ -3713,13 +3731,40 @@ class AppLocalizationsAm extends AppLocalizations {
       'ወደ እርስዎ የተላኩ ስርጭቶች፣ አዲሱ መጀመሪያ። አንዱን ይክፈቱ እና እንደተነበበ ምልክት ያድርጉ።';
 
   @override
-  String get broadcastSearch => 'ስርጭት፣ መልዕክት፣ ሁኔታ ይፈልጉ';
+  String get broadcastSearch => 'ስርጭትን በርዕስ ይፈልጉ ...';
 
   @override
   String get broadcastNew => 'አዲስ';
 
   @override
   String get broadcastRead => 'ተነብቧል';
+
+  @override
+  String get broadcastSentOn => 'ተልኳል';
+
+  @override
+  String get broadcastReceivedOn => 'ተቀብሏል';
+
+  @override
+  String get broadcastSource => 'ምንጭ';
+
+  @override
+  String get broadcastEvidenceLabel => 'ማስረጃ';
+
+  @override
+  String get broadcastDownload => 'አውርድ';
+
+  @override
+  String broadcastSavedFile(String name) {
+    return '$name ተቀምጧል';
+  }
+
+  @override
+  String get broadcastSaveFailed => 'ፋይሉ አልተቀመጠም።';
+
+  @override
+  String get broadcastTelegramUnavailable =>
+      'የቴሌግራም ማድረስ ገና አይገኝም፤ በመተግበሪያ ወይም SMS ይጠቀሙ።';
 
   @override
   String get broadcastShowing => 'በማሳየት ላይ';
@@ -4835,6 +4880,63 @@ class AppLocalizationsAm extends AppLocalizations {
   String get visitsUploadEvidence => 'የማስረጃ ስቀላ';
 
   @override
+  String get visitEvidenceSearchHint =>
+      'አቤቱታ ይፈልጉ፣ ዝርዝሩን ይገምግሙ፣ ከዚያ ሰነዶችዎን ይስቀሉ።';
+
+  @override
+  String get visitEvidenceId => 'የአቤቱታ መታወቂያ';
+
+  @override
+  String get visitEvidenceIdHint => 'መታወቂያ ያስገቡ...';
+
+  @override
+  String visitEvidenceDocumentsSaved(String ticketId) {
+    return 'ለቅሬታ $ticketId የተያያዙ ሰነዶች ተቀምጠዋል።';
+  }
+
+  @override
+  String get visitEvidenceVerified => 'አቤቱታው ተረጋግጧል። አሁን ሰነዶችን መስቀል ይችላሉ።';
+
+  @override
+  String visitEvidenceFound(String id) {
+    return 'አቤቱታ ተገኝቷል · $id';
+  }
+
+  @override
+  String get visitEvidenceSubmittedOn => 'የቀረበበት';
+
+  @override
+  String get visitEvidenceBrowse => 'ለማሰስ ጠቅ ያድርጉ ወይም ሰነዶችን ይጎትቱ';
+
+  @override
+  String get visitEvidenceResultTitle => 'የማስረጃ ማስገቢያ ውጤት';
+
+  @override
+  String visitEvidenceResultReview(int count, String ticketId) {
+    return 'ለአቤቱታ $ticketId የ$count ሰነድ ማስገቢያ ሁኔታ ይገምግሙ።';
+  }
+
+  @override
+  String visitEvidenceUploadedCount(int count) {
+    return '$count ሰነድ ተሰቅሏል';
+  }
+
+  @override
+  String get visitEvidenceAllAttached =>
+      'ሁሉም ሰነዶች ከአቤቱታው ጋር ተያይዘዋል። እያንዳንዱ ለቫይረስ ይቃኛል እና ቅኝቱ ከተጠናቀቀ በኋላ ከአቤቱታው መክፈት ይቻላል።';
+
+  @override
+  String visitEvidenceSubmissionResults(int count) {
+    return 'የማስገቢያ ውጤቶች ($count ሰነድ)';
+  }
+
+  @override
+  String get visitEvidenceScanning => 'ተሰቅሏል፣ ለቫይረስ በመቃኘት ላይ';
+
+  @override
+  String get visitEvidenceUploaded => 'ተሰቅሏል';
+
+  @override
   String get visitTime => 'ሰዓት';
 
   @override
@@ -5145,16 +5247,43 @@ class AppLocalizationsAm extends AppLocalizations {
   String get planGatheringName => 'ርዕስ*';
 
   @override
+  String get planGatheringTitleHint => 'የስብሰባ ርዕስ ያስገቡ';
+
+  @override
+  String get planGatheringPurpose => 'ዓላማ/ግብ';
+
+  @override
+  String get planGatheringPurposeHint => 'የስብሰባውን ዓላማ ያስገቡ';
+
+  @override
   String get planVenue => 'ቦታ*';
+
+  @override
+  String get planVenueHint => 'ቦታውን ያስገቡ';
 
   @override
   String get planLandmark => 'ምልክት';
 
   @override
+  String get planLandmarkHint => 'ምልክት ያስገቡ';
+
+  @override
   String get planLatitude => 'ኬክሮስ';
 
   @override
+  String get planLatitudeHint => 'ኬክሮስ ያስገቡ';
+
+  @override
   String get planLongitude => 'ኬንትሮስ';
+
+  @override
+  String get planLongitudeHint => 'ኬንትሮስ ያስገቡ';
+
+  @override
+  String get planLatLngBoth => 'ኬክሮስ እና ኬንትሮስ ሁለቱንም ያስገቡ፣ ወይም ሁለቱንም ባዶ ይተዉ።';
+
+  @override
+  String get planEmptyNa => 'NA';
 
   @override
   String get planRemove => 'አስወግድ';
@@ -5189,6 +5318,74 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get gatheringDetailFailed => 'ስብሰባውን መጫን አልተቻለም።';
+
+  @override
+  String get planSearchFarmers => 'ስም፣ ስልክ፣ ቀበሌ ይፈልጉ...';
+
+  @override
+  String get planSearchAction => 'ፈልግ';
+
+  @override
+  String get planTickFarmers =>
+      'የሚጎበኙትን ገበሬዎች ምልክት ያድርጉ። የቡድን ጉብኝት ለማቀድ ከአንድ በላይ ይምረጡ።';
+
+  @override
+  String get planBatchTypeHint =>
+      'ከታች ያለው የጉብኝት አይነት ለእያንዳንዱ ገበሬ አንድ ነው። ቀን፣ ሰዓት፣ ቆይታ፣ ዓላማ እና ቦታ በእያንዳንዱ ገበሬ ላይ ይቀመጣሉ።';
+
+  @override
+  String get planTypeCropSurvey => 'የሰብል ዳሰሳ';
+
+  @override
+  String get planTypeLivestock => 'የእንስሳት ዳሰሳ';
+
+  @override
+  String get planPurposeObjective => 'ዓላማ / ግብ *';
+
+  @override
+  String get planPurposeHint => 'የጉብኝቱን ዓላማ ያስገቡ';
+
+  @override
+  String get planTodayOrLater => 'ዛሬ ወይም በኋላ።';
+
+  @override
+  String get planPriorityReason => 'የቅድሚያ ምክንያት';
+
+  @override
+  String get planPriorityReasonHint => 'ለምሳሌ በ 4 ቀናት ዘግይቷል';
+
+  @override
+  String get planPlotReference => 'የመሬት ማጣቀሻ *';
+
+  @override
+  String get planFromPlots => 'ከገበሬው የተመዘገቡ መሬቶች';
+
+  @override
+  String get planNoGps => 'ይህ መሬት በመሬት መዝገቡ ውስጥ GPS የለውም';
+
+  @override
+  String get planFromPickedPlot => 'ከተመረጠው መሬት';
+
+  @override
+  String get planNoPlots => 'የተመዘገበ መሬት የለም';
+
+  @override
+  String get planNoPlotBlocked =>
+      'ይህ ገበሬ የተመዘገበ መሬት የለውም፣ ስለዚህ ጉብኝት ሊታቀድ አይችልም።';
+
+  @override
+  String get planNotifySms => 'ገበሬውን በኤስኤምኤስ ያሳውቁ';
+
+  @override
+  String get planSelectPlot => 'መሬት ይምረጡ';
+
+  @override
+  String get planSelectedMark => 'ተመርጧል ✓';
+
+  @override
+  String planHaHeads(String hectares, int heads) {
+    return '$hectares ሄክታር · — $heads ራሶች';
+  }
 
   @override
   String planSelectedCount(int count, int limit) {
@@ -5227,6 +5424,31 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get visitSavedBody => 'ጉብኝቱ ተቀምጧል። ገበሬው በኤስኤምኤስ ይሳወቃል።';
+
+  @override
+  String visitPlannedBody(
+    String type,
+    String farmer,
+    String date,
+    String time,
+    String id,
+  ) {
+    return '$type ጉብኝት ከ$farmer ጋር በ$date በ$time እንደ $id ተቀምጧል። ገበሬው በኤስኤምኤስ ይሳወቃል።';
+  }
+
+  @override
+  String visitPlannedBodyNoId(
+    String type,
+    String farmer,
+    String date,
+    String time,
+  ) {
+    return '$type ጉብኝት ከ$farmer ጋር በ$date በ$time ተቀምጧል። ገበሬው በኤስኤምኤስ ይሳወቃል።';
+  }
+
+  @override
+  String get planLocationCodesMissing =>
+      'የዚህ ገበሬ የአካባቢ ኮዶች ጠፍተዋል፣ ስለዚህ ጉብኝቱ ሊታቀድ አይችልም።';
 
   @override
   String get exportCsv => 'የCSV ፋይል (.csv)';
@@ -5667,6 +5889,19 @@ class AppLocalizationsAm extends AppLocalizations {
   String get farmersKebeleAssignment => 'የቀበሌ ምደባ';
 
   @override
+  String get farmersRecentAssignmentActivity => 'የቅርብ ጊዜ የምደባ እንቅስቃሴ';
+
+  @override
+  String farmersAssignedToYou(String name) {
+    return '$name ለእርስዎ ተመድበዋል';
+  }
+
+  @override
+  String farmersKebeleAssignedToYou(String kebele) {
+    return '$kebele ቀበሌ ለእርስዎ ተመድቧል';
+  }
+
+  @override
   String farmersSubmittedBy(String name, String id) {
     return 'የላከው $name (የወኪል መታወቂያ: $id)';
   }
@@ -5757,6 +5992,9 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get visitInformation => 'የጉብኝት መረጃ';
+
+  @override
+  String get visitIdLabel => 'የጉብኝት መለያ';
 
   @override
   String get visitAgent => 'ወኪል';
@@ -5873,16 +6111,31 @@ class AppLocalizationsAm extends AppLocalizations {
   String get beneficiariesFarmer => 'ገበሬዎች';
 
   @override
+  String get beneficiariesFarmerField => 'ገበሬ';
+
+  @override
   String get beneficiariesClickToFilter => 'ለማጣራት ይጫኑ';
 
   @override
   String get beneficiariesFilterActive => 'ማጣሪያ ንቁ ነው';
 
   @override
+  String get beneficiariesSelected => 'ተመርጧል';
+
+  @override
+  String get beneficiariesAllFarmersFilter => 'ሁሉም ገበሬዎች';
+
+  @override
+  String get beneficiariesAllPackages => 'ሁሉም ጥቅሎች';
+
+  @override
   String get beneficiariesViewCriteria => 'መስፈርቶችን ይመልከቱ';
 
   @override
   String get beneficiariesNoDescription => 'የጥቅል መግለጫ የለም';
+
+  @override
+  String get beneficiariesNoPackageInfo => 'የጥቅል መረጃ አልተሰጠም';
 
   @override
   String get beneficiariesCriteriaTitle => 'የብቁነት መስፈርቶች';
@@ -5932,6 +6185,21 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get beneficiariesAddAction => 'ጨምር';
+
+  @override
+  String get beneficiariesConfirmEligibility => 'ብቁነትን ያረጋግጡ';
+
+  @override
+  String beneficiariesFarmerOf(String package, int index, int total) {
+    return '$package · ገበሬ $index ከ $total';
+  }
+
+  @override
+  String get beneficiariesTickCriteria =>
+      'ይህ ገበሬ የሚያሟላውን እያንዳንዱን መስፈርት ምልክት ያድርጉ:';
+
+  @override
+  String get beneficiariesConfirmAndAdd => 'አረጋግጥ እና ጨምር';
 
   @override
   String get beneficiariesPendingStatus => 'ማረጋገጫ በመጠባበቅ ላይ';
@@ -6767,6 +7035,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get teamEmail => 'ኢሜይል';
 
   @override
+  String get teamAvailability => 'ተገኝነት';
+
+  @override
   String get teamEmailValue => 'getachew.t@moa.gov.et';
 
   @override
@@ -7085,4 +7356,76 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get planFarmerEmpty => 'ይህን ጉብኝት ለማቀድ ገበሬ ይምረጡ።';
+
+  @override
+  String get grievanceAllKebele => 'ሁሉም ቀበሌ';
+
+  @override
+  String get grievanceAllCrop => 'ሁሉም ሰብል';
+
+  @override
+  String get grievanceAllStatus => 'ሁሉም ሁኔታ';
+
+  @override
+  String get grievanceAllCategories => 'ሁሉም ምድቦች';
+
+  @override
+  String get grievanceAllStatuses => 'ሁሉም ሁኔታዎች';
+
+  @override
+  String get grievanceDateRange => 'የቀን ክልል';
+
+  @override
+  String get grievanceClearDates => 'ቀኖችን አጽዳ';
+
+  @override
+  String get grievanceFromDate => 'ከቀን';
+
+  @override
+  String get grievanceToDate => 'እስከ ቀን';
+
+  @override
+  String get grievanceLast7Days => 'ባለፉት 7 ቀናት';
+
+  @override
+  String get grievanceLast30Days => 'ባለፉት 30 ቀናት';
+
+  @override
+  String raiseYourArea(String area) {
+    return 'የእርስዎ አካባቢ (ከመለያዎ): $area';
+  }
+
+  @override
+  String get grievanceSubmitSuccessTitle => 'ወደ ቅሬታ አገልግሎት ገብቷል';
+
+  @override
+  String grievanceSubmitSuccessBody(String ticket) {
+    return 'የውጭ መያዣ መታወቂያ $ticket። ሁኔታው ከቅሬታ አገልግሎቱ ይመጣል፤ አቅራቢው በእያንዳንዱ ለውጥ ይነገራል።\nማጣቀሻ: $ticket';
+  }
+
+  @override
+  String get beneficiariesAddedTitle => 'ሞዴል ገበሬ ታክሏል';
+
+  @override
+  String beneficiariesAddedBody(int count) {
+    return '$count ገበሬ(ዎች) ወደተመረጠው ጥቅል ታክለዋል።';
+  }
+
+  @override
+  String get familyMemberAddedTitle => 'የቤተሰብ አባል ታክሏል';
+
+  @override
+  String get familyMemberAddedBody => 'የቤተሰብ አባሉ ታክሎ ለማጽደቅ ተልኳል።';
+
+  @override
+  String get certificateAddedTitle => 'የምስክር ወረቀት ታክሏል';
+
+  @override
+  String get certificateAddedBody => 'የምስክር ወረቀቱ ታክሎ ለማጽደቅ ተልኳል።';
+
+  @override
+  String get raiseFarmerName => 'የገበሬ ስም';
+
+  @override
+  String get raiseFarmerSearchHint => 'ስም፣ የገበሬ መታወቂያ ወይም ስልክ ይፈልጉ';
 }

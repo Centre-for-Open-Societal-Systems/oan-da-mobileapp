@@ -1,10 +1,12 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 
 import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_result.dart';
+import '../../../core/network/list_paging.dart';
 import '../../grievances/data/grievance_files.dart';
 
 List<({String name, List<int> bytes})> _grievanceFiles(
@@ -113,6 +115,51 @@ class DaServicesApi {
       ApiEndpoints.daVisits,
       query: query.isEmpty ? null : query,
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Every visit page for the given filters.
+  ///
+  /// A null [limit] keeps the original request without `limit` or `start`,
+  /// then follows `meta.total` when the registry reports one.
+  Future<ApiResult> visitsAll({
+    String? date,
+    String? from,
+    String? to,
+    String? daId,
+    String? status,
+    String? visitType,
+    int? limit,
+  }) {
+    if (limit == null) {
+      return _collectOpenStarts(
+        fetch: (int? start) => visits(
+          date: date,
+          from: from,
+          to: to,
+          daId: daId,
+          status: status,
+          visitType: visitType,
+          start: start,
+        ),
+        rowsOf: _dataRows,
+        rebuild: _withDataList,
+      );
+    }
+    return _collectStarts(
+      limit: limit,
+      fetch: (int start) => visits(
+        date: date,
+        from: from,
+        to: to,
+        daId: daId,
+        status: status,
+        visitType: visitType,
+        limit: limit,
+        start: start,
+      ),
+      rowsOf: _dataRows,
+      rebuild: _withDataList,
     );
   }
 
@@ -257,6 +304,16 @@ class DaServicesApi {
     );
   }
 
+  /// Every survey page.
+  Future<ApiResult> surveysAll({int limit = 200}) {
+    return _collectStarts(
+      limit: limit,
+      fetch: (int start) => surveys(limit: limit, start: start),
+      rowsOf: _dataRows,
+      rebuild: _withDataList,
+    );
+  }
+
   /// One survey, including its questionnaire parameters.
   Future<ApiResult> survey(String id) {
     return client.get(
@@ -292,7 +349,29 @@ class DaServicesApi {
     );
   }
 
+  /// Agents in the signed-in scope. Empty filters load the directory.
+  Future<ApiResult> daAgents({int limit = 500, int start = 0}) {
+    return client.send(
+      method: 'POST',
+      path: ApiEndpoints.daAgents,
+      body: <String, Object?>{
+        'region': <Object>[],
+        'zone': <Object>[],
+        'woreda': <Object>[],
+        'kebele': <Object>[],
+        'specialisation': <Object>[],
+        'user': <Object>[],
+        'da_id': <Object>[],
+        'limit': limit,
+        'start': start,
+        'include_attendance': false,
+      },
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
   /// Farmers assigned to one agent. [agent] is the IAM user id.
+  /// Query values are URL-encoded by the client, including `@`.
   Future<ApiResult> farmerAssignments({
     required String agent,
     int limit = 500,
@@ -309,12 +388,36 @@ class DaServicesApi {
     );
   }
 
+  /// Every farmer-assignment page for [agent].
+  Future<ApiResult> farmerAssignmentsAll({
+    required String agent,
+    int limit = 500,
+  }) {
+    return _collectStarts(
+      limit: limit,
+      fetch: (int start) =>
+          farmerAssignments(agent: agent, limit: limit, start: start),
+      rowsOf: _assignmentRows,
+      rebuild: _withAssignments,
+    );
+  }
+
   /// Peers and the supervisor for the signed-in agent.
   Future<ApiResult> myTeam({int limit = 500, int start = 0}) {
     return client.get(
       ApiEndpoints.daMyTeam,
       query: <String, String>{'limit': '$limit', 'start': '$start'},
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Every team page, keeping the supervisor from the first response.
+  Future<ApiResult> myTeamAll({int limit = 500}) {
+    return _collectStarts(
+      limit: limit,
+      fetch: (int start) => myTeam(limit: limit, start: start),
+      rowsOf: _teamRows,
+      rebuild: _withTeamAgents,
     );
   }
 
@@ -561,6 +664,53 @@ class DaServicesApi {
     );
   }
 
+  /// Advisor directory pages. Search and filters stay on the first request
+  /// shape; an empty directory still pages with `limit` and `start`.
+  Future<ApiResult> advisorsAll({
+    String query = '',
+    String status = '',
+    String woreda = '',
+    String specialisation = '',
+    int limit = 500,
+  }) {
+    final bool directory =
+        query.isEmpty &&
+        status.isEmpty &&
+        woreda.isEmpty &&
+        specialisation.isEmpty;
+    if (!directory) {
+      return _collectOpenStarts(
+        fetch: (int? start) {
+          return client.get(
+            ApiEndpoints.daAdvisors,
+            query: <String, String>{
+              if (query.isNotEmpty) 'q': query,
+              if (status.isNotEmpty) 'status': status,
+              if (woreda.isNotEmpty) 'woreda': woreda,
+              if (specialisation.isNotEmpty) 'specialisation': specialisation,
+              if (start != null) 'start': '$start',
+            },
+            baseUrl: ApiEndpoints.daRegistryBaseUrl,
+          );
+        },
+        rowsOf: _dataRows,
+        rebuild: _withDataList,
+      );
+    }
+    return _collectStarts(
+      limit: limit,
+      fetch: (int start) {
+        return client.get(
+          ApiEndpoints.daAdvisors,
+          query: <String, String>{'limit': '$limit', 'start': '$start'},
+          baseUrl: ApiEndpoints.daRegistryBaseUrl,
+        );
+      },
+      rowsOf: _dataRows,
+      rebuild: _withDataList,
+    );
+  }
+
   /// One advisor directory record, such as `ADV-0424`.
   Future<ApiResult> advisor(String id) {
     return client.get(
@@ -575,6 +725,7 @@ class DaServicesApi {
     String searchText = 'FR-',
     int page = 1,
     int pageSize = 500,
+    String kebeleCode = '',
   }) {
     return client.get(
       ApiEndpoints.daFarmers,
@@ -582,9 +733,64 @@ class DaServicesApi {
         'search_text': searchText,
         'current_page': '$page',
         'page_size': '$pageSize',
+        if (kebeleCode.isNotEmpty)
+          'filter_by': jsonEncode(<String, Object?>{
+            'kebele_code': <String, String>{'eq': kebeleCode},
+          }),
       },
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
     );
+  }
+
+  /// Every farmers page, merged into one `data` list.
+  Future<ApiResult> farmersAll({
+    String searchText = 'FR-',
+    int pageSize = 500,
+    String kebeleCode = '',
+  }) {
+    return _collectPages(
+      pageSize: pageSize,
+      fetch: (int page) => farmers(
+        searchText: searchText,
+        page: page,
+        pageSize: pageSize,
+        kebeleCode: kebeleCode,
+      ),
+      rowsOf: _farmerRows,
+      rebuild: _withFarmerList,
+    );
+  }
+
+  /// Signed-in DA kebele code, such as `41006888010`.
+  Future<String> signedInKebeleCode() async {
+    try {
+      final ApiResult signedIn = await me();
+      if (signedIn.ok) {
+        final String code = _placeFromMe(signedIn.json).kebele.trim();
+        if (_isPlaceCode(code)) {
+          return code;
+        }
+      }
+    } on Object {
+      // Keep looking on the profile.
+    }
+    try {
+      final ApiResult profile = await profileMe();
+      if (profile.ok) {
+        final DaOwnProfile? own = daOwnProfileFromResponse(profile.json);
+        final String code = (own?.kebele ?? '').trim();
+        if (_isPlaceCode(code)) {
+          return code;
+        }
+        final String place = attendancePlaceFromProfile(profile.json).kebele;
+        if (_isPlaceCode(place)) {
+          return place.trim();
+        }
+      }
+    } on Object {
+      return '';
+    }
+    return '';
   }
 
   /// Packages shown on Model farmer, with the linked-farmer count.
@@ -605,6 +811,16 @@ class DaServicesApi {
     );
   }
 
+  /// Every linked model-farmer page.
+  Future<ApiResult> farmerBeneficiariesAll({int limit = 500}) {
+    return _collectStarts(
+      limit: limit,
+      fetch: (int start) => farmerBeneficiaries(limit: limit, start: start),
+      rowsOf: _beneficiaryRows,
+      rebuild: _withDataList,
+    );
+  }
+
   /// Links one farmer to a package.
   Future<ApiResult> addFarmerBeneficiary(Map<String, Object?> body) {
     return client.send(
@@ -615,33 +831,55 @@ class DaServicesApi {
     );
   }
 
-  /// Resolves place names through `get_master_data`, then links [farmers]
-  /// to [segment].
+  /// Links [farmers] to [segment] with registry location codes.
   ///
-  /// Regions load under `ET`, zones under the region, and woredas under each
-  /// zone until the farmer's woreda matches. Kebeles load under that woreda.
-  /// Farmers who share a place go out in one `farmer_ids` list.
+  /// Place names are resolved through the farmer profile, the signed-in DA
+  /// location, and `get_master_data`. Farmers who share a place go out in one
+  /// `farmers` list. [confirmedCriteria] is the ticked package criteria joined
+  /// by newlines. A success response can still list skipped farmer ids.
   Future<ApiResult> addModelFarmers({
     required List<RegistryFarmer> farmers,
     required String segment,
+    String confirmedCriteria = '',
   }) async {
-    final Map<String, List<String>> groups = <String, List<String>>{};
-    final Map<String, RegistryFarmer> places = <String, RegistryFarmer>{};
+    final Map<String, List<RegistryFarmer>> groups =
+        <String, List<RegistryFarmer>>{};
+    final Map<String, ModelFarmerPlace> places = <String, ModelFarmerPlace>{};
+    _SignedInPlace? daPlace;
     for (final RegistryFarmer farmer in farmers) {
-      final String id = farmer.regId.isNotEmpty
-          ? farmer.regId
-          : farmer.farmerId;
+      final String id = modelFarmerRecordId(farmer);
       if (id.isEmpty) {
         continue;
       }
+      if (farmer.zone.trim().isEmpty || !_isRegistryKebele(farmer.kebele)) {
+        daPlace ??= await _signedInDaPlace();
+      }
+      final ApiResult resolved = await _resolveModelFarmerPlace(
+        farmer,
+        daPlace:
+            daPlace?.codes ??
+            const AttendancePlace(region: '', zone: '', woreda: '', kebele: ''),
+        daNames:
+            daPlace?.names ??
+            const AttendancePlace(region: '', zone: '', woreda: '', kebele: ''),
+      );
+      if (!resolved.ok) {
+        return resolved;
+      }
+      final ModelFarmerPlace place = ModelFarmerPlace(
+        region: resolved.json?['region'] as String? ?? '',
+        zone: resolved.json?['zone'] as String? ?? '',
+        woreda: resolved.json?['woreda'] as String? ?? '',
+        kebele: resolved.json?['kebele'] as String? ?? '',
+      );
       final String key = <String>[
-        farmer.region,
-        farmer.zone,
-        farmer.woreda,
-        farmer.kebele,
+        place.region,
+        place.zone,
+        place.woreda,
+        place.kebele,
       ].join('\n');
-      (groups[key] ??= <String>[]).add(id);
-      places[key] = farmer;
+      (groups[key] ??= <RegistryFarmer>[]).add(farmer);
+      places[key] = place;
     }
     if (groups.isEmpty) {
       return const ApiResult(
@@ -651,38 +889,71 @@ class DaServicesApi {
       );
     }
     ApiResult? last;
-    for (final MapEntry<String, List<String>> group in groups.entries) {
-      final ApiResult resolved = await _postModelFarmers(
-        farmer: places[group.key]!,
-        farmerIds: group.value,
-        segment: segment,
-      );
-      if (!resolved.ok) {
-        return resolved;
+    for (final MapEntry<String, List<RegistryFarmer>> group in groups.entries) {
+      final ModelFarmerPlace place = places[group.key]!;
+      final ApiResult posted = await addFarmerBeneficiary(<String, Object?>{
+        'farmers': <Map<String, String>>[
+          for (final RegistryFarmer farmer in group.value)
+            <String, String>{
+              'farmer_id': modelFarmerRecordId(farmer),
+              'farmer_name': farmer.name,
+              'confirmed_criteria': confirmedCriteria,
+            },
+        ],
+        'beneficiary_segment': segment,
+        'region': place.region,
+        'zone': place.zone,
+        'woreda': place.woreda,
+        'kebele': place.kebele,
+      });
+      if (!posted.ok) {
+        return posted;
       }
-      last = resolved;
+      last = posted;
     }
     return last!;
   }
 
-  Future<ApiResult> _postModelFarmers({
-    required RegistryFarmer farmer,
-    required List<String> farmerIds,
-    required String segment,
+  Future<ApiResult> _resolveModelFarmerPlace(
+    RegistryFarmer farmer, {
+    required AttendancePlace daPlace,
+    required AttendancePlace daNames,
   }) async {
-    final ApiResult regions = await masterData(
-      dataType: 'geo',
+    String region = farmer.region;
+    String zone = farmer.zone;
+    String woreda = farmer.woreda;
+    String kebele = farmer.kebele;
+    if (zone.trim().isEmpty ||
+        region.trim().isEmpty ||
+        woreda.trim().isEmpty ||
+        kebele.trim().isEmpty ||
+        !_isRegistryKebele(kebele)) {
+      final AttendancePlace profile = await _farmerRegistryPlace(farmer);
+      region = _firstPlace(<String>[region, profile.region]);
+      zone = _firstPlace(<String>[zone, profile.zone]);
+      woreda = _firstPlace(<String>[woreda, profile.woreda]);
+      kebele = _firstPlace(<String>[kebele, profile.kebele]);
+      if (_isRegistryKebele(profile.kebele)) {
+        kebele = profile.kebele;
+      }
+    }
+    if (zone.trim().isEmpty) {
+      zone = daPlace.zone;
+    }
+    if (region.trim().isEmpty) {
+      region = daPlace.region;
+    }
+    if (woreda.trim().isEmpty) {
+      woreda = daPlace.woreda;
+    }
+    if (kebele.trim().isEmpty) {
+      kebele = daPlace.kebele;
+    }
+    final String regionCode = await _placeCode(
       fieldName: 'region',
       parent: 'ET',
+      value: region,
     );
-    if (!regions.ok) {
-      return regions;
-    }
-    final MasterValue? region = _masterMatch(
-      masterDataFromResponse(regions.json),
-      farmer.region,
-    );
-    final String regionCode = _masterCode(region);
     if (regionCode.isEmpty) {
       return const ApiResult(
         statusCode: 0,
@@ -690,61 +961,68 @@ class DaServicesApi {
         message: 'Region could not be matched.',
       );
     }
-    final ApiResult zones = await masterData(
-      dataType: 'geo',
-      fieldName: 'zone',
-      parent: regionCode,
-    );
-    if (!zones.ok) {
-      return zones;
-    }
-    final List<MasterValue> zoneRows = masterDataFromResponse(zones.json);
-    final MasterValue? namedZone = _masterMatch(zoneRows, farmer.zone);
-    final List<MasterValue> zoneTargets = namedZone == null
-        ? zoneRows
-        : <MasterValue>[namedZone];
-    MasterValue? woreda;
-    String zoneCode = '';
-    for (final MasterValue zone in zoneTargets) {
-      final String code = _masterCode(zone);
-      if (code.isEmpty) {
-        continue;
-      }
-      final ApiResult woredas = await masterData(
-        dataType: 'geo',
-        fieldName: 'woreda',
-        parent: code,
+    String zoneCode = _isPlaceCode(zone) ? zone.trim() : '';
+    if (zoneCode.isEmpty && zone.trim().isNotEmpty) {
+      zoneCode = await _placeCode(
+        fieldName: 'zone',
+        parent: regionCode,
+        value: zone,
       );
-      if (!woredas.ok) {
-        return woredas;
-      }
-      woreda = _masterMatch(
-        masterDataFromResponse(woredas.json),
-        farmer.woreda,
-      );
-      if (woreda != null) {
-        zoneCode = code;
-        break;
+    }
+    String woredaCode = _isPlaceCode(woreda) ? woreda.trim() : '';
+    if (woredaCode.isEmpty) {
+      if (zoneCode.isNotEmpty) {
+        woredaCode = await _placeCode(
+          fieldName: 'woreda',
+          parent: zoneCode,
+          value: woreda,
+        );
+      } else {
+        final ApiResult zones = await masterData(
+          dataType: 'geo',
+          fieldName: 'zone',
+          parent: regionCode,
+        );
+        if (!zones.ok) {
+          return zones;
+        }
+        for (final MasterValue row in masterDataFromResponse(zones.json)) {
+          final String code = _masterCode(row);
+          if (code.isEmpty) {
+            continue;
+          }
+          final String matched = await _placeCode(
+            fieldName: 'woreda',
+            parent: code,
+            value: woreda,
+          );
+          if (matched.isNotEmpty) {
+            zoneCode = code;
+            woredaCode = matched;
+            break;
+          }
+        }
       }
     }
-    final String woredaCode = _masterCode(woreda);
-    if (zoneCode.isEmpty || woredaCode.isEmpty) {
+    if (zoneCode.isEmpty) {
+      return const ApiResult(
+        statusCode: 0,
+        status: ApiStatus.notFound,
+        message: 'Zone could not be matched.',
+      );
+    }
+    if (woredaCode.isEmpty) {
       return const ApiResult(
         statusCode: 0,
         status: ApiStatus.notFound,
         message: 'Woreda could not be matched.',
       );
     }
-    final ApiResult kebeles = await masterData(
-      dataType: 'geo',
-      fieldName: 'kebele',
-      parent: woredaCode,
-    );
-    if (!kebeles.ok) {
-      return kebeles;
-    }
-    final String kebeleCode = _masterCode(
-      _masterMatch(masterDataFromResponse(kebeles.json), farmer.kebele),
+    final String kebeleCode = await _kebeleCodeForAdd(
+      kebele: kebele,
+      woredaCode: woredaCode,
+      daPlace: daPlace,
+      daNames: daNames,
     );
     if (kebeleCode.isEmpty) {
       return const ApiResult(
@@ -753,14 +1031,250 @@ class DaServicesApi {
         message: 'Kebele could not be matched.',
       );
     }
-    return addFarmerBeneficiary(<String, Object?>{
-      'farmer_ids': farmerIds,
-      'beneficiary_segment': segment,
-      'region': regionCode,
-      'zone': zoneCode,
-      'woreda': woredaCode,
-      'kebele': kebeleCode,
-    });
+    return ApiResult(
+      statusCode: 200,
+      status: ApiStatus.success,
+      json: <String, Object?>{
+        'region': regionCode,
+        'zone': zoneCode,
+        'woreda': woredaCode,
+        'kebele': kebeleCode,
+      },
+    );
+  }
+
+  Future<String> _placeCode({
+    required String fieldName,
+    required String parent,
+    required String value,
+  }) async {
+    final String trimmed = value.trim();
+    if (trimmed.isEmpty) {
+      return '';
+    }
+    if (_isPlaceCode(trimmed)) {
+      return trimmed;
+    }
+    return _matchCatalogCode(
+      fieldName: fieldName,
+      parent: parent,
+      label: trimmed,
+    );
+  }
+
+  Future<AttendancePlace> _farmerRegistryPlace(RegistryFarmer farmer) async {
+    for (final String id in <String>[farmer.farmerId, farmer.regId]) {
+      if (id.isEmpty) {
+        continue;
+      }
+      try {
+        final ApiResult result = await farmerProfile(id);
+        if (!result.ok) {
+          continue;
+        }
+        final AttendancePlace place = _placeFromFarmerProfile(result.json);
+        if (place.region.isNotEmpty ||
+            place.zone.isNotEmpty ||
+            place.woreda.isNotEmpty ||
+            place.kebele.isNotEmpty) {
+          return place;
+        }
+      } on Object {
+        continue;
+      }
+    }
+    return const AttendancePlace(region: '', zone: '', woreda: '', kebele: '');
+  }
+
+  Future<String> _kebeleCodeForAdd({
+    required String kebele,
+    required String woredaCode,
+    required AttendancePlace daPlace,
+    required AttendancePlace daNames,
+  }) async {
+    final String trimmed = kebele.trim();
+    if (_isRegistryKebele(trimmed)) {
+      return trimmed;
+    }
+    final String daCode = daPlace.kebele.trim();
+    final String daName = daNames.kebele.trim();
+    final bool sameAsDa =
+        trimmed.isNotEmpty &&
+        daName.isNotEmpty &&
+        trimmed.toLowerCase() == daName.toLowerCase();
+    if (sameAsDa && _isRegistryKebele(daCode)) {
+      return daCode;
+    }
+    final String catalog = await _matchKebeleCatalog(
+      parent: woredaCode,
+      label: trimmed.isNotEmpty ? trimmed : daName,
+    );
+    if (_isRegistryKebele(catalog)) {
+      return catalog;
+    }
+    if (sameAsDa && _isPlaceCode(daCode)) {
+      return daCode;
+    }
+    if (catalog.isNotEmpty) {
+      return catalog;
+    }
+    if (_isPlaceCode(trimmed)) {
+      return trimmed;
+    }
+    return '';
+  }
+
+  Future<String> _matchKebeleCatalog({
+    required String parent,
+    required String label,
+  }) async {
+    if (label.isEmpty || parent.isEmpty) {
+      return '';
+    }
+    final ApiResult result = await masterData(
+      dataType: 'geo',
+      fieldName: 'kebele',
+      parent: parent,
+    );
+    if (!result.ok) {
+      return '';
+    }
+    return _registryKebeleFromCatalog(
+      masterDataFromResponse(result.json),
+      label,
+    );
+  }
+
+  Future<_SignedInPlace> _signedInDaPlace() async {
+    String region = '';
+    String zone = '';
+    String woreda = '';
+    String kebele = '';
+    String regionName = '';
+    String zoneName = '';
+    String woredaName = '';
+    String kebeleName = '';
+    try {
+      final ApiResult signedIn = await me();
+      if (signedIn.ok) {
+        final AttendancePlace place = _placeFromMe(signedIn.json);
+        final AttendancePlace names = _placeNamesFromMe(signedIn.json);
+        region = place.region;
+        zone = place.zone;
+        woreda = place.woreda;
+        kebele = place.kebele;
+        regionName = names.region;
+        zoneName = names.zone;
+        woredaName = names.woreda;
+        kebeleName = names.kebele;
+      }
+    } on Object {
+      // Keep looking on the signed-in profile.
+    }
+    try {
+      final ApiResult profile = await profileMe();
+      if (profile.ok) {
+        final AttendancePlace place = attendancePlaceFromProfile(profile.json);
+        region = _firstPlace(<String>[region, place.region]);
+        zone = _firstPlace(<String>[zone, place.zone]);
+        woreda = _firstPlace(<String>[woreda, place.woreda]);
+        kebele = _firstPlace(<String>[kebele, place.kebele]);
+        final DaOwnProfile? own = daOwnProfileFromResponse(profile.json);
+        region = _firstPlace(<String>[region, own?.regionName ?? '']);
+        zone = _firstPlace(<String>[zone, own?.zoneName ?? '']);
+        woreda = _firstPlace(<String>[woreda, own?.woredaName ?? '']);
+        kebele = _firstPlace(<String>[
+          kebele,
+          own?.kebele ?? '',
+          own?.kebeleName ?? '',
+        ]);
+        regionName = _firstPlaceName(<String>[
+          regionName,
+          own?.regionName ?? '',
+          place.region,
+        ]);
+        zoneName = _firstPlaceName(<String>[
+          zoneName,
+          own?.zoneName ?? '',
+          place.zone,
+        ]);
+        woredaName = _firstPlaceName(<String>[
+          woredaName,
+          own?.woredaName ?? '',
+          place.woreda,
+        ]);
+        kebeleName = _firstPlaceName(<String>[
+          kebeleName,
+          own?.kebeleName ?? '',
+          place.kebele,
+        ]);
+      }
+    } on Object {
+      // Keep looking on the DA directory.
+    }
+    try {
+      final ApiResult listed = await daAgents();
+      if (listed.ok) {
+        String userId = '';
+        String daId = '';
+        String fullName = '';
+        try {
+          final ApiResult signedIn = await me();
+          final Map<String, Object?>? data = signedIn.json?['data'] is Map
+              ? Map<String, Object?>.from(signedIn.json!['data']! as Map)
+              : signedIn.json;
+          final Map<String, Object?> user = data?['user'] is Map
+              ? Map<String, Object?>.from(data!['user']! as Map)
+              : <String, Object?>{};
+          userId =
+              _text(user['name']) ??
+              _text(data?['user']) ??
+              _text(user['email']) ??
+              '';
+          daId = _text(data?['da_id']) ?? '';
+          fullName =
+              _text(user['full_name']) ??
+              <String>[
+                _text(user['first_name']) ?? '',
+                _text(user['last_name']) ?? '',
+              ].where((String part) => part.isNotEmpty).join(' ');
+        } on Object {
+          userId = '';
+        }
+        final DaDirectoryAgent? agent = currentDaAgent(
+          agents: daAgentsFromResponse(listed.json),
+          userId: userId,
+          daId: daId,
+          fullName: fullName,
+        );
+        if (agent != null) {
+          region = _firstPlace(<String>[region, agent.region]);
+          zone = _firstPlace(<String>[zone, agent.zone]);
+          woreda = _firstPlace(<String>[woreda, agent.woreda]);
+          kebele = _firstPlace(<String>[kebele, agent.kebele]);
+          regionName = _firstPlaceName(<String>[regionName, agent.region]);
+          zoneName = _firstPlaceName(<String>[zoneName, agent.zone]);
+          woredaName = _firstPlaceName(<String>[woredaName, agent.woreda]);
+          kebeleName = _firstPlaceName(<String>[kebeleName, agent.kebele]);
+        }
+      }
+    } on Object {
+      // Master data can still walk zones when the directory is unavailable.
+    }
+    return _SignedInPlace(
+      codes: AttendancePlace(
+        region: region,
+        zone: zone,
+        woreda: woreda,
+        kebele: kebele,
+      ),
+      names: AttendancePlace(
+        region: regionName,
+        zone: zoneName,
+        woreda: woredaName,
+        kebele: kebeleName,
+      ),
+    );
   }
 
   /// Creates one grievance.
@@ -816,6 +1330,16 @@ class DaServicesApi {
       ApiEndpoints.daGrievances,
       query: <String, String>{'page': '$page', 'page_size': '$pageSize'},
       baseUrl: ApiEndpoints.daAppBaseUrl,
+    );
+  }
+
+  /// Every grievance page, merged into `data.items`.
+  Future<ApiResult> grievancesAll({int pageSize = 100}) {
+    return _collectPages(
+      pageSize: pageSize,
+      fetch: (int page) => grievances(page: page, pageSize: pageSize),
+      rowsOf: _grievanceRows,
+      rebuild: _withGrievanceItems,
     );
   }
 
@@ -929,6 +1453,124 @@ class DaServicesApi {
     );
   }
 
+  /// Land and plots for one farmer. [farmerId] is the internal record id.
+  Future<ApiResult> farmerLandDetails(String farmerId) {
+    return client.get(
+      ApiEndpoints.daFarmerLandDetails(farmerId),
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Fills visit location codes from land details, then the geo catalog.
+  Future<FarmerLandDetails> withVisitLocationCodes(
+    RegistryFarmer farmer,
+    FarmerLandDetails land,
+  ) async {
+    if (land.hasLocationCodes) {
+      return land;
+    }
+    String region = land.regionCode;
+    String zone = land.zoneCode;
+    String woreda = land.woredaCode;
+    String kebele = land.kebeleCode;
+    final String regionName = _firstLandName(<String>[
+      land.region,
+      farmer.region,
+    ]);
+    final String zoneName = _firstLandName(<String>[land.zone, farmer.zone]);
+    final String woredaName = _firstLandName(<String>[
+      land.woreda,
+      farmer.woreda,
+    ]);
+    final String kebeleName = _firstLandName(<String>[
+      land.kebele,
+      farmer.kebele,
+    ]);
+    if (region.isEmpty && regionName.isNotEmpty) {
+      region = await _placeCode(
+        fieldName: 'region',
+        parent: 'ET',
+        value: regionName,
+      );
+    }
+    if (zone.isEmpty && zoneName.isNotEmpty && region.isNotEmpty) {
+      zone = await _placeCode(
+        fieldName: 'zone',
+        parent: region,
+        value: zoneName,
+      );
+    }
+    if (woreda.isEmpty && woredaName.isNotEmpty) {
+      if (zone.isNotEmpty) {
+        woreda = await _placeCode(
+          fieldName: 'woreda',
+          parent: zone,
+          value: woredaName,
+        );
+      } else if (region.isNotEmpty) {
+        final ApiResult zones = await masterData(
+          dataType: 'geo',
+          fieldName: 'zone',
+          parent: region,
+        );
+        if (zones.ok) {
+          for (final MasterValue row in masterDataFromResponse(zones.json)) {
+            final String code = _masterCode(row);
+            if (code.isEmpty) {
+              continue;
+            }
+            final String matched = await _placeCode(
+              fieldName: 'woreda',
+              parent: code,
+              value: woredaName,
+            );
+            if (matched.isNotEmpty) {
+              zone = code;
+              woreda = matched;
+              break;
+            }
+          }
+        }
+      }
+    }
+    if (kebele.isEmpty && kebeleName.isNotEmpty && woreda.isNotEmpty) {
+      kebele = await _kebeleCodeForAdd(
+        kebele: kebeleName,
+        woredaCode: woreda,
+        daPlace: const AttendancePlace(
+          region: '',
+          zone: '',
+          woreda: '',
+          kebele: '',
+        ),
+        daNames: const AttendancePlace(
+          region: '',
+          zone: '',
+          woreda: '',
+          kebele: '',
+        ),
+      );
+    }
+    if (region.isEmpty && _looksLikeLandCode(farmer.region, 'region')) {
+      region = farmer.region.trim();
+    }
+    if (zone.isEmpty && _looksLikeLandCode(farmer.zone, 'zone')) {
+      zone = farmer.zone.trim();
+    }
+    if (woreda.isEmpty && _looksLikeLandCode(farmer.woreda, 'woreda')) {
+      woreda = farmer.woreda.trim();
+    }
+    if (kebele.isEmpty && _looksLikeLandCode(farmer.kebele, 'kebele')) {
+      kebele = farmer.kebele.trim();
+    }
+    return land.copyWith(
+      regionCode: region,
+      zoneCode: zone,
+      woredaCode: woreda,
+      kebeleCode: kebele,
+    );
+  }
+
   /// Visit history for one farmer, keyed by registration id.
   Future<ApiResult> farmerVisits(
     String farmerId, {
@@ -939,6 +1581,16 @@ class DaServicesApi {
       ApiEndpoints.daFarmerVisits(farmerId),
       query: <String, String>{'limit': '$limit', 'start': '$start'},
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Every visit recorded for one farmer.
+  Future<ApiResult> farmerVisitsAll(String farmerId, {int limit = 50}) {
+    return _collectStarts(
+      limit: limit,
+      fetch: (int start) => farmerVisits(farmerId, limit: limit, start: start),
+      rowsOf: _farmerVisitRows,
+      rebuild: _withFarmerVisits,
     );
   }
 
@@ -999,6 +1651,20 @@ class DaServicesApi {
         if (user.isNotEmpty) 'user_id': user,
       },
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Every profile change-request page.
+  Future<ApiResult> profileChangeRequestsAll({
+    int limit = 50,
+    String userId = '',
+  }) {
+    return _collectStarts(
+      limit: limit,
+      fetch: (int start) =>
+          profileChangeRequests(limit: limit, start: start, userId: userId),
+      rowsOf: _dataRows,
+      rebuild: _withDataList,
     );
   }
 
@@ -1068,6 +1734,20 @@ class DaServicesApi {
     );
   }
 
+  /// Every knowledge-article page for [language].
+  Future<ApiResult> knowledgeArticlesAll({
+    String language = 'EN',
+    int limit = 100,
+  }) {
+    return _collectStarts(
+      limit: limit,
+      fetch: (int start) =>
+          knowledgeArticles(language: language, limit: limit, start: start),
+      rowsOf: _dataRows,
+      rebuild: _withDataList,
+    );
+  }
+
   /// Knowledge-base videos for one category. Omit [category] for every category.
   Future<ApiResult> knowledgeVideos({
     String? category,
@@ -1095,12 +1775,90 @@ class DaServicesApi {
     );
   }
 
+  /// Form-data broadcast, including evidence files when the compose form has them.
+  Future<ApiResult> broadcastForm({
+    required Map<String, String> fields,
+    List<({String name, List<int> bytes})> files =
+        const <({String name, List<int> bytes})>[],
+  }) {
+    return client.postForm(
+      ApiEndpoints.daBroadcast,
+      fields: fields,
+      files: files,
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Marks one notification read. Broadcast rows resolve to this notification id.
+  Future<ApiResult> markNotificationRead(String notificationId) {
+    return client.send(
+      method: 'POST',
+      path: ApiEndpoints.daNotificationRead(notificationId),
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Signed link for one broadcast evidence document.
+  Future<ApiResult> broadcastDocument(String documentId) {
+    return client.get(
+      ApiEndpoints.daDocument(documentId),
+      query: const <String, String>{'registry': 'da-services'},
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// File bytes from the signed evidence link.
+  Future<List<int>?> broadcastDocumentBytes(String documentId) async {
+    final ApiResult meta = await broadcastDocument(documentId);
+    final Object? data = meta.json?['data'];
+    final String? url = data is Map ? _text(data['url']) : null;
+    if (!meta.ok || url == null) {
+      return null;
+    }
+    final http.Response response = await client.client.get(Uri.parse(url));
+    if (response.statusCode < 200 ||
+        response.statusCode >= 300 ||
+        response.bodyBytes.isEmpty) {
+      return null;
+    }
+    return response.bodyBytes;
+  }
+
+  /// Broadcasts sent to this development agent, newest first.
+  Future<ApiResult> broadcasts({int limit = 100, int start = 0}) {
+    return client.get(
+      ApiEndpoints.daBroadcasts,
+      query: <String, String>{'limit': '$limit', 'start': '$start'},
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Every broadcast page, newest first.
+  Future<ApiResult> broadcastsAll({int limit = 100}) {
+    return _collectStarts(
+      limit: limit,
+      fetch: (int start) => broadcasts(limit: limit, start: start),
+      rowsOf: _dataRows,
+      rebuild: _withDataList,
+    );
+  }
+
   /// Notifications for this development agent, newest first.
   Future<ApiResult> notifications({int limit = 20, int start = 0}) {
     return client.get(
       ApiEndpoints.daNotifications,
       query: <String, String>{'limit': '$limit', 'start': '$start'},
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Every notification page, newest first.
+  Future<ApiResult> notificationsAll({int limit = 500}) {
+    return _collectStarts(
+      limit: limit,
+      fetch: (int start) => notifications(limit: limit, start: start),
+      rowsOf: _dataRows,
+      rebuild: _withDataList,
     );
   }
 
@@ -1414,6 +2172,81 @@ AttendanceToday? attendanceTodayFromResponse(Map<String, Object?>? json) {
     punchedDate: _text(data['punched_date']) ?? '',
     punchedTime: _text(data['punched_time']) ?? '',
   );
+}
+
+/// Today's check-in and check-out for the signed-in agent.
+class AttendanceDay {
+  const AttendanceDay({this.checkedIn, this.checkedOut});
+
+  final DateTime? checkedIn;
+  final DateTime? checkedOut;
+
+  bool get canCheckIn => checkedIn == null && checkedOut == null;
+
+  bool get canCheckOut => checkedIn != null && checkedOut == null;
+}
+
+/// Clock time on [day] from a punch such as `19:12:43`.
+DateTime? attendanceClockOn(DateTime day, String raw) {
+  final RegExpMatch? match = RegExp(r'^(\d{1,2}):(\d{2})(?::(\d{2}))?')
+      .firstMatch(raw.trim());
+  if (match == null) {
+    return null;
+  }
+  return DateTime(
+    day.year,
+    day.month,
+    day.day,
+    int.parse(match.group(1)!),
+    int.parse(match.group(2)!),
+    match.group(3) == null ? 0 : int.parse(match.group(3)!),
+  );
+}
+
+/// Builds today's attendance from the today call and that day's punch rows.
+///
+/// A punch-out on [day] closes the day even when `next_action` is Punch In
+/// again. Check-in and check-out each happen once per calendar day.
+AttendanceDay attendanceDayFromRecords({
+  required DateTime day,
+  AttendanceToday? today,
+  List<AttendancePunch> punches = const <AttendancePunch>[],
+}) {
+  final String iso = formatIsoDate(day);
+  DateTime? checkedIn;
+  DateTime? checkedOut;
+  for (final AttendancePunch punch in punches) {
+    if (!punch.punchedDate.startsWith(iso)) {
+      continue;
+    }
+    if (punch.checkIn.trim().isNotEmpty) {
+      checkedIn ??=
+          attendanceClockOn(day, punch.checkIn) ??
+          DateTime(day.year, day.month, day.day);
+    }
+    if (punch.checkOut.trim().isNotEmpty) {
+      checkedOut ??=
+          attendanceClockOn(day, punch.checkOut) ??
+          DateTime(day.year, day.month, day.day);
+    }
+  }
+  if (today != null && today.punchOut) {
+    final DateTime? punchedAt = today.punchedAt;
+    checkedIn ??= punchedAt != null && formatIsoDate(punchedAt) == iso
+        ? punchedAt
+        : DateTime(day.year, day.month, day.day);
+  }
+  if (checkedOut != null) {
+    checkedIn ??= checkedOut;
+  }
+  return AttendanceDay(checkedIn: checkedIn, checkedOut: checkedOut);
+}
+
+/// Keeps the later of two same-day states. A completed day stays completed.
+AttendanceDay mergeAttendanceDay(AttendanceDay current, AttendanceDay next) {
+  final DateTime? checkedOut = current.checkedOut ?? next.checkedOut;
+  final DateTime? checkedIn = current.checkedIn ?? next.checkedIn ?? checkedOut;
+  return AttendanceDay(checkedIn: checkedIn, checkedOut: checkedOut);
 }
 
 class AttendancePunch {
@@ -2027,6 +2860,7 @@ class RegistryFarmer {
     this.landHectares = 0,
     this.plotCount = 0,
     this.registeredAt = '',
+    this.status = '',
   });
 
   final String farmerId;
@@ -2040,6 +2874,15 @@ class RegistryFarmer {
   final double landHectares;
   final int plotCount;
   final String registeredAt;
+
+  /// Registry status, such as `Active` or `Inactive`. Empty counts as active.
+  final String status;
+
+  /// Same rule as [FarmerRegistryProfile.active]: empty, active, or approved.
+  bool get active {
+    final String state = status.toLowerCase();
+    return state.isEmpty || state == 'active' || state == 'approved';
+  }
 
   /// `FR-… · kebele, woreda`, omitting any empty part.
   String get meta {
@@ -2127,6 +2970,90 @@ class FarmerPlot {
   final String soil;
   final String kebele;
   final String ownership;
+}
+
+/// Farmer and plot records from `GET .../land_details`.
+class FarmerLandDetails {
+  const FarmerLandDetails({
+    required this.regId,
+    required this.name,
+    required this.kebele,
+    required this.phone,
+    required this.landHectares,
+    required this.heads,
+    required this.regionCode,
+    required this.zoneCode,
+    required this.woredaCode,
+    required this.kebeleCode,
+    required this.plots,
+    this.region = '',
+    this.zone = '',
+    this.woreda = '',
+  });
+
+  final String regId;
+  final String name;
+  final String kebele;
+  final String phone;
+  final double landHectares;
+  final int heads;
+  final String regionCode;
+  final String zoneCode;
+  final String woredaCode;
+  final String kebeleCode;
+  final List<LandPlot> plots;
+  final String region;
+  final String zone;
+  final String woreda;
+
+  bool get hasPlot => plots.isNotEmpty;
+
+  bool get hasLocationCodes =>
+      regionCode.isNotEmpty &&
+      zoneCode.isNotEmpty &&
+      woredaCode.isNotEmpty &&
+      kebeleCode.isNotEmpty;
+
+  FarmerLandDetails copyWith({
+    String? regionCode,
+    String? zoneCode,
+    String? woredaCode,
+    String? kebeleCode,
+  }) {
+    return FarmerLandDetails(
+      regId: regId,
+      name: name,
+      kebele: kebele,
+      phone: phone,
+      landHectares: landHectares,
+      heads: heads,
+      regionCode: regionCode ?? this.regionCode,
+      zoneCode: zoneCode ?? this.zoneCode,
+      woredaCode: woredaCode ?? this.woredaCode,
+      kebeleCode: kebeleCode ?? this.kebeleCode,
+      plots: plots,
+      region: region,
+      zone: zone,
+      woreda: woreda,
+    );
+  }
+}
+
+/// One registered plot. Missing GPS still leaves the plot plannable.
+class LandPlot {
+  const LandPlot({
+    required this.plotRef,
+    required this.name,
+    this.latitude,
+    this.longitude,
+  });
+
+  final String plotRef;
+  final String name;
+  final double? latitude;
+  final double? longitude;
+
+  bool get hasGps => latitude != null && longitude != null;
 }
 
 class FarmerVisitRecord {
@@ -2256,6 +3183,7 @@ class DaOwnProfile {
     required this.birthYearEc,
     required this.mobile,
     required this.email,
+    this.telegramNumber = '',
     required this.educationTier,
     required this.position,
     required this.specialisation,
@@ -2285,6 +3213,7 @@ class DaOwnProfile {
   final int birthYearEc;
   final String mobile;
   final String email;
+  final String telegramNumber;
   final String educationTier;
   final String position;
   final String specialisation;
@@ -2602,6 +3531,8 @@ class DaGrievanceTicket {
     required this.location,
     required this.status,
     required this.createdAt,
+    this.kebele = '',
+    this.crop = '',
   });
 
   final String ticketId;
@@ -2611,6 +3542,8 @@ class DaGrievanceTicket {
   final String location;
   final String status;
   final String createdAt;
+  final String kebele;
+  final String crop;
 
   /// `10 Nov 2026` when [createdAt] is a registry timestamp.
   String get submittedLabel => grievanceDateLabel(createdAt);
@@ -2901,6 +3834,12 @@ List<DaGrievanceTicket> grievancesFromResponse(Map<String, Object?>? json) {
             createdAt:
                 _text(ticket['created_at']) ??
                 _text(ticket['submitted_on']) ??
+                '',
+            kebele: _grievanceKebele(ticket),
+            crop:
+                _text(ticket['crop']) ??
+                _text(ticket['crop_name']) ??
+                _text(ticket['commodity']) ??
                 '',
           ),
   ];
@@ -3594,6 +4533,24 @@ String _grievancePlace(Map<String, Object?> data) {
   ].where((String part) => part.isNotEmpty).join(', ');
 }
 
+String _grievanceKebele(Map<String, Object?> ticket) {
+  final Map<String, Object?>? hierarchy = _map(
+    ticket['administrative_hierarchy'],
+  );
+  final String? named =
+      _text(hierarchy?['kebele']) ??
+      _text(ticket['kebele_name']) ??
+      _text(ticket['kebele']);
+  if (named != null) {
+    return named;
+  }
+  final String location = _text(ticket['location']) ?? '';
+  if (location.isEmpty) {
+    return '';
+  }
+  return location.split(',').first.trim();
+}
+
 class DaSurvey {
   const DaSurvey({
     required this.id,
@@ -3882,6 +4839,67 @@ String assignmentDateLabel(String raw) {
   return '${date.group(3)} ${months[month - 1]} ${date.group(1)}';
 }
 
+/// `14 Dec · 12:54 PM` when a time is present, otherwise `13 Dec`.
+String assignmentActivityWhen(String raw) {
+  final Match? date = RegExp(
+    r'^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?',
+  ).firstMatch(raw.trim());
+  if (date == null) {
+    return raw.trim();
+  }
+  const List<String> months = <String>[
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  final int month = int.parse(date.group(2)!);
+  if (month < 1 || month > 12) {
+    return raw.trim();
+  }
+  final String day = '${int.parse(date.group(3)!)} ${months[month - 1]}';
+  final String? hourText = date.group(4);
+  final String? minuteText = date.group(5);
+  if (hourText == null || minuteText == null) {
+    return day;
+  }
+  final int hour = int.parse(hourText);
+  final int minute = int.parse(minuteText);
+  if (hour > 23 || minute > 59) {
+    return day;
+  }
+  final int hour12 = hour % 12 == 0 ? 12 : hour % 12;
+  final String period = hour >= 12 ? 'PM' : 'AM';
+  return '$day · ${hour12.toString().padLeft(2, '0')}:'
+      '${minute.toString().padLeft(2, '0')} $period';
+}
+
+/// Sort key for an assignment activity timestamp. Missing dates sort last.
+DateTime? assignmentActivityAt(String raw) {
+  final Match? date = RegExp(
+    r'^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?',
+  ).firstMatch(raw.trim());
+  if (date == null) {
+    return null;
+  }
+  return DateTime(
+    int.parse(date.group(1)!),
+    int.parse(date.group(2)!),
+    int.parse(date.group(3)!),
+    date.group(4) == null ? 0 : int.parse(date.group(4)!),
+    date.group(5) == null ? 0 : int.parse(date.group(5)!),
+    date.group(6) == null ? 0 : int.parse(date.group(6)!),
+  );
+}
+
 class DaTeamAgent {
   const DaTeamAgent({
     required this.daId,
@@ -3956,6 +4974,9 @@ class DaKebeleAssignment {
     required this.kebele,
     required this.status,
     required this.woreda,
+    this.kebeleName = '',
+    this.woredaName = '',
+    this.region = '',
   });
 
   final String agent;
@@ -3968,6 +4989,59 @@ class DaKebeleAssignment {
   final String kebele;
   final String status;
   final String woreda;
+  final String kebeleName;
+  final String woredaName;
+  final String region;
+
+  bool get isActive {
+    final String statusText = status.trim().toLowerCase();
+    final String assignmentText = assignmentStatus.trim().toLowerCase();
+    return statusText == 'active' ||
+        assignmentText == 'effective' ||
+        assignmentText == 'active';
+  }
+}
+
+class DaDirectoryAgent {
+  const DaDirectoryAgent({
+    required this.daId,
+    required this.designation,
+    required this.farmerCount,
+    required this.fullName,
+    required this.kebele,
+    required this.name,
+    required this.user,
+    required this.region,
+    required this.woreda,
+    required this.zone,
+    required this.specialisation,
+    required this.mobileNumber,
+    required this.faydaId,
+    required this.isGroup,
+  });
+
+  final String daId;
+  final String designation;
+  final int farmerCount;
+  final String fullName;
+  final String kebele;
+  final String name;
+  final String user;
+  final String region;
+  final String woreda;
+  final String zone;
+  final String specialisation;
+  final String mobileNumber;
+  final String faydaId;
+  final bool isGroup;
+
+  /// IAM id used by farmer-assignments. Prefers `user`, then `name`.
+  String get agentUser {
+    if (user.isNotEmpty) {
+      return user;
+    }
+    return name;
+  }
 }
 
 class DaFarmerAssignment {
@@ -4099,10 +5173,134 @@ DaKebeleAssignment? _kebeleAssignment(Object? row) {
     daId: _text(data['da_id']) ?? '',
     effectiveDate: _text(data['effective_date']) ?? '',
     farmerCount: _farmerCount(data['farmers']),
-    kebele: _text(data['kebele']) ?? '',
+    kebele: _placeText(data['kebele']),
     status: _text(data['status']) ?? '',
-    woreda: _text(data['woreda']) ?? '',
+    woreda: _placeText(data['woreda']),
+    kebeleName: _placeText(data['kebele_name'] ?? data['kebeleName']),
+    woredaName: _placeText(data['woreda_name'] ?? data['woredaName']),
+    region: _placeText(data['region']),
   );
+}
+
+List<DaDirectoryAgent> daAgentsFromResponse(Map<String, Object?>? json) {
+  final Object? data = json?['data'];
+  final Object? rows = data is List
+      ? data
+      : _map(data)?['agents'] ?? _map(data)?['items'] ?? _map(data)?['data'];
+  if (rows is! List) {
+    return const <DaDirectoryAgent>[];
+  }
+  return <DaDirectoryAgent>[
+    for (final Object? row in rows)
+      if (_directoryAgent(row) case final DaDirectoryAgent agent) agent,
+  ];
+}
+
+DaDirectoryAgent? _directoryAgent(Object? row) {
+  final Map<String, Object?>? data = _map(row);
+  if (data == null) {
+    return null;
+  }
+  final String daId = _text(data['da_id']) ?? '';
+  final String fullName = _text(data['full_name']) ?? '';
+  final String user = _text(data['user']) ?? '';
+  final String name = _text(data['name']) ?? '';
+  if (daId.isEmpty && fullName.isEmpty && user.isEmpty && name.isEmpty) {
+    return null;
+  }
+  return DaDirectoryAgent(
+    daId: daId,
+    designation: _text(data['designation']) ?? '',
+    farmerCount: _int(data['farmer_count']),
+    fullName: fullName,
+    kebele: _placeText(data['kebele']),
+    name: name,
+    user: user,
+    region: _placeText(data['region']),
+    woreda: _placeText(data['woreda']),
+    zone: _placeText(data['zone']),
+    specialisation: _placeText(data['specialisation']),
+    mobileNumber: _text(data['mobile_number']) ?? '',
+    faydaId: _text(data['fayda_id']) ?? '',
+    isGroup: data['is_group'] == true,
+  );
+}
+
+/// Match the signed-in agent on `user` / `name`, then `da_id`, then full name.
+DaDirectoryAgent? currentDaAgent({
+  required List<DaDirectoryAgent> agents,
+  required String userId,
+  required String daId,
+  required String fullName,
+}) {
+  final String user = userId.trim();
+  if (user.isNotEmpty) {
+    for (final DaDirectoryAgent agent in agents) {
+      if (agent.user == user || agent.name == user) {
+        return agent;
+      }
+    }
+  }
+  final String id = daId.trim();
+  if (id.isNotEmpty) {
+    for (final DaDirectoryAgent agent in agents) {
+      if (agent.daId == id) {
+        return agent;
+      }
+    }
+  }
+  final String name = fullName.trim().toLowerCase();
+  if (name.isNotEmpty) {
+    for (final DaDirectoryAgent agent in agents) {
+      if (agent.fullName.toLowerCase() == name) {
+        return agent;
+      }
+    }
+  }
+  return null;
+}
+
+bool assignmentBelongsToAgent(
+  DaKebeleAssignment assignment, {
+  required String userId,
+  required String daId,
+  required String fullName,
+  String agentName = '',
+}) {
+  final String user = userId.trim();
+  final String id = daId.trim();
+  final String name = fullName.trim().toLowerCase();
+  final String directoryName = agentName.trim().toLowerCase();
+  if (user.isNotEmpty && assignment.agent == user) {
+    return true;
+  }
+  if (id.isNotEmpty && assignment.daId == id) {
+    return true;
+  }
+  final String assigned = assignment.agent.trim().toLowerCase();
+  if (name.isNotEmpty && assigned == name) {
+    return true;
+  }
+  if (directoryName.isNotEmpty && assigned == directoryName) {
+    return true;
+  }
+  return user.isEmpty && id.isEmpty && name.isEmpty;
+}
+
+String _placeText(Object? value) {
+  final String? label = _label(value);
+  if (label != null) {
+    return label;
+  }
+  if (value is List) {
+    for (final Object? item in value) {
+      final String? text = _label(item);
+      if (text != null) {
+        return text;
+      }
+    }
+  }
+  return '';
 }
 
 DaFarmerAssignmentPage farmerAssignmentsFromResponse(
@@ -4156,6 +5354,172 @@ class MasterArea {
   final String nameEn;
   final String nameAm;
   final String parentArea;
+}
+
+/// Registry id posted as `farmer_id` when linking a model farmer.
+///
+/// The add call expects an `FR-` id. A farmer with no registration id is
+/// left out.
+String modelFarmerRecordId(RegistryFarmer farmer) {
+  final String regId = farmer.regId.trim();
+  if (regId.startsWith('FR-')) {
+    return regId;
+  }
+  final String farmerId = farmer.farmerId.trim();
+  if (farmerId.startsWith('FR-')) {
+    return farmerId;
+  }
+  return '';
+}
+
+bool _isPlaceCode(String value) {
+  return RegExp(r'^(ET\d+|\d{6,})$').hasMatch(value.trim());
+}
+
+bool _isRegistryKebele(String value) {
+  return RegExp(r'^\d{6,}$').hasMatch(value.trim());
+}
+
+String _firstPlaceName(List<String> values) {
+  for (final String value in values) {
+    final String trimmed = value.trim();
+    if (trimmed.isNotEmpty && !_isPlaceCode(trimmed)) {
+      return trimmed;
+    }
+  }
+  return '';
+}
+
+String _firstPlace(List<String> values) {
+  for (final String value in values) {
+    if (value.trim().isNotEmpty) {
+      return value.trim();
+    }
+  }
+  return '';
+}
+
+AttendancePlace _placeFromFarmerProfile(Map<String, Object?>? json) {
+  final Map<String, Object?> data = _map(json?['data']) ?? <String, Object?>{};
+  return AttendancePlace(
+    region: _placeField(data, <String>['region_code', 'region', 'region_name']),
+    zone: _placeField(data, <String>['zone_code', 'zone', 'zone_name']),
+    woreda: _placeField(data, <String>['woreda_code', 'woreda', 'woreda_name']),
+    kebele: _placeField(data, <String>['kebele_code', 'kebele', 'kebele_name']),
+  );
+}
+
+AttendancePlace _placeFromMe(Map<String, Object?>? json) {
+  final Map<String, Object?> data =
+      _map(json?['data']) ?? json ?? <String, Object?>{};
+  return AttendancePlace(
+    region: _placeField(data, <String>['region', 'region_code', 'region_name']),
+    zone: _placeField(data, <String>['zone', 'zone_code', 'zone_name']),
+    woreda: _placeField(data, <String>['woreda', 'woreda_code', 'woreda_name']),
+    kebele: _placeField(data, <String>['kebele', 'kebele_code', 'kebele_name']),
+  );
+}
+
+AttendancePlace _placeNamesFromMe(Map<String, Object?>? json) {
+  final Map<String, Object?> data =
+      _map(json?['data']) ?? json ?? <String, Object?>{};
+  return AttendancePlace(
+    region: _placeNameField(data, <String>['region', 'region_name']),
+    zone: _placeNameField(data, <String>['zone', 'zone_name']),
+    woreda: _placeNameField(data, <String>['woreda', 'woreda_name']),
+    kebele: _placeNameField(data, <String>['kebele', 'kebele_name']),
+  );
+}
+
+String _placeNameField(Map<String, Object?> data, List<String> keys) {
+  for (final String key in keys) {
+    final Object? value = data[key];
+    final Map<String, Object?>? map = _map(value);
+    if (map != null) {
+      final String name = _text(map['name']) ?? _text(map['label']) ?? '';
+      if (name.isNotEmpty) {
+        return name;
+      }
+      continue;
+    }
+    final String? text = _text(value);
+    if (text != null && text.isNotEmpty && !_isPlaceCode(text)) {
+      return text;
+    }
+  }
+  return '';
+}
+
+String _registryKebeleFromCatalog(List<MasterValue> rows, String label) {
+  final String key = label.trim().toLowerCase();
+  if (key.isEmpty) {
+    return '';
+  }
+  final List<MasterValue> matches = <MasterValue>[
+    for (final MasterValue row in rows)
+      if (row.name.trim().toLowerCase() == key ||
+          row.code.trim().toLowerCase() == key ||
+          row.id.trim().toLowerCase() == key)
+        row,
+  ];
+  for (final MasterValue row in matches) {
+    if (_isRegistryKebele(row.code)) {
+      return row.code.trim();
+    }
+    if (_isRegistryKebele(row.id)) {
+      return row.id.trim();
+    }
+  }
+  return _masterCode(_masterMatch(matches, label));
+}
+
+class _SignedInPlace {
+  const _SignedInPlace({required this.codes, required this.names});
+
+  final AttendancePlace codes;
+  final AttendancePlace names;
+}
+
+String _placeField(Map<String, Object?> data, List<String> keys) {
+  for (final String key in keys) {
+    final Object? value = data[key];
+    final Map<String, Object?>? map = _map(value);
+    if (map != null) {
+      final String code =
+          _text(map['id']) ?? _text(map['code']) ?? _text(map['name']) ?? '';
+      if (code.isNotEmpty) {
+        return code;
+      }
+      continue;
+    }
+    final String? text = _text(value);
+    if (text != null && text.isNotEmpty) {
+      return text;
+    }
+  }
+  return '';
+}
+
+/// Farmer ids the add call skipped because they were already in the segment.
+List<String> skippedBeneficiaryIds(Map<String, Object?>? json) {
+  final Object? data = json?['data'];
+  final Object? skipped = data is Map ? data['skipped'] : json?['skipped'];
+  if (skipped is! List) {
+    return const <String>[];
+  }
+  return <String>[
+    for (final Object? item in skipped)
+      if (item is String && item.trim().isNotEmpty) item.trim(),
+  ];
+}
+
+/// Success-body message from the farmer-beneficiaries add call.
+String? farmerBeneficiaryMessage(Map<String, Object?>? json) {
+  final Object? message = json?['message'];
+  if (message is String && message.trim().isNotEmpty) {
+    return message.trim();
+  }
+  return null;
 }
 
 /// National codes posted when a farmer is added to a model-farmer segment.
@@ -4246,6 +5610,13 @@ String _regionCodeForZone(String zone) {
   return '';
 }
 
+class BroadcastEvidence {
+  const BroadcastEvidence({required this.documentId, required this.fileName});
+
+  final String documentId;
+  final String fileName;
+}
+
 class RegistryNotice {
   const RegistryNotice({
     required this.id,
@@ -4254,6 +5625,18 @@ class RegistryNotice {
     required this.kind,
     required this.read,
     required this.at,
+    this.source = '',
+    this.recipientGroup = '',
+    this.channels = const <String>[],
+    this.recipients = 0,
+    this.kebele = '',
+    this.woreda = '',
+    this.zone = '',
+    this.region = '',
+    this.evidence = const <BroadcastEvidence>[],
+    this.sentByMe = false,
+    this.notificationId = '',
+    this.referenceName = '',
   });
 
   final String id;
@@ -4262,6 +5645,57 @@ class RegistryNotice {
   final String kind;
   final bool read;
   final String at;
+  final String source;
+  final String recipientGroup;
+  final List<String> channels;
+  final int recipients;
+  final String kebele;
+  final String woreda;
+  final String zone;
+  final String region;
+  final List<BroadcastEvidence> evidence;
+  final bool sentByMe;
+  final String notificationId;
+  final String referenceName;
+
+  RegistryNotice copyWith({
+    String? body,
+    bool? read,
+    String? at,
+    String? source,
+    String? recipientGroup,
+    List<String>? channels,
+    int? recipients,
+    String? kebele,
+    String? woreda,
+    String? zone,
+    String? region,
+    List<BroadcastEvidence>? evidence,
+    bool? sentByMe,
+    String? notificationId,
+    String? referenceName,
+  }) {
+    return RegistryNotice(
+      id: id,
+      title: title,
+      body: body ?? this.body,
+      kind: kind,
+      read: read ?? this.read,
+      at: at ?? this.at,
+      source: source ?? this.source,
+      recipientGroup: recipientGroup ?? this.recipientGroup,
+      channels: channels ?? this.channels,
+      recipients: recipients ?? this.recipients,
+      kebele: kebele ?? this.kebele,
+      woreda: woreda ?? this.woreda,
+      zone: zone ?? this.zone,
+      region: region ?? this.region,
+      evidence: evidence ?? this.evidence,
+      sentByMe: sentByMe ?? this.sentByMe,
+      notificationId: notificationId ?? this.notificationId,
+      referenceName: referenceName ?? this.referenceName,
+    );
+  }
 }
 
 /// Every notification row in `data`, including broadcasts and approvals.
@@ -4316,6 +5750,52 @@ List<RegistryNotice> broadcastNoticesFromResponse(Map<String, Object?>? json) {
   ];
 }
 
+/// Rows from `GET /v1/da-services/broadcasts`. A missing body stays blank.
+List<RegistryNotice> broadcastsFromResponse(Map<String, Object?>? json) {
+  return <RegistryNotice>[
+    for (final Object? row in _list(json?['data']))
+      if (_map(row) case final Map<String, Object?> item)
+        if (_broadcastNotice(item) case final RegistryNotice notice) notice,
+  ];
+}
+
+/// `meta.total` from the broadcasts list. Missing metadata uses the row count.
+int broadcastsTotalFromResponse(Map<String, Object?>? json) {
+  final int total = _int(_map(json?['meta'])?['total']);
+  if (total > 0) {
+    return total;
+  }
+  return broadcastsFromResponse(json).length;
+}
+
+RegistryNotice? _broadcastNotice(Map<String, Object?> item) {
+  final String id = _text(item['id']) ?? _text(item['broadcast_id']) ?? '';
+  final String title = _text(item['title']) ?? '';
+  if (id.isEmpty || title.isEmpty) {
+    return null;
+  }
+  return RegistryNotice(
+    id: id,
+    title: title,
+    body: _text(item['body']) ?? '',
+    kind: 'Broadcast',
+    read: item['read'] == true,
+    at: _text(item['at']) ?? '',
+    source: _text(item['source']) ?? '',
+    recipientGroup: _text(item['recipient_group']) ?? '',
+    channels: _stringList(item['channels']),
+    recipients: _int(item['recipients']),
+    kebele: _text(item['kebele']) ?? '',
+    woreda: _text(item['woreda']) ?? '',
+    zone: _text(item['zone']) ?? '',
+    region: _text(item['region']) ?? '',
+    evidence: _broadcastEvidence(item['evidence']),
+    sentByMe: item['sent_by_me'] == true,
+    notificationId: _text(item['notification_id']) ?? '',
+    referenceName: _text(item['broadcast_id']) ?? id,
+  );
+}
+
 RegistryNotice? _registryNotice(Map<String, Object?> item) {
   final String id = _text(item['id']) ?? '';
   final String title = _text(item['title']) ?? '';
@@ -4329,7 +5809,50 @@ RegistryNotice? _registryNotice(Map<String, Object?> item) {
     kind: _text(item['kind']) ?? '',
     read: item['read'] == true,
     at: _text(item['at']) ?? '',
+    source: _text(item['source']) ?? '',
+    evidence: _broadcastEvidence(item['evidence']),
+    notificationId: id,
+    referenceName: _text(item['reference_name']) ?? '',
   );
+}
+
+List<String> _stringList(Object? value) {
+  if (value is List) {
+    return <String>[
+      for (final Object? item in value)
+        if (_text(item) case final String text) text,
+    ];
+  }
+  final String? text = _text(value);
+  if (text == null) {
+    return const <String>[];
+  }
+  if (text.startsWith('[')) {
+    try {
+      final Object? decoded = jsonDecode(text);
+      if (decoded is List) {
+        return _stringList(decoded);
+      }
+    } on Object {
+      return <String>[text];
+    }
+  }
+  return <String>[text];
+}
+
+List<BroadcastEvidence> _broadcastEvidence(Object? value) {
+  return <BroadcastEvidence>[
+    for (final Object? row in _list(value))
+      if (_map(row) case final Map<String, Object?> item)
+        if ((_text(item['document_id']) ?? _text(item['id']) ?? '')
+            case final String documentId)
+          if (documentId.isNotEmpty)
+            BroadcastEvidence(
+              documentId: documentId,
+              fileName:
+                  _text(item['file_name']) ?? _text(item['name']) ?? documentId,
+            ),
+  ];
 }
 
 class AssignedKebele {
@@ -4507,46 +6030,97 @@ List<DaExpert> advisorsFromResponse(Map<String, Object?>? json) {
 
 /// One advisor from `GET /advisors/{id}`, where `data` is the record.
 DaExpert? advisorFromResponse(Map<String, Object?>? json) {
-  return _advisorFrom(json?['data']);
+  final Object? data = json?['data'];
+  return _advisorFrom(data) ??
+      _advisorFrom(_map(data)?['advisor']) ??
+      _advisorFrom(json);
 }
 
 DaExpert? _advisorFrom(Object? row) {
   if (_map(row) case final Map<String, Object?> advisor) {
-    final String? name =
-        _text(advisor['full_name']) ??
-        _text(advisor['name']) ??
-        _text(advisor['advisor_id']) ??
-        _text(advisor['da_id']);
-    if (name == null) {
+    final String name = _firstAdvisorText(advisor, const <String>[
+      'full_name',
+      'name',
+      'advisor_id',
+      'da_id',
+      'id',
+    ]);
+    if (name.isEmpty) {
       return null;
     }
     return DaExpert(
-      daId:
-          _text(advisor['advisor_id']) ??
-          _text(advisor['da_id']) ??
-          _text(advisor['id']) ??
-          '',
+      daId: _firstAdvisorText(advisor, const <String>[
+        'advisor_id',
+        'da_id',
+        'id',
+      ]),
       fullName: name,
-      email: _text(advisor['email']) ?? '',
-      phone: _text(advisor['phone']) ?? '',
-      specialisation:
-          _text(advisor['expertise']) ??
-          _text(advisor['specialisation']) ??
-          _text(advisor['specialization']) ??
-          '',
-      activeStatus:
-          _text(advisor['active_status']) ?? _text(advisor['status']) ?? '',
-      region: _text(advisor['region']) ?? '',
-      zone: _text(advisor['zone']) ?? '',
-      woreda: _text(advisor['woreda']) ?? '',
-      kebele: _text(advisor['kebele']) ?? '',
-      language: _text(advisor['language']) ?? '',
-      unit: _text(advisor['unit']) ?? '',
-      updatedAt: _text(advisor['updated_at']) ?? '',
-      availability: _text(advisor['availability']) ?? '',
+      email: _advisorText(advisor['email']),
+      phone: _advisorText(advisor['phone']),
+      specialisation: _firstAdvisorText(advisor, const <String>[
+        'expertise',
+        'specialisation',
+        'specialization',
+      ]),
+      activeStatus: _firstAdvisorText(advisor, const <String>[
+        'status',
+        'active_status',
+      ]),
+      region: _firstAdvisorText(advisor, const <String>[
+        'region',
+        'region_name',
+      ]),
+      zone: _firstAdvisorText(advisor, const <String>['zone', 'zone_name']),
+      woreda: _firstAdvisorText(advisor, const <String>[
+        'woreda',
+        'woreda_name',
+      ]),
+      kebele: _firstAdvisorText(advisor, const <String>[
+        'kebele',
+        'kebele_name',
+      ]),
+      language: _advisorText(advisor['language']),
+      unit: _firstAdvisorText(advisor, const <String>[
+        'unit',
+        'moa_unit',
+        'directorate',
+      ]),
+      updatedAt: _firstAdvisorText(advisor, const <String>[
+        'updated_at',
+        'updatedAt',
+      ]),
+      availability: _advisorText(advisor['availability']),
     );
   }
   return null;
+}
+
+String _firstAdvisorText(Map<String, Object?> advisor, List<String> keys) {
+  for (final String key in keys) {
+    final String text = _advisorText(advisor[key]);
+    if (text.isNotEmpty) {
+      return text;
+    }
+  }
+  return '';
+}
+
+/// Advisor values arrive as text, and a few registry fields arrive as a list
+/// or a named place object.
+String _advisorText(Object? value) {
+  if (value is String) {
+    return value.trim();
+  }
+  if (value is num) {
+    return value.toString();
+  }
+  if (value is List) {
+    return <String>[
+      for (final Object? item in value)
+        if (_advisorText(item).isNotEmpty) _advisorText(item),
+    ].join(', ');
+  }
+  return _label(value) ?? '';
 }
 
 List<DaExpert> expertsFromResponse(Map<String, Object?>? json) {
@@ -4614,10 +6188,24 @@ List<BeneficiarySegment> beneficiarySegmentsFromResponse(
   ];
 }
 
+String _eligibility(Object? value) {
+  final String? text = _text(value);
+  if (text != null) {
+    return text;
+  }
+  if (value is List) {
+    return <String>[
+      for (final Object? item in value)
+        if (_text(item) case final String line) line,
+    ].join('\n');
+  }
+  return '';
+}
+
 BeneficiarySegment? _segment(Map<String, Object?> item) {
   final String name = _text(item['name']) ?? '';
-  final String title = _text(item['title']) ?? name;
-  if (title.isEmpty) {
+  final String title = _text(item['title']) ?? '';
+  if (name.isEmpty && title.isEmpty) {
     return null;
   }
   return BeneficiarySegment(
@@ -4626,7 +6214,7 @@ BeneficiarySegment? _segment(Map<String, Object?> item) {
     shortDesc: _text(item['short_desc']) ?? '',
     longDesc: _text(item['long_desc']) ?? '',
     farmerCount: _int(item['farmer_beneficiary_count']),
-    eligibility: _text(item['eligibility_criteria']) ?? '',
+    eligibility: _eligibility(item['eligibility_criteria']),
   );
 }
 
@@ -4761,6 +6349,11 @@ RegistryFarmer? _registryFarmer(Map<String, Object?> farmer) {
         _text(farmer['last_approved_at']) ??
         _text(farmer['registered_at']) ??
         _text(farmer['created_at']) ??
+        '',
+    status:
+        _text(farmer['status']) ??
+        _text(farmer['verification_state']) ??
+        _text(farmer['active_status']) ??
         '',
   );
 }
@@ -5146,6 +6739,477 @@ List<FarmerPlot> farmerPlotsFromResponse(Map<String, Object?>? json) {
   ];
 }
 
+/// Land details for one farmer. `data` is a list of sections.
+FarmerLandDetails farmerLandDetailsFromResponse(Map<String, Object?>? json) {
+  final List<Map<String, Object?>> sections = _landSections(json);
+  Map<String, Object?> farmer = const <String, Object?>{};
+  final List<LandPlot> plots = <LandPlot>[];
+  for (final Map<String, Object?> section in sections) {
+    final bool listed = section['is_list'] == true;
+    final List<Map<String, Object?>> records = _landRecords(section);
+    if (listed) {
+      for (final Map<String, Object?> record in records) {
+        final LandPlot? plot = _landPlot(record);
+        if (plot != null) {
+          plots.add(plot);
+        }
+      }
+      continue;
+    }
+    if (farmer.isEmpty && records.isNotEmpty) {
+      farmer = records.first;
+    } else if (farmer.isEmpty && _looksLikeFarmer(section)) {
+      farmer = section;
+    }
+  }
+  return FarmerLandDetails(
+    regId:
+        _scalar(farmer['functional_record_id']) ??
+        _scalar(farmer['reg_id']) ??
+        '',
+    name:
+        _scalar(farmer['record_name']) ?? _scalar(farmer['farmer_name']) ?? '',
+    kebele:
+        _landPlaceName(farmer, json, 'kebele') ??
+        _scalar(farmer['kebele_name']) ??
+        _scalar(farmer['kebele']) ??
+        '',
+    phone:
+        _scalar(farmer['primary_phone_number']) ??
+        _scalar(farmer['phone']) ??
+        '',
+    landHectares: _double(
+      farmer['total_land_area'] ?? farmer['total_land_hectares'],
+    ),
+    heads: _int(
+      farmer['total_heads'] ??
+          farmer['livestock_heads'] ??
+          farmer['heads'] ??
+          farmer['total_livestock'],
+    ),
+    regionCode: _landCodeOrWalk(farmer, json, 'region'),
+    zoneCode: _landCodeOrWalk(farmer, json, 'zone'),
+    woredaCode: _landCodeOrWalk(farmer, json, 'woreda'),
+    kebeleCode: _landCodeOrWalk(farmer, json, 'kebele'),
+    plots: plots,
+    region: _landPlaceName(farmer, json, 'region') ?? '',
+    zone: _landPlaceName(farmer, json, 'zone') ?? '',
+    woreda: _landPlaceName(farmer, json, 'woreda') ?? '',
+  );
+}
+
+/// Visit id from a successful `POST /v1/da-services/visits` body.
+String visitIdFromResponse(Map<String, Object?>? json) {
+  final Object? data = json?['data'];
+  if (data is String && data.trim().isNotEmpty) {
+    return data.trim();
+  }
+  final Map<String, Object?>? map = _map(data);
+  for (final String key in <String>['name', 'visit_id', 'visit_name', 'id']) {
+    final String? value = _scalar(map?[key]) ?? _scalar(json?[key]);
+    if (value != null && value.isNotEmpty) {
+      return value;
+    }
+  }
+  return '';
+}
+
+List<Map<String, Object?>> _landSections(Map<String, Object?>? json) {
+  final Object? data = json?['data'];
+  final Object? rows = data is List
+      ? data
+      : _map(data)?['sections'] ?? _map(data)?['records'];
+  if (rows is! List) {
+    return const <Map<String, Object?>>[];
+  }
+  return <Map<String, Object?>>[
+    for (final Object? row in rows)
+      if (_map(row) case final Map<String, Object?> section) section,
+  ];
+}
+
+List<Map<String, Object?>> _landRecords(Map<String, Object?> section) {
+  final Object? rows = section['records'] ?? section['data'] ?? section['rows'];
+  if (rows is List) {
+    return <Map<String, Object?>>[
+      for (final Object? row in rows)
+        if (_map(row) case final Map<String, Object?> record)
+          _flattenLandRecord(record),
+    ];
+  }
+  if (_map(rows) case final Map<String, Object?> record) {
+    return <Map<String, Object?>>[_flattenLandRecord(record)];
+  }
+  if (_looksLikeFarmer(section) ||
+      _looksLikePlot(section) ||
+      section['fields'] is List) {
+    return <Map<String, Object?>>[_flattenLandRecord(section)];
+  }
+  return const <Map<String, Object?>>[];
+}
+
+Map<String, Object?> _flattenLandRecord(Map<String, Object?> record) {
+  final Map<String, Object?> flat = Map<String, Object?>.from(record);
+  final Object? fields = record['fields'];
+  if (fields is! List) {
+    return flat;
+  }
+  for (final Object? item in fields) {
+    final Map<String, Object?>? field = _map(item);
+    if (field == null) {
+      continue;
+    }
+    final String name =
+        _scalar(field['field_name']) ??
+        _scalar(field['mnemonic']) ??
+        _scalar(field['name']) ??
+        '';
+    if (name.isEmpty) {
+      continue;
+    }
+    if (!flat.containsKey(name)) {
+      flat[name] = field['value'] ?? field['field_value'] ?? field['code'];
+    }
+    final String? coded = _scalar(
+      field['value_id'] ??
+          field['code'] ??
+          field['field_code'] ??
+          field['value_code'],
+    );
+    if (coded != null &&
+        coded.isNotEmpty &&
+        !flat.containsKey('${name}_code')) {
+      flat['${name}_code'] = coded;
+    }
+  }
+  return flat;
+}
+
+bool _looksLikeFarmer(Map<String, Object?> row) {
+  return row.containsKey('functional_record_id') ||
+      row.containsKey('record_name') ||
+      row.containsKey('total_land_area');
+}
+
+bool _looksLikePlot(Map<String, Object?> row) {
+  return row.containsKey('land_size') ||
+      row.containsKey('area_in_hectare') ||
+      row.containsKey('current_land_use');
+}
+
+LandPlot? _landPlot(Map<String, Object?> plot) {
+  final String plotRef =
+      _scalar(plot['internal_record_id']) ??
+      _scalar(plot['plot_ref']) ??
+      _scalar(plot['plot_id']) ??
+      _scalar(plot['plot']) ??
+      '';
+  if (plotRef.isEmpty) {
+    return null;
+  }
+  return LandPlot(
+    plotRef: plotRef,
+    name: _plotDisplayName(plot),
+    latitude: _landCoord(plot['latitude'] ?? plot['lat']),
+    longitude: _landCoord(plot['longitude'] ?? plot['lng'] ?? plot['lon']),
+  );
+}
+
+String _plotDisplayName(Map<String, Object?> plot) {
+  final double size = _double(plot['land_size'] ?? plot['area_in_hectare']);
+  final String use = _scalar(plot['current_land_use']) ?? '';
+  if (size > 0 && use.isNotEmpty) {
+    return '${_plainNumber(size)} ha · $use';
+  }
+  if (size > 0) {
+    return '${_plainNumber(size)} ha';
+  }
+  return _scalar(plot['record_name']) ??
+      _scalar(plot['internal_record_id']) ??
+      '';
+}
+
+String _landCodeOrWalk(
+  Map<String, Object?> farmer,
+  Map<String, Object?>? json,
+  String level,
+) {
+  final String direct = _landGeoCode(farmer, level);
+  if (direct.isNotEmpty) {
+    return direct;
+  }
+  return _walkLandCode(json, level);
+}
+
+String _landGeoCode(Map<String, Object?> farmer, String level) {
+  for (final String key in <String>[
+    '${level}_code',
+    '${level}Code',
+    '${level}_id',
+    '${level}Id',
+  ]) {
+    final String? coded = _landCodeValue(farmer[key], level);
+    if (coded != null) {
+      return coded;
+    }
+  }
+  final Object? nested = farmer[level];
+  final String? nestedCode = _landCodeValue(nested, level);
+  if (nestedCode != null) {
+    return nestedCode;
+  }
+  final String? fromItem = _hierarchyItemCode(farmer, level);
+  if (fromItem != null) {
+    return fromItem;
+  }
+  for (final String nest in <String>[
+    'geo_hierarchy',
+    'geo',
+    'administrative_hierarchy',
+    'hierarchy',
+    'location',
+    'geo_levels',
+    'administrative_areas',
+  ]) {
+    final Object? area = farmer[nest];
+    if (_map(area) case final Map<String, Object?> map) {
+      final String nestedLevel = _landGeoCode(map, level);
+      if (nestedLevel.isNotEmpty) {
+        return nestedLevel;
+      }
+    } else if (area is List) {
+      final String listed = _hierarchyListCode(area, level);
+      if (listed.isNotEmpty) {
+        return listed;
+      }
+    }
+  }
+  return '';
+}
+
+String? _hierarchyItemCode(Map<String, Object?> row, String level) {
+  final String marker =
+      (_scalar(row['level']) ??
+              _scalar(row['geo_level']) ??
+              _scalar(row['level_name']) ??
+              _scalar(row['mnemonic']) ??
+              _scalar(row['field_name']) ??
+              '')
+          .toLowerCase();
+  if (marker != level && marker != '${level}_code') {
+    return null;
+  }
+  return _landCodeValue(
+        row['code'] ??
+            row['id'] ??
+            row['value_id'] ??
+            row['${level}_code'] ??
+            row['value'],
+        level,
+      ) ??
+      _landCodeValue(row['level_value_id'], level);
+}
+
+String _hierarchyListCode(List<Object?> rows, String level) {
+  for (final Object? item in rows) {
+    final Map<String, Object?>? row = _map(item);
+    if (row == null) {
+      continue;
+    }
+    final String? coded = _hierarchyItemCode(row, level);
+    if (coded != null) {
+      return coded;
+    }
+    final String nested = _landGeoCode(row, level);
+    if (nested.isNotEmpty) {
+      return nested;
+    }
+  }
+  return '';
+}
+
+String? _landPlaceName(
+  Map<String, Object?> farmer,
+  Map<String, Object?>? json,
+  String level,
+) {
+  final String direct = _placeNameOn(farmer, level);
+  if (direct.isNotEmpty) {
+    return direct;
+  }
+  return _walkLandName(json, level);
+}
+
+String _placeNameOn(Map<String, Object?> row, String level) {
+  for (final String key in <String>['${level}_name', '${level}Name', level]) {
+    final Object? value = row[key];
+    if (_map(value) case final Map<String, Object?> area) {
+      final String name =
+          _scalar(area['name']) ??
+          _scalar(area['label']) ??
+          _scalar(area['${level}_name']) ??
+          '';
+      if (name.isNotEmpty && !_looksLikeLandCode(name, level)) {
+        return name;
+      }
+      continue;
+    }
+    final String? text = _scalar(value);
+    if (text != null && text.isNotEmpty && !_looksLikeLandCode(text, level)) {
+      return text;
+    }
+  }
+  for (final String nest in <String>[
+    'geo_hierarchy',
+    'geo',
+    'administrative_hierarchy',
+    'hierarchy',
+    'location',
+  ]) {
+    final Object? area = row[nest];
+    if (_map(area) case final Map<String, Object?> map) {
+      final String nested = _placeNameOn(map, level);
+      if (nested.isNotEmpty) {
+        return nested;
+      }
+    } else if (area is List) {
+      for (final Object? item in area) {
+        final Map<String, Object?>? mapped = _map(item);
+        if (mapped == null) {
+          continue;
+        }
+        final String marker =
+            (_scalar(mapped['level']) ??
+                    _scalar(mapped['field_name']) ??
+                    _scalar(mapped['mnemonic']) ??
+                    '')
+                .toLowerCase();
+        if (marker != level) {
+          continue;
+        }
+        final String name =
+            _scalar(mapped['name']) ??
+            _scalar(mapped['label']) ??
+            _scalar(mapped['value']) ??
+            '';
+        if (name.isNotEmpty && !_looksLikeLandCode(name, level)) {
+          return name;
+        }
+      }
+    }
+  }
+  return '';
+}
+
+String _walkLandName(Object? node, String level) {
+  if (_map(node) case final Map<String, Object?> map) {
+    final String direct = _placeNameOn(map, level);
+    if (direct.isNotEmpty) {
+      return direct;
+    }
+    for (final Object? value in map.values) {
+      if (value is Map || value is List) {
+        final String found = _walkLandName(value, level);
+        if (found.isNotEmpty) {
+          return found;
+        }
+      }
+    }
+  } else if (node is List) {
+    for (final Object? value in node) {
+      final String found = _walkLandName(value, level);
+      if (found.isNotEmpty) {
+        return found;
+      }
+    }
+  }
+  return '';
+}
+
+String _firstLandName(List<String> values) {
+  for (final String value in values) {
+    final String trimmed = value.trim();
+    if (trimmed.isNotEmpty) {
+      return trimmed;
+    }
+  }
+  return '';
+}
+
+String? _landCodeValue(Object? value, String level) {
+  if (_map(value) case final Map<String, Object?> area) {
+    return _landCodeValue(
+          area['code'] ?? area['id'] ?? area['${level}_code'] ?? area['value'],
+          level,
+        ) ??
+        _landCodeValue(area['value_id'], level);
+  }
+  final String? raw = _scalar(value);
+  if (raw != null && _looksLikeLandCode(raw, level)) {
+    return raw;
+  }
+  return null;
+}
+
+bool _looksLikeLandCode(String value, String level) {
+  final String code = value.trim();
+  if (level == 'region') {
+    return RegExp(r'^ET\d{2}$').hasMatch(code);
+  }
+  if (level == 'zone') {
+    return RegExp(r'^ET\d{4}$').hasMatch(code);
+  }
+  if (level == 'woreda') {
+    return RegExp(r'^ET\d{6}$').hasMatch(code);
+  }
+  return RegExp(r'^\d{8,}$').hasMatch(code) ||
+      RegExp(r'^ET\d{6,}$').hasMatch(code);
+}
+
+String _walkLandCode(Object? node, String level) {
+  if (_map(node) case final Map<String, Object?> map) {
+    final String direct = _landGeoCode(map, level);
+    if (direct.isNotEmpty) {
+      return direct;
+    }
+    for (final Object? value in map.values) {
+      final String found = _walkLandCode(value, level);
+      if (found.isNotEmpty) {
+        return found;
+      }
+    }
+  } else if (node is List) {
+    for (final Object? value in node) {
+      final String found = _walkLandCode(value, level);
+      if (found.isNotEmpty) {
+        return found;
+      }
+    }
+  }
+  return '';
+}
+
+double? _landCoord(Object? value) {
+  if (value == null) {
+    return null;
+  }
+  if (value is num) {
+    return value.toDouble();
+  }
+  final String? text = _scalar(value);
+  if (text == null) {
+    return null;
+  }
+  return double.tryParse(text);
+}
+
+String _plainNumber(double value) {
+  if (value == value.roundToDouble()) {
+    return '${value.round()}';
+  }
+  return '$value';
+}
+
 FarmerVisitPage farmerVisitsFromResponse(Map<String, Object?>? json) {
   final Map<String, Object?>? data = _map(json?['data']);
   final Object? rows = data?['visits'];
@@ -5206,6 +7270,7 @@ DaOwnProfile? daOwnProfileFromResponse(Map<String, Object?>? json) {
     birthYearEc: _int(profile['birth_year_ec']),
     mobile: mobile,
     email: _text(profile['email']) ?? '',
+    telegramNumber: _text(profile['telegram_number']) ?? '',
     educationTier: _text(profile['education_tier']) ?? '',
     position: _text(profile['position']) ?? '',
     specialisation: _text(profile['specialisation']) ?? '',
@@ -5322,6 +7387,111 @@ Map<String, Object?> profileAddChangeBody({
     ],
     'reason': profileChangeReason,
     'client_op_id': clientOpId,
+  };
+}
+
+/// Registry section for a My profile field the DA may edit.
+const Map<String, String> profileEditSections = <String, String>{
+  'marital_status': 'Identity',
+  'mobile': 'Contact',
+  'telegram': 'Contact',
+  'specialisation': 'Qualifications',
+};
+
+/// Marital status choices on My profile.
+const List<String> profileMaritalOptions = <String>[
+  'Single',
+  'Married',
+  'Widowed',
+  'Divorced',
+  'Separated',
+];
+
+/// Specialisation choices on My profile.
+const List<String> profileSpecialisationOptions = <String>[
+  'Crop production',
+  'Livestock',
+  'Natural resources',
+  'Agronomy',
+  'Horticulture',
+  'Other',
+];
+
+/// Picks the dropdown label for a stored registry value.
+String profileOptionLabel(String raw, List<String> options) {
+  final String label = profileLabel(raw);
+  final String code = profileRegistryCode(raw);
+  for (final String option in options) {
+    if (option.toLowerCase() == label.toLowerCase() ||
+        profileRegistryCode(option) == code) {
+      return option;
+    }
+  }
+  return label;
+}
+
+/// Registry phone form used by My profile: `0911234411`.
+/// Display values such as `+251 91 123 4411` become that stored digit string.
+String profileStoredPhone(String raw) {
+  final String compact = raw.trim().replaceAll(RegExp(r'[\s-]'), '');
+  if (compact.isEmpty) {
+    return '';
+  }
+  final String digits = compact.startsWith('+')
+      ? compact.substring(1)
+      : compact;
+  if (digits.startsWith('251') && digits.length == 12) {
+    return '0${digits.substring(3)}';
+  }
+  if (RegExp(r'^9\d{8}$').hasMatch(digits)) {
+    return '0$digits';
+  }
+  if (RegExp(r'^0\d{9}$').hasMatch(digits)) {
+    return digits;
+  }
+  final String only = digits.replaceAll(RegExp(r'\D'), '');
+  return only.isEmpty ? raw.trim() : only;
+}
+
+/// `Livestock` and `LIVESTOCK` both become `LIVESTOCK`.
+String profileRegistryCode(String label) {
+  final String trimmed = label.trim();
+  if (trimmed.isEmpty) {
+    return '';
+  }
+  return trimmed
+      .toUpperCase()
+      .replaceAll(RegExp(r'[^A-Z0-9]+'), '_')
+      .replaceAll(RegExp(r'^_|_$'), '');
+}
+
+/// Body for `POST /v1/da-services/profile/change-requests` when updating fields.
+Map<String, Object?> profileUpdateChangeBody({
+  required String userId,
+  required String clientOpId,
+  required String section,
+  required List<Map<String, Object?>> changes,
+}) {
+  return <String, Object?>{
+    'user_id': userId,
+    'section': section,
+    'action': 'update',
+    'changes': changes,
+    'reason': profileChangeReason,
+    'client_op_id': clientOpId,
+  };
+}
+
+/// One field update: `{property, old, new}`. Empty [oldValue] is sent as null.
+Map<String, Object?> profileFieldChange({
+  required String property,
+  required String oldValue,
+  required String newValue,
+}) {
+  return <String, Object?>{
+    'property': property,
+    'old': oldValue.trim().isEmpty ? null : oldValue.trim(),
+    'new': newValue.trim(),
   };
 }
 
@@ -5974,4 +8144,238 @@ String? _scopeLabel(Map<String, Object?>? scope, String key) {
     return null;
   }
   return _label(value);
+}
+
+Future<ApiResult> _collectPages({
+  required int pageSize,
+  required Future<ApiResult> Function(int page) fetch,
+  required List<Object?> Function(Map<String, Object?>? json) rowsOf,
+  required Map<String, Object?> Function(
+    Map<String, Object?>? last,
+    List<Object?> rows,
+  )
+  rebuild,
+}) async {
+  final List<Object?> rows = <Object?>[];
+  ApiResult? last;
+  for (var page = 1; page <= 50; page++) {
+    final ApiResult result = await fetch(page);
+    if (!result.ok) {
+      return last ?? result;
+    }
+    last = result;
+    final List<Object?> batch = rowsOf(result.json);
+    rows.addAll(batch);
+    if (!shouldFetchNextPage(
+      pageLength: batch.length,
+      pageSize: pageSize,
+      loaded: rows.length,
+      total: listTotalFromMeta(result.json),
+    )) {
+      break;
+    }
+  }
+  final ApiResult done = last!;
+  return ApiResult(
+    statusCode: done.statusCode,
+    status: done.status,
+    json: rebuild(done.json, rows),
+    body: done.body,
+    message: done.message,
+  );
+}
+
+/// Pages a list whose first request omits `limit`. Continues only when
+/// `meta.total` is larger than the rows already loaded.
+Future<ApiResult> _collectOpenStarts({
+  required Future<ApiResult> Function(int? start) fetch,
+  required List<Object?> Function(Map<String, Object?>? json) rowsOf,
+  required Map<String, Object?> Function(
+    Map<String, Object?>? last,
+    List<Object?> rows,
+  )
+  rebuild,
+}) async {
+  final List<Object?> rows = <Object?>[];
+  ApiResult? last;
+  int? start;
+  for (var page = 0; page < 50; page++) {
+    final ApiResult result = await fetch(start);
+    if (!result.ok) {
+      return last ?? result;
+    }
+    last = result;
+    final List<Object?> batch = rowsOf(result.json);
+    rows.addAll(batch);
+    final int total = listTotalFromMeta(result.json);
+    if (batch.isEmpty || total <= 0 || rows.length >= total) {
+      break;
+    }
+    start = rows.length;
+  }
+  final ApiResult done = last!;
+  return ApiResult(
+    statusCode: done.statusCode,
+    status: done.status,
+    json: rebuild(done.json, rows),
+    body: done.body,
+    message: done.message,
+  );
+}
+
+Future<ApiResult> _collectStarts({
+  required int limit,
+  required Future<ApiResult> Function(int start) fetch,
+  required List<Object?> Function(Map<String, Object?>? json) rowsOf,
+  required Map<String, Object?> Function(
+    Map<String, Object?>? last,
+    List<Object?> rows,
+  )
+  rebuild,
+}) async {
+  final List<Object?> rows = <Object?>[];
+  ApiResult? last;
+  var start = 0;
+  for (var page = 0; page < 50; page++) {
+    final ApiResult result = await fetch(start);
+    if (!result.ok) {
+      return last ?? result;
+    }
+    last = result;
+    final List<Object?> batch = rowsOf(result.json);
+    rows.addAll(batch);
+    start += batch.isEmpty ? limit : batch.length;
+    if (!shouldFetchNextPage(
+      pageLength: batch.length,
+      pageSize: limit,
+      loaded: rows.length,
+      total: listTotalFromMeta(result.json),
+    )) {
+      break;
+    }
+  }
+  final ApiResult done = last!;
+  return ApiResult(
+    statusCode: done.statusCode,
+    status: done.status,
+    json: rebuild(done.json, rows),
+    body: done.body,
+    message: done.message,
+  );
+}
+
+List<Object?> _dataRows(Map<String, Object?>? json) => _list(json?['data']);
+
+List<Object?> _farmerRows(Map<String, Object?>? json) {
+  final Object? data = json?['data'];
+  if (data is List) {
+    return data;
+  }
+  return _list(_map(data)?['farmers']);
+}
+
+List<Object?> _beneficiaryRows(Map<String, Object?>? json) {
+  final Object? data = json?['data'];
+  if (data is List) {
+    return data;
+  }
+  final Map<String, Object?>? map = _map(data);
+  return _list(
+    map?['beneficiaries'] ??
+        map?['farmer_beneficiaries'] ??
+        map?['items'] ??
+        map?['records'],
+  );
+}
+
+List<Object?> _grievanceRows(Map<String, Object?>? json) {
+  final Object? data = json?['data'];
+  if (data is List) {
+    return data;
+  }
+  return _list(_map(data)?['items']);
+}
+
+List<Object?> _assignmentRows(Map<String, Object?>? json) {
+  return _list(_map(json?['data'])?['assignments']);
+}
+
+List<Object?> _teamRows(Map<String, Object?>? json) {
+  return _list(_map(json?['data'])?['agents']);
+}
+
+List<Object?> _farmerVisitRows(Map<String, Object?>? json) {
+  return _list(_map(json?['data'])?['visits']);
+}
+
+Map<String, Object?> _withDataList(
+  Map<String, Object?>? last,
+  List<Object?> rows,
+) {
+  return <String, Object?>{...?last, 'data': rows};
+}
+
+/// Keeps `data.total` so a short farmers page still reports the registry count.
+Map<String, Object?> _withFarmerList(
+  Map<String, Object?>? last,
+  List<Object?> rows,
+) {
+  final Map<String, Object?>? data = _map(last?['data']);
+  if (data != null) {
+    return <String, Object?>{
+      ...?last,
+      'data': <String, Object?>{
+        ...data,
+        'farmers': rows,
+        if (data.containsKey('total')) 'total': data['total'],
+      },
+    };
+  }
+  return <String, Object?>{...?last, 'data': rows};
+}
+
+Map<String, Object?> _withGrievanceItems(
+  Map<String, Object?>? last,
+  List<Object?> rows,
+) {
+  final Map<String, Object?> data = <String, Object?>{
+    ...?_map(last?['data']),
+    'items': rows,
+  };
+  return <String, Object?>{...?last, 'data': data};
+}
+
+Map<String, Object?> _withAssignments(
+  Map<String, Object?>? last,
+  List<Object?> rows,
+) {
+  final Map<String, Object?> data = <String, Object?>{
+    ...?_map(last?['data']),
+    'assignments': rows,
+    'total': rows.length,
+  };
+  return <String, Object?>{...?last, 'data': data};
+}
+
+Map<String, Object?> _withTeamAgents(
+  Map<String, Object?>? last,
+  List<Object?> rows,
+) {
+  final Map<String, Object?> data = <String, Object?>{
+    ...?_map(last?['data']),
+    'agents': rows,
+  };
+  return <String, Object?>{...?last, 'data': data};
+}
+
+Map<String, Object?> _withFarmerVisits(
+  Map<String, Object?>? last,
+  List<Object?> rows,
+) {
+  final Map<String, Object?> data = <String, Object?>{
+    ...?_map(last?['data']),
+    'visits': rows,
+    'total': rows.length,
+  };
+  return <String, Object?>{...?last, 'data': data};
 }

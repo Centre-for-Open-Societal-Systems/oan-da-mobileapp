@@ -13,6 +13,7 @@ import '../../../core/widgets/app_choice_chip.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/list_shimmer.dart';
+import '../../../core/widgets/search_clear_button.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../broadcast/presentation/broadcast_page.dart';
@@ -111,7 +112,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     }
     try {
       final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .notifications(limit: 500);
+          .notificationsAll();
       if (!mounted || !result.ok) {
         return false;
       }
@@ -599,25 +600,32 @@ class _NotificationBrowsePageState
                     onMarkAll: _markAllRead,
                   ),
                   const SizedBox(height: 12),
-                  TextField(
-                    controller: _search,
-                    onChanged: (_) => setState(() {}),
-                    style: AppFieldStyle.textStyle(
-                      AppFieldStyle.hasText(_search.text),
-                      fontSize: 14,
-                    ),
-                    decoration: AppFieldStyle.decoration(
-                      filled: AppFieldStyle.hasText(_search.text),
-                      hintText: l10n.notifSearchHint,
-                      prefixIcon: Icon(
-                        Icons.search,
-                        size: 20,
-                        color: AppFieldStyle.ink(
-                          AppFieldStyle.hasText(_search.text),
+                  ListenableBuilder(
+                    listenable: _search,
+                    builder: (BuildContext context, Widget? _) {
+                      final bool filled = AppFieldStyle.hasText(_search.text);
+                      return TextField(
+                        controller: _search,
+                        onChanged: (_) => setState(() {}),
+                        style: AppFieldStyle.textStyle(filled, fontSize: 14),
+                        decoration: AppFieldStyle.decoration(
+                          filled: filled,
+                          hintText: l10n.notifSearchHint,
+                          prefixIcon: Icon(
+                            Icons.search,
+                            size: 20,
+                            color: AppFieldStyle.ink(filled),
+                          ),
+                          suffixIcon: SearchClearButton(
+                            controller: _search,
+                            onCleared: () => setState(() {}),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 12,
+                          ),
                         ),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 10),
                   Row(

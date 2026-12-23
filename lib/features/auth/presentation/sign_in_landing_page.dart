@@ -19,7 +19,7 @@ class SignInLandingPage extends StatelessWidget {
   static const Color _gold = Color(0xFFD4AF37);
   static const Color _overlay = Color(0xCC12301F);
   static const Color _cream = Color(0xFFF2EFE4);
-  static const Color _ctaInk = Color(0xFF1E5E3B);
+  static const Color _ctaInk = AppColors.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +72,8 @@ class SignInLandingPage extends StatelessWidget {
                                     l10n.signInHeroTitle,
                                     style: const TextStyle(
                                       fontFamily: AppTheme.fontFamily,
+                                      fontFamilyFallback:
+                                          AppTheme.fontFamilyFallback,
                                       color: AppColors.onFilled,
                                       fontSize: 36,
                                       fontWeight: FontWeight.w700,
@@ -83,6 +85,8 @@ class SignInLandingPage extends StatelessWidget {
                                     l10n.signInPortalName,
                                     style: const TextStyle(
                                       fontFamily: AppTheme.fontFamily,
+                                      fontFamilyFallback:
+                                          AppTheme.fontFamilyFallback,
                                       color: _gold,
                                       fontSize: 16,
                                       fontWeight: FontWeight.w600,
@@ -94,6 +98,8 @@ class SignInLandingPage extends StatelessWidget {
                                     l10n.signInHeroBody,
                                     style: TextStyle(
                                       fontFamily: AppTheme.fontFamily,
+                                      fontFamilyFallback:
+                                          AppTheme.fontFamilyFallback,
                                       color: AppColors.onFilled.withValues(
                                         alpha: 0.92,
                                       ),
@@ -143,6 +149,8 @@ class SignInLandingPage extends StatelessWidget {
                                   l10n.signInCta,
                                   style: const TextStyle(
                                     fontFamily: AppTheme.fontFamily,
+                                    fontFamilyFallback:
+                                        AppTheme.fontFamilyFallback,
                                     color: _ctaInk,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
@@ -154,6 +162,8 @@ class SignInLandingPage extends StatelessWidget {
                                   '→',
                                   style: TextStyle(
                                     fontFamily: AppTheme.fontFamily,
+                                    fontFamilyFallback:
+                                        AppTheme.fontFamilyFallback,
                                     color: _ctaInk,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
@@ -184,6 +194,7 @@ class SignInLandingPage extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: AppTheme.fontFamily,
+                          fontFamilyFallback: AppTheme.fontFamilyFallback,
                           color: AppColors.onFilled.withValues(alpha: 0.85),
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
@@ -222,6 +233,7 @@ class _MinistryHeader extends StatelessWidget {
                 l10n.ministryOfAgriculture,
                 style: const TextStyle(
                   fontFamily: AppTheme.fontFamily,
+                  fontFamilyFallback: AppTheme.fontFamilyFallback,
                   color: SignInLandingPage._gold,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -234,6 +246,7 @@ class _MinistryHeader extends StatelessWidget {
                 l10n.federalDemocraticRepublic,
                 style: TextStyle(
                   fontFamily: AppTheme.fontFamily,
+                  fontFamilyFallback: AppTheme.fontFamilyFallback,
                   color: AppColors.onFilled.withValues(alpha: 0.95),
                   fontSize: 12,
                   fontWeight: FontWeight.w400,

@@ -9,6 +9,7 @@ import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/list_shimmer.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../../../core/widgets/search_clear_button.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
@@ -52,7 +53,7 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
     try {
       final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
       final List<ApiResult> results = await Future.wait(<Future<ApiResult>>[
-        api.surveys(limit: 200, start: 0),
+        api.surveysAll(),
         api.farmers(searchText: 'FR-', page: 1, pageSize: 1),
       ]);
       if (!mounted) {
@@ -89,7 +90,7 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
     ];
     final bool dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: dark ? AppColors.darkPage : const Color(0xFFF8FAFC),
+      backgroundColor: dark ? AppColors.darkPage : AppColors.screenBackground,
       body: Column(
         children: <Widget>[
           ScreenAppBar(
@@ -98,7 +99,6 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
             foregroundColor: AppTone.ink,
             showReadScreen: false,
           ),
-          const Divider(height: 1, color: AppColors.buttonBorder),
           Expanded(
             child: ListView(
               key: const Key('survey-list'),
@@ -197,7 +197,12 @@ class _SurveySearch extends StatelessWidget {
               color: AppFieldStyle.ink(filled),
               size: 20,
             ),
-            suffixIcon: Icon(Icons.tune, color: AppFieldStyle.caret, size: 20),
+            suffixIcon: filled
+                ? SearchClearButton(
+                    controller: controller,
+                    onCleared: () => onChanged(''),
+                  )
+                : Icon(Icons.tune, color: AppFieldStyle.caret, size: 20),
             prefixIconConstraints: const BoxConstraints(
               minWidth: 40,
               minHeight: 48,

@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../app/providers.dart';
 import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
-import '../../../core/widgets/app_back_button.dart';
+import '../../../core/widgets/screen_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
@@ -36,93 +35,105 @@ class HomeAttendanceCard extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool started = checkedIn != null;
     final bool finished = checkedOut != null;
-    return DecoratedBox(
-      decoration: _attendanceCard(),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (!started) ...<Widget>[
+          Text(
+            l10n.homeAttendance,
+            style: AppText.listTitle.copyWith(
+              color: AppColors.onFilled,
+              fontSize: 15,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.homeAttendanceEmpty,
+            style: AppText.listSubtitle.copyWith(
+              color: AppColors.onFilled,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        Row(
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                HomeGlyph(
-                  finished || started
-                      ? AppImages.homeClockCheck
-                      : AppImages.homeCalendar,
-                  size: 40,
+            if (!started)
+              Expanded(
+                child: _AttendanceButton(
+                  label: l10n.homeCheckIn,
+                  fill: AppColors.primary,
+                  foreground: AppColors.onFilled,
+                  radius: 28,
+                  onTap: onCheckIn,
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              )
+            else if (!finished)
+              Expanded(
+                child: _AttendanceButton(
+                  label: l10n.homeCheckOut,
+                  fill: AppColors.priceDown,
+                  foreground: AppColors.onFilled,
+                  radius: 28,
+                  onTap: onCheckOut,
+                ),
+              )
+            else
+              Expanded(
+                child: Text(
+                  l10n.homeAttendanceRecorded,
+                  style: AppText.listTitle.copyWith(
+                    color: AppColors.onFilled,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+            const SizedBox(width: 10),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTimeSheet,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.all(Radius.circular(24)),
+                  border: Border.all(color: AppColors.onFilled),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: Row(
                     children: <Widget>[
                       Text(
-                        started ? l10n.homeWorkStarted : l10n.homeAttendance,
-                        style: AppText.listTitle.copyWith(fontSize: 15),
+                        l10n.homeTimeSheet,
+                        style: AppText.listTitle.copyWith(
+                          color: AppColors.onFilled,
+                          fontSize: 14,
+                        ),
                       ),
-                      if (!started)
-                        Text(
-                          l10n.homeAttendanceEmpty,
-                          style: AppText.listSubtitle.copyWith(
-                            color: homeSubtitle(context),
-                            fontSize: 12,
-                          ),
-                        ),
-                      if (started)
-                        Text(
-                          homeClock(checkedIn!),
-                          style: AppText.pageTitle.copyWith(
-                            fontSize: 22,
-                            color: AppColors.primary,
-                            height: 1.1,
-                          ),
-                        ),
+                      const Icon(
+                        Icons.chevron_right,
+                        color: AppColors.onFilled,
+                        size: 18,
+                      ),
                     ],
                   ),
                 ),
-                _StatusPill(
-                  label: finished
-                      ? l10n.homeAttendanceRecorded
-                      : started
-                      ? l10n.homeCheckedIn
-                      : l10n.homeNotStarted,
-                  done: started,
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            if (!started)
-              _AttendanceButton(
-                label: l10n.homeCheckIn,
-                asset: AppImages.homeCheckIn,
-                fill: AppColors.primary,
-                foreground: AppColors.onFilled,
-                onTap: onCheckIn,
-              )
-            else if (!finished)
-              _AttendanceButton(
-                label: l10n.homeCheckOut,
-                asset: AppImages.homeClockOut,
-                fill: AppColors.priceDown,
-                foreground: AppColors.onFilled,
-                onTap: onCheckOut,
-              ),
-            const SizedBox(height: 8),
-            Text(
-              started && !finished
-                  ? l10n.homeCheckOutHint
-                  : l10n.homeCheckInHint,
-              textAlign: TextAlign.center,
-              style: AppText.listSubtitle.copyWith(
-                color: homeSubtitle(context),
-                fontSize: 13,
               ),
             ),
-            const SizedBox(height: 12),
-            _TimeSheetRow(onTap: onTimeSheet),
           ],
         ),
-      ),
+        if (!finished) ...<Widget>[
+          const SizedBox(height: 8),
+          Text(
+            started ? l10n.homeCheckOutHint : l10n.homeCheckInHint,
+            style: AppText.listSubtitle.copyWith(
+              color: AppColors.onFilled,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -524,21 +535,7 @@ class _AttendanceHistoryPageState extends ConsumerState<AttendanceHistoryPage> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
-              child: Row(
-                children: <Widget>[
-                  const AppBackButton(),
-                  Text(
-                    l10n.homeTimeSheet,
-                    style: AppText.pageTitle.copyWith(fontSize: 20),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          ScreenAppBar(title: l10n.homeTimeSheet, showReadScreen: false),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -890,7 +887,7 @@ class _TimesheetRecord extends StatelessWidget {
                         child: Text(
                           punch.hoursLogged,
                           style: AppText.listSubtitle.copyWith(
-                            color: const Color(0xFF1F5E3B),
+                            color: AppColors.primary,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -923,84 +920,6 @@ BoxDecoration _attendanceCard() {
   );
 }
 
-class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.label, required this.done});
-
-  final String label;
-  final bool done;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color tone = done ? AppColors.primary : const Color(0xFF7A4E00);
-    final Color fill = done ? AppColors.greenBackground : const Color(0xFFFBEFD5);
-    final Color border = done ? AppColors.primary : const Color(0xFFF2B54A);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: fill,
-        borderRadius: const BorderRadius.all(Radius.circular(20)),
-        border: Border.all(color: border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        child: Text(
-          label,
-          style: AppText.listSubtitle.copyWith(
-            color: tone,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TimeSheetRow extends StatelessWidget {
-  const _TimeSheetRow({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Theme.of(context).brightness == Brightness.dark
-              ? AppColors.darkPage
-              : AppColors.greenBackground,
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(l10n.homeTimeSheet, style: AppText.listTitle),
-                    Text(
-                      l10n.homeTimeSheetHint,
-                      style: AppText.listSubtitle.copyWith(
-                        color: homeSubtitle(context),
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: AppTone.link),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _Stamp extends StatelessWidget {
   const _Stamp({required this.asset, required this.label, required this.value});
 
@@ -1011,9 +930,7 @@ class _Stamp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Theme.of(context);
-    final Color labelColor = AppTone.isDark
-        ? AppTone.muted
-        : const Color(0xFF6E7A70);
+    final Color labelColor = AppTone.muted;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -1062,15 +979,15 @@ class _AttendanceButton extends StatelessWidget {
     required this.fill,
     required this.foreground,
     required this.onTap,
-    this.asset,
     this.border,
+    this.radius = 12,
   });
 
   final String label;
-  final String? asset;
   final Color fill;
   final Color foreground;
   final Color? border;
+  final double radius;
   final VoidCallback onTap;
 
   @override
@@ -1081,7 +998,7 @@ class _AttendanceButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: fill,
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          borderRadius: BorderRadius.all(Radius.circular(radius)),
           border: Border.all(color: border ?? fill),
         ),
         child: ConstrainedBox(
@@ -1089,10 +1006,6 @@ class _AttendanceButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              if (asset != null) ...<Widget>[
-                HomeGlyph(asset!, size: 18),
-                const SizedBox(width: 8),
-              ],
               Text(
                 label,
                 style: AppText.listTitle.copyWith(

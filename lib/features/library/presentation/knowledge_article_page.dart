@@ -35,7 +35,6 @@ class KnowledgeArticlePage extends StatelessWidget {
             foregroundColor: AppTone.ink,
             showReadScreen: false,
           ),
-          const Divider(height: 1, thickness: 1, color: AppColors.buttonBorder),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -190,7 +189,6 @@ class _KnowledgeSendPageState extends State<KnowledgeSendPage> {
             foregroundColor: AppTone.ink,
             showReadScreen: false,
           ),
-          const Divider(height: 1, thickness: 1, color: AppColors.buttonBorder),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -491,6 +489,7 @@ class _ReadOnlyField extends StatelessWidget {
 
 TextStyle get _body => TextStyle(
   fontFamily: AppTheme.fontFamily,
+  fontFamilyFallback: AppTheme.fontFamilyFallback,
   color: AppTone.ink,
   fontSize: 15,
   fontWeight: FontWeight.w400,
