@@ -27,6 +27,8 @@ class FarmerAssignmentsPage extends ConsumerStatefulWidget {
 class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
   final TextEditingController _search = TextEditingController();
   List<DaFarmerAssignment> _rows = const <DaFarmerAssignment>[];
+  List<DaKebeleAssignment> _kebeleRows = const <DaKebeleAssignment>[];
+  DaDirectoryAgent? _currentAgent;
   Map<String, String> _people = const <String, String>{};
   Map<String, String> _registrationIds = const <String, String>{};
   Map<String, RegistryFarmer> _directory = const <String, RegistryFarmer>{};
@@ -55,6 +57,8 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
     if (account.token.isEmpty) {
       setState(() {
         _rows = const <DaFarmerAssignment>[];
+        _kebeleRows = const <DaKebeleAssignment>[];
+        _currentAgent = null;
         _failed = false;
         _loading = false;
       });
@@ -64,6 +68,8 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
       if (mounted) {
         setState(() {
           _rows = const <DaFarmerAssignment>[];
+          _kebeleRows = const <DaKebeleAssignment>[];
+          _currentAgent = null;
           _failed = false;
           _loading = false;
         });
@@ -71,12 +77,35 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
       return;
     }
     final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
-    final String agent = registryUserId(account.serverBody);
-    final ApiResult? team = await _call(api.myTeam());
-    final ApiResult? assigned = agent.isEmpty
+    final String signedInUser = registryUserId(account.serverBody);
+    final List<ApiResult?> directoryCalls = await Future.wait<ApiResult?>(
+      <Future<ApiResult?>>[
+        _call(api.daAgents()),
+        _call(api.assignments(limit: 500)),
+      ],
+    );
+    final ApiResult? agentsResult = directoryCalls[0];
+    final ApiResult? assignmentsResult = directoryCalls[1];
+    final List<DaDirectoryAgent> agents =
+        agentsResult != null && agentsResult.ok
+        ? daAgentsFromResponse(agentsResult.json)
+        : const <DaDirectoryAgent>[];
+    final DaDirectoryAgent? current = currentDaAgent(
+      agents: agents,
+      userId: signedInUser,
+      daId: account.daId,
+      fullName: account.fullName,
+    );
+    final String agentUser = (current?.agentUser.isNotEmpty ?? false)
+        ? current!.agentUser
+        : signedInUser;
+    final ApiResult? assigned = agentUser.isEmpty
         ? null
-        : await _call(api.farmerAssignments(agent: agent));
-    final ApiResult? directory = await _call(api.farmers(pageSize: 500));
+        : await _call(
+            api.farmerAssignments(agent: agentUser, limit: 500, start: 0),
+          );
+    final ApiResult? team = await _call(api.myTeamAll());
+    final ApiResult? directory = await _call(api.farmersAll(pageSize: 500));
     if (!mounted) {
       return;
     }
@@ -98,6 +127,15 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
     for (final DaTeamAgent member in people.agents) {
       person(member.user, member.fullName);
     }
+    for (final DaDirectoryAgent member in agents) {
+      person(member.user, member.fullName);
+      person(member.name, member.fullName);
+      person(member.daId, member.fullName);
+    }
+    final List<DaKebeleAssignment> kebeleRows =
+        assignmentsResult != null && assignmentsResult.ok
+        ? kebeleAssignmentsFromResponse(assignmentsResult.json)
+        : const <DaKebeleAssignment>[];
     final DaFarmerAssignmentPage page = assigned != null && assigned.ok
         ? farmerAssignmentsFromResponse(assigned.json)
         : const DaFarmerAssignmentPage(items: <DaFarmerAssignment>[], total: 0);
@@ -114,13 +152,38 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
         }
       }
     }
+    final List<DaKebeleAssignment> mine = <DaKebeleAssignment>[
+      for (final DaKebeleAssignment row in kebeleRows)
+        if (assignmentBelongsToAgent(
+          row,
+          userId: agentUser,
+          daId: current?.daId ?? account.daId,
+          fullName: current?.fullName ?? account.fullName,
+          agentName: current?.name ?? '',
+        ))
+          row,
+    ];
+    final bool agentsFailed = agentsResult == null || !agentsResult.ok;
+    final bool assignmentsFailed =
+        assignmentsResult == null || !assignmentsResult.ok;
+    final bool farmersFailed = assigned == null || !assigned.ok;
     setState(() {
       _people = names;
       _registrationIds = registrationIds;
       _directory = farmers;
+      _currentAgent = current;
       _rows = page.items;
-      _open = page.items.isEmpty ? <String>{} : <String>{page.items.first.id};
-      _failed = page.items.isEmpty && (assigned == null || !assigned.ok);
+      _kebeleRows = mine.isEmpty && (agentUser.isEmpty && account.daId.isEmpty)
+          ? kebeleRows
+          : mine;
+      _open = <String>{};
+      _failed =
+          agents.isEmpty &&
+          mine.isEmpty &&
+          page.items.isEmpty &&
+          agentsFailed &&
+          assignmentsFailed &&
+          farmersFailed;
       _loading = false;
     });
   }
@@ -187,6 +250,10 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
     if (name.isNotEmpty) {
       return name;
     }
+    final String directory = _currentAgent?.fullName.trim() ?? '';
+    if (directory.isNotEmpty) {
+      return directory;
+    }
     return _signedInName;
   }
 
@@ -194,6 +261,10 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
     final String id = row.daId.trim();
     if (id.isNotEmpty) {
       return id;
+    }
+    final String directory = _currentAgent?.daId.trim() ?? '';
+    if (directory.isNotEmpty) {
+      return directory;
     }
     return _signedInDaId;
   }
@@ -208,6 +279,57 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
       return row.kebele.trim();
     }
     return '';
+  }
+
+  String _activityKebele(DaKebeleAssignment row) {
+    if (row.kebeleName.trim().isNotEmpty && !_areaCode(row.kebeleName)) {
+      return row.kebeleName.trim();
+    }
+    if (row.kebele.trim().isNotEmpty && !_areaCode(row.kebele)) {
+      return row.kebele.trim();
+    }
+    final String directory = _currentAgent?.kebele.trim() ?? '';
+    if (directory.isNotEmpty && !_areaCode(directory)) {
+      return directory;
+    }
+    if (row.kebele.trim().isNotEmpty) {
+      return row.kebele.trim();
+    }
+    return directory;
+  }
+
+  List<_ActivityEvent> _activity(AppLocalizations l10n) {
+    final List<_ActivityEvent> events = <_ActivityEvent>[
+      for (final DaFarmerAssignment row in _rows)
+        if (row.farmerName.trim().isNotEmpty)
+          _ActivityEvent(
+            title: l10n.farmersAssignedToYou(row.farmerName.trim()),
+            when: assignmentActivityWhen(row.assignedAt),
+            at: assignmentActivityAt(row.assignedAt),
+          ),
+      for (final DaKebeleAssignment row in _kebeleRows)
+        if (_activityKebele(row).isNotEmpty)
+          _ActivityEvent(
+            title: l10n.farmersKebeleAssignedToYou(_activityKebele(row)),
+            when: assignmentActivityWhen(row.effectiveDate),
+            at: assignmentActivityAt(row.effectiveDate),
+          ),
+    ];
+    events.sort((_ActivityEvent a, _ActivityEvent b) {
+      final DateTime? left = a.at;
+      final DateTime? right = b.at;
+      if (left == null && right == null) {
+        return 0;
+      }
+      if (left == null) {
+        return 1;
+      }
+      if (right == null) {
+        return -1;
+      }
+      return right.compareTo(left);
+    });
+    return events;
   }
 
   @override
@@ -226,6 +348,10 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
                 false) ||
             _person(row.assignedBy).toLowerCase().contains(query))
           row,
+    ];
+    final List<_ActivityEvent> activity = <_ActivityEvent>[
+      for (final _ActivityEvent event in _activity(l10n))
+        if (query.isEmpty || event.title.toLowerCase().contains(query)) event,
     ];
     return Scaffold(
       backgroundColor: pageBackground(context),
@@ -253,21 +379,14 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
                   const ListShimmer(key: Key('assignments-shimmer'), rows: 4)
                 else if (_failed)
                   _Retry(label: l10n.farmersCouldNotLoad, onTap: _load)
-                else if (shown.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 28, 8, 16),
-                    child: Text(
-                      l10n.farmersNoFarmers,
-                      textAlign: TextAlign.center,
-                      style: AppText.listSubtitle,
-                    ),
-                  )
-                else
+                else ...<Widget>[
                   for (final DaFarmerAssignment row in shown) ...<Widget>[
-                    _AssignmentCard(
-                      row: row,
-                      agentName: _agentName(row),
+                    _FarmerAssignmentCard(
+                      agentName: _agentName(row).trim().isEmpty
+                          ? l10n.farmersAssignedEmpty
+                          : _agentName(row),
                       daId: _daId(row),
+                      row: row,
                       farmerId: _farmerId(row),
                       kebele: _shown(l10n, _place(row, kebele: true)),
                       woreda: _shown(l10n, _place(row, kebele: false)),
@@ -281,6 +400,32 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
                     ),
                     const SizedBox(height: 12),
                   ],
+                  if (shown.isNotEmpty) const SizedBox(height: 8),
+                  Text(
+                    l10n.farmersRecentAssignmentActivity,
+                    key: const Key('recent-assignment-activity'),
+                    style: AppText.listSubtitle.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  if (activity.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 12, 8, 16),
+                      child: Text(
+                        l10n.farmersNoFarmers,
+                        textAlign: TextAlign.center,
+                        style: AppText.listSubtitle,
+                      ),
+                    )
+                  else
+                    for (final _ActivityEvent event in activity) ...<Widget>[
+                      _ActivityCard(title: event.title, when: event.when),
+                      const SizedBox(height: 10),
+                    ],
+                ],
               ],
             ),
           ),
@@ -300,6 +445,18 @@ String _shown(AppLocalizations l10n, String value) {
 
 bool _areaCode(String value) {
   return RegExp(r'^ET\d+$').hasMatch(value.trim());
+}
+
+class _ActivityEvent {
+  const _ActivityEvent({
+    required this.title,
+    required this.when,
+    required this.at,
+  });
+
+  final String title;
+  final String when;
+  final DateTime? at;
 }
 
 class _Heading extends StatelessWidget {
@@ -342,11 +499,11 @@ class _Heading extends StatelessWidget {
   }
 }
 
-class _AssignmentCard extends StatelessWidget {
-  const _AssignmentCard({
-    required this.row,
+class _FarmerAssignmentCard extends StatelessWidget {
+  const _FarmerAssignmentCard({
     required this.agentName,
     required this.daId,
+    required this.row,
     required this.farmerId,
     required this.kebele,
     required this.woreda,
@@ -357,9 +514,9 @@ class _AssignmentCard extends StatelessWidget {
     required this.onView,
   });
 
-  final DaFarmerAssignment row;
   final String agentName;
   final String daId;
+  final DaFarmerAssignment row;
   final String farmerId;
   final String kebele;
   final String woreda;
@@ -463,7 +620,7 @@ class _AssignmentCard extends StatelessWidget {
                   borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                   child: Column(
                     children: <Widget>[
                       _Detail(l10n.farmersAssignedOn, assignedOn),
@@ -487,6 +644,54 @@ class _AssignmentCard extends StatelessWidget {
   }
 }
 
+class _ActivityCard extends StatelessWidget {
+  const _ActivityCard({required this.title, required this.when});
+
+  final String title;
+  final String when;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: visitCardDecoration(),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  '•',
+                  style: AppText.listTitle.copyWith(fontSize: 16, height: 1.3),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: AppText.listTitle.copyWith(fontSize: 15),
+                  ),
+                ),
+              ],
+            ),
+            if (when.trim().isNotEmpty) ...<Widget>[
+              const SizedBox(height: 6),
+              Padding(
+                padding: const EdgeInsets.only(left: 18),
+                child: Text(
+                  when,
+                  style: AppText.listSubtitle.copyWith(fontSize: 13),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Detail extends StatelessWidget {
   const _Detail(this.label, this.value, {this.onTap});
 
@@ -498,27 +703,36 @@ class _Detail extends StatelessWidget {
   Widget build(BuildContext context) {
     final Text valueText = Text(
       value,
+      textAlign: TextAlign.right,
       style: AppText.listTitle.copyWith(
         color: onTap == null ? AppColors.textPrimary : AppColors.primary,
         fontSize: 13,
       ),
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            label.toUpperCase(),
-            style: AppText.listSubtitle.copyWith(
-              fontSize: 11,
-              letterSpacing: 0.6,
+          Expanded(
+            child: Text(
+              label.toUpperCase(),
+              style: AppText.listSubtitle.copyWith(
+                fontSize: 11,
+                letterSpacing: 0.6,
+              ),
             ),
           ),
-          const Spacer(),
-          if (onTap == null)
-            Flexible(child: valueText)
-          else
-            GestureDetector(onTap: onTap, child: valueText),
+          const SizedBox(width: 12),
+          Expanded(
+            child: onTap == null
+                ? valueText
+                : GestureDetector(
+                    onTap: onTap,
+                    behavior: HitTestBehavior.opaque,
+                    child: valueText,
+                  ),
+          ),
         ],
       ),
     );

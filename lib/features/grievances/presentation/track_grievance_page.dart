@@ -10,6 +10,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/busy_overlay.dart';
 import '../../../core/widgets/detail_line.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/search_clear_button.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../application/grievance_list.dart';
@@ -91,6 +92,7 @@ class _TrackGrievancePageState extends ConsumerState<TrackGrievancePage> {
                             color: AppFieldStyle.ink(filled),
                             size: 22,
                           ),
+                          suffixIcon: SearchClearButton(controller: _reference),
                           contentPadding: const EdgeInsets.symmetric(
                             vertical: 14,
                           ),

@@ -12,7 +12,6 @@ import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
-import 'package:open_agri_net/core/widgets/app_back_button.dart';
 import 'package:open_agri_net/features/farmers/presentation/farmer_visits_page.dart';
 import 'package:open_agri_net/features/visits/presentation/visit_outcome_page.dart';
 import 'package:open_agri_net/features/visits/presentation/visit_upload_evidence_page.dart';
@@ -81,7 +80,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(VisitUploadEvidencePage), findsOneWidget);
     expect(find.text('Upload evidence'), findsWidgets);
-    await tester.tap(find.byType(AppBackButton));
+    await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pumpAndSettle();
     expect(find.byType(VisitUploadEvidencePage), findsNothing);
     final Rect upload = tester.getRect(find.text('Upload Evidence'));
@@ -146,6 +145,21 @@ void main() {
     );
     expect(detail.method, 'GET');
     expect(find.text('Visit Details'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('DA-VIS-2026-0000353'),
+      ),
+      findsWidgets,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('FR-906129387150'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Visit ID'), findsOneWidget);
     expect(find.text('45 min'), findsOneWidget);
     expect(find.text('DA-5167618350'), findsOneWidget);
     expect(find.text('Planned'), findsWidgets);

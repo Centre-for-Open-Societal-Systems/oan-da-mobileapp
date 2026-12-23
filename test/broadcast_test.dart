@@ -40,6 +40,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Broadcast'), findsWidgets);
+    expect(find.text('Compose'), findsOneWidget);
+    expect(find.text('Received broadcasts'), findsOneWidget);
+    await tester.tap(find.text('Compose'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Lekatit'), findsWidgets);
     expect(find.text('message preview'), findsOneWidget);
     expect(find.text('Now · 1 segment'), findsOneWidget);
@@ -48,7 +53,7 @@ void main() {
     expect(find.text('In-app'), findsOneWidget);
     expect(
       script.requests.any(
-        (http.Request item) =>
+        (http.BaseRequest item) =>
             item.url.path.endsWith('/get_master_data') &&
             item.url.queryParameters['data_type'] == 'geo' &&
             item.url.queryParameters['field_name'] == 'region' &&
@@ -73,26 +78,27 @@ void main() {
     expect(find.textContaining('12 characters'), findsOneWidget);
     expect(find.textContaining('1 SMS segment'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Send'));
-    await tester.tap(find.text('Send'));
+    await tester.ensureVisible(find.byKey(const Key('broadcast-send')));
+    await tester.tap(find.byKey(const Key('broadcast-send')));
     await tester.pumpAndSettle();
 
     expect(
       find.text('You do not have permission to perform this action.'),
       findsOneWidget,
     );
-    final http.Request request = script.posts.single;
+    final http.BaseRequest request = script.posts.single;
     expect(request.method, 'POST');
     expect(request.url.path, endsWith('/notifications/broadcast'));
-    final Map<String, Object?> body =
-        jsonDecode(request.body) as Map<String, Object?>;
+    final Map<String, Object?> body = _body(request);
     expect(body['title'], 'Testing broadcast features');
     expect(body['body'], 'test message');
     expect(body['href'], '/notifications');
     expect(body['source'], 'Informational');
-    expect(body['scope'], 'kebele');
-    expect(body['scope_value'], 'ET01010805');
+    expect(body['recipient_group'], 'Development Agents');
+    expect(body['channels'], '["in_app"]');
+    expect(body['kebele'], 'ET01010805');
     expect(body['client_op_id'], matches(_uuid));
+    expect(body.containsKey('telegram'), isFalse);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -122,6 +128,8 @@ void main() {
 
     await tester.pumpWidget(_app(database, script));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Compose'));
+    await tester.pumpAndSettle();
 
     await tester.enterText(
       find.byType(TextField).at(0),
@@ -132,26 +140,32 @@ void main() {
       'Collect vouchers at the Woreda office.',
     );
     await tester.pump();
-    await tester.ensureVisible(find.text('Send'));
-    await tester.tap(find.text('Send'));
+    await tester.ensureVisible(find.byKey(const Key('broadcast-send')));
+    await tester.tap(find.byKey(const Key('broadcast-send')));
     await tester.pumpAndSettle();
 
     expect(find.text('Broadcast sent to 12 DA(s).'), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
     final Map<String, Object?> first = _body(script.posts.single);
-    expect(first['scope'], 'kebele');
-    expect(first['scope_value'], 'ET01010805');
+    expect(first['kebele'], 'ET01010805');
+    expect(first['recipient_group'], 'Development Agents');
+    expect(first['channels'], '["in_app"]');
     expect(first['source'], 'Informational');
     expect(first['href'], '/notifications');
     expect(first['title'], 'Fertiliser distribution starts Monday');
     expect(first['body'], 'Collect vouchers at the Woreda office.');
 
-    await tester.ensureVisible(find.text('Send'));
-    await tester.tap(find.text('Send'));
+    await tester.ensureVisible(find.byKey(const Key('broadcast-send')));
+    await tester.tap(find.byKey(const Key('broadcast-send')));
+    await tester.pumpAndSettle();
+    expect(find.text('Done'), findsOneWidget);
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     final Map<String, Object?> again = _body(script.posts[1]);
     expect(again['client_op_id'], first['client_op_id']);
-    expect(again['scope'], 'kebele');
-    expect(again['scope_value'], 'ET01010805');
+    expect(again['kebele'], 'ET01010805');
 
     await tester.tap(find.text('All Development Agents'));
     await tester.pump();
@@ -190,6 +204,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open broadcast'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Compose'));
+    await tester.pumpAndSettle();
 
     await tester.enterText(
       find.byType(TextField).at(0),
@@ -200,17 +216,18 @@ void main() {
       'Collect vouchers at the Woreda office.',
     );
     await tester.pump();
-    await tester.ensureVisible(find.text('Send'));
-    await tester.tap(find.text('Send'));
+    await tester.ensureVisible(find.byKey(const Key('broadcast-send')));
+    await tester.tap(find.byKey(const Key('broadcast-send')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Broadcast sent to 12 DA(s).'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Done'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Open broadcast'), findsOneWidget);
-    expect(find.text('Send'), findsNothing);
+    expect(find.byKey(const Key('broadcast-send')), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -239,67 +256,115 @@ void main() {
     final _BroadcastScript script = _BroadcastScript(
       notices: const <Object>[
         <String, Object?>{
-          'id': 'DA-NTF-000000397',
+          'id': 'DA-BCT-2026-0000722',
+          'broadcast_id': 'DA-BCT-2026-0000722',
           'title': 'Test broadcast feature',
           'body': 'this bjksdm, kd a ask dka',
-          'kind': 'Broadcast',
           'read': false,
           'at': '2026-11-18T23:08:22.670735',
+          'source': 'Knowledge',
+          'recipient_group': 'Development Agents',
+          'channels': <String>['in_app', 'sms'],
+          'recipients': 1,
+          'kebele': '41006888010',
+          'woreda': 'ET041006',
+          'zone': 'ET0410',
+          'region': 'ET04',
+          'sent_by_me': true,
+          'evidence': <Object>[
+            <String, Object?>{
+              'document_id': '2d6kie1l5u',
+              'file_name': 'Screenshot 2026-12-22 at 12.40.15 PM.png',
+            },
+          ],
         },
         <String, Object?>{
-          'id': 'DA-NTF-000000392',
-          'title': 'Your contact update was approved',
-          'kind': 'Approval',
-          'read': false,
-          'body': null,
-          'at': '2026-11-18T16:28:48.567668',
-        },
-        <String, Object?>{
-          'id': 'DA-NTF-000000383',
+          'id': 'DA-BCT-2026-0000593',
+          'broadcast_id': 'DA-BCT-2026-0000593',
           'title': 'testn na dsa',
           'body': 'ajdjaksbnkdsa',
-          'kind': 'Broadcast',
           'read': true,
           'at': '2026-11-17T18:36:20.564400',
+        },
+        <String, Object?>{
+          'id': 'DA-BCT-2026-0000165',
+          'broadcast_id': 'DA-BCT-2026-0000165',
+          'title': 'QA test 04 Dec 01:23: sent twice',
+          'body': null,
+          'at': '2026-12-04T04:23:19.769850',
         },
       ],
     );
 
     await tester.pumpWidget(_app(database, script));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Received broadcasts'));
+    await tester.pumpAndSettle();
 
-    final http.Request request = script.requests.firstWhere(
-      (http.Request item) =>
-          item.method == 'GET' && item.url.path.endsWith('/notifications'),
+    final http.BaseRequest request = script.requests.firstWhere(
+      (http.BaseRequest item) =>
+          item.method == 'GET' && item.url.path.endsWith('/broadcasts'),
     );
-    expect(request.url.queryParameters['limit'], '20');
+    expect(request.url.queryParameters['limit'], '100');
     expect(request.url.queryParameters['start'], '0');
     expect(find.text('Received broadcasts'), findsOneWidget);
     expect(find.text('Test broadcast feature'), findsOneWidget);
     expect(find.text('this bjksdm, kd a ask dka'), findsOneWidget);
-    expect(find.text('New'), findsOneWidget);
-    expect(find.text('Nov 18, 2026, 11:08 PM'), findsOneWidget);
+    expect(find.text('New'), findsNWidgets(2));
     expect(find.text('testn na dsa'), findsOneWidget);
     expect(find.text('Read'), findsOneWidget);
-    expect(find.text('Nov 17, 2026, 6:36 PM'), findsOneWidget);
-    expect(find.text('Your contact update was approved'), findsNothing);
-    expect(find.text('of 2 broadcasts'), findsOneWidget);
+    expect(find.text('QA test 04 Dec 01:23: sent twice'), findsOneWidget);
+    expect(find.text('Broadcast-xxx-xxx-xxx'), findsNothing);
 
-    await tester.enterText(find.byType(TextField).at(2), 'ajdja');
+    await tester.enterText(find.byType(TextField), 'testn');
     await tester.pump();
     expect(find.text('testn na dsa'), findsOneWidget);
     expect(find.text('Test broadcast feature'), findsNothing);
 
-    await tester.enterText(find.byType(TextField).at(2), '');
+    await tester.enterText(find.byType(TextField), '');
     await tester.pump();
     await tester.ensureVisible(find.text('Test broadcast feature'));
     await tester.tap(find.text('Test broadcast feature'));
     await tester.pumpAndSettle();
     expect(find.text('this bjksdm, kd a ask dka'), findsWidgets);
-    await tester.tap(find.text('Close'));
-    await tester.pumpAndSettle();
-    expect(find.text('New'), findsNothing);
+    expect(find.text('Knowledge'), findsOneWidget);
+    expect(find.text('1 · Development Agents'), findsOneWidget);
+    expect(find.text('In-app, SMS'), findsOneWidget);
+    expect(find.text('41006888010'), findsOneWidget);
+    expect(
+      find.text('Screenshot 2026-12-22 at 12.40.15 PM.png'),
+      findsOneWidget,
+    );
+    expect(find.text('Download'), findsOneWidget);
+    expect(
+      script.requests.any(
+        (http.BaseRequest item) =>
+            item.method == 'POST' &&
+            item.url.path.endsWith('/notifications/DA-NTF-000000724/read'),
+      ),
+      isTrue,
+    );
+    expect(find.text('New'), findsOneWidget);
     expect(find.text('Read'), findsNWidgets(2));
+
+    await tester.tap(find.byKey(const Key('broadcast-download-2d6kie1l5u')));
+    await tester.pumpAndSettle();
+    expect(
+      script.requests.any(
+        (http.BaseRequest item) =>
+            item.method == 'GET' &&
+            item.url.path.endsWith('/documents/2d6kie1l5u') &&
+            item.url.queryParameters['registry'] == 'da-services',
+      ),
+      isTrue,
+    );
+    expect(
+      script.requests.any(
+        (http.BaseRequest item) =>
+            item.method == 'GET' && item.url.host == 'files.example.test',
+      ),
+      isTrue,
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -331,6 +396,8 @@ void main() {
     );
 
     await tester.pumpWidget(_app(database, script));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Compose'));
     await tester.pumpAndSettle();
 
     expect(find.text('Lekatit'), findsWidgets);
@@ -366,11 +433,13 @@ void main() {
 
     await tester.pumpWidget(_app(database, script));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Compose'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Lekatit'), findsWidgets);
     expect(
       script.requests.any(
-        (http.Request item) =>
+        (http.BaseRequest item) =>
             item.url.path.endsWith('/get_master_data') &&
             item.url.queryParameters['field_name'] == 'region' &&
             item.url.queryParameters['parent'] == 'ET',
@@ -379,7 +448,7 @@ void main() {
     );
     expect(
       script.requests.any(
-        (http.Request item) =>
+        (http.BaseRequest item) =>
             item.url.path.endsWith('/get_master_data') &&
             item.url.queryParameters['field_name'] == 'kebele' &&
             item.url.queryParameters['parent'] == 'ET010108',
@@ -446,8 +515,11 @@ Widget _app(AppDatabase database, _BroadcastScript script) {
   );
 }
 
-Map<String, Object?> _body(http.Request request) {
-  return jsonDecode(request.body) as Map<String, Object?>;
+Map<String, Object?> _body(http.BaseRequest request) {
+  if (request is http.MultipartRequest) {
+    return request.fields;
+  }
+  return jsonDecode((request as http.Request).body) as Map<String, Object?>;
 }
 
 final RegExp _uuid = RegExp(
@@ -480,13 +552,84 @@ class _BroadcastScript extends http.BaseClient {
   final String assignmentWoreda;
   final String profileKebele;
   final String profileKebeleName;
-  final List<http.Request> requests = <http.Request>[];
-  final List<http.Request> posts = <http.Request>[];
+  final List<http.BaseRequest> requests = <http.BaseRequest>[];
+  final List<http.BaseRequest> posts = <http.BaseRequest>[];
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    requests.add(request);
+    if (request is http.MultipartRequest &&
+        request.url.path.endsWith('/notifications/broadcast')) {
+      posts.add(request);
+      if (!succeed) {
+        return _json(<String, Object?>{
+          'code': 'PERMISSION_DENIED',
+          'details': <String, Object?>{},
+          'message': 'You do not have permission to perform this action.',
+          'status': 'error',
+        }, 403);
+      }
+      return _json(<String, Object?>{
+        'status': 'success',
+        'message': 'Broadcast sent to 12 DA(s).',
+        'data': <String, Object?>{
+          'broadcast_id': 'BROADCAST_ID',
+          'recipients': 12,
+        },
+        'meta': <String, Object?>{'api_version': 'v1'},
+      }, 200);
+    }
+    if (request.method == 'GET' &&
+        request.url.path.endsWith('/notifications')) {
+      return _json(<String, Object?>{
+        'status': 'success',
+        'data': <Object>[
+          <String, Object?>{
+            'id': 'DA-NTF-000000724',
+            'title': 'Test broadcast feature',
+            'body': 'this bjksdm, kd a ask dka',
+            'kind': 'Broadcast',
+            'read': false,
+            'reference_name': 'DA-BCT-2026-0000722',
+            'source': 'Knowledge',
+          },
+        ],
+      }, 200);
+    }
+    if (request.method == 'POST' && request.url.path.endsWith('/read')) {
+      posts.add(request);
+      return _json(<String, Object?>{
+        'status': 'success',
+        'message': 'Notification marked read',
+        'data': <String, Object?>{
+          'id': 'DA-NTF-000000724',
+          'title': 'Test broadcast feature',
+          'body': 'this bjksdm, kd a ask dka',
+          'kind': 'Broadcast',
+          'read': true,
+          'source': 'Knowledge',
+          'reference_name': 'DA-BCT-2026-0000722',
+        },
+      }, 200);
+    }
+    if (request.method == 'GET' && request.url.path.contains('/documents/')) {
+      return _json(<String, Object?>{
+        'status': 'success',
+        'data': <String, Object?>{
+          'document_id': '2d6kie1l5u',
+          'registry': 'da-services',
+          'url': 'https://files.example.test/evidence.png',
+        },
+      }, 200);
+    }
+    if (request.method == 'GET' && request.url.host == 'files.example.test') {
+      return http.StreamedResponse(
+        Stream<List<int>>.value(<int>[137, 80, 78, 71]),
+        200,
+        headers: const <String, String>{'content-type': 'image/png'},
+      );
+    }
     final http.Request sent = request as http.Request;
-    requests.add(sent);
     if (request.url.path.endsWith('/get_master_data')) {
       final String field = request.url.queryParameters['field_name'] ?? '';
       final String parent = request.url.queryParameters['parent'] ?? '';
@@ -581,12 +724,28 @@ class _BroadcastScript extends http.BaseClient {
         ],
       }, 200);
     }
-    if (request.method == 'GET' &&
-        request.url.path.endsWith('/notifications')) {
+    if (request.method == 'GET' && request.url.path.endsWith('/broadcasts')) {
       return _json(<String, Object?>{
         'status': 'success',
         'message': 'Success',
         'data': notices,
+        'meta': <String, Object?>{
+          'api_version': 'v1',
+          'limit': 100,
+          'start': 0,
+          'total': notices.length,
+        },
+      }, 200);
+    }
+    if (request.method == 'GET' && request.url.path.endsWith('/my-team')) {
+      return _json(<String, Object?>{
+        'status': 'success',
+        'data': <String, Object?>{
+          'agents': <Object>[
+            <String, Object?>{'da_id': 'DA-1', 'full_name': 'Abebe Kebede'},
+            <String, Object?>{'da_id': 'DA-2', 'full_name': 'Hanna Tesfaye'},
+          ],
+        },
       }, 200);
     }
     posts.add(sent);

@@ -84,13 +84,13 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
       final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
       final List<ApiResult> results = widget.prefetched
           ? await Future.wait(<Future<ApiResult>>[
-              api.farmerVisits(registryId),
+              api.farmerVisitsAll(registryId),
               api.farmerLivestock(registryId),
             ])
           : await Future.wait(<Future<ApiResult>>[
               api.farmerProfile(profileId),
               api.farmerPlots(registryId),
-              api.farmerVisits(registryId),
+              api.farmerVisitsAll(registryId),
               api.farmerUpdateStatus(registryId),
               api.farmerLivestock(registryId),
             ]);

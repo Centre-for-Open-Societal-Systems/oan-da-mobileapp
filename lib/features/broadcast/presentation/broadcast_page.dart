@@ -1,6 +1,11 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
@@ -9,8 +14,13 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_error_alert.dart';
+import '../../../core/widgets/app_select_menu.dart';
+import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/list_shimmer.dart';
+import '../../../core/widgets/menu_row.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../../../core/widgets/search_clear_button.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
@@ -26,15 +36,90 @@ const List<String> _signals = <String>[
 const String _agents = 'agents';
 const String _farmers = 'farmers';
 
-/// Compose a broadcast and post it to the registry.
-class BroadcastPage extends ConsumerStatefulWidget {
+/// Broadcast landing: compose a message, or open received broadcasts.
+class BroadcastPage extends ConsumerWidget {
   const BroadcastPage({super.key});
 
   @override
-  ConsumerState<BroadcastPage> createState() => _BroadcastPageState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool dark = Theme.of(context).brightness == Brightness.dark;
+    return Scaffold(
+      backgroundColor: dark ? AppColors.darkPage : AppColors.screenBackground,
+      body: Column(
+        children: <Widget>[
+          ColoredBox(
+            color: AppTone.card,
+            child: ScreenAppBar(
+              title: l10n.broadcast,
+              backgroundColor: AppTone.card,
+              foregroundColor: AppTone.ink,
+              showReadScreen: false,
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              children: <Widget>[
+                MenuRow(
+                  icon: Icons.campaign_outlined,
+                  label: l10n.broadcastCompose,
+                  onTap: () => _openCompose(context),
+                ),
+                const SizedBox(height: 12),
+                MenuRow(
+                  icon: Icons.tv_outlined,
+                  label: l10n.broadcastReceived,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const BroadcastReceivedPage(),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openCompose(BuildContext context) async {
+    final NavigatorState navigator = Navigator.of(context);
+    final bool leaveOnSuccess = navigator.canPop();
+    final String? notice = await navigator.push<String>(
+      MaterialPageRoute<String>(
+        builder: (_) => BroadcastComposePage(leaveOnSuccess: leaveOnSuccess),
+      ),
+    );
+    if (notice == null || notice.isEmpty || !context.mounted) {
+      return;
+    }
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
+    if (!context.mounted) {
+      return;
+    }
+    await openAppSuccessPage(context, title: notice);
+  }
 }
 
-class _BroadcastPageState extends ConsumerState<BroadcastPage> {
+/// Compose a broadcast and post it to the registry.
+class BroadcastComposePage extends ConsumerStatefulWidget {
+  const BroadcastComposePage({super.key, this.leaveOnSuccess = false});
+
+  /// When the landing page itself can pop, a successful send leaves compose.
+  final bool leaveOnSuccess;
+
+  @override
+  ConsumerState<BroadcastComposePage> createState() =>
+      _BroadcastComposePageState();
+}
+
+class _BroadcastComposePageState extends ConsumerState<BroadcastComposePage> {
   final TextEditingController _title = TextEditingController();
   final TextEditingController _message = TextEditingController();
   String _signal = 'Informational';
@@ -47,37 +132,27 @@ class _BroadcastPageState extends ConsumerState<BroadcastPage> {
   bool _inApp = true;
   bool _sms = false;
   bool _telegram = false;
-  String _evidence = '';
+  ({String name, List<int> bytes})? _evidence;
   bool _sending = false;
   String? _error;
   String? _notice;
-  List<RegistryNotice> _received = const <RegistryNotice>[];
-  bool _receivedReady = false;
-  final TextEditingController _search = TextEditingController();
-  int _page = 0;
-  int _pageSize = 10;
+  int _farmerCount = 0;
+  int _agentCount = 0;
 
   @override
   void initState() {
     super.initState();
     _title.addListener(() => setState(() {}));
     _message.addListener(() => setState(() {}));
-    _search.addListener(() => setState(() => _page = 0));
     _load();
   }
 
   Future<void> _load() async {
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
     if (!mounted || account == null || account.token.isEmpty) {
-      if (mounted) {
-        setState(() => _receivedReady = true);
-      }
       return;
     }
     if (!await ref.read(connectivityPortProvider).isOnline) {
-      if (mounted) {
-        setState(() => _receivedReady = true);
-      }
       return;
     }
     _rememberKebele(code: account.kebele, name: account.kebele);
@@ -87,7 +162,8 @@ class _BroadcastPageState extends ConsumerState<BroadcastPage> {
         api.masterData(dataType: 'geo', fieldName: 'region', parent: 'ET'),
         api.assignmentMe(),
         api.profileMe(),
-        api.notifications(),
+        api.farmersAll(),
+        api.myTeamAll(),
       ]);
       if (!mounted) {
         return;
@@ -117,15 +193,15 @@ class _BroadcastPageState extends ConsumerState<BroadcastPage> {
         if (place.name.isNotEmpty) {
           _kebeleName = place.name;
         }
-        _received = results[3].ok
-            ? broadcastNoticesFromResponse(results[3].json)
-            : const <RegistryNotice>[];
-        _receivedReady = true;
+        _farmerCount = results[3].ok
+            ? farmersTotalFromResponse(results[3].json)
+            : 0;
+        _agentCount = results[4].ok
+            ? teamDirectoryFromResponse(results[4].json).agents.length
+            : 0;
       });
     } on Object {
-      if (mounted) {
-        setState(() => _receivedReady = true);
-      }
+      return;
     }
   }
 
@@ -133,7 +209,6 @@ class _BroadcastPageState extends ConsumerState<BroadcastPage> {
   void dispose() {
     _title.dispose();
     _message.dispose();
-    _search.dispose();
     super.dispose();
   }
 
@@ -148,7 +223,7 @@ class _BroadcastPageState extends ConsumerState<BroadcastPage> {
       _inApp = true;
       _sms = false;
       _telegram = false;
-      _evidence = '';
+      _evidence = null;
       _error = null;
       _notice = null;
     });
@@ -163,7 +238,11 @@ class _BroadcastPageState extends ConsumerState<BroadcastPage> {
       if (!mounted || file == null || file.name.trim().isEmpty) {
         return;
       }
-      setState(() => _evidence = file.name.trim());
+      final List<int> bytes = await file.readAsBytes();
+      if (!mounted || bytes.isEmpty) {
+        return;
+      }
+      setState(() => _evidence = (name: file.name.trim(), bytes: bytes));
     } on Object {
       return;
     }
@@ -183,16 +262,36 @@ class _BroadcastPageState extends ConsumerState<BroadcastPage> {
       _open = null;
     });
     try {
+      final List<String> channels = <String>[
+        if (_inApp) 'in_app',
+        if (_sms) 'sms',
+      ];
+      if (channels.isEmpty) {
+        setState(() {
+          _sending = false;
+          _error = l10n.broadcastTelegramUnavailable;
+        });
+        return;
+      }
+      final ({String name, List<int> bytes})? evidence = _evidence;
       final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .broadcast(<String, Object?>{
-            'title': title,
-            'body': message,
-            'href': '/notifications',
-            'source': _signal,
-            'scope': 'kebele',
-            'scope_value': _kebeleCode,
-            'client_op_id': _clientOpId,
-          });
+          .broadcastForm(
+            fields: <String, String>{
+              'title': title,
+              'body': message,
+              'href': '/notifications',
+              'source': _signal,
+              'recipient_group': _recipients == _farmers
+                  ? 'Farmers'
+                  : 'Development Agents',
+              'channels': jsonEncode(channels),
+              'kebele': _kebeleCode,
+              'client_op_id': _clientOpId,
+            },
+            files: evidence == null
+                ? const <({String name, List<int> bytes})>[]
+                : <({String name, List<int> bytes})>[evidence],
+          );
       if (!mounted) {
         return;
       }
@@ -201,27 +300,16 @@ class _BroadcastPageState extends ConsumerState<BroadcastPage> {
       if (accepted) {
         final String notice = _sentMessage(l10n, result.json);
         final NavigatorState navigator = Navigator.of(context);
-        if (navigator.canPop()) {
-          final ScaffoldMessengerState messenger = ScaffoldMessenger.of(
-            context,
-          );
-          navigator.pop();
-          messenger.showSnackBar(
-            SnackBar(
-              backgroundColor: AppColors.primary,
-              content: Text(
-                notice,
-                style: const TextStyle(color: AppColors.onFilled),
-              ),
-            ),
-          );
+        if (widget.leaveOnSuccess && navigator.canPop()) {
+          navigator.pop(notice);
           return;
         }
         setState(() {
           _sending = false;
           _error = null;
-          _notice = notice;
+          _notice = null;
         });
+        await openAppSuccessPage(context, title: notice);
         return;
       }
       setState(() {
@@ -250,7 +338,7 @@ class _BroadcastPageState extends ConsumerState<BroadcastPage> {
         title.length <= 140 &&
         message.length >= 5 &&
         _kebeleCode.isNotEmpty &&
-        (_inApp || _sms || _telegram);
+        (_inApp || _sms);
   }
 
   void _rememberKebele({required String code, required String name}) {
@@ -335,6 +423,16 @@ class _BroadcastPageState extends ConsumerState<BroadcastPage> {
         : l10n.broadcastAllAgents;
   }
 
+  int get _sendCount => _recipients == _farmers ? _farmerCount : _agentCount;
+
+  String _sendLabel(AppLocalizations l10n) {
+    final int count = _sendCount;
+    if (count > 0) {
+      return l10n.broadcastSendTo(count);
+    }
+    return l10n.knowledgeSend;
+  }
+
   String _sentMessage(AppLocalizations l10n, Map<String, Object?>? json) {
     final String? message = _text(json?['message']);
     final Object? data = json?['data'];
@@ -362,193 +460,203 @@ class _BroadcastPageState extends ConsumerState<BroadcastPage> {
     final String place = _place();
     final bool dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: dark ? AppColors.darkPage : AppColors.surface,
+      backgroundColor: dark ? AppColors.darkPage : AppColors.screenBackground,
       body: Column(
         children: <Widget>[
           ColoredBox(
             color: AppTone.card,
-            child: Column(
-              children: <Widget>[
-                ScreenAppBar(
-                  title: l10n.broadcast,
-                  backgroundColor: AppTone.card,
-                  foregroundColor: AppTone.ink,
-                  showReadScreen: false,
-                ),
-                const Divider(height: 1, color: AppColors.buttonBorder),
-              ],
+            child: ScreenAppBar(
+              title: l10n.broadcast,
+              backgroundColor: AppTone.card,
+              foregroundColor: AppTone.ink,
+              showReadScreen: false,
             ),
           ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    const DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppColors.creditFill,
-                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.all(6),
-                        child: Icon(
-                          Icons.podcasts_outlined,
-                          color: AppColors.primary,
-                          size: 18,
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppTone.card,
+                    borderRadius: const BorderRadius.all(Radius.circular(20)),
+                    border: Border.all(color: AppColors.homeCardBorder),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            const DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: AppColors.creditFill,
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(8),
+                                ),
+                              ),
+                              child: Padding(
+                                padding: EdgeInsets.all(6),
+                                child: Icon(
+                                  Icons.podcasts_outlined,
+                                  color: AppColors.primary,
+                                  size: 18,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(l10n.broadcastCompose, style: AppText.section),
+                          ],
                         ),
-                      ),
+                        const SizedBox(height: 14),
+                        _Preview(
+                          place: l10n.broadcastPreviewPlace(
+                            place.toUpperCase(),
+                          ),
+                          message: message.trim().isEmpty
+                              ? l10n.broadcastPreviewPlaceholder
+                              : message,
+                          muted: message.trim().isEmpty,
+                          caption: l10n.broadcastPreviewNow(segmentLabel),
+                        ),
+                        const SizedBox(height: 8),
+                        Center(
+                          child: Text(
+                            l10n.knowledgeLivePreview,
+                            style: AppText.listSubtitle,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        _Choice(
+                          label: l10n.broadcastSignal,
+                          value: _signalLabel(l10n, _signal),
+                          open: _open == 'signal',
+                          options: <_ChoiceOption>[
+                            for (final String value in _signals)
+                              _ChoiceOption(value, _signalLabel(l10n, value)),
+                          ],
+                          selected: _signal,
+                          onOpen: () => setState(
+                            () => _open = _open == 'signal' ? null : 'signal',
+                          ),
+                          onSelect: (String value) => setState(() {
+                            _signal = value;
+                            _open = null;
+                          }),
+                        ),
+                        const SizedBox(height: 14),
+                        _lockedKebele(l10n, place),
+                        const SizedBox(height: 14),
+                        _recipientsField(l10n),
+                        const SizedBox(height: 14),
+                        _FieldLabel(l10n.broadcastTitle),
+                        ListenableBuilder(
+                          listenable: _title,
+                          builder: (BuildContext context, Widget? _) {
+                            final bool filled = AppFieldStyle.hasText(
+                              _title.text,
+                            );
+                            return TextField(
+                              controller: _title,
+                              style: AppFieldStyle.textStyle(filled),
+                              decoration: _fieldDecoration(filled: filled),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                        _FieldLabel(l10n.broadcastMessage),
+                        ListenableBuilder(
+                          listenable: _message,
+                          builder: (BuildContext context, Widget? _) {
+                            final bool filled = AppFieldStyle.hasText(
+                              _message.text,
+                            );
+                            return TextField(
+                              controller: _message,
+                              minLines: 2,
+                              maxLines: 4,
+                              style: AppFieldStyle.textStyle(filled),
+                              decoration: _fieldDecoration(filled: filled),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${l10n.broadcastAtLeast} · ${l10n.knowledgeCharacters(message.length)} · $smsLabel · ${l10n.broadcastLanguagesNote}',
+                          style: AppText.listSubtitle,
+                        ),
+                        const SizedBox(height: 14),
+                        _FieldLabel(l10n.broadcastChannel),
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: <Widget>[
+                            _Check(
+                              label: l10n.broadcastInApp,
+                              value: _inApp,
+                              onChanged: (bool value) =>
+                                  setState(() => _inApp = value),
+                            ),
+                            _Check(
+                              label: l10n.knowledgeSms,
+                              value: _sms,
+                              onChanged: (bool value) =>
+                                  setState(() => _sms = value),
+                            ),
+                            _Check(
+                              label: l10n.knowledgeTelegram,
+                              value: _telegram,
+                              onChanged: (bool value) =>
+                                  setState(() => _telegram = value),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        _FieldLabel(l10n.broadcastEvidence, required: false),
+                        _EvidenceBox(
+                          title: _evidence == null
+                              ? l10n.broadcastEvidenceHint
+                              : _evidence!.name,
+                          subtitle: '',
+                          onTap: _pickEvidence,
+                        ),
+                        if (_error != null) ...<Widget>[
+                          const SizedBox(height: 12),
+                          Text(
+                            _error!,
+                            style: AppText.listSubtitle.copyWith(
+                              color: AppColors.priceDown,
+                            ),
+                          ),
+                        ],
+                        if (_notice != null) ...<Widget>[
+                          const SizedBox(height: 12),
+                          Text(
+                            _notice!,
+                            style: AppText.listSubtitle.copyWith(
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 18),
+                        _ActionButton(
+                          key: const Key('broadcast-send'),
+                          label: _sendLabel(l10n),
+                          filled: true,
+                          enabled: _canSend && !_sending,
+                          onPressed: () => _send(l10n),
+                        ),
+                        const SizedBox(height: 10),
+                        _ActionButton(
+                          label: l10n.broadcastClear,
+                          filled: false,
+                          enabled: !_sending,
+                          onPressed: _clear,
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    Text(l10n.broadcast, style: AppText.section),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                _Preview(
-                  place: l10n.broadcastPreviewPlace(place.toUpperCase()),
-                  message: message.trim().isEmpty
-                      ? l10n.broadcastPreviewPlaceholder
-                      : message,
-                  muted: message.trim().isEmpty,
-                  caption: l10n.broadcastPreviewNow(segmentLabel),
-                ),
-                const SizedBox(height: 8),
-                Center(
-                  child: Text(
-                    l10n.knowledgeLivePreview,
-                    style: AppText.listSubtitle,
                   ),
                 ),
-                const SizedBox(height: 16),
-                _Choice(
-                  label: l10n.broadcastSignal,
-                  value: _signalLabel(l10n, _signal),
-                  open: _open == 'signal',
-                  options: <_ChoiceOption>[
-                    for (final String value in _signals)
-                      _ChoiceOption(value, _signalLabel(l10n, value)),
-                  ],
-                  selected: _signal,
-                  onOpen: () => setState(
-                    () => _open = _open == 'signal' ? null : 'signal',
-                  ),
-                  onSelect: (String value) => setState(() {
-                    _signal = value;
-                    _open = null;
-                  }),
-                ),
-                const SizedBox(height: 14),
-                _lockedKebele(l10n, place),
-                const SizedBox(height: 14),
-                _recipientsField(l10n),
-                const SizedBox(height: 14),
-                _FieldLabel(l10n.broadcastTitle),
-                ListenableBuilder(
-                  listenable: _title,
-                  builder: (BuildContext context, Widget? _) {
-                    final bool filled = AppFieldStyle.hasText(_title.text);
-                    return TextField(
-                      controller: _title,
-                      style: AppFieldStyle.textStyle(filled),
-                      decoration: _fieldDecoration(filled: filled),
-                    );
-                  },
-                ),
-                const SizedBox(height: 14),
-                _FieldLabel(l10n.broadcastMessage),
-                ListenableBuilder(
-                  listenable: _message,
-                  builder: (BuildContext context, Widget? _) {
-                    final bool filled = AppFieldStyle.hasText(_message.text);
-                    return TextField(
-                      controller: _message,
-                      minLines: 2,
-                      maxLines: 4,
-                      style: AppFieldStyle.textStyle(filled),
-                      decoration: _fieldDecoration(filled: filled),
-                    );
-                  },
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '${l10n.broadcastAtLeast} · ${l10n.knowledgeCharacters(message.length)} · $smsLabel · ${l10n.broadcastLanguagesNote}',
-                  style: AppText.listSubtitle,
-                ),
-                const SizedBox(height: 14),
-                _FieldLabel(l10n.broadcastChannel),
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: <Widget>[
-                    _Check(
-                      label: l10n.broadcastInApp,
-                      value: _inApp,
-                      onChanged: (bool value) => setState(() => _inApp = value),
-                    ),
-                    _Check(
-                      label: l10n.knowledgeSms,
-                      value: _sms,
-                      onChanged: (bool value) => setState(() => _sms = value),
-                    ),
-                    _Check(
-                      label: l10n.knowledgeTelegram,
-                      value: _telegram,
-                      onChanged: (bool value) =>
-                          setState(() => _telegram = value),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                _FieldLabel(l10n.broadcastEvidence, required: false),
-                _EvidenceBox(
-                  title: _evidence.isEmpty
-                      ? l10n.broadcastEvidenceHint
-                      : _evidence,
-                  subtitle: '',
-                  onTap: _pickEvidence,
-                ),
-                if (_error != null) ...<Widget>[
-                  const SizedBox(height: 12),
-                  Text(
-                    _error!,
-                    style: AppText.listSubtitle.copyWith(
-                      color: AppColors.priceDown,
-                    ),
-                  ),
-                ],
-                if (_notice != null) ...<Widget>[
-                  const SizedBox(height: 12),
-                  Text(
-                    _notice!,
-                    style: AppText.listSubtitle.copyWith(
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 18),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: _ActionButton(
-                        label: l10n.broadcastClear,
-                        filled: false,
-                        enabled: !_sending,
-                        onPressed: _clear,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 2,
-                      child: _ActionButton(
-                        label: l10n.knowledgeSend,
-                        filled: true,
-                        enabled: _canSend && !_sending,
-                        onPressed: () => _send(l10n),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 28),
-                _receivedSection(l10n),
               ],
             ),
           ),
@@ -556,177 +664,351 @@ class _BroadcastPageState extends ConsumerState<BroadcastPage> {
       ),
     );
   }
+}
 
-  Widget _receivedSection(AppLocalizations l10n) {
-    final String query = _search.text.trim().toLowerCase();
-    final List<RegistryNotice> shown = <RegistryNotice>[
-      for (final RegistryNotice notice in _received)
-        if (query.isEmpty || _matches(notice, query, l10n)) notice,
-    ];
-    final int pages = shown.isEmpty
-        ? 1
-        : ((shown.length + _pageSize - 1) ~/ _pageSize);
-    final int page = _page < 0 ? 0 : (_page >= pages ? pages - 1 : _page);
-    final int start = page * _pageSize;
-    final List<RegistryNotice> slice = shown.isEmpty
-        ? const <RegistryNotice>[]
-        : shown.sublist(
-            start,
-            start + _pageSize > shown.length ? shown.length : start + _pageSize,
-          );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(l10n.broadcastReceived, style: AppText.section),
-        const SizedBox(height: 6),
-        Text(l10n.broadcastReceivedHint, style: AppText.listSubtitle),
-        const SizedBox(height: 12),
-        ListenableBuilder(
-          listenable: _search,
-          builder: (BuildContext context, Widget? _) {
-            final bool filled = AppFieldStyle.hasText(_search.text);
-            return TextField(
-              controller: _search,
-              style: AppFieldStyle.textStyle(filled),
-              decoration: _fieldDecoration(
-                filled: filled,
-                hint: l10n.broadcastSearch,
-              ),
-            );
-          },
-        ),
-        const SizedBox(height: 12),
-        if (!_receivedReady)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
-            child: ListShimmer(key: Key('broadcast-shimmer'), rows: 3),
-          )
-        else if (shown.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text(l10n.broadcastEmpty, style: AppText.listSubtitle),
-          )
-        else ...<Widget>[
-          for (var index = 0; index < slice.length; index++) ...<Widget>[
-            if (index > 0)
-              const Divider(height: 1, color: AppColors.buttonBorder),
-            _ReceivedRow(
-              notice: slice[index],
-              status: slice[index].read
-                  ? l10n.broadcastRead
-                  : l10n.broadcastNew,
-              when: _receivedWhen(slice[index].at),
-              onTap: () => _openNotice(slice[index]),
-            ),
-          ],
-          const SizedBox(height: 14),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: <Widget>[
-              Text(l10n.broadcastShowing, style: AppText.listSubtitle),
-              _PageSizeBox(
-                value: _pageSize,
-                onChanged: (int value) => setState(() {
-                  _pageSize = value;
-                  _page = 0;
-                }),
-              ),
-              Text(
-                l10n.broadcastOfCount(shown.length),
-                style: AppText.listSubtitle,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: <Widget>[
-              const Spacer(),
-              TextButton(
-                onPressed: page == 0
-                    ? null
-                    : () => setState(() => _page = page - 1),
-                child: Text(l10n.broadcastPrevious),
-              ),
-              DecoratedBox(
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.all(Radius.circular(8)),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  child: Text(
-                    '${page + 1}',
-                    style: const TextStyle(
-                      color: AppColors.onFilled,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-              TextButton(
-                onPressed: page >= pages - 1
-                    ? null
-                    : () => setState(() => _page = page + 1),
-                child: Text(l10n.broadcastNext),
-              ),
-            ],
-          ),
-        ],
-      ],
-    );
+/// Received broadcasts from `GET /v1/da-services/broadcasts`.
+class BroadcastReceivedPage extends ConsumerStatefulWidget {
+  const BroadcastReceivedPage({super.key});
+
+  @override
+  ConsumerState<BroadcastReceivedPage> createState() =>
+      _BroadcastReceivedPageState();
+}
+
+class _BroadcastReceivedPageState extends ConsumerState<BroadcastReceivedPage> {
+  final TextEditingController _search = TextEditingController();
+  List<RegistryNotice> _received = const <RegistryNotice>[];
+  final Set<String> _opened = <String>{};
+  final Map<String, String> _notificationIds = <String, String>{};
+  String? _expanded;
+  String? _downloading;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _search.addListener(() => setState(() {}));
+    _load();
   }
 
-  bool _matches(RegistryNotice notice, String query, AppLocalizations l10n) {
-    final String status = notice.read ? l10n.broadcastRead : l10n.broadcastNew;
-    final String haystack = '${notice.title} ${notice.body} $status'
-        .toLowerCase();
-    return haystack.contains(query);
-  }
-
-  Future<void> _openNotice(RegistryNotice notice) async {
-    if (!notice.read) {
+  Future<void> _load() async {
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
+    if (!mounted || account == null || account.token.isEmpty) {
+      if (mounted) {
+        setState(() => _ready = true);
+      }
+      return;
+    }
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (mounted) {
+        setState(() => _ready = true);
+      }
+      return;
+    }
+    try {
+      final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+      final ApiResult result = await api.broadcastsAll();
+      final ApiResult notices = await api.notificationsAll();
+      if (!mounted) {
+        return;
+      }
+      final List<RegistryNotice> broadcasts = result.ok
+          ? broadcastsFromResponse(result.json)
+          : const <RegistryNotice>[];
+      _notificationIds.clear();
+      final Map<String, RegistryNotice> byReference =
+          <String, RegistryNotice>{};
+      if (notices.ok) {
+        for (final RegistryNotice notice in registryNoticesFromResponse(
+          notices.json,
+        )) {
+          if (notice.referenceName.isEmpty) {
+            continue;
+          }
+          _notificationIds[notice.referenceName] = notice.id;
+          byReference[notice.referenceName] = notice;
+        }
+      }
       setState(() {
+        _received = <RegistryNotice>[
+          for (final RegistryNotice notice in broadcasts)
+            _withNotification(notice, byReference[notice.referenceName]),
+        ];
+        _ready = true;
+      });
+    } on Object {
+      if (mounted) {
+        setState(() => _ready = true);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  bool _isRead(RegistryNotice notice) {
+    return notice.read || _opened.contains(notice.id);
+  }
+
+  Future<void> _open(RegistryNotice notice) async {
+    final bool opening = _expanded != notice.id;
+    setState(() => _expanded = opening ? notice.id : null);
+    if (!opening || _isRead(notice)) {
+      return;
+    }
+    await _markRead(notice);
+  }
+
+  Future<void> _markRead(RegistryNotice notice) async {
+    final String notificationId = notice.notificationId.isNotEmpty
+        ? notice.notificationId
+        : (_notificationIds[notice.referenceName] ??
+              _notificationIds[notice.id] ??
+              notice.id);
+    if (notificationId.isEmpty) {
+      return;
+    }
+    try {
+      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
+          .markNotificationRead(notificationId);
+      if (!mounted || !result.ok) {
+        return;
+      }
+      final Object? data = result.json?['data'];
+      final Map<String, Object?>? row = data is Map
+          ? <String, Object?>{
+              for (final MapEntry<dynamic, dynamic> entry in data.entries)
+                '${entry.key}': entry.value,
+            }
+          : null;
+      setState(() {
+        _opened.add(notice.id);
         _received = <RegistryNotice>[
           for (final RegistryNotice item in _received)
             if (item.id == notice.id)
-              RegistryNotice(
-                id: item.id,
-                title: item.title,
-                body: item.body,
-                kind: item.kind,
+              item.copyWith(
                 read: true,
-                at: item.at,
+                body: _text(row?['body']) ?? item.body,
+                source: _text(row?['source']) ?? item.source,
+                notificationId: notificationId,
               )
             else
               item,
         ];
       });
-    }
-    if (!mounted) {
+    } on Object {
       return;
     }
+  }
+
+  Future<void> _download(BroadcastEvidence file) async {
+    if (file.documentId.isEmpty || _downloading != null) {
+      return;
+    }
+    setState(() => _downloading = file.documentId);
     final AppLocalizations l10n = AppLocalizations.of(context);
-    await showDialog<void>(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: Text(notice.title),
-          content: Text(
-            notice.body.isEmpty ? l10n.broadcastEmpty : notice.body,
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(l10n.close),
+    try {
+      final List<int>? bytes = await DaServicesApi(ref.read(apiClientProvider))
+          .broadcastDocumentBytes(file.documentId);
+      if (bytes == null || bytes.isEmpty) {
+        if (mounted) {
+          await showAppErrorAlert(context, l10n.broadcastSaveFailed);
+        }
+        return;
+      }
+      final String name = await _saveBroadcastFile(
+        file.fileName,
+        Uint8List.fromList(bytes),
+      );
+      if (mounted) {
+        await openAppSuccessPage(context, title: l10n.broadcastSavedFile(name));
+      }
+    } on Object {
+      if (mounted) {
+        await showAppErrorAlert(context, l10n.broadcastSaveFailed);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _downloading = null);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool dark = Theme.of(context).brightness == Brightness.dark;
+    final String query = _search.text.trim().toLowerCase();
+    final List<RegistryNotice> shown = <RegistryNotice>[
+      for (final RegistryNotice notice in _received)
+        if (query.isEmpty || notice.title.toLowerCase().contains(query)) notice,
+    ];
+    return Scaffold(
+      backgroundColor: dark ? AppColors.darkPage : AppColors.screenBackground,
+      body: Column(
+        children: <Widget>[
+          ColoredBox(
+            color: AppTone.card,
+            child: ScreenAppBar(
+              title: l10n.broadcast,
+              backgroundColor: AppTone.card,
+              foregroundColor: AppTone.ink,
+              showReadScreen: false,
             ),
-          ],
-        );
-      },
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              children: <Widget>[
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppTone.card,
+                    borderRadius: const BorderRadius.all(Radius.circular(20)),
+                    border: Border.all(color: AppColors.homeCardBorder),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            const DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: AppColors.greenBackground,
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(12),
+                                ),
+                              ),
+                              child: SizedBox(
+                                width: 40,
+                                height: 40,
+                                child: Icon(
+                                  Icons.tv_outlined,
+                                  color: AppColors.primary,
+                                  size: 22,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    l10n.broadcastReceived,
+                                    style: AppText.section.copyWith(
+                                      fontSize: 18,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    l10n.broadcastReceivedHint,
+                                    style: AppText.listSubtitle.copyWith(
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        const Divider(height: 1, color: AppColors.buttonBorder),
+                        const SizedBox(height: 14),
+                        ListenableBuilder(
+                          listenable: _search,
+                          builder: (BuildContext context, Widget? _) {
+                            final bool filled = AppFieldStyle.hasText(
+                              _search.text,
+                            );
+                            return TextField(
+                              controller: _search,
+                              style: AppFieldStyle.textStyle(filled),
+                              decoration:
+                                  _fieldDecoration(
+                                    filled: filled,
+                                    hint: l10n.broadcastSearch,
+                                  ).copyWith(
+                                    prefixIcon: const Icon(
+                                      Icons.search,
+                                      color: AppColors.body,
+                                    ),
+                                    suffixIcon: SearchClearButton(
+                                      controller: _search,
+                                    ),
+                                  ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                        if (!_ready)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: ListShimmer(
+                              key: Key('broadcast-shimmer'),
+                              rows: 3,
+                            ),
+                          )
+                        else if (shown.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Text(
+                              l10n.broadcastEmpty,
+                              style: AppText.listSubtitle,
+                            ),
+                          )
+                        else
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: AppTone.card,
+                              borderRadius: const BorderRadius.all(
+                                Radius.circular(16),
+                              ),
+                              border: Border.all(
+                                color: AppColors.homeCardBorder,
+                              ),
+                            ),
+                            child: Column(
+                              children: <Widget>[
+                                for (
+                                  var index = 0;
+                                  index < shown.length;
+                                  index++
+                                ) ...<Widget>[
+                                  if (index > 0)
+                                    const Divider(
+                                      height: 1,
+                                      color: AppColors.buttonBorder,
+                                    ),
+                                  _ReceivedRow(
+                                    notice: shown[index],
+                                    read: _isRead(shown[index]),
+                                    expanded: _expanded == shown[index].id,
+                                    status: _isRead(shown[index])
+                                        ? l10n.broadcastRead
+                                        : l10n.broadcastNew,
+                                    downloading: _downloading,
+                                    onTap: () => _open(shown[index]),
+                                    onDownload: _download,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -830,84 +1112,24 @@ class _Choice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool filled = AppFieldStyle.hasText(value);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         _FieldLabel(label),
-        Material(
-          color: AppFieldStyle.fill(filled),
-          shape: RoundedRectangleBorder(
-            borderRadius: const BorderRadius.all(
-              Radius.circular(AppFieldStyle.radius),
-            ),
-            side: BorderSide(
-              color: open ? AppFieldStyle.caret : AppFieldStyle.edge,
-              width: open ? 1.6 : 1,
-            ),
-          ),
-          child: InkWell(
-            borderRadius: const BorderRadius.all(
-              Radius.circular(AppFieldStyle.radius),
-            ),
-            onTap: onOpen,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(value, style: AppFieldStyle.textStyle(filled)),
-                  ),
-                  Icon(
-                    open ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                    color: AppFieldStyle.caret,
-                  ),
-                ],
-              ),
-            ),
-          ),
+        AppSelectMenu(
+          label: '',
+          hint: label,
+          value: value,
+          open: open,
+          panelHint: label,
+          options: <AppSelectOption>[
+            for (final _ChoiceOption option in options)
+              AppSelectOption(id: option.value, label: option.label),
+          ],
+          selectedId: selected,
+          onOpen: onOpen,
+          onSelect: onSelect,
         ),
-        if (open)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: const BorderRadius.all(Radius.circular(12)),
-              border: Border.all(color: AppColors.buttonBorder),
-            ),
-            child: Column(
-              children: <Widget>[
-                for (final _ChoiceOption option in options)
-                  Material(
-                    color: option.value == selected
-                        ? AppColors.creditFill
-                        : AppColors.surface,
-                    child: InkWell(
-                      onTap: () => onSelect(option.value),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 14,
-                        ),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            option.label,
-                            style: _body.copyWith(
-                              color: option.value == selected
-                                  ? AppColors.primary
-                                  : AppTone.ink,
-                              fontWeight: option.value == selected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
       ],
     );
   }
@@ -1002,18 +1224,17 @@ class _EvidenceBox extends StatelessWidget {
 
 class _ActionButton extends StatelessWidget {
   const _ActionButton({
+    super.key,
     required this.label,
     required this.filled,
     required this.enabled,
     required this.onPressed,
-    this.icon,
   });
 
   final String label;
   final bool filled;
   final bool enabled;
   final VoidCallback onPressed;
-  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -1022,38 +1243,25 @@ class _ActionButton extends StatelessWidget {
         : AppColors.surface;
     final Color foreground = filled
         ? (enabled ? AppColors.onFilled : AppColors.textPrimary)
-        : AppColors.textPrimary;
+        : AppColors.primary;
     return Material(
       color: background,
-      borderRadius: const BorderRadius.all(Radius.circular(10)),
+      borderRadius: const BorderRadius.all(Radius.circular(14)),
       child: InkWell(
         onTap: enabled ? onPressed : null,
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
+        borderRadius: const BorderRadius.all(Radius.circular(14)),
         child: Container(
           width: double.infinity,
-          constraints: const BoxConstraints(minHeight: 48),
+          constraints: const BoxConstraints(minHeight: 52),
           padding: const EdgeInsets.symmetric(horizontal: 14),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
-            border: filled ? null : Border.all(color: AppColors.buttonBorder),
+            borderRadius: const BorderRadius.all(Radius.circular(14)),
+            border: filled ? null : Border.all(color: AppColors.homeCardBorder),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              if (icon != null) ...<Widget>[
-                Icon(icon, size: 16, color: foreground),
-                const SizedBox(width: 6),
-              ],
-              Text(
-                label,
-                style: AppText.listTitle.copyWith(
-                  fontSize: 14,
-                  color: foreground,
-                ),
-              ),
-            ],
+          child: Text(
+            label,
+            style: AppText.listTitle.copyWith(fontSize: 15, color: foreground),
           ),
         ),
       ),
@@ -1098,6 +1306,7 @@ InputDecoration _fieldDecoration({bool filled = false, String hint = ''}) {
 
 TextStyle get _body => TextStyle(
   fontFamily: AppTheme.fontFamily,
+  fontFamilyFallback: AppTheme.fontFamilyFallback,
   color: AppTone.ink,
   fontSize: 15,
   fontWeight: FontWeight.w500,
@@ -1139,141 +1348,279 @@ String _firstName(List<String> values) {
 class _ReceivedRow extends StatelessWidget {
   const _ReceivedRow({
     required this.notice,
+    required this.read,
+    required this.expanded,
     required this.status,
-    required this.when,
+    required this.downloading,
     required this.onTap,
+    required this.onDownload,
   });
 
   final RegistryNotice notice;
+  final bool read;
+  final bool expanded;
   final String status;
-  final String when;
+  final String? downloading;
   final VoidCallback onTap;
+  final ValueChanged<BroadcastEvidence> onDownload;
 
   @override
   Widget build(BuildContext context) {
-    final bool unread = !notice.read;
+    final AppLocalizations l10n = AppLocalizations.of(context);
     return Material(
       color: AppColors.surface,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.only(top: 6, right: 8),
-                child: unread
-                    ? const DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          shape: BoxShape.circle,
+      child: Column(
+        children: <Widget>[
+          InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 12, 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          notice.title,
+                          style: AppText.listTitle.copyWith(fontSize: 15),
                         ),
-                        child: SizedBox.square(dimension: 8),
-                      )
-                    : const SizedBox.square(dimension: 8),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      notice.title,
-                      style: _body.copyWith(
-                        fontWeight: unread ? FontWeight.w700 : FontWeight.w500,
-                      ),
+                        if (notice.body.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: 4),
+                          Text(
+                            notice.body,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.listSubtitle.copyWith(fontSize: 13),
+                          ),
+                        ],
+                      ],
                     ),
-                    if (notice.body.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: 4),
-                      Text(notice.body, style: AppText.listSubtitle),
+                  ),
+                  const SizedBox(width: 8),
+                  Column(
+                    children: <Widget>[
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: read
+                              ? AppColors.screenBackground
+                              : AppColors.creditFill,
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(100),
+                          ),
+                          border: Border.all(
+                            color: read
+                                ? AppColors.buttonBorder
+                                : AppColors.creditFill,
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
+                          child: Text(
+                            status,
+                            style: TextStyle(
+                              fontFamily: AppTheme.fontFamily,
+                              fontFamilyFallback: AppTheme.fontFamilyFallback,
+                              color: read ? AppColors.body : AppColors.primary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        expanded
+                            ? Icons.keyboard_arrow_up
+                            : Icons.keyboard_arrow_down,
+                        color: AppTone.muted,
+                        size: 22,
+                      ),
                     ],
-                    if (when.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: 4),
-                      Text(when, style: AppText.listSubtitle),
-                    ],
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: unread ? AppColors.creditFill : AppColors.surface,
-                  borderRadius: const BorderRadius.all(Radius.circular(100)),
-                  border: unread
-                      ? null
-                      : Border.all(color: AppColors.buttonBorder),
+            ),
+          ),
+          if (expanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: AppColors.statusFill,
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 4,
-                  ),
-                  child: Text(
-                    status,
-                    style: TextStyle(
-                      fontFamily: AppTheme.fontFamily,
-                      color: unread
-                          ? AppColors.primary
-                          : AppColors.textSecondary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      if (notice.at.isNotEmpty)
+                        _BroadcastDetail(
+                          label: notice.sentByMe
+                              ? l10n.broadcastSentOn
+                              : l10n.broadcastReceivedOn,
+                          value: _broadcastWhen(notice.at),
+                        ),
+                      if (notice.kebele.isNotEmpty)
+                        _BroadcastDetail(
+                          label: l10n.broadcastKebele,
+                          value: notice.kebele,
+                        ),
+                      if (notice.woreda.isNotEmpty)
+                        _BroadcastDetail(
+                          label: l10n.broadcastWoreda,
+                          value: notice.woreda,
+                        ),
+                      if (notice.zone.isNotEmpty)
+                        _BroadcastDetail(
+                          label: l10n.broadcastZone,
+                          value: notice.zone,
+                        ),
+                      if (notice.region.isNotEmpty)
+                        _BroadcastDetail(
+                          label: l10n.broadcastRegion,
+                          value: notice.region,
+                        ),
+                      if (notice.recipients > 0 ||
+                          notice.recipientGroup.isNotEmpty)
+                        _BroadcastDetail(
+                          label: l10n.broadcastRecipients,
+                          value: _recipientDetail(notice),
+                        ),
+                      if (notice.channels.isNotEmpty)
+                        _BroadcastDetail(
+                          label: l10n.broadcastChannel,
+                          value: _channelLabels(l10n, notice.channels),
+                        ),
+                      if (notice.source.isNotEmpty)
+                        _BroadcastDetail(
+                          label: l10n.broadcastSource,
+                          value: _signalLabel(l10n, notice.source),
+                        ),
+                      if (notice.body.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 6),
+                        Text(
+                          notice.body,
+                          style: AppText.listSubtitle.copyWith(fontSize: 13),
+                        ),
+                      ],
+                      if (notice.evidence.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.broadcastEvidenceLabel,
+                          style: AppText.listTitle.copyWith(fontSize: 13),
+                        ),
+                        for (final BroadcastEvidence file in notice.evidence)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: Text(
+                                    file.fileName,
+                                    style: AppText.listSubtitle.copyWith(
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ),
+                                TextButton(
+                                  key: Key(
+                                    'broadcast-download-${file.documentId}',
+                                  ),
+                                  onPressed: downloading == file.documentId
+                                      ? null
+                                      : () => onDownload(file),
+                                  child: Text(l10n.broadcastDownload),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ],
                   ),
                 ),
               ),
-            ],
-          ),
-        ),
+            ),
+        ],
       ),
     );
   }
 }
 
-class _PageSizeBox extends StatelessWidget {
-  const _PageSizeBox({required this.value, required this.onChanged});
+class _BroadcastDetail extends StatelessWidget {
+  const _BroadcastDetail({required this.label, required this.value});
 
-  final int value;
-  final ValueChanged<int> onChanged;
+  final String label;
+  final String value;
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<int>(
-      onSelected: onChanged,
-      itemBuilder: (BuildContext context) {
-        return <PopupMenuEntry<int>>[
-          for (final int size in const <int>[10, 20])
-            PopupMenuItem<int>(value: size, child: Text('$size')),
-        ];
-      },
-      child: DecoratedBox(
-        decoration: AppFieldStyle.box(true),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(
-                '$value',
-                style: AppFieldStyle.textStyle(true, fontSize: 13),
-              ),
-              Icon(
-                Icons.keyboard_arrow_down,
-                size: 18,
-                color: AppFieldStyle.caret,
-              ),
-            ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SizedBox(
+            width: 92,
+            child: Text(
+              label,
+              style: AppText.listSubtitle.copyWith(fontSize: 13),
+            ),
           ),
-        ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: AppText.listTitle.copyWith(fontSize: 13),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-String _receivedWhen(String raw) {
+RegistryNotice _withNotification(
+  RegistryNotice broadcast,
+  RegistryNotice? notice,
+) {
+  if (notice == null) {
+    return broadcast;
+  }
+  return broadcast.copyWith(
+    read: broadcast.read || notice.read,
+    body: broadcast.body.isNotEmpty ? broadcast.body : notice.body,
+    source: broadcast.source.isNotEmpty ? broadcast.source : notice.source,
+    evidence: broadcast.evidence.isNotEmpty
+        ? broadcast.evidence
+        : notice.evidence,
+    notificationId: notice.id,
+  );
+}
+
+String _channelLabels(AppLocalizations l10n, List<String> channels) {
+  return <String>[
+    for (final String channel in channels)
+      switch (channel.trim().toLowerCase()) {
+        'in_app' || 'in-app' => l10n.broadcastInApp,
+        'sms' => l10n.knowledgeSms,
+        'telegram' => l10n.knowledgeTelegram,
+        _ => channel,
+      },
+  ].join(', ');
+}
+
+String _broadcastWhen(String raw) {
   final DateTime? parsed = DateTime.tryParse(raw);
   if (parsed == null) {
     return raw;
   }
+  final DateTime local = parsed.toLocal();
   const List<String> months = <String>[
     'Jan',
     'Feb',
@@ -1288,11 +1635,66 @@ String _receivedWhen(String raw) {
     'Nov',
     'Dec',
   ];
-  final int hour24 = parsed.hour;
-  final int hour = hour24 % 12 == 0 ? 12 : hour24 % 12;
-  final String minute = parsed.minute.toString().padLeft(2, '0');
-  final String suffix = hour24 >= 12 ? 'PM' : 'AM';
-  return '${months[parsed.month - 1]} ${parsed.day}, ${parsed.year}, $hour:$minute $suffix';
+  final int hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
+  final String minute = local.minute.toString().padLeft(2, '0');
+  final String suffix = local.hour >= 12 ? 'PM' : 'AM';
+  return '${local.day} ${months[local.month - 1]} ${local.year}, $hour:$minute $suffix';
+}
+
+String _recipientDetail(RegistryNotice notice) {
+  if (notice.recipients > 0 && notice.recipientGroup.isNotEmpty) {
+    return '${notice.recipients} · ${notice.recipientGroup}';
+  }
+  if (notice.recipientGroup.isNotEmpty) {
+    return notice.recipientGroup;
+  }
+  return '${notice.recipients}';
+}
+
+Future<String> _saveBroadcastFile(String filename, Uint8List bytes) async {
+  final String safe = filename.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+  final String name = safe.isEmpty ? 'evidence' : safe;
+  if (Platform.isAndroid) {
+    try {
+      final String? saved = await const MethodChannel('oan/downloads')
+          .invokeMethod<String>('save', <String, Object?>{
+            'name': name,
+            'bytes': bytes,
+            'mime': _broadcastMime(name),
+          });
+      if (saved != null && saved.isNotEmpty) {
+        return saved;
+      }
+    } on Object {
+      // A local file is used when the downloads channel is absent.
+    }
+  }
+  Directory? downloads;
+  try {
+    downloads = await getDownloadsDirectory();
+  } on Object {
+    downloads = null;
+  }
+  final Directory dir = downloads ?? await getApplicationDocumentsDirectory();
+  if (!dir.existsSync()) {
+    dir.createSync(recursive: true);
+  }
+  await File('${dir.path}/$name').writeAsBytes(bytes, flush: true);
+  return name;
+}
+
+String _broadcastMime(String name) {
+  final String lower = name.toLowerCase();
+  if (lower.endsWith('.png')) {
+    return 'image/png';
+  }
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) {
+    return 'image/jpeg';
+  }
+  if (lower.endsWith('.pdf')) {
+    return 'application/pdf';
+  }
+  return 'application/octet-stream';
 }
 
 String? _text(Object? value) {

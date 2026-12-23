@@ -2,24 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../../core/export/export_delivery.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/list_shimmer.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
-import '../../reports/domain/crop_geo.dart';
-import '../../reports/presentation/report_fields.dart';
 import '../../visits/presentation/plan_visit_page.dart';
+import '../data/farmer_export.dart';
+import 'add_beneficiary_page.dart';
 import 'farmer_profile_page.dart';
 import 'farmers_widgets.dart';
+import 'my_farmer_filters.dart';
 
 /// Approved farmers in the agent's scope.
 class MyFarmersListPage extends ConsumerStatefulWidget {
-  const MyFarmersListPage({super.key});
+  const MyFarmersListPage({super.key, this.shareExport});
+
+  final Future<void> Function(String filename, List<int> bytes)? shareExport;
 
   @override
   ConsumerState<MyFarmersListPage> createState() => _MyFarmersListPageState();
@@ -30,6 +35,7 @@ class _MyFarmersListPageState extends ConsumerState<MyFarmersListPage> {
   final Set<String> _selected = <String>{};
   final Set<String> _expanded = <String>{};
   List<RegistryFarmer> _farmers = const <RegistryFarmer>[];
+  MyFarmerFilters _filters = const MyFarmerFilters();
   bool _loading = true;
   String? _openingId;
 
@@ -61,40 +67,19 @@ class _MyFarmersListPageState extends ConsumerState<MyFarmersListPage> {
     }
     try {
       final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
-      const int pageSize = 10;
-      final ApiResult first = await api.farmers(
+      final ApiResult listed = await api.farmersAll(
         searchText: '',
-        page: 1,
-        pageSize: pageSize,
+        pageSize: 10,
       );
       if (!mounted) {
         return;
       }
-      if (!first.ok) {
+      if (!listed.ok) {
         setState(() => _loading = false);
         return;
       }
-      final List<RegistryFarmer> farmers = farmersFromResponse(first.json);
-      final int pages = farmersPageCountFromResponse(first.json);
-      for (var page = 2; page <= pages && page <= 50; page++) {
-        final ApiResult next = await api.farmers(
-          searchText: '',
-          page: page,
-          pageSize: pageSize,
-        );
-        if (!mounted) {
-          return;
-        }
-        if (!next.ok) {
-          break;
-        }
-        farmers.addAll(farmersFromResponse(next.json));
-      }
-      if (!mounted) {
-        return;
-      }
       setState(() {
-        _farmers = farmers;
+        _farmers = farmersFromResponse(listed.json);
         _loading = false;
       });
     } on Object {
@@ -110,7 +95,9 @@ class _MyFarmersListPageState extends ConsumerState<MyFarmersListPage> {
     final String query = _search.text.trim().toLowerCase();
     final List<RegistryFarmer> shown = <RegistryFarmer>[
       for (final RegistryFarmer farmer in _farmers)
-        if (query.isEmpty || _matches(farmer, query)) farmer,
+        if ((query.isEmpty || _matches(farmer, query)) &&
+            myFarmerPassesStatus(farmer, _filters, l10n))
+          farmer,
     ];
     return Scaffold(
       backgroundColor: pageBackground(context),
@@ -126,19 +113,23 @@ class _MyFarmersListPageState extends ConsumerState<MyFarmersListPage> {
                   controller: _search,
                   hint: l10n.farmersSearchHint,
                   onChanged: (_) => setState(() {}),
-                  onDownload: () {},
+                  onDownload: () => _export(shown),
+                  onFilter: _openFilters,
                 ),
                 const SizedBox(height: 12),
                 if (_selected.isEmpty)
                   _PlanButton(
+                    key: const Key('farmer-plan-visit'),
                     label: l10n.farmersPlanGathering,
-                    onTap: () => _planVisit(const <RegistryFarmer>[]),
+                    enabled: false,
+                    onTap: () {},
                   )
                 else
                   Row(
                     children: <Widget>[
                       Expanded(
                         child: _PlanButton(
+                          key: const Key('farmer-plan-visit'),
                           label: l10n.farmersPlanGatheringCount(
                             _selected.length,
                           ),
@@ -177,7 +168,7 @@ class _MyFarmersListPageState extends ConsumerState<MyFarmersListPage> {
                           _FarmerTile(
                             farmer: shown[index],
                             divider: index > 0,
-                            status: l10n.farmerProfileActive,
+                            status: myFarmerStatusLabel(shown[index], l10n),
                             selected: _selected.contains(
                               _registryId(shown[index]),
                             ),
@@ -280,8 +271,11 @@ class _MyFarmersListPageState extends ConsumerState<MyFarmersListPage> {
     final List<RegistryFarmer> farmers = chosen.take(20).toList();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            PlanVisitPage(loadFarmers: true, selectedFarmers: farmers),
+        builder: (_) => PlanVisitPage(
+          loadFarmers: true,
+          selectedFarmers: farmers,
+          allowGathering: true,
+        ),
       ),
     );
   }
@@ -294,13 +288,48 @@ class _MyFarmersListPageState extends ConsumerState<MyFarmersListPage> {
     if (chosen.isEmpty) {
       return;
     }
-    final bool? added = await showDialog<bool>(
-      context: context,
-      builder: (_) => _AddModelDialog(farmers: chosen),
-    );
-    if (added == true && mounted) {
+    final List<AddedBeneficiary>? added = await Navigator.of(context)
+        .push<List<AddedBeneficiary>>(
+          MaterialPageRoute<List<AddedBeneficiary>>(
+            builder: (_) => AddBeneficiaryPage(initialFarmers: chosen),
+          ),
+        );
+    if (added != null && added.isNotEmpty && mounted) {
+      final int count = added.length;
       setState(_selected.clear);
+      final AppLocalizations l10n = AppLocalizations.of(context);
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => AppSuccessPage(
+            title: l10n.beneficiariesAddedTitle,
+            message: l10n.beneficiariesAddedBody(count),
+          ),
+        ),
+      );
     }
+  }
+
+  Future<void> _export(List<RegistryFarmer> farmers) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return deliverTableExport(
+      context,
+      baseName: 'my-farmers',
+      headers: farmerExportHeaders,
+      rows: farmerExportRows(farmers, l10n),
+      title: l10n.myFarmers,
+      shareExport: widget.shareExport,
+    );
+  }
+
+  Future<void> _openFilters() async {
+    final MyFarmerFilters? chosen = await showMyFarmerFiltersDialog(
+      context,
+      initial: _filters,
+    );
+    if (!mounted || chosen == null) {
+      return;
+    }
+    setState(() => _filters = chosen);
   }
 
   bool _matches(RegistryFarmer farmer, String query) {
@@ -321,28 +350,41 @@ String _registryId(RegistryFarmer farmer) {
 
 class _PlanButton extends StatelessWidget {
   const _PlanButton({
+    super.key,
     required this.label,
     required this.onTap,
     this.filled = false,
+    this.enabled = true,
   });
 
   final String label;
   final VoidCallback onTap;
   final bool filled;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
-    final Color foreground = filled ? AppColors.onFilled : AppColors.primary;
+    final Color foreground = !enabled
+        ? AppColors.body
+        : filled
+        ? AppColors.onFilled
+        : AppColors.primary;
+    final Color fill = !enabled
+        ? AppColors.disabledFill
+        : filled
+        ? AppColors.primary
+        : AppColors.surface;
+    final Color edge = !enabled ? AppColors.toggleOff : AppColors.primary;
     return Material(
-      color: filled ? AppColors.primary : AppColors.surface,
+      color: fill,
       borderRadius: const BorderRadius.all(Radius.circular(12)),
       child: InkWell(
-        onTap: onTap,
+        onTap: enabled ? onTap : null,
         borderRadius: const BorderRadius.all(Radius.circular(12)),
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: const BorderRadius.all(Radius.circular(12)),
-            border: Border.all(color: AppColors.primary),
+            border: Border.all(color: edge),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -352,9 +394,9 @@ class _PlanButton extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
                   if (!filled) ...<Widget>[
-                    const Icon(
+                    Icon(
                       Icons.calendar_month_outlined,
-                      color: AppColors.primary,
+                      color: foreground,
                       size: 18,
                     ),
                     const SizedBox(width: 8),
@@ -700,263 +742,4 @@ class _EmptyFarmers extends StatelessWidget {
       ),
     );
   }
-}
-
-class _AddModelDialog extends ConsumerStatefulWidget {
-  const _AddModelDialog({required this.farmers});
-
-  final List<RegistryFarmer> farmers;
-
-  @override
-  ConsumerState<_AddModelDialog> createState() => _AddModelDialogState();
-}
-
-class _AddModelDialogState extends ConsumerState<_AddModelDialog> {
-  List<BeneficiarySegment> _packages = const <BeneficiarySegment>[];
-  String _segment = '';
-  bool _open = false;
-  bool _loading = true;
-  bool _saving = false;
-  String _error = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final LocalAccount? account = await ref.read(accountStoreProvider).read();
-    if (!mounted || account == null || account.token.isEmpty) {
-      setState(() => _loading = false);
-      return;
-    }
-    if (!await ref.read(connectivityPortProvider).isOnline) {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-      return;
-    }
-    try {
-      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .beneficiarySegments();
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _loading = false;
-        if (result.ok) {
-          _packages = beneficiarySegmentsFromResponse(result.json);
-        } else {
-          _error = result.message ?? '';
-        }
-      });
-    } on Object {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-    }
-  }
-
-  Future<void> _add() async {
-    if (_segment.isEmpty || _saving) {
-      return;
-    }
-    final LocalAccount? account = await ref.read(accountStoreProvider).read();
-    final bool online = await ref.read(connectivityPortProvider).isOnline;
-    if (!mounted) {
-      return;
-    }
-    if (account == null || account.token.isEmpty || !online) {
-      return;
-    }
-    setState(() {
-      _saving = true;
-      _error = '';
-    });
-    final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
-    try {
-      final ApiResult result = await api.addModelFarmers(
-        farmers: widget.farmers,
-        segment: _segment,
-      );
-      if (!mounted) {
-        return;
-      }
-      if (!result.ok) {
-        setState(() {
-          _saving = false;
-          _error = result.message ?? '';
-        });
-        return;
-      }
-    } on Object {
-      if (mounted) {
-        setState(() => _saving = false);
-      }
-      return;
-    }
-    if (!mounted) {
-      return;
-    }
-    Navigator.of(context).pop(true);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    String title = '';
-    for (final BeneficiarySegment item in _packages) {
-      if (item.name == _segment) {
-        title = item.title;
-        break;
-      }
-    }
-    return Dialog(
-      backgroundColor: AppColors.surface,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(16)),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440, maxHeight: 640),
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    l10n.farmersAddModelTitle,
-                    style: AppText.section.copyWith(fontSize: 20),
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-            Text(
-              widget.farmers.length == 1
-                  ? l10n.farmersSelectedOne
-                  : l10n.farmersSelectedMany(widget.farmers.length),
-              style: AppText.listSubtitle,
-            ),
-            const SizedBox(height: 16),
-            if (_loading)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else
-              ReportMenuField(
-                label: l10n.beneficiariesSegment,
-                hint: l10n.beneficiariesSelectSegment,
-                required: true,
-                value: title,
-                open: _open,
-                options: <CropGeoValue>[
-                  for (final BeneficiarySegment item in _packages)
-                    CropGeoValue(id: item.name, name: item.title),
-                ],
-                selectedId: _segment,
-                onOpen: () => setState(() => _open = !_open),
-                onSelect: (String id) async {
-                  setState(() {
-                    _segment = id;
-                    _open = false;
-                  });
-                },
-              ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.farmersPackageRecord,
-              style: AppText.listSubtitle.copyWith(fontSize: 13, height: 1.35),
-            ),
-            const SizedBox(height: 16),
-            Text(l10n.beneficiariesFarmer, style: AppText.listTitle),
-            const SizedBox(height: 10),
-            for (final RegistryFarmer farmer in widget.farmers) ...<Widget>[
-              Row(
-                children: <Widget>[
-                  DecoratedBox(
-                    decoration: const BoxDecoration(
-                      color: AppColors.creditFill,
-                      shape: BoxShape.circle,
-                    ),
-                    child: SizedBox.square(
-                      dimension: 36,
-                      child: Center(
-                        child: Text(
-                          farmer.initials,
-                          style: AppText.listTitle.copyWith(
-                            color: AppColors.primary,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      farmer.name,
-                      style: AppText.listTitle.copyWith(fontSize: 14),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                _farmerPlace(farmer),
-                style: AppText.listSubtitle.copyWith(fontSize: 13),
-              ),
-              const SizedBox(height: 10),
-            ],
-            if (_error.isNotEmpty) ...<Widget>[
-              Text(
-                _error,
-                style: AppText.listSubtitle.copyWith(
-                  color: AppColors.priceDown,
-                ),
-              ),
-              const SizedBox(height: 8),
-            ],
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _saving
-                        ? null
-                        : () => Navigator.of(context).pop(),
-                    child: Text(l10n.cancel),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: _segment.isEmpty || _saving ? null : _add,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.onFilled,
-                      disabledBackgroundColor: AppColors.disabledFill,
-                      disabledForegroundColor: AppColors.textPrimary,
-                    ),
-                    child: Text(l10n.beneficiariesAddAction),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-String _farmerPlace(RegistryFarmer farmer) {
-  String part(String value) => value.isEmpty ? '—' : value;
-  return '${part(farmer.kebele)} · ${part(farmer.zone)} · ${part(farmer.woreda)}';
 }

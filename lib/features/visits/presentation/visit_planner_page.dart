@@ -98,10 +98,15 @@ class _VisitPlannerPageState extends ConsumerState<VisitPlannerPage> {
     try {
       final List<ApiResult> results = await Future.wait(<Future<ApiResult>>[
         if (month)
-          api.visits(from: range.from, to: range.to, daId: _daId, limit: 500),
-        if (day) api.visits(date: formatIsoDate(_day), daId: _daId),
+          api.visitsAll(
+            from: range.from,
+            to: range.to,
+            daId: _daId,
+            limit: 500,
+          ),
+        if (day) api.visitsAll(date: formatIsoDate(_day), daId: _daId),
         if (day) api.gatherings(date: formatIsoDate(_day)),
-        if (needNames) api.farmers(searchText: 'FR-', page: 1, pageSize: 500),
+        if (needNames) api.farmersAll(searchText: 'FR-', pageSize: 500),
       ]);
       if (!mounted) {
         return;

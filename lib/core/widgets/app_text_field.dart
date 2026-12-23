@@ -103,6 +103,7 @@ class AppTextField extends StatelessWidget {
             prefixLabel!,
             style: TextStyle(
               fontFamily: AppTheme.fontFamily,
+              fontFamilyFallback: AppTheme.fontFamilyFallback,
               color: AppFieldStyle.ink(filled),
               fontSize: 16,
               fontWeight: FontWeight.w600,

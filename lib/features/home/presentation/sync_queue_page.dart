@@ -13,6 +13,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/list_shimmer.dart';
+import '../../../core/widgets/search_clear_button.dart';
 
 /// Offline captures waiting on this device. Opened from Sync queue.
 class SyncQueuePage extends ConsumerStatefulWidget {
@@ -392,6 +393,10 @@ class _SearchField extends StatelessWidget {
             prefixIconConstraints: const BoxConstraints(
               minWidth: 40,
               minHeight: 44,
+            ),
+            suffixIcon: SearchClearButton(
+              controller: controller,
+              onCleared: () => onChanged(''),
             ),
             contentPadding: const EdgeInsets.symmetric(vertical: 12),
           ),

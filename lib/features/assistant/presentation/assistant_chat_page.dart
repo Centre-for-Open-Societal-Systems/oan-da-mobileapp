@@ -69,13 +69,7 @@ class _AssistantChatPageState extends ConsumerState<AssistantChatPage> {
         top: false,
         child: Column(
           children: <Widget>[
-            ScreenAppBar(
-              title: title,
-              spoken: spoken,
-              backgroundColor: pageBackground(context),
-              foregroundColor: AppTone.ink,
-              readScreenColor: AppColors.primary,
-            ),
+            ScreenAppBar(title: title, spoken: spoken),
             Expanded(
               child: ListView(
                 controller: _scroll,
@@ -221,6 +215,7 @@ class _MessageBubble extends StatelessWidget {
               message.text,
               style: const TextStyle(
                 fontFamily: AppTheme.fontFamily,
+                fontFamilyFallback: AppTheme.fontFamilyFallback,
                 color: AppColors.textPrimary,
                 fontSize: 15,
                 height: 1.4,

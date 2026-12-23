@@ -76,8 +76,36 @@ void main() {
     expect(find.text('74'), findsOneWidget);
     expect(find.text('49'), findsOneWidget);
     expect(find.text('Z-006-0001-0'), findsOneWidget);
+    expect(find.text('IVR Caller'), findsOneWidget);
+    expect(find.text('10 Nov 2026'), findsOneWidget);
     expect(find.text('Assigned'), findsWidgets);
     expect(find.text('45'), findsNothing);
+
+    expect(find.byKey(const Key('grievance-summary-cards')), findsOneWidget);
+    expect(find.text('All'), findsWidgets);
+    expect(find.text('Submitted'), findsWidgets);
+    expect(find.text('Reopened'), findsWidgets);
+    expect(find.text('In Progress'), findsWidgets);
+    expect(find.text('Duplicates'), findsWidgets);
+    expect(find.text('Rejected'), findsWidgets);
+    expect(find.text('Resolved'), findsWidgets);
+    expect(find.text('Closed'), findsWidgets);
+    expect(
+      tester.getSize(find.byKey(const Key('grievance-summary-cards'))).height,
+      lessThan(180),
+    );
+    expect(
+      tester.getTopLeft(find.byType(TextField)).dy,
+      greaterThan(
+        tester
+            .getBottomLeft(find.byKey(const Key('grievance-summary-cards')))
+            .dy,
+      ),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const Key('grievance-queue-list'))).dy,
+      greaterThan(tester.getBottomLeft(find.byType(TextField)).dy),
+    );
 
     final Finder list = find.descendant(
       of: find.byKey(const Key('grievance-queue-list')),
@@ -87,6 +115,12 @@ void main() {
             axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
       ),
     );
+    final double searchTop = tester.getTopLeft(find.byType(TextField)).dy;
+    await tester.drag(list, const Offset(0, -240));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byType(TextField)).dy, searchTop);
+    await tester.drag(list, const Offset(0, 240));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Z-006-0001-0'),
       200,
@@ -99,17 +133,14 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Other'), findsWidgets);
-    expect(find.text('10 Nov 2026'), findsOneWidget);
+    expect(find.text('10 Nov 2026'), findsWidgets);
     expect(find.text('Addis Kidame town, Awi, Amhara'), findsNothing);
 
     await tester.ensureVisible(find.text('View'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('View'));
     await tester.pumpAndSettle();
-    expect(
-      script.paths,
-      contains('/v1/da-services/grievances/Z-006-0001-0'),
-    );
+    expect(script.paths, contains('/v1/da-services/grievances/Z-006-0001-0'));
     expect(
       script.paths,
       contains('/v1/da-services/grievances/Z-006-0001-0/timeline'),
@@ -145,6 +176,120 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
+
+  testWidgets('grievance filters narrow the ticket list', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'DA Agent',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: _Script(),
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: DaGrievanceQueuePage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Z-006-0001-0'), findsOneWidget);
+    expect(find.text('2-004-0004-0'), findsOneWidget);
+    expect(find.text('IVR Caller'), findsOneWidget);
+    expect(find.text('sanat Farmer  Testest'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('farmer-search-filter')));
+    await tester.pumpAndSettle();
+    expect(find.text('Advanced Filters'), findsOneWidget);
+    expect(find.text('Category'), findsOneWidget);
+    expect(find.text('All Categories'), findsOneWidget);
+    expect(find.text('Status'), findsOneWidget);
+    expect(find.text('All Statuses'), findsOneWidget);
+    expect(find.text('Kebele'), findsNothing);
+    expect(find.text('Crop'), findsNothing);
+    expect(find.text('Date Range'), findsOneWidget);
+    expect(find.text('Clear dates'), findsOneWidget);
+    expect(find.text('From'), findsOneWidget);
+    expect(find.text('To'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('Yesterday'), findsOneWidget);
+    expect(find.text('Last 7 Days'), findsOneWidget);
+    expect(find.text('Last 30 Days'), findsOneWidget);
+    expect(find.text('Reset Filters'), findsOneWidget);
+    expect(find.text('Apply Filters'), findsOneWidget);
+
+    await tester.tap(find.text('All Statuses'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog), matching: find.text('Assigned')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('1'), findsWidgets);
+    await tester.tap(find.text('Apply Filters'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Advanced Filters'), findsNothing);
+    expect(find.text('2-004-0004-0'), findsOneWidget);
+    expect(find.text('Z-006-0001-0'), findsNothing);
+    expect(find.byKey(const Key('grievance-summary-cards')), findsOneWidget);
+    expect(find.byKey(const Key('grievance-queue-list')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('farmer-search-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All Categories'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog), matching: find.text('Credit')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply Filters'));
+    await tester.pumpAndSettle();
+    expect(find.text('2-004-0004-0'), findsOneWidget);
+    expect(find.text('Z-006-0001-0'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('farmer-search-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset Filters'));
+    await tester.pumpAndSettle();
+    expect(find.text('Z-006-0001-0'), findsOneWidget);
+    expect(find.text('2-004-0004-0'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
 }
 
 class _Online implements ConnectivityPort {
@@ -166,6 +311,8 @@ class _Script extends http.BaseClient {
     final String path = request.url.path;
     final Object body = path.endsWith('/summary')
         ? _summary
+        : path.endsWith('/options')
+        ? _options
         : path.endsWith('/timeline')
         ? _timeline
         : path.contains('/grievances/')
@@ -241,6 +388,16 @@ const Map<String, Object?> _summary = <String, Object?>{
   },
 };
 
+const Map<String, Object?> _options = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{
+    'service_categories': <Object>[
+      <String, Object?>{'category_name': 'Credit', 'code': '004'},
+      <String, Object?>{'category_name': 'Other', 'code': '000'},
+    ],
+  },
+};
+
 const Map<String, Object?> _list = <String, Object?>{
   'status': 'success',
   'data': <Object>[
@@ -249,10 +406,12 @@ const Map<String, Object?> _list = <String, Object?>{
       'complainant_name': 'IVR Caller',
       'created_at': '2026-11-10 12:27:08.473224',
       'location': null,
-      'status': 'Assigned',
+      'status': 'Escalated',
       'subject': 'Grievance registered through the IVR helpline.',
       'ticket_id': 'Z-006-0001-0',
       'ticket_number': 'Z-006-0001-0',
+      'crop': 'Maize',
+      'administrative_hierarchy': <String, Object?>{'kebele': 'Damota'},
     },
     <String, Object?>{
       'category': 'Credit',
@@ -263,6 +422,10 @@ const Map<String, Object?> _list = <String, Object?>{
       'subject': 'credit limit is less than 2 lakh',
       'ticket_id': '2-004-0004-0',
       'ticket_number': '2-004-0004-0',
+      'crop': 'Wheat',
+      'administrative_hierarchy': <String, Object?>{
+        'kebele': 'Addis Kidame town',
+      },
     },
   ],
 };

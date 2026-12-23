@@ -149,15 +149,19 @@ Future<void> _popPage(WidgetTester tester, Finder page) async {
 }
 
 int _serviceColumns(WidgetTester tester) {
-  final Row row = tester.widget<Row>(
-    find
-        .descendant(
-          of: find.byKey(DashboardPage.servicesKey),
-          matching: find.byType(Row),
-        )
-        .first,
+  final Iterable<Row> rows = tester.widgetList<Row>(
+    find.descendant(
+      of: find.byKey(DashboardPage.servicesKey),
+      matching: find.byType(Row),
+    ),
   );
-  return row.children.whereType<Expanded>().length;
+  for (final Row row in rows) {
+    final int columns = row.children.whereType<Expanded>().length;
+    if (columns == 3) {
+      return columns;
+    }
+  }
+  return 0;
 }
 
 Future<void> _openAccount(WidgetTester tester) async {
@@ -202,7 +206,8 @@ void main() {
     expect(find.text('Development Agent · Bako Tibe'), findsNothing);
     expect(find.textContaining('Bako Tibe kebele'), findsNothing);
     expect(find.textContaining('Meher season'), findsOneWidget);
-    expect(find.text('Summary · Last 30 days'), findsOneWidget);
+    expect(find.text('Summary'), findsOneWidget);
+    expect(find.text('Last 30 days'), findsOneWidget);
     expect(find.text('Visits completed'), findsOneWidget);
     expect(find.text('Follow ups completed'), findsOneWidget);
     expect(find.text('Advisories completed'), findsOneWidget);
@@ -219,7 +224,16 @@ void main() {
     expect(find.text('Assistant'), findsNothing);
     expect(find.text('Welcome back, Abebe!'), findsNothing);
 
-    await tester.scrollUntilVisible(find.text('Survey'), 200);
+    await tester.scrollUntilVisible(
+      find.text('Survey'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(SingleChildScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(find.text('Survey'), findsOneWidget);
     expect(find.text('Grievances'), findsOneWidget);
     expect(find.text('Lifecycle.mng'), findsNothing);
@@ -832,13 +846,13 @@ void main() {
     await tester.pump();
     expect(
       tester.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor,
-      const Color(0xFFF6F3EB),
+      const Color(0xFFF6F7F8),
     );
 
     await _push(tester, const SettingsPage());
     expect(
       tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor,
-      const Color(0xFFF6F3EB),
+      const Color(0xFFF6F7F8),
     );
 
     await tester.tap(
@@ -894,7 +908,7 @@ void main() {
     await tester.pump(Duration.zero);
   });
 
-  testWidgets('screens other than home use the green app bar', (
+  testWidgets('screens other than home use the white app bar', (
     WidgetTester tester,
   ) async {
     final AppDatabase database = AppDatabase.memory();

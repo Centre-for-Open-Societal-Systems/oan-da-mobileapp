@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/search_clear_button.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../auth/presentation/session_expired_dialog.dart';
@@ -129,7 +130,7 @@ class _ReportPageState extends ConsumerState<ReportPage> {
     final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
     ApiResult? farmersResult;
     try {
-      farmersResult = await api.farmers(searchText: raw, page: 1, pageSize: 20);
+      farmersResult = await api.farmersAll(searchText: raw, pageSize: 20);
     } on Object {
       farmersResult = null;
     }
@@ -637,6 +638,7 @@ class _FindCard extends StatelessWidget {
                         decoration: AppFieldStyle.decoration(
                           filled: filled,
                           hintText: fieldHint,
+                          suffixIcon: SearchClearButton(controller: controller),
                         ),
                       );
                     },

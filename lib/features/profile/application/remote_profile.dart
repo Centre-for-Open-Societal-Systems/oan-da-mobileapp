@@ -22,6 +22,7 @@ class RemoteProfileNotifier extends AsyncNotifier<ProfileSnapshot> {
   @override
   Future<ProfileSnapshot> build() {
     ref.keepAlive();
+    ref.watch(accountRevisionProvider);
     return _load();
   }
 

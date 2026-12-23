@@ -60,21 +60,7 @@ class DaHomeNotifier extends AsyncNotifier<DaHomeSnapshot> {
   @override
   Future<DaHomeSnapshot> build() async {
     ref.keepAlive();
-    ref.listen(localAccountProvider, (
-      AsyncValue<LocalAccount?>? previous,
-      AsyncValue<LocalAccount?> next,
-    ) {
-      if (previous is! AsyncData<LocalAccount?> ||
-          next is! AsyncData<LocalAccount?>) {
-        return;
-      }
-      final String before = previous.value?.token ?? '';
-      final String after = next.value?.token ?? '';
-      if (before != after) {
-        ref.invalidateSelf();
-      }
-    });
-    final LocalAccount? account = await ref.read(localAccountProvider.future);
+    final LocalAccount? account = await ref.watch(localAccountProvider.future);
     if (account == null || account.token.isEmpty) {
       return const DaHomeSnapshot();
     }
@@ -85,16 +71,21 @@ class DaHomeNotifier extends AsyncNotifier<DaHomeSnapshot> {
     final LocalAccount shown = await _keepProfile(account, me);
     final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
     final ({String from, String to}) range = dashboardRange(DateTime.now());
-    final DaSummary? summary = await _activityCounts(
-      api,
-      range.from,
-      range.to,
-    );
+    final DaSummary? summary = await _activityCounts(api, range.from, range.to);
     List<DaPlanItem> plan = const <DaPlanItem>[];
     try {
       plan = planFromResponse((await api.today(date: range.to)).json);
     } on Object {
       plan = const <DaPlanItem>[];
+    }
+    final LocalAccount? latest = await ref.read(accountStoreProvider).read();
+    if (latest == null ||
+        latest.token != account.token ||
+        latest.email != account.email) {
+      if (latest == null || latest.token.isEmpty) {
+        return const DaHomeSnapshot();
+      }
+      return _fromAccount(latest, role);
     }
     return _fromAccount(shown, role, summary: summary, plan: plan);
   }
@@ -110,6 +101,12 @@ class DaHomeNotifier extends AsyncNotifier<DaHomeSnapshot> {
   }
 
   Future<LocalAccount> _keepProfile(LocalAccount account, DaAgent? me) async {
+    final LocalAccount? latest = await ref.read(accountStoreProvider).read();
+    if (latest == null ||
+        latest.email != account.email ||
+        latest.token != account.token) {
+      return latest ?? account;
+    }
     if (me == null) {
       return account;
     }
@@ -193,13 +190,12 @@ Future<DaSummary?> _activityCounts(
 ) async {
   Future<int> completed(String? visitType) async {
     try {
-      final ApiResult result = await api.visits(
+      final ApiResult result = await api.visitsAll(
         status: 'Completed',
         from: from,
         to: to,
         visitType: visitType,
         limit: 500,
-        start: 0,
       );
       if (!result.ok) {
         return 0;

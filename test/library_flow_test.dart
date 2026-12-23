@@ -124,8 +124,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Knowledge base'), findsOneWidget);
     expect(find.byType(AppBackButton), findsOneWidget);
-    expect(find.text('Search by article...'), findsOneWidget);
-    expect(find.text('YouTube'), findsOneWidget);
+    expect(find.text('Search here...'), findsOneWidget);
+    expect(find.text('Articles'), findsOneWidget);
+    expect(find.text('Youtube videos'), findsOneWidget);
     expect(find.text('All'), findsOneWidget);
     expect(find.text('Resource Library'), findsNothing);
     expect(find.widgetWithText(AppChoiceChip, 'Videos'), findsNothing);
@@ -176,10 +177,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Ministry of Agriculture videos'), findsNothing);
-    await tester.tap(find.text('YouTube'));
+    await tester.tap(find.text('Youtube videos'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('YouTube'), findsOneWidget);
+    expect(find.text('Youtube videos'), findsOneWidget);
     expect(find.text('No videos'), findsOneWidget);
     expect(find.text('First ministry video'), findsNothing);
     expect(find.text('Load more videos'), findsNothing);

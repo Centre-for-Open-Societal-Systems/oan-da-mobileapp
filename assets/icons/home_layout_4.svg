@@ -1,13 +1,13 @@
 <svg width="46" height="22" viewBox="0 0 46 22" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g clip-path="url(#clip0_767_686)">
-<rect width="10" height="10" rx="2" fill="#1F5E3B"/>
-<rect x="12" width="10" height="10" rx="2" fill="#1F5E3B"/>
-<rect x="24" width="10" height="10" rx="2" fill="#1F5E3B"/>
-<rect x="36" width="10" height="10" rx="2" fill="#1F5E3B"/>
-<rect y="12" width="10" height="10" rx="2" fill="#1F5E3B"/>
-<rect x="12" y="12" width="10" height="10" rx="2" fill="#1F5E3B"/>
-<rect x="24" y="12" width="10" height="10" rx="2" fill="#1F5E3B"/>
-<rect x="36" y="12" width="10" height="10" rx="2" fill="#1F5E3B"/>
+<rect width="10" height="10" rx="2" fill="#00632F"/>
+<rect x="12" width="10" height="10" rx="2" fill="#00632F"/>
+<rect x="24" width="10" height="10" rx="2" fill="#00632F"/>
+<rect x="36" width="10" height="10" rx="2" fill="#00632F"/>
+<rect y="12" width="10" height="10" rx="2" fill="#00632F"/>
+<rect x="12" y="12" width="10" height="10" rx="2" fill="#00632F"/>
+<rect x="24" y="12" width="10" height="10" rx="2" fill="#00632F"/>
+<rect x="36" y="12" width="10" height="10" rx="2" fill="#00632F"/>
 </g>
 <defs>
 <clipPath id="clip0_767_686">

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
+import '../../../core/network/list_paging.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
@@ -12,6 +13,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/list_shimmer.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../../../core/widgets/search_clear_button.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
@@ -86,7 +88,7 @@ class _LibraryHomePageState extends ConsumerState<LibraryHomePage> {
       final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
       final List<ApiResult> results = await Future.wait(<Future<ApiResult>>[
         api.knowledgeCategories(),
-        api.knowledgeArticles(language: language),
+        api.knowledgeArticlesAll(language: language),
       ]);
       if (!mounted) {
         return;
@@ -135,22 +137,47 @@ class _LibraryHomePageState extends ConsumerState<LibraryHomePage> {
       _videosFailed = false;
     });
     try {
-      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .knowledgeVideos(category: _selectedCategory, start: start);
-      if (!mounted) {
-        return;
+      final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+      final List<KnowledgeVideo> loaded = start == 0
+          ? <KnowledgeVideo>[]
+          : <KnowledgeVideo>[..._videos];
+      var cursor = start;
+      var total = _videoTotal;
+      var failed = false;
+      const int limit = 100;
+      for (var pageIndex = 0; pageIndex < 50; pageIndex++) {
+        final ApiResult result = await api.knowledgeVideos(
+          category: _selectedCategory,
+          start: cursor,
+        );
+        if (!mounted) {
+          return;
+        }
+        if (!result.ok) {
+          failed = loaded.isEmpty;
+          break;
+        }
+        final KnowledgeVideoPage page = knowledgeVideosFromResponse(
+          result.json,
+        );
+        loaded.addAll(page.videos);
+        total = page.total;
+        cursor += page.videos.length;
+        if (!shouldFetchNextPage(
+          pageLength: page.videos.length,
+          pageSize: limit,
+          loaded: loaded.length,
+          total: listTotalFromMeta(result.json),
+        )) {
+          break;
+        }
       }
-      final KnowledgeVideoPage page = result.ok
-          ? knowledgeVideosFromResponse(result.json)
-          : const KnowledgeVideoPage(videos: <KnowledgeVideo>[]);
       setState(() {
         _videosReady = true;
         _videosLoading = false;
-        _videosFailed = !result.ok;
-        _videoTotal = page.total;
-        _videos = start == 0
-            ? page.videos
-            : <KnowledgeVideo>[..._videos, ...page.videos];
+        _videosFailed = failed;
+        _videoTotal = total < loaded.length ? loaded.length : total;
+        _videos = loaded;
       });
     } catch (_) {
       if (!mounted) {
@@ -234,7 +261,6 @@ class _LibraryHomePageState extends ConsumerState<LibraryHomePage> {
                   foregroundColor: AppTone.ink,
                   showReadScreen: false,
                 ),
-                const Divider(height: 1, color: AppColors.buttonBorder),
               ],
             ),
           ),
@@ -242,22 +268,23 @@ class _LibraryHomePageState extends ConsumerState<LibraryHomePage> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Expanded(child: _SearchField(controller: _search)),
-                    const SizedBox(width: 8),
-                    _YoutubeButton(
-                      label: l10n.knowledgeYoutube,
-                      selected: _youtube,
-                      onPressed: () {
-                        final bool showVideos = !_youtube;
-                        setState(() => _youtube = showVideos);
-                        if (showVideos) {
-                          _loadVideos();
-                        }
-                      },
-                    ),
-                  ],
+                _SearchField(controller: _search),
+                const SizedBox(height: 12),
+                _LibraryTabs(
+                  articlesLabel: l10n.knowledgeArticles,
+                  videosLabel: l10n.knowledgeYoutubeVideos,
+                  youtube: _youtube,
+                  onArticles: () {
+                    if (_youtube) {
+                      setState(() => _youtube = false);
+                    }
+                  },
+                  onVideos: () {
+                    if (!_youtube) {
+                      setState(() => _youtube = true);
+                      _loadVideos();
+                    }
+                  },
                 ),
                 const SizedBox(height: 12),
                 SingleChildScrollView(
@@ -431,6 +458,7 @@ class _SearchField extends StatelessWidget {
             filled: filled,
             hintText: l10n.knowledgeSearch,
             prefixIcon: Icon(Icons.search, color: AppFieldStyle.ink(filled)),
+            suffixIcon: SearchClearButton(controller: controller),
             contentPadding: const EdgeInsets.symmetric(vertical: 12),
           ),
         );
@@ -439,36 +467,111 @@ class _SearchField extends StatelessWidget {
   }
 }
 
-class _YoutubeButton extends StatelessWidget {
-  const _YoutubeButton({
-    required this.label,
-    required this.selected,
-    required this.onPressed,
+class _LibraryTabs extends StatelessWidget {
+  const _LibraryTabs({
+    required this.articlesLabel,
+    required this.videosLabel,
+    required this.youtube,
+    required this.onArticles,
+    required this.onVideos,
   });
 
-  final String label;
-  final bool selected;
-  final VoidCallback onPressed;
+  final String articlesLabel;
+  final String videosLabel;
+  final bool youtube;
+  final VoidCallback onArticles;
+  final VoidCallback onVideos;
 
   @override
   Widget build(BuildContext context) {
-    final Color ink = selected ? AppColors.onFilled : AppColors.priceDown;
-    return OutlinedButton.icon(
-      onPressed: onPressed,
-      icon: Icon(
-        selected ? Icons.smart_display : Icons.smart_display_outlined,
-        size: 18,
-        color: ink,
+    final Color track = AppTone.isDark ? AppColors.darkCard : AppColors.surface;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: track,
+        borderRadius: const BorderRadius.all(Radius.circular(14)),
+        border: Border.all(color: AppColors.buttonBorder),
       ),
-      label: Text(label),
-      style: OutlinedButton.styleFrom(
-        backgroundColor: selected ? AppColors.priceDown : AppColors.surface,
-        foregroundColor: ink,
-        side: const BorderSide(color: AppColors.priceDown),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: _LibraryTab(
+                label: articlesLabel,
+                icon: Icons.article_outlined,
+                selected: !youtube,
+                onTap: onArticles,
+              ),
+            ),
+            Expanded(
+              child: _LibraryTab(
+                label: videosLabel,
+                icon: Icons.smart_display,
+                selected: youtube,
+                youtubeMark: true,
+                onTap: onVideos,
+              ),
+            ),
+          ],
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      ),
+    );
+  }
+}
+
+class _LibraryTab extends StatelessWidget {
+  const _LibraryTab({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+    this.youtubeMark = false,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+  final bool youtubeMark;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color fill = selected
+        ? AppColors.primary
+        : (AppTone.isDark ? AppColors.darkCard : AppColors.surface);
+    final Color ink = selected ? AppColors.onFilled : AppTone.ink;
+    final Color iconColor = selected
+        ? AppColors.onFilled
+        : (youtubeMark ? AppColors.priceDown : AppTone.ink);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Material(
+        color: fill,
+        borderRadius: const BorderRadius.all(Radius.circular(10)),
+        child: InkWell(
+          borderRadius: const BorderRadius.all(Radius.circular(10)),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Icon(icon, size: 18, color: iconColor),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.listTitle.copyWith(fontSize: 14, color: ink),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -528,79 +631,116 @@ class _ArticleCard extends StatelessWidget {
     final String published = article.publishedOn.isEmpty
         ? ''
         : knowledgeDateLabel(article.publishedOn);
-    return Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-        side: const BorderSide(color: AppColors.buttonBorder),
-      ),
-      child: InkWell(
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              if (article.category.isNotEmpty)
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: AppColors.greenBackground,
-                    borderRadius: const BorderRadius.all(Radius.circular(20)),
-                    border: Border.all(color: AppColors.primary),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    child: Text(
-                      article.category,
-                      style: AppText.listSubtitle.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+    final TextScaler scaler = MediaQuery.textScalerOf(context);
+    final double chipHeight = scaler.scale(12) * 1.3 + 10;
+    final double titleHeight = scaler.scale(15) * 1.3 * 3 + 2;
+    final double footerHeight = scaler.scale(12) * 1.3 * 2 + 2;
+    final double cardHeight =
+        24 + chipHeight + 10 + titleHeight + 12 + 1 + 10 + footerHeight;
+    return SizedBox(
+      height: cardHeight,
+      child: Material(
+        color: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
+          side: const BorderSide(color: AppColors.buttonBorder),
+        ),
+        child: InkWell(
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                SizedBox(
+                  height: chipHeight,
+                  child: article.category.isEmpty
+                      ? null
+                      : Align(
+                          alignment: Alignment.centerLeft,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: AppTone.isDark
+                                  ? AppColors.darkCard
+                                  : AppColors.surface,
+                              borderRadius: const BorderRadius.all(
+                                Radius.circular(20),
+                              ),
+                              border: Border.all(color: AppColors.primary),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              child: Text(
+                                article.category,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.listSubtitle.copyWith(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: titleHeight,
+                  child: Text(
+                    article.title,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.listTitle.copyWith(height: 1.3),
                   ),
                 ),
-              const SizedBox(height: 10),
-              Text(
-                article.title,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.listTitle.copyWith(height: 1.3),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        if (article.source.isNotEmpty)
-                          Text(
-                            article.source,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.listSubtitle,
-                          ),
-                        if (published.isNotEmpty)
-                          Text(published, style: AppText.listSubtitle),
-                      ],
-                    ),
+                const Spacer(),
+                const Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: AppColors.buttonBorder,
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: footerHeight,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              article.source,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.listSubtitle,
+                            ),
+                            Text(
+                              published,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.listSubtitle,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        sends,
+                        style: AppText.listSubtitle.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    sends,
-                    style: AppText.listSubtitle.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -719,6 +859,7 @@ class _VideoThumbnail extends StatelessWidget {
                     video.duration,
                     style: const TextStyle(
                       fontFamily: AppTheme.fontFamily,
+                      fontFamilyFallback: AppTheme.fontFamilyFallback,
                       color: AppColors.onFilled,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,

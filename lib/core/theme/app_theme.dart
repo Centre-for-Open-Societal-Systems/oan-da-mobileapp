@@ -4,9 +4,9 @@ import 'app_colors.dart';
 
 /// High-contrast theme. Solid fills only: no shadows, tint, or opacity blends.
 abstract final class AppTheme {
-  /// Bundled Noto Sans Condensed. Glyphs this face does not include,
-  /// including Ethiopic, fall back to the device font.
-  static const String fontFamily = 'Noto Sans Condensed';
+  /// Bundled Noto Sans. Ethiopic glyphs fall back to Noto Sans Ethiopic.
+  static const String fontFamily = 'Noto Sans';
+  static const List<String> fontFamilyFallback = <String>['Noto Sans Ethiopic'];
 
   static ThemeData light() {
     const ColorScheme scheme = ColorScheme(
@@ -39,6 +39,7 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.screenBackground,
       canvasColor: AppColors.screenBackground,
@@ -53,15 +54,16 @@ abstract final class AppTheme {
         displayColor: AppColors.onFilled,
       ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.appBar,
-        foregroundColor: AppColors.onFilled,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
-        surfaceTintColor: AppColors.appBar,
+        surfaceTintColor: AppColors.surface,
         centerTitle: false,
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,
-          color: AppColors.onFilled,
+          fontFamilyFallback: fontFamilyFallback,
+          color: AppColors.textPrimary,
           fontSize: 20,
           fontWeight: FontWeight.w700,
           height: 1.3,
@@ -87,6 +89,7 @@ abstract final class AppTheme {
         contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         hintStyle: TextStyle(
           fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           color: AppColors.fieldPlaceholder,
           fontSize: 16,
           fontWeight: FontWeight.w600,
@@ -94,6 +97,7 @@ abstract final class AppTheme {
         ),
         labelStyle: TextStyle(
           fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           color: AppColors.visitGreen,
           fontSize: 16,
           fontWeight: FontWeight.w600,
@@ -169,6 +173,14 @@ abstract final class AppTheme {
       ),
       iconTheme: const IconThemeData(color: ink, size: 24),
       textTheme: lightTheme.textTheme.apply(bodyColor: ink, displayColor: ink),
+      appBarTheme: lightTheme.appBarTheme.copyWith(
+        backgroundColor: AppColors.darkCard,
+        foregroundColor: ink,
+        surfaceTintColor: AppColors.darkCard,
+        titleTextStyle: lightTheme.appBarTheme.titleTextStyle?.copyWith(
+          color: ink,
+        ),
+      ),
     );
   }
 
@@ -192,6 +204,7 @@ abstract final class AppTheme {
 
   static const TextStyle _title = TextStyle(
     fontFamily: fontFamily,
+    fontFamilyFallback: fontFamilyFallback,
     color: AppColors.textPrimary,
     fontSize: 22,
     fontWeight: FontWeight.w700,
@@ -200,6 +213,7 @@ abstract final class AppTheme {
 
   static const TextStyle _body = TextStyle(
     fontFamily: fontFamily,
+    fontFamilyFallback: fontFamilyFallback,
     color: AppColors.textPrimary,
     fontSize: 16,
     fontWeight: FontWeight.w400,
@@ -208,6 +222,7 @@ abstract final class AppTheme {
 
   static const TextStyle _secondary = TextStyle(
     fontFamily: fontFamily,
+    fontFamilyFallback: fontFamilyFallback,
     color: AppColors.textSecondary,
     fontSize: 14,
     fontWeight: FontWeight.w400,
@@ -232,6 +247,7 @@ abstract final class AppTheme {
       textStyle: const WidgetStatePropertyAll<TextStyle>(
         TextStyle(
           fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           fontSize: 16,
           fontWeight: FontWeight.w700,
           height: 1.2,

@@ -58,6 +58,7 @@ void main() {
       findsNothing,
     );
     expect(find.text('S. No.'), findsNothing);
+    expect(find.text('RECENT ASSIGNMENT ACTIVITY'), findsOneWidget);
     expect(find.text('No farmer assigned'), findsOneWidget);
     expect(find.text('+ Assign Kebele'), findsNothing);
     expect(find.text('+ Assign Farmer'), findsNothing);

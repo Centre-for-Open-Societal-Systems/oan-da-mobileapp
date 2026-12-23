@@ -58,7 +58,7 @@ abstract final class ApiEndpoints {
 
   static const String daEnvironment = String.fromEnvironment(
     'DA_ENV',
-    defaultValue: 'development', //staging    development
+    defaultValue: 'staging', //staging    development
   );
 
   static const String daBaseUrl = daEnvironment == 'staging'
@@ -85,6 +85,16 @@ abstract final class ApiEndpoints {
   static const String daNotificationsReadAll =
       '/v1/da-services/notifications/read-all';
   static const String daBroadcast = '/v1/da-services/notifications/broadcast';
+  static const String daBroadcasts = '/v1/da-services/broadcasts';
+  static const String daDocuments = '/v1/da-services/documents';
+
+  static String daNotificationRead(String id) {
+    return '$daNotifications/${Uri.encodeComponent(id)}/read';
+  }
+
+  static String daDocument(String id) {
+    return '$daDocuments/${Uri.encodeComponent(id)}';
+  }
 
   static String daKnowledgeArticle(String name) {
     return '$daKnowledgeArticles/${Uri.encodeComponent(name)}';
@@ -141,6 +151,7 @@ abstract final class ApiEndpoints {
   static const String daAssignments = '/v1/da-services/assignments';
   static const String daFarmerAssignments =
       '/v1/da-services/farmer-assignments';
+  static const String daAgents = '/v1/da-services/da-agents';
   static const String daMyTeam = '/v1/da-services/agents/my-team';
   static const String daMyTeamTree = '/v1/da-services/agents/my-team/tree';
   static const String daSurveys = '/v1/da-services/surveys';
@@ -189,6 +200,11 @@ abstract final class ApiEndpoints {
 
   static String daFarmerPlots(String farmerId) {
     return '${_daFarmer(farmerId)}/plots';
+  }
+
+  /// Land and plots for one farmer. [farmerId] is the internal record id.
+  static String daFarmerLandDetails(String farmerId) {
+    return '${_daFarmer(farmerId)}/land_details';
   }
 
   static String daFarmerVisits(String farmerId) {

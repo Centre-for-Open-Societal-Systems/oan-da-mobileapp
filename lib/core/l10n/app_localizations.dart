@@ -224,6 +224,12 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get close;
 
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClear;
+
   /// No description provided for @storageError.
   ///
   /// In en, this message translates to:
@@ -2053,6 +2059,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get doneAction;
+
+  /// No description provided for @okAction.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get okAction;
 
   /// No description provided for @passwordOtpNote.
   ///
@@ -5822,6 +5834,12 @@ abstract class AppLocalizations {
   /// **'CHECK-OUT'**
   String get homeCheckOutLabel;
 
+  /// No description provided for @summaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get summaryTitle;
+
   /// No description provided for @summaryLast30.
   ///
   /// In en, this message translates to:
@@ -6149,7 +6167,7 @@ abstract class AppLocalizations {
   /// No description provided for @knowledgeSearch.
   ///
   /// In en, this message translates to:
-  /// **'Search by article...'**
+  /// **'Search here...'**
   String get knowledgeSearch;
 
   /// No description provided for @knowledgeYoutube.
@@ -6157,6 +6175,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'YouTube'**
   String get knowledgeYoutube;
+
+  /// No description provided for @knowledgeArticles.
+  ///
+  /// In en, this message translates to:
+  /// **'Articles'**
+  String get knowledgeArticles;
+
+  /// No description provided for @knowledgeYoutubeVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Youtube videos'**
+  String get knowledgeYoutubeVideos;
 
   /// No description provided for @knowledgeNoVideos.
   ///
@@ -6776,6 +6806,12 @@ abstract class AppLocalizations {
   /// **'Specialisation'**
   String get profileSpecialisation;
 
+  /// No description provided for @profileTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram number'**
+  String get profileTelegram;
+
   /// No description provided for @profileCountry.
   ///
   /// In en, this message translates to:
@@ -7115,7 +7151,7 @@ abstract class AppLocalizations {
   /// No description provided for @broadcastSearch.
   ///
   /// In en, this message translates to:
-  /// **'Search Broadcast, Message, Status'**
+  /// **'Search broadcast by title ...'**
   String get broadcastSearch;
 
   /// No description provided for @broadcastNew.
@@ -7129,6 +7165,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read'**
   String get broadcastRead;
+
+  /// No description provided for @broadcastSentOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get broadcastSentOn;
+
+  /// No description provided for @broadcastReceivedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get broadcastReceivedOn;
+
+  /// No description provided for @broadcastSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get broadcastSource;
+
+  /// No description provided for @broadcastEvidenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence'**
+  String get broadcastEvidenceLabel;
+
+  /// No description provided for @broadcastDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get broadcastDownload;
+
+  /// No description provided for @broadcastSavedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name}'**
+  String broadcastSavedFile(String name);
+
+  /// No description provided for @broadcastSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save this file.'**
+  String get broadcastSaveFailed;
+
+  /// No description provided for @broadcastTelegramUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram delivery is not available yet; use In-App or SMS.'**
+  String get broadcastTelegramUnavailable;
 
   /// No description provided for @broadcastShowing.
   ///
@@ -9260,6 +9344,96 @@ abstract class AppLocalizations {
   /// **'Upload Evidence'**
   String get visitsUploadEvidence;
 
+  /// No description provided for @visitEvidenceSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a grievance, review its details, then upload your documents.'**
+  String get visitEvidenceSearchHint;
+
+  /// No description provided for @visitEvidenceId.
+  ///
+  /// In en, this message translates to:
+  /// **'Grievance ID'**
+  String get visitEvidenceId;
+
+  /// No description provided for @visitEvidenceIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter ID...'**
+  String get visitEvidenceIdHint;
+
+  /// No description provided for @visitEvidenceDocumentsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Supporting documents for grievance {ticketId} are saved.'**
+  String visitEvidenceDocumentsSaved(String ticketId);
+
+  /// No description provided for @visitEvidenceVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Grievance verified. You can now upload documents.'**
+  String get visitEvidenceVerified;
+
+  /// No description provided for @visitEvidenceFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Grievance found · {id}'**
+  String visitEvidenceFound(String id);
+
+  /// No description provided for @visitEvidenceSubmittedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted on'**
+  String get visitEvidenceSubmittedOn;
+
+  /// No description provided for @visitEvidenceBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to browse or drag and drop documents'**
+  String get visitEvidenceBrowse;
+
+  /// No description provided for @visitEvidenceResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence submission result'**
+  String get visitEvidenceResultTitle;
+
+  /// No description provided for @visitEvidenceResultReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the submission status of your {count, plural, =1{1 document} other{{count} documents}} for grievance {ticketId}.'**
+  String visitEvidenceResultReview(int count, String ticketId);
+
+  /// No description provided for @visitEvidenceUploadedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document uploaded} other{{count} documents uploaded}}'**
+  String visitEvidenceUploadedCount(int count);
+
+  /// No description provided for @visitEvidenceAllAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'All documents are attached to the grievance. Each is scanned for viruses and can be opened from the grievance once the scan is complete.'**
+  String get visitEvidenceAllAttached;
+
+  /// No description provided for @visitEvidenceSubmissionResults.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Submission results (1 document)} other{Submission results ({count} documents)}}'**
+  String visitEvidenceSubmissionResults(int count);
+
+  /// No description provided for @visitEvidenceScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded, scanning for viruses'**
+  String get visitEvidenceScanning;
+
+  /// No description provided for @visitEvidenceUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  String get visitEvidenceUploaded;
+
   /// No description provided for @visitTime.
   ///
   /// In en, this message translates to:
@@ -9866,11 +10040,35 @@ abstract class AppLocalizations {
   /// **'Title*'**
   String get planGatheringName;
 
+  /// No description provided for @planGatheringTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a gathering title'**
+  String get planGatheringTitleHint;
+
+  /// No description provided for @planGatheringPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose/objective'**
+  String get planGatheringPurpose;
+
+  /// No description provided for @planGatheringPurposeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the purpose of the gathering'**
+  String get planGatheringPurposeHint;
+
   /// No description provided for @planVenue.
   ///
   /// In en, this message translates to:
   /// **'Venue*'**
   String get planVenue;
+
+  /// No description provided for @planVenueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the venue'**
+  String get planVenueHint;
 
   /// No description provided for @planLandmark.
   ///
@@ -9878,17 +10076,47 @@ abstract class AppLocalizations {
   /// **'Landmark'**
   String get planLandmark;
 
+  /// No description provided for @planLandmarkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a landmark'**
+  String get planLandmarkHint;
+
   /// No description provided for @planLatitude.
   ///
   /// In en, this message translates to:
   /// **'Latitude'**
   String get planLatitude;
 
+  /// No description provided for @planLatitudeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter latitude'**
+  String get planLatitudeHint;
+
   /// No description provided for @planLongitude.
   ///
   /// In en, this message translates to:
   /// **'Longitude'**
   String get planLongitude;
+
+  /// No description provided for @planLongitudeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter longitude'**
+  String get planLongitudeHint;
+
+  /// No description provided for @planLatLngBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter both latitude and longitude, or leave both empty.'**
+  String get planLatLngBoth;
+
+  /// No description provided for @planEmptyNa.
+  ///
+  /// In en, this message translates to:
+  /// **'NA'**
+  String get planEmptyNa;
 
   /// No description provided for @planRemove.
   ///
@@ -9949,6 +10177,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This gathering could not be loaded.'**
   String get gatheringDetailFailed;
+
+  /// No description provided for @planSearchFarmers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, phone, kebele...'**
+  String get planSearchFarmers;
+
+  /// No description provided for @planSearchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get planSearchAction;
+
+  /// No description provided for @planTickFarmers.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the farmers to visit. Select more than one to plan a batch visit.'**
+  String get planTickFarmers;
+
+  /// No description provided for @planBatchTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The visit type below is the same for every farmer. Date, time, duration, purpose and location are set on each farmer above.'**
+  String get planBatchTypeHint;
+
+  /// No description provided for @planTypeCropSurvey.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Survey'**
+  String get planTypeCropSurvey;
+
+  /// No description provided for @planTypeLivestock.
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock Survey'**
+  String get planTypeLivestock;
+
+  /// No description provided for @planPurposeObjective.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose / objective *'**
+  String get planPurposeObjective;
+
+  /// No description provided for @planPurposeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the purpose of the visit'**
+  String get planPurposeHint;
+
+  /// No description provided for @planTodayOrLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Today or later.'**
+  String get planTodayOrLater;
+
+  /// No description provided for @planPriorityReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority reason'**
+  String get planPriorityReason;
+
+  /// No description provided for @planPriorityReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Overdue by 4 days'**
+  String get planPriorityReasonHint;
+
+  /// No description provided for @planPlotReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Plot reference *'**
+  String get planPlotReference;
+
+  /// No description provided for @planFromPlots.
+  ///
+  /// In en, this message translates to:
+  /// **'From the farmer\'s registered plots'**
+  String get planFromPlots;
+
+  /// No description provided for @planNoGps.
+  ///
+  /// In en, this message translates to:
+  /// **'This plot has no GPS in its land record'**
+  String get planNoGps;
+
+  /// No description provided for @planFromPickedPlot.
+  ///
+  /// In en, this message translates to:
+  /// **'From the picked plot'**
+  String get planFromPickedPlot;
+
+  /// No description provided for @planNoPlots.
+  ///
+  /// In en, this message translates to:
+  /// **'No plots registered'**
+  String get planNoPlots;
+
+  /// No description provided for @planNoPlotBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This farmer has no registered plot, so a visit cannot be planned.'**
+  String get planNoPlotBlocked;
+
+  /// No description provided for @planNotifySms.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify the farmer by SMS'**
+  String get planNotifySms;
+
+  /// No description provided for @planSelectPlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a plot'**
+  String get planSelectPlot;
+
+  /// No description provided for @planSelectedMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected ✓'**
+  String get planSelectedMark;
+
+  /// No description provided for @planHaHeads.
+  ///
+  /// In en, this message translates to:
+  /// **'{hectares} ha · — {heads} heads'**
+  String planHaHeads(String hectares, int heads);
 
   /// No description provided for @planSelectedCount.
   ///
@@ -10021,6 +10375,35 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The visit is saved. The farmer is notified by SMS.'**
   String get visitSavedBody;
+
+  /// No description provided for @visitPlannedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} visit with {farmer} on {date} at {time} is saved as {id}. The farmer is notified by SMS.'**
+  String visitPlannedBody(
+    String type,
+    String farmer,
+    String date,
+    String time,
+    String id,
+  );
+
+  /// No description provided for @visitPlannedBodyNoId.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} visit with {farmer} on {date} at {time} is saved. The farmer is notified by SMS.'**
+  String visitPlannedBodyNoId(
+    String type,
+    String farmer,
+    String date,
+    String time,
+  );
+
+  /// No description provided for @planLocationCodesMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Location codes are missing for this farmer, so the visit cannot be planned.'**
+  String get planLocationCodesMissing;
 
   /// No description provided for @exportCsv.
   ///
@@ -10856,6 +11239,24 @@ abstract class AppLocalizations {
   /// **'Kebele assignment'**
   String get farmersKebeleAssignment;
 
+  /// No description provided for @farmersRecentAssignmentActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'RECENT ASSIGNMENT ACTIVITY'**
+  String get farmersRecentAssignmentActivity;
+
+  /// No description provided for @farmersAssignedToYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} assigned to you'**
+  String farmersAssignedToYou(String name);
+
+  /// No description provided for @farmersKebeleAssignedToYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{kebele} Kebele assigned to you'**
+  String farmersKebeleAssignedToYou(String kebele);
+
   /// No description provided for @farmersSubmittedBy.
   ///
   /// In en, this message translates to:
@@ -11017,6 +11418,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Visit Information'**
   String get visitInformation;
+
+  /// No description provided for @visitIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit ID'**
+  String get visitIdLabel;
 
   /// No description provided for @visitAgent.
   ///
@@ -11222,6 +11629,12 @@ abstract class AppLocalizations {
   /// **'Farmers'**
   String get beneficiariesFarmer;
 
+  /// No description provided for @beneficiariesFarmerField.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer'**
+  String get beneficiariesFarmerField;
+
   /// No description provided for @beneficiariesClickToFilter.
   ///
   /// In en, this message translates to:
@@ -11234,6 +11647,24 @@ abstract class AppLocalizations {
   /// **'Filter active'**
   String get beneficiariesFilterActive;
 
+  /// No description provided for @beneficiariesSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get beneficiariesSelected;
+
+  /// No description provided for @beneficiariesAllFarmersFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'All Farmers'**
+  String get beneficiariesAllFarmersFilter;
+
+  /// No description provided for @beneficiariesAllPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'All Packages'**
+  String get beneficiariesAllPackages;
+
   /// No description provided for @beneficiariesViewCriteria.
   ///
   /// In en, this message translates to:
@@ -11245,6 +11676,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No package description'**
   String get beneficiariesNoDescription;
+
+  /// No description provided for @beneficiariesNoPackageInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'No package info provided'**
+  String get beneficiariesNoPackageInfo;
 
   /// No description provided for @beneficiariesCriteriaTitle.
   ///
@@ -11335,6 +11772,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add'**
   String get beneficiariesAddAction;
+
+  /// No description provided for @beneficiariesConfirmEligibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm eligibility'**
+  String get beneficiariesConfirmEligibility;
+
+  /// No description provided for @beneficiariesFarmerOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{package} · Farmer {index} of {total}'**
+  String beneficiariesFarmerOf(String package, int index, int total);
+
+  /// No description provided for @beneficiariesTickCriteria.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick each criterion this farmer meets:'**
+  String get beneficiariesTickCriteria;
+
+  /// No description provided for @beneficiariesConfirmAndAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and add'**
+  String get beneficiariesConfirmAndAdd;
 
   /// No description provided for @beneficiariesPendingStatus.
   ///
@@ -12914,6 +13375,12 @@ abstract class AppLocalizations {
   /// **'Email'**
   String get teamEmail;
 
+  /// No description provided for @teamAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability'**
+  String get teamAvailability;
+
   /// No description provided for @teamEmailValue.
   ///
   /// In en, this message translates to:
@@ -13531,6 +13998,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select a farmer to plan this visit.'**
   String get planFarmerEmpty;
+
+  /// No description provided for @grievanceAllKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'All Kebele'**
+  String get grievanceAllKebele;
+
+  /// No description provided for @grievanceAllCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'All Crop'**
+  String get grievanceAllCrop;
+
+  /// No description provided for @grievanceAllStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'All Status'**
+  String get grievanceAllStatus;
+
+  /// No description provided for @grievanceAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All Categories'**
+  String get grievanceAllCategories;
+
+  /// No description provided for @grievanceAllStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All Statuses'**
+  String get grievanceAllStatuses;
+
+  /// No description provided for @grievanceDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date Range'**
+  String get grievanceDateRange;
+
+  /// No description provided for @grievanceClearDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear dates'**
+  String get grievanceClearDates;
+
+  /// No description provided for @grievanceFromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'From date'**
+  String get grievanceFromDate;
+
+  /// No description provided for @grievanceToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'To date'**
+  String get grievanceToDate;
+
+  /// No description provided for @grievanceLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 Days'**
+  String get grievanceLast7Days;
+
+  /// No description provided for @grievanceLast30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 Days'**
+  String get grievanceLast30Days;
+
+  /// No description provided for @raiseYourArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Your area (from your account): {area}'**
+  String raiseYourArea(String area);
+
+  /// No description provided for @grievanceSubmitSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted to the Grievance Service'**
+  String get grievanceSubmitSuccessTitle;
+
+  /// No description provided for @grievanceSubmitSuccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'External case ID {ticket}. Status is sourced from the Grievance Service; the submitter is notified on every change.\nReference: {ticket}'**
+  String grievanceSubmitSuccessBody(String ticket);
+
+  /// No description provided for @beneficiariesAddedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Model farmer added'**
+  String get beneficiariesAddedTitle;
+
+  /// No description provided for @beneficiariesAddedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} farmer(s) added to the selected package.'**
+  String beneficiariesAddedBody(int count);
+
+  /// No description provided for @familyMemberAddedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Family member added'**
+  String get familyMemberAddedTitle;
+
+  /// No description provided for @familyMemberAddedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The family member was added and sent for approval.'**
+  String get familyMemberAddedBody;
+
+  /// No description provided for @certificateAddedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate added'**
+  String get certificateAddedTitle;
+
+  /// No description provided for @certificateAddedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The certificate was added and sent for approval.'**
+  String get certificateAddedBody;
+
+  /// No description provided for @raiseFarmerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer name'**
+  String get raiseFarmerName;
+
+  /// No description provided for @raiseFarmerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, Farmer-ID or phone'**
+  String get raiseFarmerSearchHint;
 }
 
 class _AppLocalizationsDelegate

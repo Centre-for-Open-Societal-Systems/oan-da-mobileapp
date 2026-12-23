@@ -74,6 +74,7 @@ class _ReadScreenButtonState extends State<ReadScreenButton> {
                     maxLines: 2,
                     style: TextStyle(
                       fontFamily: AppTheme.fontFamily,
+                      fontFamilyFallback: AppTheme.fontFamilyFallback,
                       color: widget.color,
                       fontSize: 10,
                       height: 1.15,

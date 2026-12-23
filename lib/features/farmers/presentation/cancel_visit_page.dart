@@ -264,6 +264,7 @@ class _RedButton extends StatelessWidget {
                 label,
                 style: const TextStyle(
                   fontFamily: AppTheme.fontFamily,
+                  fontFamilyFallback: AppTheme.fontFamilyFallback,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ).copyWith(color: foreground),

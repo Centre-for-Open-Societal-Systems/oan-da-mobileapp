@@ -10,6 +10,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/add_photo_well.dart';
 import '../../pest_id/data/image_source_service.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_error_alert.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/picker_field.dart';
@@ -77,10 +78,7 @@ class _SellCropPageState extends ConsumerState<SellCropPage> {
                   onTap: () => _pickCrop(l10n),
                 ),
                 const SizedBox(height: 14),
-                AppTextField(
-                  label: l10n.varietyGrade,
-                  controller: _variety,
-                ),
+                AppTextField(label: l10n.varietyGrade, controller: _variety),
                 const SizedBox(height: 14),
                 AppTextField(
                   label: l10n.quantityQt,
@@ -115,7 +113,10 @@ class _SellCropPageState extends ConsumerState<SellCropPage> {
                       : () => setState(() => _photo = null),
                 ),
                 const SizedBox(height: 16),
-                AppButton(label: l10n.postListing, onPressed: () => _post(l10n)),
+                AppButton(
+                  label: l10n.postListing,
+                  onPressed: () => _post(l10n),
+                ),
               ],
             ),
           ),
@@ -191,8 +192,9 @@ class _SellCropPageState extends ConsumerState<SellCropPage> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).photoUnavailable)),
+      await showAppErrorAlert(
+        context,
+        AppLocalizations.of(context).photoUnavailable,
       );
     } finally {
       if (mounted) {
@@ -228,13 +230,15 @@ class _SellCropPageState extends ConsumerState<SellCropPage> {
         : _variety.text.trim();
     final String crop = gradeTitle(l10n, grade).split(' — ').first;
     final String? photo = _photo == null ? null : base64Encode(_photo!);
-    final Future<void> saved = ref.read(marketCartProvider.notifier).add(
-      title: '$crop — $variety',
-      quantity: quantity,
-      price: price,
-      marketplaceId: _marketplaceId,
-      photoBase64: photo,
-    );
+    final Future<void> saved = ref
+        .read(marketCartProvider.notifier)
+        .add(
+          title: '$crop — $variety',
+          quantity: quantity,
+          price: price,
+          marketplaceId: _marketplaceId,
+          photoBase64: photo,
+        );
     if (!mounted) {
       return;
     }

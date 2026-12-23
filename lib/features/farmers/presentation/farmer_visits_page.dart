@@ -7,6 +7,7 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_error_alert.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/list_shimmer.dart';
 import '../../auth/application/auth_providers.dart';
@@ -98,7 +99,7 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
     try {
       final bool ranged = _filters.from != null || _filters.to != null;
       final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .visits(
+          .visitsAll(
             date: !ranged && _today ? formatIsoDate(DateTime.now()) : null,
             from: _filters.from == null ? null : formatIsoDate(_filters.from!),
             to: _filters.to == null ? null : formatIsoDate(_filters.to!),
@@ -129,15 +130,9 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
   }
 
   Future<void> _uploadEvidence() async {
-    final String? saved = await Navigator.of(context).push<String>(
-      MaterialPageRoute<String>(
-        builder: (_) => const VisitUploadEvidencePage(),
-      ),
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const VisitUploadEvidencePage()),
     );
-    if (!mounted || saved == null || saved.isEmpty) {
-      return;
-    }
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(saved)));
   }
 
   List<Widget> _headerActions(
@@ -165,10 +160,6 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
   Future<void> _after(Object? result, {bool allDates = false}) async {
     if (!mounted || result == null) {
       return;
-    }
-    if (result is String && result.isNotEmpty) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(result)));
     }
     if (allDates) {
       setState(() => _today = false);
@@ -457,8 +448,7 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
     if (detail == null) {
       final String message = result.message ?? '';
       if (message.isNotEmpty) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(message)));
+        await showAppErrorAlert(context, message);
       }
       return;
     }
@@ -466,7 +456,11 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
     await showDialog<void>(
       context: context,
       builder: (BuildContext context) {
-        return _VisitDetailsDialog(detail: detail, l10n: l10n);
+        return _VisitDetailsDialog(
+          detail: detail,
+          l10n: l10n,
+          visitId: visit.name,
+        );
       },
     );
   }
@@ -1310,14 +1304,20 @@ class _LiveVisitCard extends StatelessWidget {
 }
 
 class _VisitDetailsDialog extends StatelessWidget {
-  const _VisitDetailsDialog({required this.detail, required this.l10n});
+  const _VisitDetailsDialog({
+    required this.detail,
+    required this.l10n,
+    required this.visitId,
+  });
 
   final DaVisitDetail detail;
   final AppLocalizations l10n;
+  final String visitId;
 
   @override
   Widget build(BuildContext context) {
     final String status = _detailStatus(detail, l10n);
+    final String shownVisitId = detail.name.isNotEmpty ? detail.name : visitId;
     final bool missed = status == l10n.farmersMissedStatus;
     final Color badge = missed || status == l10n.farmersCancelled
         ? AppColors.priceDown
@@ -1415,6 +1415,11 @@ class _VisitDetailsDialog extends StatelessWidget {
                             detail.farmerId,
                             style: AppText.listTitle.copyWith(fontSize: 15),
                           ),
+                          if (shownVisitId.isNotEmpty)
+                            Text(
+                              shownVisitId,
+                              style: AppText.listTitle.copyWith(fontSize: 13),
+                            ),
                           Text(
                             l10n.visitFarmerPlace(detail.kebele),
                             style: AppText.listSubtitle.copyWith(fontSize: 12),
@@ -1428,6 +1433,10 @@ class _VisitDetailsDialog extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(l10n.visitInformation, style: AppText.section),
+            _InfoLine(
+              label: l10n.visitIdLabel,
+              value: shownVisitId.isEmpty ? '—' : shownVisitId,
+            ),
             _InfoLine(label: l10n.visitAgent, value: detail.daId),
             _InfoLine(label: l10n.visitPurpose, value: detail.purpose),
             _InfoLine(

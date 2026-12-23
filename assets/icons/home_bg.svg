@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1317" height="1194" viewBox="0 0 1317 1194">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#008442"/>
+      <stop offset="0.52" stop-color="#008b43"/>
+      <stop offset="1" stop-color="#008246"/>
+    </linearGradient>
+    <linearGradient id="topGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07934d" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#28a963" stop-opacity=".68"/>
+    </linearGradient>
+    <linearGradient id="leftShade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#005d37" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#00653b" stop-opacity=".88"/>
+    </linearGradient>
+    <linearGradient id="lowerShade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00643b" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#005e39" stop-opacity=".9"/>
+    </linearGradient>
+  </defs>
+  <rect width="1317" height="1194" fill="url(#base)"/>
+  <!-- Soft overlapping upper-right circles -->
+  <circle cx="1307" cy="34" r="458" fill="url(#topGlow)"/>
+  <circle cx="1312" cy="203" r="219" fill="#35b66d" opacity=".48"/>
+  <!-- Deep sweeping lower-left form -->
+  <circle cx="94" cy="891" r="527" fill="url(#leftShade)"/>
+  <circle cx="416" cy="1100" r="350" fill="url(#lowerShade)" opacity=".82"/>
+  <!-- Lower-right rounded accent -->
+  <circle cx="1328" cy="1169" r="216" fill="#27a963" opacity=".76"/>
+</svg>

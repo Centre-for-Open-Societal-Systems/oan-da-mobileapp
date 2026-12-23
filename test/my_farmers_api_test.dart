@@ -13,6 +13,7 @@ import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
+import 'package:open_agri_net/features/farmers/presentation/add_beneficiary_page.dart';
 import 'package:open_agri_net/features/farmers/presentation/farmer_assignments_page.dart';
 import 'package:open_agri_net/features/farmers/presentation/farmer_profile_page.dart';
 import 'package:open_agri_net/features/farmers/presentation/my_farmers_list_page.dart';
@@ -253,59 +254,48 @@ void main() {
     expect(segments.method, 'GET');
     expect(segments.url.queryParameters['limit'], '500');
     expect(segments.url.queryParameters['get_count'], 'true');
-    expect(find.text('Add to Model Farmers'), findsOneWidget);
-    expect(find.text('1 farmer selected'), findsOneWidget);
+    expect(find.byType(AddBeneficiaryPage), findsOneWidget);
+    expect(find.text('Add Model farmer'), findsOneWidget);
+    expect(find.text('Add to Model Farmers'), findsNothing);
+    expect(find.text('Genet Bekele Mulugeta'), findsWidgets);
 
-    await tester.tap(find.text('Select from dropdown'));
-    await tester.pumpAndSettle();
-    expect(find.text('Package 1'), findsOneWidget);
-    await tester.tap(find.text('Package 1').last);
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm and add'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('0 farmer beneficiaries created, 1 already in the segment.'),
+      findsOneWidget,
+    );
+    expect(find.byType(SnackBar), findsNothing);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Model farmer added'), findsOneWidget);
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
     expect(find.text('Add to Model Farmers'), findsNothing);
-    http.Request master(String field, [String? parent]) {
-      return script.requests.singleWhere(
-        (http.Request request) =>
-            request.url.path.endsWith('/get_master_data') &&
-            request.url.queryParameters['data_type'] == 'geo' &&
-            request.url.queryParameters['field_name'] == field &&
-            (parent == null || request.url.queryParameters['parent'] == parent),
-      );
-    }
-
-    final http.Request region = master('region');
-    final http.Request zone = master('zone');
-    final http.Request woreda = master('woreda', 'ET0101');
-    final http.Request kebele = master('kebele');
-    expect(region.url.queryParameters['parent'], 'ET');
-    expect(zone.url.queryParameters['parent'], 'ET01');
-    expect(woreda.url.queryParameters['parent'], 'ET0101');
-    expect(kebele.url.queryParameters['parent'], 'ET010108');
+    expect(
+      script.requests.any(
+        (http.Request request) => request.url.path.endsWith('/get_master_data'),
+      ),
+      isTrue,
+    );
     final http.Request post = script.requests.lastWhere(
-      (http.Request request) => request.method == 'POST',
-    );
-    expect(
-      script.requests.indexOf(region),
-      lessThan(script.requests.indexOf(zone)),
-    );
-    expect(
-      script.requests.indexOf(zone),
-      lessThan(script.requests.indexOf(woreda)),
-    );
-    expect(
-      script.requests.indexOf(woreda),
-      lessThan(script.requests.indexOf(kebele)),
-    );
-    expect(
-      script.requests.indexOf(kebele),
-      lessThan(script.requests.indexOf(post)),
+      (http.Request request) =>
+          request.method == 'POST' &&
+          request.url.path.endsWith('/farmer-beneficiaries'),
     );
     expect(post.url.path, '/v1/da-services/farmer-beneficiaries');
     final Map<String, Object?> body =
         jsonDecode(post.body) as Map<String, Object?>;
-    expect(body['farmer_ids'], <Object>['FR-763298575803']);
+    expect(body['farmers'], <Object>[
+      <String, Object?>{
+        'farmer_id': 'FR-763298575803',
+        'farmer_name': 'Genet Bekele Mulugeta',
+        'confirmed_criteria': '',
+      },
+    ]);
     expect(body['region'], 'ET01');
     expect(body['zone'], 'ET0101');
     expect(body['woreda'], 'ET010108');
@@ -600,7 +590,9 @@ void main() {
         jsonDecode(post.body) as Map<String, Object?>;
     expect(body['user'], 'da@example.com');
     expect(body['title'], 'gathering title');
-    expect(body['scheduled_at'], '${_iso(_calendarDay())} 09:00:00');
+    expect(body['purpose'], '');
+    expect(body['scheduled_date'], _iso(_calendarDay()));
+    expect(body['scheduled_time'], '09:00');
     expect(body['notify_farmers_sms'], true);
     expect(
       body['client_op_id'],
@@ -610,7 +602,10 @@ void main() {
         ),
       ),
     );
-    expect(body['location'], <String, Object?>{'name': 'kebele meeting'});
+    expect(body['location'], <String, Object?>{
+      'name': 'kebele meeting',
+      'landmark': '',
+    });
     expect(body['farmers'], <Object>[
       <String, Object?>{
         'farmer_id': 'FR-763298575803',
@@ -686,7 +681,7 @@ void main() {
   testWidgets('assignments lists woredas from the master areas registry', (
     WidgetTester tester,
   ) async {
-    tester.view.physicalSize = const Size(390, 1400);
+    tester.view.physicalSize = const Size(390, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -701,8 +696,7 @@ void main() {
         passwordHash: 'hash',
         token: 'token',
         pending: false,
-        serverBody:
-            '{"data":{"user":{"user":"c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal"}}}',
+        serverBody: '{"data":{"user":{"user":"c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal"}}}',
       ),
     );
     final _AreaScript script = _AreaScript();
@@ -738,36 +732,79 @@ void main() {
     expect(
       script.paths,
       containsAll(<String>[
-        '/v1/da-services/agents/my-team',
+        '/v1/da-services/da-agents',
+        '/v1/da-services/assignments',
         '/v1/da-services/farmer-assignments',
       ]),
     );
-    expect(script.paths, isNot(contains('/v1/da-services/assignments')));
-    final int teamIndex = script.paths.indexOf('/v1/da-services/agents/my-team');
-    expect(script.queries[teamIndex]['limit'], '500');
-    expect(script.queries[teamIndex]['start'], '0');
+    expect(script.paths.first, '/v1/da-services/da-agents');
+    final int agentsIndex = script.paths.indexOf('/v1/da-services/da-agents');
+    expect(script.methods[agentsIndex], 'POST');
+    expect(script.bodies[agentsIndex]['limit'], 500);
+    expect(script.bodies[agentsIndex]['start'], 0);
+    expect(script.bodies[agentsIndex]['include_attendance'], isFalse);
+    expect(script.bodies[agentsIndex]['region'], isEmpty);
+    expect(script.bodies[agentsIndex]['da_id'], isEmpty);
+    final int assignmentsIndex = script.paths.indexOf(
+      '/v1/da-services/assignments',
+    );
+    expect(script.methods[assignmentsIndex], 'GET');
+    expect(script.queries[assignmentsIndex]['limit'], '500');
     final int farmersIndex = script.paths.indexOf(
       '/v1/da-services/farmer-assignments',
     );
+    expect(script.methods[farmersIndex], 'GET');
     expect(
       script.queries[farmersIndex]['agent'],
       'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+    );
+    expect(script.queries[farmersIndex]['limit'], '500');
+    expect(script.queries[farmersIndex]['start'], '0');
+    expect(
+      script.rawQueries[farmersIndex],
+      contains('agent=c0e3abdf63a54a8de3af9ef5dba34fc8%40iam.internal'),
     );
     expect(find.text("Couldn't load this list"), findsNothing);
     expect(find.text('Agent assignment'), findsOneWidget);
     expect(find.text('Agent Assignment'), findsOneWidget);
     expect(find.text('Suresh Saheb'), findsWidgets);
-    expect(find.text('DA-9627590932'), findsOneWidget);
-    expect(find.text('Genet Bekele Mulugeta'), findsOneWidget);
-    expect(find.text('Bekele Aster Mulugeta'), findsOneWidget);
-    expect(find.text('Selamawit Dawit Tadesse'), findsOneWidget);
+    expect(find.text('DA-9627590932'), findsNWidgets(3));
+    expect(find.text('Active'), findsNothing);
+    expect(find.text('Kebele Assigned:'), findsNothing);
+    expect(find.text('Farmer Assigned:'), findsNWidgets(3));
+    expect(find.text('Genet Bekele Mulugeta'), findsWidgets);
+    expect(find.text('Bekele Aster Mulugeta'), findsWidgets);
+    expect(find.text('Selamawit Dawit Tadesse'), findsWidgets);
     expect(find.text('GB'), findsOneWidget);
+    expect(find.text('08 Dec 2026'), findsNothing);
+    expect(find.byIcon(Icons.expand_more), findsNWidgets(3));
+    expect(find.text('RECENT ASSIGNMENT ACTIVITY'), findsOneWidget);
+    expect(find.text('Genet Bekele Mulugeta assigned to you'), findsOneWidget);
+    expect(find.text('8 Dec · 12:08 PM'), findsOneWidget);
+    expect(find.text('Lekatit Kebele assigned to you'), findsWidgets);
+    expect(find.text('7 Dec'), findsOneWidget);
+    expect(find.text('+ Assign Kebele'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.expand_more).first);
+    await tester.pumpAndSettle();
     expect(find.text('08 Dec 2026'), findsOneWidget);
     expect(find.text('07 Dec 2026'), findsNothing);
     expect(find.text('ACTION'), findsOneWidget);
     expect(find.text('View'), findsOneWidget);
     expect(find.text('pushkar saheb'), findsOneWidget);
-    expect(find.text('+ Assign Kebele'), findsNothing);
+    expect(
+      tester.widget<Text>(find.text('08 Dec 2026')).textAlign,
+      TextAlign.right,
+    );
+    expect(
+      tester.widget<Text>(find.text('pushkar saheb')).textAlign,
+      TextAlign.right,
+    );
+    expect(tester.widget<Text>(find.text('View')).textAlign, TextAlign.right);
+    expect(
+      tester.widget<Text>(find.text('ASSIGNED ON')).textAlign,
+      isNot(TextAlign.right),
+    );
 
     await tester.tap(find.text('View'));
     await tester.pumpAndSettle();
@@ -781,9 +818,12 @@ void main() {
     await tester.enterText(find.byType(TextField), 'bako');
     await tester.pump();
     expect(find.text('Genet Bekele Mulugeta'), findsNothing);
+    expect(find.text('Genet Bekele Mulugeta assigned to you'), findsNothing);
     await tester.enterText(find.byType(TextField), 'Genet');
     await tester.pump();
-    expect(find.text('Genet Bekele Mulugeta'), findsOneWidget);
+    expect(find.text('Genet Bekele Mulugeta'), findsWidgets);
+    expect(find.text('Farmer Assigned:'), findsOneWidget);
+    expect(find.text('Genet Bekele Mulugeta assigned to you'), findsOneWidget);
     expect(find.text('Bekele Aster Mulugeta'), findsNothing);
   });
 }
@@ -931,7 +971,8 @@ class _AddScript extends http.BaseClient {
         ? _segments
         : sent.url.path.endsWith('/get_master_data')
         ? _modelMaster(sent)
-        : sent.method == 'POST'
+        : sent.method == 'POST' &&
+              sent.url.path.endsWith('/farmer-beneficiaries')
         ? <String, Object?>{
             'status': 'success',
             'message':
@@ -939,6 +980,38 @@ class _AddScript extends http.BaseClient {
             'data': <String, Object?>{
               'created': <Object>[],
               'skipped': <Object>['FR-763298575803'],
+            },
+          }
+        : sent.method == 'POST' && sent.url.path.endsWith('/da-agents')
+        ? _daAgents
+        : sent.url.path.endsWith('/profile')
+        ? <String, Object?>{
+            ..._profile,
+            'data': <String, Object?>{
+              ...(_profile['data']! as Map<String, Object?>),
+              'zone': 'North Western',
+            },
+          }
+        : sent.url.path.endsWith('/me')
+        ? <String, Object?>{
+            'status': 'success',
+            'data': <String, Object?>{
+              'region': <String, Object?>{'id': 'ET01', 'name': 'Tigray'},
+              'zone': <String, Object?>{
+                'id': 'ET0101',
+                'name': 'North Western',
+              },
+              'woreda': <String, Object?>{
+                'id': 'ET010108',
+                'name': 'Shire Endaslasie town',
+              },
+              'kebele': <String, Object?>{
+                'id': 'ET01010805',
+                'name': 'Lekatit',
+              },
+              'user': <String, Object?>{
+                'name': 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+              },
             },
           }
         : _farmers;
@@ -1079,14 +1152,32 @@ const Map<String, Object?> _segments = <String, Object?>{
 
 class _AreaScript extends http.BaseClient {
   final List<String> paths = <String>[];
+  final List<String> methods = <String>[];
   final List<Map<String, String>> queries = <Map<String, String>>[];
+  final List<String> rawQueries = <String>[];
+  final List<Map<String, Object?>> bodies = <Map<String, Object?>>[];
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     paths.add(request.url.path);
+    methods.add(request.method);
     queries.add(request.url.queryParameters);
+    rawQueries.add(request.url.query);
+    Map<String, Object?> payload = const <String, Object?>{};
+    if (request is http.Request && request.body.isNotEmpty) {
+      final Object? decoded = jsonDecode(request.body);
+      if (decoded is Map) {
+        payload = <String, Object?>{
+          for (final MapEntry<Object?, Object?> entry in decoded.entries)
+            entry.key.toString(): entry.value,
+        };
+      }
+    }
+    bodies.add(payload);
     final String path = request.url.path;
-    final Object body = path.endsWith('/my-team/tree')
+    final Object body = path.endsWith('/da-agents')
+        ? _daAgents
+        : path.endsWith('/my-team/tree')
         ? _teamTree
         : path.endsWith('/my-team')
         ? _team
@@ -1094,6 +1185,8 @@ class _AreaScript extends http.BaseClient {
         ? _farmerAssignments
         : path.endsWith('/assignments')
         ? _kebeleAssignments
+        : path.endsWith('/farmers')
+        ? _farmers
         : _areas;
     return http.StreamedResponse(
       Stream<List<int>>.value(utf8.encode(jsonEncode(body))),
@@ -1102,6 +1195,29 @@ class _AreaScript extends http.BaseClient {
     );
   }
 }
+
+const Map<String, Object?> _daAgents = <String, Object?>{
+  'status': 'success',
+  'data': <Object>[
+    <String, Object?>{
+      'da_id': 'DA-9627590932',
+      'designation': 'DA',
+      'farmer_count': 3,
+      'full_name': 'Suresh Saheb',
+      'kebele': 'Lekatit',
+      'name': 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+      'user': 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+      'region': 'Tigray',
+      'woreda': 'Shire Endaslasie town',
+      'zone': 'North Western',
+      'specialisation': 'Crop',
+      'mobile_number': '+251900000000',
+      'fayda_id': 'FY-1',
+      'parent_da_hierarchy': null,
+      'is_group': false,
+    },
+  ],
+};
 
 const Map<String, Object?> _team = <String, Object?>{
   'status': 'success',

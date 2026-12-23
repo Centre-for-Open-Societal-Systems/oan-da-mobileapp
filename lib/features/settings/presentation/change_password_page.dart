@@ -9,7 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/busy_overlay.dart';
-import '../../../core/widgets/status_screen.dart';
+import '../../../core/widgets/app_success_page.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../profile/data/profile_api.dart';
@@ -106,12 +106,10 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
     final NavigatorState navigator = Navigator.of(context);
     navigator.push(
       MaterialPageRoute<void>(
-        builder: (_) => StatusScreen(
-          icon: Icons.check,
+        builder: (_) => AppSuccessPage(
           title: l10n.changePassword,
           message: message,
-          primaryLabel: l10n.doneAction,
-          onPrimary: () {
+          onDone: () {
             navigator.pop();
             navigator.pop();
           },
@@ -200,6 +198,7 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontFamily: AppTheme.fontFamily,
+                    fontFamilyFallback: AppTheme.fontFamilyFallback,
                     color: AppColors.error,
                     fontSize: 13,
                     height: 1.4,
@@ -261,6 +260,7 @@ class _Rule extends StatelessWidget {
             label,
             style: TextStyle(
               fontFamily: AppTheme.fontFamily,
+              fontFamilyFallback: AppTheme.fontFamilyFallback,
               color: color,
               fontSize: 14,
               fontWeight: FontWeight.w500,

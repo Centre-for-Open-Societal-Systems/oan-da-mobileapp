@@ -5,8 +5,11 @@ import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_select_menu.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/screen_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
@@ -37,8 +40,17 @@ class _DaFamilyPageState extends State<DaFamilyPage> {
       return;
     }
     setState(() => _members.add(created.member));
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(created.message)));
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => AppSuccessPage(
+          title: l10n.familyMemberAddedTitle,
+          message: created.message.trim().isEmpty
+              ? l10n.familyMemberAddedBody
+              : created.message,
+        ),
+      ),
+    );
   }
 
   @override
@@ -58,7 +70,6 @@ class _DaFamilyPageState extends State<DaFamilyPage> {
                   foregroundColor: AppTone.ink,
                   showReadScreen: false,
                 ),
-                const Divider(height: 1, color: AppColors.buttonBorder),
               ],
             ),
           ),
@@ -118,6 +129,7 @@ class DaAddMemberPage extends ConsumerStatefulWidget {
 class _DaAddMemberPageState extends ConsumerState<DaAddMemberPage> {
   final TextEditingController _name = TextEditingController();
   String _relationship = '';
+  bool _relationshipOpen = false;
   DateTime? _birth;
   String _error = '';
   bool _saving = false;
@@ -136,29 +148,6 @@ class _DaAddMemberPageState extends ConsumerState<DaAddMemberPage> {
   void dispose() {
     _name.dispose();
     super.dispose();
-  }
-
-  Future<void> _pickRelationship() async {
-    final String? picked = await showModalBottomSheet<String>(
-      context: context,
-      builder: (BuildContext context) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              for (final (String label, String code) in _relationships)
-                ListTile(
-                  title: Text(label),
-                  onTap: () => Navigator.of(context).pop(code),
-                ),
-            ],
-          ),
-        );
-      },
-    );
-    if (picked != null && mounted) {
-      setState(() => _relationship = picked);
-    }
   }
 
   Future<void> _pickBirth() async {
@@ -280,7 +269,6 @@ class _DaAddMemberPageState extends ConsumerState<DaAddMemberPage> {
                   foregroundColor: AppTone.ink,
                   showReadScreen: false,
                 ),
-                const Divider(height: 1, color: AppColors.buttonBorder),
               ],
             ),
           ),
@@ -313,13 +301,27 @@ class _DaAddMemberPageState extends ConsumerState<DaAddMemberPage> {
                           controller: _name,
                         ),
                         const SizedBox(height: 14),
-                        _SelectField(
-                          label: l10n.profileRelationship,
+                        AppSelectMenu(
+                          label: '${l10n.profileRelationship.toUpperCase()}*',
+                          hint: l10n.profileSelect,
                           value: _relationship.isEmpty
-                              ? l10n.profileSelect
+                              ? ''
                               : profileLabel(_relationship),
-                          filled: _relationship.isNotEmpty,
-                          onTap: _pickRelationship,
+                          open: _relationshipOpen,
+                          panelHint: l10n.profileSelect,
+                          options: <AppSelectOption>[
+                            for (final (String label, String code)
+                                in _relationships)
+                              AppSelectOption(id: code, label: label),
+                          ],
+                          selectedId: _relationship,
+                          onOpen: () => setState(
+                            () => _relationshipOpen = !_relationshipOpen,
+                          ),
+                          onSelect: (String code) => setState(() {
+                            _relationship = code;
+                            _relationshipOpen = false;
+                          }),
                         ),
                         const SizedBox(height: 14),
                         _SelectField(
@@ -525,11 +527,7 @@ class _SelectField extends StatelessWidget {
           onTap: onTap,
           behavior: HitTestBehavior.opaque,
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: filled ? AppColors.greenBackground : AppColors.surface,
-              borderRadius: const BorderRadius.all(Radius.circular(16)),
-              border: Border.all(color: AppColors.homeCardBorder),
-            ),
+            decoration: AppFieldStyle.box(filled),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               child: Row(
@@ -537,21 +535,10 @@ class _SelectField extends StatelessWidget {
                   Expanded(
                     child: Text(
                       value,
-                      style: AppText.listTitle.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: filled
-                            ? AppColors.visitGreen
-                            : AppColors.fieldPlaceholder,
-                      ),
+                      style: AppFieldStyle.textStyle(filled, fontSize: 16),
                     ),
                   ),
-                  Icon(
-                    Icons.keyboard_arrow_down,
-                    color: filled
-                        ? AppColors.visitGreen
-                        : AppColors.fieldPlaceholder,
-                  ),
+                  Icon(Icons.keyboard_arrow_down, color: AppFieldStyle.caret),
                 ],
               ),
             ),

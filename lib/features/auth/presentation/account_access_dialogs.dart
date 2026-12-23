@@ -96,6 +96,7 @@ class _RequestPortalAccessDialogState extends State<RequestPortalAccessDialog> {
             l10n.requestMessageHelp,
             style: TextStyle(
               fontFamily: AppTheme.fontFamily,
+              fontFamilyFallback: AppTheme.fontFamilyFallback,
               color: AppTone.muted,
               fontSize: 13,
               fontWeight: FontWeight.w400,
@@ -165,6 +166,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
                 l10n.rememberPasswordLead,
                 style: TextStyle(
                   fontFamily: AppTheme.fontFamily,
+                  fontFamilyFallback: AppTheme.fontFamilyFallback,
                   color: AppTone.muted,
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
@@ -178,6 +180,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
                   l10n.backToSignIn,
                   style: const TextStyle(
                     fontFamily: AppTheme.fontFamily,
+                    fontFamilyFallback: AppTheme.fontFamilyFallback,
                     color: AppColors.visitGreen,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -193,6 +196,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: AppTheme.fontFamily,
+              fontFamilyFallback: AppTheme.fontFamilyFallback,
               color: AppTone.muted,
               fontSize: 14,
               fontWeight: FontWeight.w400,
@@ -270,6 +274,7 @@ class _AccessCard extends StatelessWidget {
                           title,
                           style: TextStyle(
                             fontFamily: AppTheme.fontFamily,
+                            fontFamilyFallback: AppTheme.fontFamilyFallback,
                             color: AppTone.ink,
                             fontSize: 22,
                             fontWeight: FontWeight.w700,
@@ -281,6 +286,7 @@ class _AccessCard extends StatelessWidget {
                           subtitle,
                           style: TextStyle(
                             fontFamily: AppTheme.fontFamily,
+                            fontFamilyFallback: AppTheme.fontFamilyFallback,
                             color: AppTone.muted,
                             fontSize: 14,
                             fontWeight: FontWeight.w400,
@@ -366,6 +372,7 @@ class _AccessField extends StatelessWidget {
             text: label,
             style: TextStyle(
               fontFamily: AppTheme.fontFamily,
+              fontFamilyFallback: AppTheme.fontFamilyFallback,
               color: AppTone.ink,
               fontSize: 15,
               fontWeight: FontWeight.w700,
@@ -391,6 +398,7 @@ class _AccessField extends StatelessWidget {
           maxLines: maxLines,
           style: TextStyle(
             fontFamily: AppTheme.fontFamily,
+            fontFamilyFallback: AppTheme.fontFamilyFallback,
             color: AppTone.ink,
             fontSize: 15,
             fontWeight: FontWeight.w500,
@@ -403,6 +411,7 @@ class _AccessField extends StatelessWidget {
             hintText: hint,
             hintStyle: TextStyle(
               fontFamily: AppTheme.fontFamily,
+              fontFamilyFallback: AppTheme.fontFamilyFallback,
               color: AppColors.fieldPlaceholder,
               fontSize: 15,
               fontWeight: FontWeight.w400,
@@ -465,6 +474,7 @@ class _CancelButton extends StatelessWidget {
         ),
         textStyle: const TextStyle(
           fontFamily: AppTheme.fontFamily,
+          fontFamilyFallback: AppTheme.fontFamilyFallback,
           fontSize: 15,
           fontWeight: FontWeight.w700,
           height: 1.2,
@@ -515,6 +525,7 @@ class _GreenButton extends StatelessWidget {
         textStyle: const WidgetStatePropertyAll<TextStyle>(
           TextStyle(
             fontFamily: AppTheme.fontFamily,
+            fontFamilyFallback: AppTheme.fontFamilyFallback,
             fontSize: 15,
             fontWeight: FontWeight.w700,
             height: 1.2,

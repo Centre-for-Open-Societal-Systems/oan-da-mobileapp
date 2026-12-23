@@ -1,6 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../da/application/da_home.dart';
+import '../../profile/application/farmer_profile.dart';
+import '../../profile/application/remote_profile.dart';
+import '../data/local_account.dart';
+
+/// Clears the previous account's cached name, profile, and DA home snapshot.
+Future<void> clearSignedInUser(WidgetRef ref) async {
+  await ref.read(farmerProfileProvider.notifier).clear();
+  await ref.read(accountStoreProvider).clearSession();
+  ref.invalidate(daHomeProvider);
+  ref.invalidate(remoteProfileProvider);
+}
 
 /// Whether this phone has an active farmer session.
 ///

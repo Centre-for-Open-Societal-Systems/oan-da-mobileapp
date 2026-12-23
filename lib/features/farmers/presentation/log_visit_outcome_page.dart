@@ -5,6 +5,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
@@ -101,7 +102,14 @@ class _LogVisitOutcomePageState extends ConsumerState<LogVisitOutcomePage> {
         });
         return;
       }
-      Navigator.of(context).pop(result.message ?? '');
+      final String message = result.message ?? '';
+      if (message.isNotEmpty) {
+        await openAppSuccessPage(context, title: message);
+        if (!mounted) {
+          return;
+        }
+      }
+      Navigator.of(context).pop(message);
     } on Object {
       if (mounted) {
         setState(() => _saving = false);

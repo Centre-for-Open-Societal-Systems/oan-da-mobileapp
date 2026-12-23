@@ -8,8 +8,11 @@ import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_select_menu.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/screen_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
@@ -83,8 +86,17 @@ class _DaQualificationsPageState extends State<DaQualificationsPage> {
       return;
     }
     setState(() => _added.add(created.listed));
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(created.message)));
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => AppSuccessPage(
+          title: l10n.certificateAddedTitle,
+          message: created.message.trim().isEmpty
+              ? l10n.certificateAddedBody
+              : created.message,
+        ),
+      ),
+    );
   }
 
   @override
@@ -108,7 +120,6 @@ class _DaQualificationsPageState extends State<DaQualificationsPage> {
                   foregroundColor: AppTone.ink,
                   showReadScreen: false,
                 ),
-                const Divider(height: 1, color: AppColors.buttonBorder),
               ],
             ),
           ),
@@ -304,6 +315,7 @@ class _DaUploadCertificatePageState
   final TextEditingController _reference = TextEditingController();
   final TextEditingController _note = TextEditingController();
   String _type = '';
+  bool _typeOpen = false;
   String _issued = '';
   String _expires = '';
   String _error = '';
@@ -336,35 +348,6 @@ class _DaUploadCertificatePageState
       });
     } on Object {
       return;
-    }
-  }
-
-  Future<void> _pickType(AppLocalizations l10n) async {
-    final List<String> options = <String>[
-      l10n.profileEducation,
-      'Certificate',
-      'Diploma',
-      'Degree',
-    ];
-    final String? picked = await showModalBottomSheet<String>(
-      context: context,
-      builder: (BuildContext context) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              for (final String option in options)
-                ListTile(
-                  title: Text(option),
-                  onTap: () => Navigator.of(context).pop(option),
-                ),
-            ],
-          ),
-        );
-      },
-    );
-    if (picked != null && mounted) {
-      setState(() => _type = picked);
     }
   }
 
@@ -507,7 +490,6 @@ class _DaUploadCertificatePageState
                   foregroundColor: AppTone.ink,
                   showReadScreen: false,
                 ),
-                const Divider(height: 1, color: AppColors.buttonBorder),
               ],
             ),
           ),
@@ -588,11 +570,30 @@ class _DaUploadCertificatePageState
                   controller: _organisation,
                 ),
                 const SizedBox(height: 14),
-                _FilledValue(
-                  label: l10n.profileCertificateType,
-                  value: _type.isEmpty ? l10n.profileSelect : _type,
-                  filled: _type.isNotEmpty,
-                  onTap: () => _pickType(l10n),
+                AppSelectMenu(
+                  label: l10n.profileCertificateType.toUpperCase(),
+                  hint: l10n.profileSelect,
+                  value: _type,
+                  open: _typeOpen,
+                  panelHint: l10n.profileSelect,
+                  options: <AppSelectOption>[
+                    AppSelectOption(
+                      id: l10n.profileEducation,
+                      label: l10n.profileEducation,
+                    ),
+                    const AppSelectOption(
+                      id: 'Certificate',
+                      label: 'Certificate',
+                    ),
+                    const AppSelectOption(id: 'Diploma', label: 'Diploma'),
+                    const AppSelectOption(id: 'Degree', label: 'Degree'),
+                  ],
+                  selectedId: _type,
+                  onOpen: () => setState(() => _typeOpen = !_typeOpen),
+                  onSelect: (String value) => setState(() {
+                    _type = value;
+                    _typeOpen = false;
+                  }),
                 ),
                 const SizedBox(height: 14),
                 _FilledValue(
@@ -667,11 +668,7 @@ class _FilledValue extends StatelessWidget {
           onTap: onTap,
           behavior: HitTestBehavior.opaque,
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: filled ? AppColors.greenBackground : AppColors.surface,
-              borderRadius: const BorderRadius.all(Radius.circular(16)),
-              border: Border.all(color: AppColors.homeCardBorder),
-            ),
+            decoration: AppFieldStyle.box(filled),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               child: Row(
@@ -679,22 +676,11 @@ class _FilledValue extends StatelessWidget {
                   Expanded(
                     child: Text(
                       value,
-                      style: AppText.listTitle.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: filled
-                            ? AppColors.visitGreen
-                            : AppColors.fieldPlaceholder,
-                      ),
+                      style: AppFieldStyle.textStyle(filled, fontSize: 16),
                     ),
                   ),
                   if (onTap != null)
-                    Icon(
-                      Icons.keyboard_arrow_down,
-                      color: filled
-                          ? AppColors.visitGreen
-                          : AppColors.fieldPlaceholder,
-                    ),
+                    Icon(Icons.keyboard_arrow_down, color: AppFieldStyle.caret),
                 ],
               ),
             ),

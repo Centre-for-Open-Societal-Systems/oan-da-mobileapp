@@ -76,6 +76,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get close => 'Close';
 
   @override
+  String get searchClear => 'Clear search';
+
+  @override
   String get storageError =>
       'Local storage could not be opened. Restart the app and try again.';
 
@@ -1019,6 +1022,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doneAction => 'Done';
+
+  @override
+  String get okAction => 'OK';
 
   @override
   String get passwordOtpNote =>
@@ -3048,6 +3054,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeCheckOutLabel => 'CHECK-OUT';
 
   @override
+  String get summaryTitle => 'Summary';
+
+  @override
   String get summaryLast30 => 'Summary · Last 30 days';
 
   @override
@@ -3233,10 +3242,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get knowledgeBase => 'Knowledge base';
 
   @override
-  String get knowledgeSearch => 'Search by article...';
+  String get knowledgeSearch => 'Search here...';
 
   @override
   String get knowledgeYoutube => 'YouTube';
+
+  @override
+  String get knowledgeArticles => 'Articles';
+
+  @override
+  String get knowledgeYoutubeVideos => 'Youtube videos';
 
   @override
   String get knowledgeNoVideos => 'No videos';
@@ -3587,6 +3602,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSpecialisation => 'Specialisation';
 
   @override
+  String get profileTelegram => 'Telegram number';
+
+  @override
   String get profileCountry => 'Country';
 
   @override
@@ -3783,13 +3801,40 @@ class AppLocalizationsEn extends AppLocalizations {
       'Broadcasts sent to you, newest first. Select one to open it and mark it read.';
 
   @override
-  String get broadcastSearch => 'Search Broadcast, Message, Status';
+  String get broadcastSearch => 'Search broadcast by title ...';
 
   @override
   String get broadcastNew => 'New';
 
   @override
   String get broadcastRead => 'Read';
+
+  @override
+  String get broadcastSentOn => 'Sent';
+
+  @override
+  String get broadcastReceivedOn => 'Received';
+
+  @override
+  String get broadcastSource => 'Source';
+
+  @override
+  String get broadcastEvidenceLabel => 'Evidence';
+
+  @override
+  String get broadcastDownload => 'Download';
+
+  @override
+  String broadcastSavedFile(String name) {
+    return 'Saved $name';
+  }
+
+  @override
+  String get broadcastSaveFailed => 'Could not save this file.';
+
+  @override
+  String get broadcastTelegramUnavailable =>
+      'Telegram delivery is not available yet; use In-App or SMS.';
 
   @override
   String get broadcastShowing => 'Showing';
@@ -4910,6 +4955,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visitsUploadEvidence => 'Upload Evidence';
 
   @override
+  String get visitEvidenceSearchHint =>
+      'Search for a grievance, review its details, then upload your documents.';
+
+  @override
+  String get visitEvidenceId => 'Grievance ID';
+
+  @override
+  String get visitEvidenceIdHint => 'Enter ID...';
+
+  @override
+  String visitEvidenceDocumentsSaved(String ticketId) {
+    return 'Supporting documents for grievance $ticketId are saved.';
+  }
+
+  @override
+  String get visitEvidenceVerified =>
+      'Grievance verified. You can now upload documents.';
+
+  @override
+  String visitEvidenceFound(String id) {
+    return 'Grievance found · $id';
+  }
+
+  @override
+  String get visitEvidenceSubmittedOn => 'Submitted on';
+
+  @override
+  String get visitEvidenceBrowse =>
+      'Click to browse or drag and drop documents';
+
+  @override
+  String get visitEvidenceResultTitle => 'Evidence submission result';
+
+  @override
+  String visitEvidenceResultReview(int count, String ticketId) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return 'Review the submission status of your $_temp0 for grievance $ticketId.';
+  }
+
+  @override
+  String visitEvidenceUploadedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents uploaded',
+      one: '1 document uploaded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get visitEvidenceAllAttached =>
+      'All documents are attached to the grievance. Each is scanned for viruses and can be opened from the grievance once the scan is complete.';
+
+  @override
+  String visitEvidenceSubmissionResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Submission results ($count documents)',
+      one: 'Submission results (1 document)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get visitEvidenceScanning => 'Uploaded, scanning for viruses';
+
+  @override
+  String get visitEvidenceUploaded => 'Uploaded';
+
+  @override
   String get visitTime => 'Time';
 
   @override
@@ -5221,16 +5343,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planGatheringName => 'Title*';
 
   @override
+  String get planGatheringTitleHint => 'Enter a gathering title';
+
+  @override
+  String get planGatheringPurpose => 'Purpose/objective';
+
+  @override
+  String get planGatheringPurposeHint => 'Enter the purpose of the gathering';
+
+  @override
   String get planVenue => 'Venue*';
+
+  @override
+  String get planVenueHint => 'Enter the venue';
 
   @override
   String get planLandmark => 'Landmark';
 
   @override
+  String get planLandmarkHint => 'Enter a landmark';
+
+  @override
   String get planLatitude => 'Latitude';
 
   @override
+  String get planLatitudeHint => 'Enter latitude';
+
+  @override
   String get planLongitude => 'Longitude';
+
+  @override
+  String get planLongitudeHint => 'Enter longitude';
+
+  @override
+  String get planLatLngBoth =>
+      'Enter both latitude and longitude, or leave both empty.';
+
+  @override
+  String get planEmptyNa => 'NA';
 
   @override
   String get planRemove => 'Remove';
@@ -5265,6 +5415,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gatheringDetailFailed => 'This gathering could not be loaded.';
+
+  @override
+  String get planSearchFarmers => 'Search name, phone, kebele...';
+
+  @override
+  String get planSearchAction => 'Search';
+
+  @override
+  String get planTickFarmers =>
+      'Tick the farmers to visit. Select more than one to plan a batch visit.';
+
+  @override
+  String get planBatchTypeHint =>
+      'The visit type below is the same for every farmer. Date, time, duration, purpose and location are set on each farmer above.';
+
+  @override
+  String get planTypeCropSurvey => 'Crop Survey';
+
+  @override
+  String get planTypeLivestock => 'Livestock Survey';
+
+  @override
+  String get planPurposeObjective => 'Purpose / objective *';
+
+  @override
+  String get planPurposeHint => 'Enter the purpose of the visit';
+
+  @override
+  String get planTodayOrLater => 'Today or later.';
+
+  @override
+  String get planPriorityReason => 'Priority reason';
+
+  @override
+  String get planPriorityReasonHint => 'e.g. Overdue by 4 days';
+
+  @override
+  String get planPlotReference => 'Plot reference *';
+
+  @override
+  String get planFromPlots => 'From the farmer\'s registered plots';
+
+  @override
+  String get planNoGps => 'This plot has no GPS in its land record';
+
+  @override
+  String get planFromPickedPlot => 'From the picked plot';
+
+  @override
+  String get planNoPlots => 'No plots registered';
+
+  @override
+  String get planNoPlotBlocked =>
+      'This farmer has no registered plot, so a visit cannot be planned.';
+
+  @override
+  String get planNotifySms => 'Notify the farmer by SMS';
+
+  @override
+  String get planSelectPlot => 'Select a plot';
+
+  @override
+  String get planSelectedMark => 'Selected ✓';
+
+  @override
+  String planHaHeads(String hectares, int heads) {
+    return '$hectares ha · — $heads heads';
+  }
 
   @override
   String planSelectedCount(int count, int limit) {
@@ -5304,6 +5522,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get visitSavedBody =>
       'The visit is saved. The farmer is notified by SMS.';
+
+  @override
+  String visitPlannedBody(
+    String type,
+    String farmer,
+    String date,
+    String time,
+    String id,
+  ) {
+    return '$type visit with $farmer on $date at $time is saved as $id. The farmer is notified by SMS.';
+  }
+
+  @override
+  String visitPlannedBodyNoId(
+    String type,
+    String farmer,
+    String date,
+    String time,
+  ) {
+    return '$type visit with $farmer on $date at $time is saved. The farmer is notified by SMS.';
+  }
+
+  @override
+  String get planLocationCodesMissing =>
+      'Location codes are missing for this farmer, so the visit cannot be planned.';
 
   @override
   String get exportCsv => 'CSV file (.csv)';
@@ -5749,6 +5992,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get farmersKebeleAssignment => 'Kebele assignment';
 
   @override
+  String get farmersRecentAssignmentActivity => 'RECENT ASSIGNMENT ACTIVITY';
+
+  @override
+  String farmersAssignedToYou(String name) {
+    return '$name assigned to you';
+  }
+
+  @override
+  String farmersKebeleAssignedToYou(String kebele) {
+    return '$kebele Kebele assigned to you';
+  }
+
+  @override
   String farmersSubmittedBy(String name, String id) {
     return 'Submitted by $name (Agent ID: $id)';
   }
@@ -5839,6 +6095,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visitInformation => 'Visit Information';
+
+  @override
+  String get visitIdLabel => 'Visit ID';
 
   @override
   String get visitAgent => 'Agent';
@@ -5958,16 +6217,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get beneficiariesFarmer => 'Farmers';
 
   @override
+  String get beneficiariesFarmerField => 'Farmer';
+
+  @override
   String get beneficiariesClickToFilter => 'Click to filter';
 
   @override
   String get beneficiariesFilterActive => 'Filter active';
 
   @override
+  String get beneficiariesSelected => 'Selected';
+
+  @override
+  String get beneficiariesAllFarmersFilter => 'All Farmers';
+
+  @override
+  String get beneficiariesAllPackages => 'All Packages';
+
+  @override
   String get beneficiariesViewCriteria => 'View criteria';
 
   @override
   String get beneficiariesNoDescription => 'No package description';
+
+  @override
+  String get beneficiariesNoPackageInfo => 'No package info provided';
 
   @override
   String get beneficiariesCriteriaTitle => 'Eligibility Criteria';
@@ -6018,6 +6292,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get beneficiariesAddAction => 'Add';
+
+  @override
+  String get beneficiariesConfirmEligibility => 'Confirm eligibility';
+
+  @override
+  String beneficiariesFarmerOf(String package, int index, int total) {
+    return '$package · Farmer $index of $total';
+  }
+
+  @override
+  String get beneficiariesTickCriteria =>
+      'Tick each criterion this farmer meets:';
+
+  @override
+  String get beneficiariesConfirmAndAdd => 'Confirm and add';
 
   @override
   String get beneficiariesPendingStatus => 'Pending verification';
@@ -6860,6 +7149,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teamEmail => 'Email';
 
   @override
+  String get teamAvailability => 'Availability';
+
+  @override
   String get teamEmailValue => 'getachew.t@moa.gov.et';
 
   @override
@@ -7186,4 +7478,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planFarmerEmpty => 'Select a farmer to plan this visit.';
+
+  @override
+  String get grievanceAllKebele => 'All Kebele';
+
+  @override
+  String get grievanceAllCrop => 'All Crop';
+
+  @override
+  String get grievanceAllStatus => 'All Status';
+
+  @override
+  String get grievanceAllCategories => 'All Categories';
+
+  @override
+  String get grievanceAllStatuses => 'All Statuses';
+
+  @override
+  String get grievanceDateRange => 'Date Range';
+
+  @override
+  String get grievanceClearDates => 'Clear dates';
+
+  @override
+  String get grievanceFromDate => 'From date';
+
+  @override
+  String get grievanceToDate => 'To date';
+
+  @override
+  String get grievanceLast7Days => 'Last 7 Days';
+
+  @override
+  String get grievanceLast30Days => 'Last 30 Days';
+
+  @override
+  String raiseYourArea(String area) {
+    return 'Your area (from your account): $area';
+  }
+
+  @override
+  String get grievanceSubmitSuccessTitle =>
+      'Submitted to the Grievance Service';
+
+  @override
+  String grievanceSubmitSuccessBody(String ticket) {
+    return 'External case ID $ticket. Status is sourced from the Grievance Service; the submitter is notified on every change.\nReference: $ticket';
+  }
+
+  @override
+  String get beneficiariesAddedTitle => 'Model farmer added';
+
+  @override
+  String beneficiariesAddedBody(int count) {
+    return '$count farmer(s) added to the selected package.';
+  }
+
+  @override
+  String get familyMemberAddedTitle => 'Family member added';
+
+  @override
+  String get familyMemberAddedBody =>
+      'The family member was added and sent for approval.';
+
+  @override
+  String get certificateAddedTitle => 'Certificate added';
+
+  @override
+  String get certificateAddedBody =>
+      'The certificate was added and sent for approval.';
+
+  @override
+  String get raiseFarmerName => 'Farmer name';
+
+  @override
+  String get raiseFarmerSearchHint => 'Search name, Farmer-ID or phone';
 }

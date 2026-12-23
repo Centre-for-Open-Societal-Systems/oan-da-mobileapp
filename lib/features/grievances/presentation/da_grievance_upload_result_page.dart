@@ -6,6 +6,7 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_error_alert.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../da/data/da_services.dart';
@@ -47,9 +48,7 @@ class DaGrievanceUploadResultPage extends ConsumerWidget {
           return;
         }
         if (!result.ok) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(result.message ?? file.name)));
+          await showAppErrorAlert(context, result.message ?? file.name);
           return;
         }
       }

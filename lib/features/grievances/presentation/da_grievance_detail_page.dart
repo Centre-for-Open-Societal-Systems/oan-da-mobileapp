@@ -13,6 +13,8 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_error_alert.dart';
+import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
@@ -333,24 +335,23 @@ class _DaGrievanceDetailPageState extends ConsumerState<DaGrievanceDetailPage> {
     }
     final AppLocalizations l10n = AppLocalizations.of(context);
     if (bytes == null) {
-      _notice(l10n.grievanceSaveFailed);
+      await showAppErrorAlert(context, l10n.grievanceSaveFailed);
       return;
     }
     try {
       final String name = await _saveDownload(file.name, bytes);
       if (mounted) {
-        _notice(l10n.grievanceSavedFile(name));
+        await openAppSuccessPage(context, title: l10n.grievanceSavedFile(name));
       }
     } on Object {
       if (mounted) {
-        _notice(l10n.grievanceSaveFailed);
+        await showAppErrorAlert(context, l10n.grievanceSaveFailed);
       }
     }
   }
 
-  void _notice(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+  Future<void> _notice(String message) {
+    return showAppErrorAlert(context, message);
   }
 
   Future<void> _view(DaGrievanceAttachment file) async {
@@ -364,7 +365,7 @@ class _DaGrievanceDetailPageState extends ConsumerState<DaGrievanceDetailPage> {
     }
     final AppLocalizations l10n = AppLocalizations.of(context);
     if (bytes == null) {
-      _notice(l10n.grievanceOpenFailed);
+      await _notice(l10n.grievanceOpenFailed);
       return;
     }
     final String type = _fileTypes[file.id] ?? file.mimeType;
@@ -395,11 +396,11 @@ class _DaGrievanceDetailPageState extends ConsumerState<DaGrievanceDetailPage> {
         mode: LaunchMode.externalApplication,
       );
       if (!opened && mounted) {
-        _notice(l10n.grievanceOpenFailed);
+        await _notice(l10n.grievanceOpenFailed);
       }
     } on Object {
       if (mounted) {
-        _notice(l10n.grievanceOpenFailed);
+        await _notice(l10n.grievanceOpenFailed);
       }
     }
   }

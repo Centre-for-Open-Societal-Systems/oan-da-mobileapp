@@ -10,7 +10,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/accessible_tap_target.dart';
 
-/// Cream sign-in shell with Ethiopia Agent Portal branding.
+/// Sign-in shell with Ethiopia Agent Portal branding.
 class AuthFrame extends StatelessWidget {
   const AuthFrame({
     super.key,
@@ -27,13 +27,13 @@ class AuthFrame extends StatelessWidget {
   final bool showPortalHeader;
   final Widget? footer;
 
-  static const Color cream = Color(0xFFF9F8F3);
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: AppTone.isDark ? AppColors.darkPage : cream,
+      backgroundColor: AppTone.isDark
+          ? AppColors.darkPage
+          : AppColors.screenBackground,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
@@ -59,6 +59,7 @@ class AuthFrame extends StatelessWidget {
                               title,
                               style: TextStyle(
                                 fontFamily: AppTheme.fontFamily,
+                                fontFamilyFallback: AppTheme.fontFamilyFallback,
                                 color: AppTone.ink,
                                 fontSize: 26,
                                 fontWeight: FontWeight.w700,
@@ -70,6 +71,7 @@ class AuthFrame extends StatelessWidget {
                               subtitle,
                               style: TextStyle(
                                 fontFamily: AppTheme.fontFamily,
+                                fontFamilyFallback: AppTheme.fontFamilyFallback,
                                 color: AppTone.muted,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w400,
@@ -90,6 +92,7 @@ class AuthFrame extends StatelessWidget {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontFamily: AppTheme.fontFamily,
+                                fontFamilyFallback: AppTheme.fontFamilyFallback,
                                 color: AppTone.muted,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w400,
@@ -129,6 +132,7 @@ class _PortalHeader extends StatelessWidget {
                 l10n.ethiopiaAgentPortal,
                 style: const TextStyle(
                   fontFamily: AppTheme.fontFamily,
+                  fontFamilyFallback: AppTheme.fontFamilyFallback,
                   color: AppColors.visitGreen,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -141,6 +145,7 @@ class _PortalHeader extends StatelessWidget {
                 l10n.openAgriNetBrand,
                 style: TextStyle(
                   fontFamily: AppTheme.fontFamily,
+                  fontFamilyFallback: AppTheme.fontFamilyFallback,
                   color: AppTone.ink,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -274,6 +279,7 @@ class AuthLinkLine extends StatelessWidget {
           lead,
           style: TextStyle(
             fontFamily: AppTheme.fontFamily,
+            fontFamilyFallback: AppTheme.fontFamilyFallback,
             color: AppTone.muted,
             fontSize: 14,
             fontWeight: FontWeight.w400,
@@ -288,6 +294,7 @@ class AuthLinkLine extends StatelessWidget {
             action,
             style: const TextStyle(
               fontFamily: AppTheme.fontFamily,
+              fontFamilyFallback: AppTheme.fontFamilyFallback,
               color: AppColors.visitGreen,
               fontSize: 14,
               fontWeight: FontWeight.w700,

@@ -4,6 +4,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/search_clear_button.dart';
 import '../../da/data/da_services.dart';
 
 /// Status values shown in the visits filter. Labels come from l10n.
@@ -683,6 +684,10 @@ class _FilterSelectState extends State<_FilterSelect> {
                             Icons.search,
                             size: 18,
                             color: AppFieldStyle.ink(filled),
+                          ),
+                          suffixIcon: SearchClearButton(
+                            controller: _query,
+                            onCleared: () => setState(() {}),
                           ),
                           contentPadding: const EdgeInsets.symmetric(
                             vertical: 12,

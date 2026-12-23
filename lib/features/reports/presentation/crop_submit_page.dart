@@ -7,6 +7,7 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_error_alert.dart';
 import '../../../core/widgets/screen_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
@@ -61,8 +62,7 @@ class _CropSubmitPageState extends ConsumerState<CropSubmitPage> {
       setState(() => _busy = false);
       final String message = result.message ?? '';
       if (message.isNotEmpty) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(message)));
+        await showAppErrorAlert(context, message);
       }
       return;
     }
@@ -91,11 +91,8 @@ class _CropSubmitPageState extends ConsumerState<CropSubmitPage> {
               children: <Widget>[
                 ScreenAppBar(
                   title: l10n.cropSubmitStart,
-                  backgroundColor: AppColors.surface,
-                  foregroundColor: AppColors.textPrimary,
                   showReadScreen: false,
                 ),
-                const Divider(height: 1, color: AppColors.buttonBorder),
                 Expanded(child: _review(l10n)),
               ],
             ),

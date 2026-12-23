@@ -18,6 +18,7 @@ import '../../visits/presentation/visit_widgets.dart';
 import 'da_grievance_detail_page.dart';
 import 'da_grievance_upload_page.dart';
 import 'da_raise_grievance_page.dart';
+import 'grievance_filters.dart';
 
 const Color _statusBlue = Color(0xFF1D4ED8);
 const Color _statusGray = Color(0xFF667085);
@@ -39,6 +40,8 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
   int? _open;
   List<DaGrievanceCard>? _cards;
   List<DaGrievanceTicket>? _tickets;
+  List<String> _optionCategories = const <String>[];
+  GrievanceFilters _filters = const GrievanceFilters();
   bool _loading = true;
 
   @override
@@ -89,7 +92,24 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
       // Summary counts stay empty when the service does not answer.
     }
     try {
-      final ApiResult list = await api.grievances();
+      final ApiResult options = await api.grievanceOptions();
+      if (mounted && options.ok) {
+        final DaGrievanceOptions? parsed = grievanceOptionsFromResponse(
+          options.json,
+        );
+        setState(() {
+          _optionCategories = <String>[
+            for (final DaGrievanceCategoryOption category
+                in parsed?.categories ?? const <DaGrievanceCategoryOption>[])
+              if (category.label.trim().isNotEmpty) category.label.trim(),
+          ];
+        });
+      }
+    } on Object {
+      // Category choices stay empty until a later load returns them.
+    }
+    try {
+      final ApiResult list = await api.grievancesAll();
       if (!mounted) {
         return;
       }
@@ -114,17 +134,82 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
         _tickets ?? const <DaGrievanceTicket>[];
     return <_Row>[
       for (final DaGrievanceTicket ticket in tickets)
-        _Row(
-          id: ticket.ticketId,
-          status: ticket.status,
-          details: ticket.subject,
-          category: ticket.category,
-          location: ticket.location,
-          submitted: ticket.submittedLabel,
-          complainant: ticket.complainant,
-          ticket: ticket,
-        ),
+        if (grievancePassesFilters(ticket, _filters))
+          _Row(
+            id: ticket.ticketId,
+            status: ticket.status,
+            details: ticket.subject,
+            category: ticket.category,
+            location: ticket.location,
+            submitted: ticket.submittedLabel,
+            complainant: ticket.complainant,
+            ticket: ticket,
+          ),
     ];
+  }
+
+  List<String> _choices(String Function(DaGrievanceTicket ticket) read) {
+    final List<String> values = <String>[];
+    for (final DaGrievanceTicket ticket
+        in _tickets ?? const <DaGrievanceTicket>[]) {
+      final String text = read(ticket).trim();
+      if (text.isNotEmpty && !values.contains(text)) {
+        values.add(text);
+      }
+    }
+    return values;
+  }
+
+  List<String> _categoryChoices() {
+    final List<String> values = <String>[];
+    for (final String category in _optionCategories) {
+      if (category.isNotEmpty && !values.contains(category)) {
+        values.add(category);
+      }
+    }
+    for (final String category in _choices(
+      (DaGrievanceTicket ticket) => ticket.category,
+    )) {
+      if (!values.contains(category)) {
+        values.add(category);
+      }
+    }
+    return values;
+  }
+
+  List<String> _statusChoices() {
+    final List<String> values = <String>[];
+    for (final DaGrievanceCard card in _cards ?? const <DaGrievanceCard>[]) {
+      final String status = card.status.trim();
+      if (status.isEmpty || status == 'All' || values.contains(status)) {
+        continue;
+      }
+      values.add(status);
+    }
+    for (final String status in _choices(
+      (DaGrievanceTicket ticket) => ticket.status,
+    )) {
+      if (!values.contains(status)) {
+        values.add(status);
+      }
+    }
+    return values;
+  }
+
+  Future<void> _openFilters() async {
+    final GrievanceFilters? chosen = await showGrievanceFiltersDialog(
+      context,
+      initial: _filters,
+      categories: _categoryChoices(),
+      statuses: _statusChoices(),
+    );
+    if (!mounted || chosen == null) {
+      return;
+    }
+    setState(() {
+      _filters = chosen;
+      _open = null;
+    });
   }
 
   @override
@@ -141,50 +226,56 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
       body: Column(
         children: <Widget>[
           LightAppBar(title: l10n.grievances, showReadScreen: false),
-          Expanded(
-            child: ListView(
-              key: const Key('grievance-queue-list'),
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: <Widget>[
-                AppButton(
-                  label: '+ ${l10n.grievanceRaise}',
-                  onPressed: () async {
-                    final Object? raised = await Navigator.of(context)
-                        .push<Object>(
-                          MaterialPageRoute<Object>(
-                            builder: (_) => const DaRaiseGrievancePage(),
-                          ),
-                        );
-                    if (raised == true || raised is String) {
-                      _load();
-                      if (raised is String && raised.isNotEmpty && mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              '${l10n.grievanceSubmittedOk} $raised',
-                            ),
-                          ),
-                        );
-                      }
-                    }
-                  },
-                ),
-                const SizedBox(height: 12),
-                if (_loading)
-                  const ListShimmer(
-                    key: Key('grievance-queue-shimmer'),
-                    rows: 4,
-                    showStats: true,
-                  )
-                else ...<Widget>[
-                  if (cards != null) _LiveStats(cards: cards),
-                  if (cards != null) const SizedBox(height: 12),
-                  FarmerSearchBar(
-                    controller: _search,
-                    hint: l10n.farmersSearchHint,
-                    onChanged: (_) => setState(() => _open = null),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: AppButton(
+              label: '+ ${l10n.grievanceRaise}',
+              onPressed: () async {
+                final Object? raised = await Navigator.of(context).push<Object>(
+                  MaterialPageRoute<Object>(
+                    builder: (_) => const DaRaiseGrievancePage(),
                   ),
-                  const SizedBox(height: 12),
+                );
+                if (raised == true || raised is String) {
+                  _load();
+                }
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (_loading)
+            const Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 24),
+                child: ListShimmer(
+                  key: Key('grievance-queue-shimmer'),
+                  rows: 4,
+                  showStats: true,
+                ),
+              ),
+            )
+          else ...<Widget>[
+            if (cards != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _LiveStats(cards: cards),
+              ),
+            if (cards != null) const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: FarmerSearchBar(
+                controller: _search,
+                hint: l10n.farmersSearchHint,
+                onChanged: (_) => setState(() => _open = null),
+                onFilter: _openFilters,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: ListView(
+                key: const Key('grievance-queue-list'),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                children: <Widget>[
                   if (rows.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 28),
@@ -194,7 +285,7 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
                         message: l10n.grievanceQueueEmptyMessage,
                       ),
                     )
-                  else if (rows.isNotEmpty)
+                  else
                     DecoratedBox(
                       decoration: visitCardDecoration(),
                       child: Column(
@@ -240,9 +331,9 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
                       ),
                     ),
                 ],
-              ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -289,81 +380,52 @@ class _SampleStats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return Column(
-      children: <Widget>[
-        _StatRow(
-          left: _Stat(
-            label: l10n.grievanceFilterAll,
-            value: l10n.grievanceAllCount,
-            color: _statusBlue,
-            icon: Icons.circle_outlined,
-          ),
-          right: _Stat(
-            label: l10n.grievanceStatusSubmitted,
-            value: l10n.grievanceSubmittedCount,
-            color: _statusGray,
-            icon: Icons.layers_outlined,
-          ),
+    return _StatStrip(
+      cards: <Widget>[
+        _Stat(
+          label: l10n.grievanceFilterAll,
+          value: l10n.grievanceAllCount,
+          color: _statusBlue,
         ),
-        const SizedBox(height: 10),
-        _StatRow(
-          left: _Stat(
-            label: l10n.grievanceStatusAssigned,
-            value: l10n.grievanceAssignedCount,
-            color: _statusBlue,
-            icon: Icons.circle_outlined,
-          ),
-          right: _Stat(
-            label: l10n.grievanceReopened,
-            value: l10n.grievanceReopenedCount,
-            color: _statusBlue,
-            icon: Icons.circle_outlined,
-          ),
+        _Stat(
+          label: l10n.grievanceStatusSubmitted,
+          value: l10n.grievanceSubmittedCount,
+          color: _statusGray,
         ),
-        const SizedBox(height: 10),
-        _StatRow(
-          left: _Stat(
-            label: l10n.grievanceStatusInProgress,
-            value: l10n.grievanceProgressCount,
-            color: _statusBlue,
-            icon: Icons.circle_outlined,
-          ),
-          right: _Stat(
-            label: l10n.grievanceDuplicates,
-            value: l10n.grievanceDuplicatesCount,
-            color: _statusGray,
-            icon: Icons.layers_outlined,
-          ),
+        _Stat(
+          label: l10n.grievanceStatusAssigned,
+          value: l10n.grievanceAssignedCount,
+          color: _statusBlue,
         ),
-        const SizedBox(height: 10),
-        _StatRow(
-          left: _Stat(
-            label: l10n.grievanceRejected,
-            value: l10n.grievanceRejectedCount,
-            color: AppColors.priceDown,
-            icon: Icons.cancel_outlined,
-          ),
-          right: _Stat(
-            label: l10n.grievanceResolved,
-            value: l10n.grievanceResolvedCount,
-            color: AppColors.primary,
-            icon: Icons.check_circle_outline,
-          ),
+        _Stat(
+          label: l10n.grievanceReopened,
+          value: l10n.grievanceReopenedCount,
+          color: _statusBlue,
         ),
-        const SizedBox(height: 10),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _Stat(
-                label: l10n.grievanceStatusClosed,
-                value: l10n.grievanceClosedCount,
-                color: _statusGray,
-                icon: Icons.layers_outlined,
-              ),
-            ),
-            const SizedBox(width: 10),
-            const Expanded(child: SizedBox.shrink()),
-          ],
+        _Stat(
+          label: l10n.grievanceStatusInProgress,
+          value: l10n.grievanceProgressCount,
+          color: _statusBlue,
+        ),
+        _Stat(
+          label: l10n.grievanceDuplicates,
+          value: l10n.grievanceDuplicatesCount,
+          color: _statusGray,
+        ),
+        _Stat(
+          label: l10n.grievanceRejected,
+          value: l10n.grievanceRejectedCount,
+          color: AppColors.priceDown,
+        ),
+        _Stat(
+          label: l10n.grievanceResolved,
+          value: l10n.grievanceResolvedCount,
+          color: AppColors.primary,
+        ),
+        _Stat(
+          label: l10n.grievanceStatusClosed,
+          value: l10n.grievanceClosedCount,
+          color: _statusGray,
         ),
       ],
     );
@@ -378,41 +440,60 @@ class _LiveStats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    if (cards.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return _StatStrip(
+      cards: <Widget>[
+        for (final DaGrievanceCard card in cards) _card(l10n, card),
+      ],
+    );
+  }
+
+  Widget _card(AppLocalizations l10n, DaGrievanceCard card) {
+    return _Stat(
+      label: _cardLabel(l10n, card),
+      value: '${card.count}',
+      color: _cardStyle(card.status),
+    );
+  }
+}
+
+/// Compact 3-column summary of the nine grievance status counts.
+class _StatStrip extends StatelessWidget {
+  const _StatStrip({required this.cards});
+
+  final List<Widget> cards;
+
+  @override
+  Widget build(BuildContext context) {
     final List<Widget> rows = <Widget>[];
-    for (int start = 0; start < cards.length; start += 2) {
-      final DaGrievanceCard left = cards[start];
-      final DaGrievanceCard? right = start + 1 < cards.length
-          ? cards[start + 1]
-          : null;
+    for (int start = 0; start < cards.length; start += 3) {
       rows.add(
         Padding(
-          padding: EdgeInsets.only(top: start == 0 ? 0 : 10),
+          padding: EdgeInsets.only(top: start == 0 ? 0 : 6),
           child: Row(
             children: <Widget>[
-              Expanded(child: _card(l10n, left)),
-              const SizedBox(width: 10),
-              Expanded(
-                child: right == null
-                    ? const SizedBox.shrink()
-                    : _card(l10n, right),
-              ),
+              for (int column = 0; column < 3; column++) ...<Widget>[
+                if (column > 0) const SizedBox(width: 6),
+                Expanded(
+                  child: start + column < cards.length
+                      ? cards[start + column]
+                      : const SizedBox.shrink(),
+                ),
+              ],
             ],
           ),
         ),
       );
     }
-    return Column(children: rows);
+    return Column(key: const Key('grievance-summary-cards'), children: rows);
   }
+}
 
-  Widget _card(AppLocalizations l10n, DaGrievanceCard card) {
-    final ({Color color, IconData icon}) style = _cardStyle(card.status);
-    return _Stat(
-      label: _cardLabel(l10n, card),
-      value: '${card.count}',
-      color: style.color,
-      icon: style.icon,
-    );
-  }
+String _orNa(String value) {
+  final String text = value.trim();
+  return text.isEmpty ? 'NA' : text;
 }
 
 String _cardLabel(AppLocalizations l10n, DaGrievanceCard card) {
@@ -431,14 +512,12 @@ String _cardLabel(AppLocalizations l10n, DaGrievanceCard card) {
   };
 }
 
-({Color color, IconData icon}) _cardStyle(String status) {
+Color _cardStyle(String status) {
   return switch (status) {
-    'Rejected' => (color: AppColors.priceDown, icon: Icons.cancel_outlined),
-    'Resolved' => (color: AppColors.primary, icon: Icons.check_circle_outline),
-    'Submitted' ||
-    'Duplicate' ||
-    'Closed' => (color: _statusGray, icon: Icons.layers_outlined),
-    _ => (color: _statusBlue, icon: Icons.circle_outlined),
+    'Rejected' => AppColors.priceDown,
+    'Resolved' => AppColors.primary,
+    'Submitted' || 'Duplicate' || 'Closed' => _statusGray,
+    _ => _statusBlue,
   };
 }
 
@@ -452,40 +531,64 @@ String _cardLabel(AppLocalizations l10n, DaGrievanceCard card) {
   };
 }
 
-class _StatRow extends StatelessWidget {
-  const _StatRow({required this.left, required this.right});
-
-  final Widget left;
-  final Widget right;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Expanded(child: left),
-        const SizedBox(width: 10),
-        Expanded(child: right),
-      ],
-    );
-  }
-}
-
 class _Stat extends StatelessWidget {
-  const _Stat({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.icon,
-  });
+  const _Stat({required this.label, required this.value, required this.color});
 
   final String label;
   final String value;
   final Color color;
-  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
-    return FarmerStatCard(label: label, value: value, color: color, icon: icon);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppTone.card,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        border: Border.all(color: AppColors.buttonBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(6, 6, 8, 6),
+        child: Stack(
+          children: <Widget>[
+            SizedBox(
+              width: double.infinity,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    value,
+                    textAlign: TextAlign.center,
+                    style: AppText.listTitle.copyWith(
+                      fontSize: 18,
+                      height: 1.05,
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.listSubtitle.copyWith(
+                      fontSize: 11,
+                      height: 1.15,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Positioned(
+              top: 0,
+              right: 0,
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                child: const SizedBox(width: 6, height: 6),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -533,6 +636,28 @@ class _Ticket extends StatelessWidget {
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
                         ),
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              _orNa(row.complainant),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.listSubtitle.copyWith(
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            _orNa(row.submitted),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.listSubtitle.copyWith(fontSize: 12),
+                          ),
+                        ],
                       ),
                     ],
                   ),

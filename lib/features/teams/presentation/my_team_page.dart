@@ -8,9 +8,12 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_error_alert.dart';
+import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/list_shimmer.dart';
+import '../../../core/widgets/search_clear_button.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
@@ -61,7 +64,7 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
     }
     try {
       final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .myTeam(limit: 50, start: 0);
+          .myTeamAll(limit: 50);
       if (!mounted) {
         return;
       }
@@ -359,7 +362,11 @@ class _Advisor {
     required this.specialty,
     this.unit = '',
     this.region = '',
+    this.woreda = '',
     this.contact = '',
+    this.email = '',
+    this.status = '',
+    this.availability = '',
     this.updated = '',
     this.placeholder = true,
   });
@@ -369,7 +376,11 @@ class _Advisor {
   final String specialty;
   final String unit;
   final String region;
+  final String woreda;
   final String contact;
+  final String email;
+  final String status;
+  final String availability;
   final String updated;
   final bool placeholder;
 }
@@ -422,7 +433,11 @@ _Advisor _advisorFrom(DaExpert expert) {
     specialty: expert.specialisation,
     unit: expert.unit,
     region: expert.region,
+    woreda: expert.woreda,
     contact: phone,
+    email: expert.email,
+    status: expert.activeStatus,
+    availability: expert.availability,
     updated: registryDateTime(expert.updatedAt),
     placeholder: false,
   );
@@ -510,13 +525,13 @@ class _AdvisorsPageState extends ConsumerState<AdvisorsPage> {
       return;
     }
     try {
-      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .advisors(
-            query: query,
-            status: status,
-            woreda: woreda,
-            specialisation: specialisation,
-          );
+      final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+      final ApiResult result = await api.advisorsAll(
+        query: query,
+        status: status,
+        woreda: woreda,
+        specialisation: specialisation,
+      );
       if (!mounted || ticket != _ticket) {
         return;
       }
@@ -1061,6 +1076,10 @@ class _FilterMenuState extends State<_FilterMenu> {
                             size: 18,
                             color: AppFieldStyle.ink(filled),
                           ),
+                          suffixIcon: SearchClearButton(
+                            controller: _query,
+                            onCleared: () => setState(() {}),
+                          ),
                           contentPadding: const EdgeInsets.symmetric(
                             vertical: 12,
                           ),
@@ -1216,6 +1235,9 @@ class _AdvisorRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final String status = advisor.status.toLowerCase() == 'active'
+        ? l10n.teamActive
+        : advisor.status;
     return DecoratedBox(
       decoration: BoxDecoration(
         border: divider
@@ -1321,6 +1343,39 @@ class _AdvisorRow extends StatelessWidget {
                           advisor.placeholder,
                         ),
                       ),
+                      _Line(
+                        label: l10n.teamWoreda,
+                        value: _advisorValue(
+                          advisor.woreda,
+                          l10n.teamMark,
+                          advisor.placeholder,
+                        ),
+                      ),
+                      _Line(
+                        label: l10n.teamEmail,
+                        value: _advisorValue(
+                          advisor.email,
+                          l10n.teamMark,
+                          advisor.placeholder,
+                        ),
+                        fillRemaining: true,
+                      ),
+                      _Line(
+                        label: l10n.teamStatus,
+                        value: _advisorValue(
+                          status,
+                          l10n.teamMark,
+                          advisor.placeholder,
+                        ),
+                      ),
+                      _Line(
+                        label: l10n.teamAvailability,
+                        value: _advisorValue(
+                          advisor.availability,
+                          l10n.teamMark,
+                          advisor.placeholder,
+                        ),
+                      ),
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Row(
@@ -1362,35 +1417,42 @@ String _advisorValue(String value, String mark, bool placeholder) {
   if (value.isNotEmpty) {
     return value;
   }
-  return placeholder ? mark : '—';
+  return placeholder ? mark : 'NA';
 }
 
 class _Line extends StatelessWidget {
-  const _Line({required this.label, required this.value});
+  const _Line({
+    required this.label,
+    required this.value,
+    this.fillRemaining = false,
+  });
 
   final String label;
   final String value;
+  final bool fillRemaining;
 
   @override
   Widget build(BuildContext context) {
+    final Text labelText = Text(
+      label.toUpperCase(),
+      style: AppText.listSubtitle.copyWith(fontSize: 12),
+    );
+    final Text valueText = Text(
+      value,
+      textAlign: TextAlign.right,
+      style: AppText.listTitle.copyWith(fontSize: 13),
+    );
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Expanded(
-            child: Text(
-              label.toUpperCase(),
-              style: AppText.listSubtitle.copyWith(fontSize: 12),
-            ),
-          ),
+          if (fillRemaining) labelText else Expanded(child: labelText),
           const SizedBox(width: 12),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: AppText.listTitle.copyWith(fontSize: 13),
-            ),
-          ),
+          if (fillRemaining)
+            Expanded(child: valueText)
+          else
+            Flexible(child: valueText),
         ],
       ),
     );
@@ -1414,7 +1476,7 @@ Future<void> shareDirectory(
       ? TeamExportKind.excel
       : TeamExportKind.csv;
   final String filename = teamExportFilename(baseName, kind);
-  final List<int> bytes = teamExportBytes(people, kind);
+  final List<int> bytes = await teamExportBytes(people, kind);
   if (shareExport != null) {
     await shareExport(filename, bytes);
     return;
@@ -1431,19 +1493,15 @@ Future<void> shareDirectory(
     final String message = amharic
         ? 'ወደ ማውረጃዎች ተቀምጧል: $saved'
         : 'Saved to Downloads: $saved';
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    await openAppSuccessPage(context, title: message);
   } on Object {
     if (!context.mounted) {
       return;
     }
     final bool amharic = Localizations.localeOf(context).languageCode == 'am';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          amharic ? 'ፋይሉን ማስቀመጥ አልተቻለም።' : 'Could not save the file.',
-        ),
-      ),
+    await showAppErrorAlert(
+      context,
+      amharic ? 'ፋይሉን ማስቀመጥ አልተቻለም።' : 'Could not save the file.',
     );
   }
 }

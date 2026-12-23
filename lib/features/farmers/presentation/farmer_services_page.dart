@@ -80,7 +80,7 @@ class _FarmerServicesPageState extends ConsumerState<FarmerServicesPage> {
     try {
       final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
       final List<DaCreditApplication> loaded = <DaCreditApplication>[];
-      for (int page = 1; page <= 5; page++) {
+      for (int page = 1; page <= 50; page++) {
         final ApiResult result = await api.farmerCreditApplications(
           widget.farmerId,
           page: page,
