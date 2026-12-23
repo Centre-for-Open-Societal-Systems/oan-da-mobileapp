@@ -77,20 +77,19 @@ void main() {
     expect(find.byType(ReportPage), findsOneWidget);
     expect(find.text('Crop sown survey'), findsWidgets);
     expect(find.text('Find Farmer'), findsOneWidget);
+    expect(find.text('Select farmer'), findsOneWidget);
+    expect(find.text('Search'), findsNothing);
     expect(find.text('Lelise Gudeta'), findsNothing);
 
-    await tester.tap(find.text('Search'));
+    await tester.tap(find.text('Select farmer'));
     await tester.pump();
-    expect(find.text('Enter a farmer ID.'), findsOneWidget);
-
-    await tester.enterText(find.byType(TextField), 'FR-88466');
-    await tester.tap(find.text('Search'));
-    await tester.pump();
-
-    expect(find.text('Lelise Gudeta'), findsNothing);
-    expect(find.text('No farmer was found for this ID.'), findsOneWidget);
-    expect(find.text('Enter a farmer ID.'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('No farmers found.'), findsOneWidget);
     expect(find.byType(FarmerEditPage), findsNothing);
+
+    await tester.tap(find.byType(AppBackButton).hitTestable());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
 
     await tester.tap(find.byType(AppBackButton).hitTestable());
     await tester.pump();
@@ -100,13 +99,19 @@ void main() {
 
     expect(find.text('Livestock survey'), findsWidgets);
 
-    await tester.enterText(find.byType(TextField), 'no-such-farmer');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Enter farmer ID...'),
+      'no-such-farmer',
+    );
     await tester.tap(find.text('Search'));
     await tester.pump();
     expect(find.text('No farmer was found for this ID.'), findsOneWidget);
     expect(find.text('Lelise Gudeta'), findsNothing);
 
-    await tester.enterText(find.byType(TextField), 'FR-88466');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Enter farmer ID...'),
+      'FR-88466',
+    );
     await tester.tap(find.text('Search'));
     await tester.pump();
     expect(find.text('No farmer was found for this ID.'), findsOneWidget);

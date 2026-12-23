@@ -10,7 +10,6 @@ import '../../../core/widgets/light_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
-import '../domain/crop_geo.dart';
 import '../domain/livestock_intake.dart';
 import '../domain/report_farmer.dart';
 import 'crop_farmer_form.dart';
@@ -33,6 +32,7 @@ class FarmerEditPage extends ConsumerStatefulWidget {
     this.plotArea = '',
     this.plotSoil = '',
     this.plotOwnership = '',
+    this.initialCropTab = 0,
   });
 
   final ReportKind kind;
@@ -49,6 +49,9 @@ class FarmerEditPage extends ConsumerStatefulWidget {
   final String plotArea;
   final String plotSoil;
   final String plotOwnership;
+
+  /// Crop tab opened from the survey form menu. Crop Sown is 0.
+  final int initialCropTab;
 
   @override
   ConsumerState<FarmerEditPage> createState() => _FarmerEditPageState();
@@ -69,9 +72,7 @@ class _FarmerEditPageState extends ConsumerState<FarmerEditPage> {
   void initState() {
     super.initState();
     _current = widget.kind == ReportKind.crop ? 1 : 0;
-    if (widget.kind == ReportKind.crop) {
-      _loadGeo();
-    } else {
+    if (widget.kind != ReportKind.crop) {
       _loadIntake();
     }
   }
@@ -96,74 +97,6 @@ class _FarmerEditPageState extends ConsumerState<FarmerEditPage> {
       return;
     }
     setState(() => _intake = form);
-  }
-
-  /// Regions, then the farmer's zone, woreda, and kebele lists.
-  Future<void> _loadGeo() async {
-    if (!await ref.read(connectivityPortProvider).isOnline) {
-      return;
-    }
-    final LocalAccount? account = await ref.read(accountStoreProvider).read();
-    if (!mounted || account == null || account.token.isEmpty) {
-      return;
-    }
-    final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
-    final int epoch = ref.read(cropGeoListsProvider.notifier).epoch;
-    final List<ApiResult?> loaded = await Future.wait<ApiResult?>(
-      <Future<ApiResult?>>[
-        _geo(api, 'l1'),
-        if (widget.regionId.isNotEmpty) _geo(api, 'l2', widget.regionId),
-        if (widget.zoneId.isNotEmpty) _geo(api, 'l3', widget.zoneId),
-        if (widget.woredaId.isNotEmpty) _geo(api, 'l4', widget.woredaId),
-      ],
-    );
-    if (!mounted || ref.read(cropGeoListsProvider.notifier).epoch != epoch) {
-      return;
-    }
-    List<CropGeoValue> values(int index) {
-      if (index >= loaded.length) {
-        return const <CropGeoValue>[];
-      }
-      final ApiResult? result = loaded[index];
-      if (result == null || !result.ok) {
-        return const <CropGeoValue>[];
-      }
-      return cropGeoValuesFromResponse(result.json);
-    }
-
-    var index = 0;
-    final List<CropGeoValue> regions = values(index++);
-    final List<CropGeoValue> zones = widget.regionId.isEmpty
-        ? const <CropGeoValue>[]
-        : values(index++);
-    final List<CropGeoValue> woredas = widget.zoneId.isEmpty
-        ? const <CropGeoValue>[]
-        : values(index++);
-    final List<CropGeoValue> kebeles = widget.woredaId.isEmpty
-        ? const <CropGeoValue>[]
-        : values(index);
-    ref
-        .read(cropGeoListsProvider.notifier)
-        .save(
-          CropGeoLists(
-            regions: regions,
-            zones: zones,
-            woredas: woredas,
-            kebeles: kebeles,
-          ),
-        );
-  }
-
-  Future<ApiResult?> _geo(
-    DaServicesApi api,
-    String levelId, [
-    String parent = '',
-  ]) async {
-    try {
-      return await api.cropGeoLevels(levelId: levelId, parent: parent);
-    } on Object {
-      return null;
-    }
   }
 
   List<String> _stages(AppLocalizations l10n) {
@@ -242,6 +175,7 @@ class _FarmerEditPageState extends ConsumerState<FarmerEditPage> {
                     plotArea: widget.plotArea,
                     plotSoil: widget.plotSoil,
                     plotOwnership: widget.plotOwnership,
+                    initialTab: widget.initialCropTab,
                   )
                 : _intake == null
                 ? ListView(

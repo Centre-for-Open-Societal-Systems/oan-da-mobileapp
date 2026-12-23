@@ -16,6 +16,8 @@ import 'package:open_agri_net/features/auth/data/auth_api.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/da/application/da_home.dart';
 import 'package:open_agri_net/features/da/data/da_services.dart';
+import 'package:open_agri_net/features/farmers/presentation/farmer_visits_page.dart';
+import 'package:open_agri_net/features/grievances/presentation/da_grievance_queue_page.dart';
 import 'package:open_agri_net/features/home/presentation/dashboard_page.dart';
 import 'package:open_agri_net/features/home/presentation/home_attendance.dart';
 import 'package:open_agri_net/features/home/presentation/summary_range_dialog.dart';
@@ -1483,6 +1485,27 @@ void main() {
     expect(dated.first.scheduledAt, DateTime(2026, 11, 30, 9));
     expect(dated[1].farmerName, 'Kedija Jemal Redwan');
     expect(dated[1].physicalStatus, 'Planned');
+    final List<DaVisit> split = visitsFromResponse(<String, Object?>{
+      'data': <Object>[
+        <String, Object?>{
+          'name': 'DA-VIS-2026-0000537',
+          'farmer_id': 'FR-7578273763',
+          'scheduled_date': '2026-12-23',
+          'scheduled_time': '11:11:00',
+        },
+      ],
+    });
+    expect(split.single.scheduledAt, DateTime(2026, 12, 23, 11, 11));
+    final List<DaVisit> shortTime = visitsFromResponse(<String, Object?>{
+      'data': <Object>[
+        <String, Object?>{
+          'name': 'DA-VIS-2026-0000538',
+          'scheduled_date': '2026-12-23',
+          'scheduled_time': '11:11',
+        },
+      ],
+    });
+    expect(shortTime.single.scheduledAt, DateTime(2026, 12, 23, 11, 11));
     final VisitCounts counts = visitCounts(visits);
     expect(counts.planned, 0);
     expect(counts.completed, 0);
@@ -1786,6 +1809,78 @@ void main() {
     await tester.tap(find.text('View calendar'));
     await tester.pumpAndSettle();
 
+    expect(find.byType(VisitPlannerPage), findsOneWidget);
+    expect(find.text('Start farm visit'), findsWidgets);
+  });
+
+  testWidgets('summary cards and today plan open their screens', (
+    WidgetTester tester,
+  ) async {
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'DA Agent',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+        daId: 'DA-5167618350',
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          daHomeProvider.overrideWith(_PlanHome.new),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: _VisitScript(),
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DashboardPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Visits completed'));
+    await tester.tap(find.text('Visits completed'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FarmerVisitsPage), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Follow ups completed'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FarmerVisitsPage), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Advisories completed'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FarmerVisitsPage), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Raised grievances'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DaGrievanceQueuePage), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Farm visit'));
+    await tester.tap(find.text('Farm visit'));
+    await tester.pumpAndSettle();
     expect(find.byType(VisitPlannerPage), findsOneWidget);
     expect(find.text('Start farm visit'), findsWidgets);
   });
@@ -2097,6 +2192,28 @@ class _SummaryScript extends http.BaseClient {
       Stream<List<int>>.value(utf8.encode(jsonEncode(body))),
       200,
       headers: const <String, String>{'content-type': 'application/json'},
+    );
+  }
+}
+
+class _PlanHome extends DaHomeNotifier {
+  @override
+  Future<DaHomeSnapshot> build() async {
+    return const DaHomeSnapshot(
+      agentName: 'Tadesse Alemu',
+      roleLabel: 'Development Agent',
+      kebele: 'Bako Tibe',
+      woreda: 'Bako Tibe',
+      region: 'Oromia',
+      plan: <DaPlanItem>[
+        DaPlanItem(
+          id: 'DA-VIS-2026-0000096',
+          title: 'Farm visit',
+          subtitle: 'Planning-round crop survey',
+          time: '09:00',
+          status: 'Overdue',
+        ),
+      ],
     );
   }
 }

@@ -20,6 +20,57 @@ import 'package:open_agri_net/features/reports/presentation/report_page.dart';
 import 'package:open_agri_net/features/reports/presentation/report_intake_form.dart';
 
 void main() {
+  test(
+    'crop sown forms keep cultivation, harvesting, planning, and sowing',
+    () {
+      final List<CropSownForm> forms = cropSownFormsFromResponse(
+        <String, Object?>{
+          'data': <Object?>[
+            <String, Object?>{
+              'form_description': 'Cultivation intake form',
+              'form_id': '6be15ab9-0f1b-4c38-995f-395d52a1b17a',
+              'form_mnemonic': 'Crop cultivation intake',
+              'register_id': '6b06a95a-9a6c-5a33-a33d-c1625716c59c',
+              'register_mnemonic': 'CropSown',
+            },
+            <String, Object?>{
+              'form_description': 'Harvesting intake form',
+              'form_id': '52150a37-153d-496d-9cd9-2a3815d6e13b',
+              'form_mnemonic': 'Crop harvesting intake',
+              'register_id': '6b06a95a-9a6c-5a33-a33d-c1625716c59c',
+              'register_mnemonic': 'CropSown',
+            },
+            <String, Object?>{
+              'form_description': 'Planning intake form',
+              'form_id': '5bf0068c-ce19-46f8-874c-7147997f793b',
+              'form_mnemonic': 'Crop planning intake',
+              'register_id': '6b06a95a-9a6c-5a33-a33d-c1625716c59c',
+              'register_mnemonic': 'CropSown',
+            },
+            <String, Object?>{
+              'form_description': 'Sowing intake form',
+              'form_id': '4a7c2c98-0ffb-41d8-8fea-f22349823675',
+              'form_mnemonic': 'Crop sowing intake',
+              'register_id': '6b06a95a-9a6c-5a33-a33d-c1625716c59c',
+              'register_mnemonic': 'CropSown',
+            },
+          ],
+        },
+      );
+      expect(forms, hasLength(4));
+      expect(forms.first.formId, '6be15ab9-0f1b-4c38-995f-395d52a1b17a');
+      expect(
+        forms.map((CropSownForm form) => form.mnemonic),
+        containsAll(<String>[
+          'Crop cultivation intake',
+          'Crop harvesting intake',
+          'Crop planning intake',
+          'Crop sowing intake',
+        ]),
+      );
+    },
+  );
+
   test('planning intake keeps labeled fields and their choices', () {
     final CropIntakeForm form = cropIntakeFromResponse(<String, Object?>{
       'data': <String, Object?>{
@@ -138,37 +189,52 @@ void main() {
     );
     await tester.pump();
 
-    tester.state<NavigatorState>(find.byType(Navigator)).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const ReportPage(kind: ReportKind.crop),
-      ),
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => const ReportPage(kind: ReportKind.crop),
+          ),
+        );
+    await tester.pumpAndSettle();
+
+    expect(script.paths, contains('/v1/da-services/get_all_intake_forms'));
+    expect(
+      script.paths,
+      isNot(contains('/v1/da-services/crop-sown/intake-form')),
     );
+
+    await tester.tap(find.text('Select farmer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Registry Farmer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Select form'), findsOneWidget);
+    await tester.tap(find.text('Select form'));
+    await tester.pumpAndSettle();
+    expect(find.text('Planning intake form'), findsOneWidget);
+    await tester.tap(find.text('Planning intake form'));
     await tester.pumpAndSettle();
 
-    expect(script.paths, contains('/v1/da-services/crop-sown/intake-form'));
-    expect(script.forms, contains('planning'));
-
-    await tester.enterText(find.byType(TextField), 'FR-88466');
-    await tester.tap(find.text('Search'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Crop Sown'), findsOneWidget);
-    expect(find.text('Production Season'), findsOneWidget);
+    expect(script.paths, contains('/v1/da-services/registry_intake_form'));
+    expect(find.text('Farmer lookup'), findsWidgets);
+    expect(find.text('Farmer ID'), findsOneWidget);
     expect(find.text('FR-88466'), findsWidgets);
     expect(find.byType(ReportIntakeForm), findsNothing);
 
-    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.tap(find.text('Save & Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Select production season'));
+    expect(find.text('Crop year'), findsOneWidget);
+    expect(script.paths, contains('/v1/da-services/get_master_data'));
+    await tester.tap(find.text('Select Crop year'));
     await tester.pumpAndSettle();
-    expect(find.text('Meher'), findsOneWidget);
-    expect(find.text('Belg'), findsOneWidget);
-    expect(find.text('Irrigation'), findsOneWidget);
-    await tester.tap(find.text('Meher'));
+    expect(find.text('2019 Ethiopian calendar (2026)'), findsOneWidget);
+    await tester.tap(find.text('2019 Ethiopian calendar (2026)'));
     await tester.pumpAndSettle();
-    expect(find.text('Meher'), findsOneWidget);
+    await tester.tap(find.text('Select Production season'));
+    await tester.pumpAndSettle();
+    expect(find.text('Meher (main rains)'), findsOneWidget);
+    expect(find.text('Belg (short rains)'), findsOneWidget);
+    expect(find.text('Irrigation (dry season)'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -206,8 +272,17 @@ class _IntakeScript extends http.BaseClient {
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     paths.add(request.url.path);
     forms.add(request.url.queryParameters['form']);
-    final Object body = request.url.path == '/v1/da-services/farmers'
+    final Object body =
+        request.url.path == '/v1/da-services/get_all_intake_forms'
+        ? _intakeForms
+        : request.url.path == '/v1/da-services/farmers'
         ? _farmers
+        : request.url.path == '/v1/da-services/registry_intake_form'
+        ? _registryForm
+        : request.url.path == '/v1/da-services/get_master_data'
+        ? _masterData(request.url.queryParameters['field_name'])
+        : request.url.path == '/v1/da-services/me'
+        ? _me
         : _payload;
     return http.StreamedResponse(
       Stream<List<int>>.value(utf8.encode(jsonEncode(body))),
@@ -217,6 +292,34 @@ class _IntakeScript extends http.BaseClient {
   }
 }
 
+const Map<String, Object?> _intakeForms = <String, Object?>{
+  'data': <Object?>[
+    <String, Object?>{
+      'form_id': '5bf0068c-ce19-46f8-874c-7147997f793b',
+      'form_mnemonic': 'Crop planning intake',
+      'form_description': 'Planning intake form',
+      'register_id': '6b06a95a-9a6c-5a33-a33d-c1625716c59c',
+      'register_mnemonic': 'CropSown',
+    },
+    <String, Object?>{
+      'form_id': '6be15ab9-0f1b-4c38-995f-395d52a1b17a',
+      'form_mnemonic': 'Crop cultivation intake',
+      'form_description': 'Cultivation intake form',
+    },
+    <String, Object?>{
+      'form_id': '52150a37-153d-496d-9cd9-2a3815d6e13b',
+      'form_mnemonic': 'Crop harvesting intake',
+      'form_description': 'Harvesting intake form',
+    },
+    <String, Object?>{
+      'form_id': '4a7c2c98-0ffb-41d8-8fea-f22349823675',
+      'form_mnemonic': 'Crop sowing intake',
+      'form_description': 'Sowing intake form',
+    },
+  ],
+  'status': 'success',
+};
+
 const Map<String, Object?> _farmers = <String, Object?>{
   'data': <String, Object?>{
     'farmers': <Object?>[
@@ -224,10 +327,140 @@ const Map<String, Object?> _farmers = <String, Object?>{
         'functional_record_id': 'FR-88466',
         'farmer_id': 'FR-88466',
         'farmer_name': 'Registry Farmer',
+        'foundational_id': '4563214569874123',
         'kebele': 'Bako',
         'woreda': 'Tibe',
       },
     ],
+  },
+};
+
+const Map<String, Object?> _me = <String, Object?>{
+  'data': <String, Object?>{
+    'user': <String, Object?>{'full_name': 'DA Agent', 'mobile': '0911000000'},
+  },
+};
+
+Map<String, Object?> _masterData(String? fieldName) {
+  if (fieldName == 'CROP_SEASON') {
+    return <String, Object?>{
+      'data': <Object?>[
+        <String, Object?>{
+          'id': 'SEASON_MEHER',
+          'code': 'SEASON_MEHER',
+          'name': 'Meher (main rains)',
+        },
+        <String, Object?>{
+          'id': 'SEASON_BELG',
+          'code': 'SEASON_BELG',
+          'name': 'Belg (short rains)',
+        },
+        <String, Object?>{
+          'id': 'SEASON_IRRIGATION',
+          'code': 'SEASON_IRRIGATION',
+          'name': 'Irrigation (dry season)',
+        },
+      ],
+    };
+  }
+  return <String, Object?>{
+    'data': <Object?>[
+      <String, Object?>{
+        'id': '2026',
+        'code': '2026',
+        'name': '2019 Ethiopian calendar (2026)',
+      },
+    ],
+  };
+}
+
+const Map<String, Object?> _registryForm = <String, Object?>{
+  'data': <String, Object?>{
+    'form_id': '5bf0068c-ce19-46f8-874c-7147997f793b',
+    'form_name': 'cropsown',
+    'register_id': '6b06a95a-9a6c-5a33-a33d-c1625716c59c',
+    'intake_form': <String, Object?>{
+      'form_description': 'Planning intake form',
+      'form_id': '5bf0068c-ce19-46f8-874c-7147997f793b',
+      'register_id': '6b06a95a-9a6c-5a33-a33d-c1625716c59c',
+      'tabs': <Object?>[
+        <String, Object?>{
+          'sections': <Object?>[
+            <String, Object?>{
+              'section_id': 'crop_farmer_lookup',
+              'section_order': 1,
+              'section_register_id': '6b06a95a-9a6c-5a33-a33d-c1625716c59c',
+              'is_list': false,
+              'section_ui_schema': <String, Object?>{
+                'section-title': 'Farmer lookup',
+                'panels': <Object?>[
+                  <String, Object?>{
+                    'widgets': <Object?>[
+                      <String, Object?>{
+                        'widget': 'text',
+                        'widget-id': 'farmer_id',
+                        'widget-label': 'Farmer ID',
+                        'widget-required': true,
+                        'widget-data-path':
+                            '6b06a95a-9a6c-5a33-a33d-c1625716c59c.farmer_id',
+                      },
+                      <String, Object?>{
+                        'widget': 'text',
+                        'widget-id': 'fayda_id',
+                        'widget-label': 'Fayda ID (FAN or FIN)',
+                        'widget-data-path':
+                            '6b06a95a-9a6c-5a33-a33d-c1625716c59c.fayda_id',
+                      },
+                    ],
+                  },
+                ],
+              },
+            },
+            <String, Object?>{
+              'section_id': 'cropsown_common_intake_season_section_01',
+              'section_order': 2,
+              'section_register_id': '6b06a95a-9a6c-5a33-a33d-c1625716c59c',
+              'is_list': false,
+              'section_ui_schema': <String, Object?>{
+                'section-title': 'Production season',
+                'panels': <Object?>[
+                  <String, Object?>{
+                    'widgets': <Object?>[
+                      <String, Object?>{
+                        'widget': 'select',
+                        'widget-id': 'crop_year',
+                        'widget-label': 'Crop year',
+                        'widget-required': true,
+                        'widget-data-source': <String, Object?>{
+                          'type': 'api',
+                          'params': <String, Object?>{
+                            'attribute_id': 'CROP_YEAR',
+                            'data_type': 'attribute',
+                          },
+                        },
+                      },
+                      <String, Object?>{
+                        'widget': 'select',
+                        'widget-id': 'production_season',
+                        'widget-label': 'Production season',
+                        'widget-required': true,
+                        'widget-data-source': <String, Object?>{
+                          'type': 'api',
+                          'params': <String, Object?>{
+                            'attribute_id': 'CROP_SEASON',
+                            'data_type': 'attribute',
+                          },
+                        },
+                      },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    },
   },
 };
 

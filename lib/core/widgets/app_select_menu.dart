@@ -27,6 +27,7 @@ class AppSelectMenu extends StatelessWidget {
     required this.onSelect,
     this.panelHint,
     this.emphasized = false,
+    this.fill,
   });
 
   final String label;
@@ -39,6 +40,7 @@ class AppSelectMenu extends StatelessWidget {
   final ValueChanged<String> onSelect;
   final String? panelHint;
   final bool emphasized;
+  final Color? fill;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +57,7 @@ class AppSelectMenu extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           child: DecoratedBox(
             decoration: AppFieldStyle.box(filled).copyWith(
+              color: fill,
               border: Border.all(
                 color: open || emphasized
                     ? AppColors.visitGreen

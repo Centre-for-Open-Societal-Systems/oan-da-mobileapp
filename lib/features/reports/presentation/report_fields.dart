@@ -93,6 +93,8 @@ class ReportFieldBox extends StatelessWidget {
     this.onTap,
     this.keyboardType,
     this.onChanged,
+    this.autofilled = false,
+    this.readOnly = false,
   });
 
   final String text;
@@ -105,6 +107,8 @@ class ReportFieldBox extends StatelessWidget {
   final VoidCallback? onTap;
   final TextInputType? keyboardType;
   final ValueChanged<String>? onChanged;
+  final bool autofilled;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +125,8 @@ class ReportFieldBox extends StatelessWidget {
 
   Widget _shell(bool filled, String shown) {
     final Widget field = DecoratedBox(
-      decoration: AppFieldStyle.box(filled),
+      decoration: AppFieldStyle.box(filled)
+          .copyWith(color: autofilled ? AppColors.greenBackground : null),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
@@ -142,7 +147,7 @@ class ReportFieldBox extends StatelessWidget {
                       )
                     : TextField(
                         controller: controller,
-                        readOnly: onTap != null,
+                        readOnly: readOnly || onTap != null,
                         keyboardType: keyboardType,
                         onChanged: onChanged,
                         decoration: InputDecoration(

@@ -1,17 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_error_alert.dart';
 import '../../../core/widgets/screen_app_bar.dart';
-import '../../auth/application/auth_providers.dart';
-import '../../auth/data/local_account.dart';
-import '../../da/data/da_services.dart';
 
 /// Review shown after the last crop step, then the harvesting submit result.
 class CropSubmitPage extends ConsumerStatefulWidget {
@@ -37,40 +31,10 @@ class CropSubmitPage extends ConsumerStatefulWidget {
 }
 
 class _CropSubmitPageState extends ConsumerState<CropSubmitPage> {
-  bool _busy = false;
-  bool _done = false;
+  final bool _busy = false;
+  final bool _done = false;
 
-  Future<void> _submit() async {
-    if (_busy) {
-      return;
-    }
-    final bool online = await ref.read(connectivityPortProvider).isOnline;
-    final LocalAccount? account = await ref.read(accountStoreProvider).read();
-    if (!mounted) {
-      return;
-    }
-    if (!online || account == null || account.token.isEmpty) {
-      return;
-    }
-    setState(() => _busy = true);
-    final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-        .saveFarmerCrops(widget.farmerId, widget.body);
-    if (!mounted) {
-      return;
-    }
-    if (!result.ok) {
-      setState(() => _busy = false);
-      final String message = result.message ?? '';
-      if (message.isNotEmpty) {
-        await showAppErrorAlert(context, message);
-      }
-      return;
-    }
-    setState(() {
-      _busy = false;
-      _done = true;
-    });
-  }
+  Future<void> _submit() async {}
 
   void _finish() {
     final NavigatorState navigator = Navigator.of(context);

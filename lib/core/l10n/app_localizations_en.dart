@@ -4015,7 +4015,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cropReportIntro =>
-      'Find the farmer by Farmer ID. Their registry details fill in automatically; complete each Crop Sown stage and submit.';
+      'Select a farmer. Their registry details fill in automatically; complete each Crop Sown stage and submit.';
+
+  @override
+  String get cropFarmerLabel => 'Farmer';
+
+  @override
+  String get cropSelectFarmer => 'Select farmer';
+
+  @override
+  String get cropSelectForm => 'Select form';
+
+  @override
+  String get cropFarmerPickTitle => 'Select farmer';
+
+  @override
+  String get cropFarmersEmpty => 'No farmers found.';
+
+  @override
+  String get cropFormsUnavailable => 'Crop sown forms could not be loaded.';
+
+  @override
+  String get cropStartOver => 'Start over';
+
+  @override
+  String get cropFilledByForm => 'Filled by the form';
+
+  @override
+  String get cropFieldRequired => 'This field is required';
+
+  @override
+  String get cropRemove => 'Remove';
+
+  @override
+  String get cropAddCultivation => 'Add Cultivation';
+
+  @override
+  String get cropAddCluster => 'Add cultivation cluster';
+
+  @override
+  String get cropConfirmSubmit => 'Confirm & submit';
+
+  @override
+  String get cropSubmitBody =>
+      'It goes for approval and can no longer be changed here.';
+
+  @override
+  String cropSubmitTitle(String name) {
+    return 'Submit crop report for $name?';
+  }
+
+  @override
+  String cropRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cropSelectNamed(String label) {
+    return 'Select $label';
+  }
+
+  @override
+  String cropEnterNamed(String label) {
+    return 'Enter $label';
+  }
 
   @override
   String get livestockReportIntro =>
@@ -4606,11 +4675,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cropSubmitStart => 'Start';
-
-  @override
-  String cropSubmitTitle(String name) {
-    return 'Submit crop report for $name?';
-  }
 
   @override
   String get cropSubmitIntro =>
@@ -6954,10 +7018,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get raiseSubjectHint => 'Short title';
 
   @override
-  String get raiseSubjectRule => 'At least 3 characters.';
+  String get raiseSubjectRule => 'Subject must contain at least 20 characters.';
 
   @override
-  String get raiseDescriptionRule => 'At least 20 characters.';
+  String get raiseDescriptionRule =>
+      'Description must contain at least 20 characters.';
 
   @override
   String get raiseRecord => 'Record';

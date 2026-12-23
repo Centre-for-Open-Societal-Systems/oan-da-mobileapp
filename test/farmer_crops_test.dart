@@ -392,181 +392,53 @@ void main() {
     );
     await tester.pump();
 
-    tester.state<NavigatorState>(find.byType(Navigator)).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const ReportPage(kind: ReportKind.crop),
-      ),
-    );
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => const ReportPage(kind: ReportKind.crop),
+          ),
+        );
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField), 'FR-913731039093');
-    await tester.tap(find.text('Search'));
+    expect(script.paths, contains('/v1/da-services/get_all_intake_forms'));
+    await tester.tap(find.text('Select farmer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Genet Bekele'));
     await tester.pumpAndSettle();
 
     expect(script.paths, contains('/v1/da-services/farmers'));
     expect(
-      script.paths,
-      contains('/v1/da-services/farmers/FR-913731039093/plots'),
-    );
-    expect(
-      script.paths,
-      contains('/v1/da-services/farmers/FR-913731039093/crops'),
-    );
-    expect(
-      script.queries.any(
-        (Map<String, String> query) => query['source'] == 'submission',
-      ),
-      isTrue,
-    );
-    expect(
-      script.forms,
-      containsAll(<String>['cultivation', 'sowing', 'harvesting']),
-    );
-    expect(
-      script.submissions,
-      contains('3ce71005-66c8-4f80-b3b5-2d85939e07cb'),
-    );
-    expect(
       script.queries.any(
         (Map<String, String> query) =>
-            query['search_text'] == 'FR-913731039093' &&
+            query['search_text'] == '' &&
             query['current_page'] == '1' &&
-            query['page_size'] == '20',
+            query['page_size'] == '50',
       ),
       isTrue,
     );
-    expect(find.text('2026NOV03-247353'), findsNothing);
-    expect(find.text('Total plots'), findsNothing);
-    expect(find.text('Genet Bekele'), findsOneWidget);
-
-    await tester.tap(find.text('Edit'));
-    await tester.pumpAndSettle();
-    expect(
-      script.paths,
-      contains('/v1/da-services/crop-sown/geo-level-values'),
-    );
-    expect(
-      script.queries.any(
-        (Map<String, String> query) =>
-            query['level_id'] == 'l1' &&
-            !query.containsKey('parent_level_value_id'),
-      ),
-      isTrue,
-    );
-    expect(
-      script.queries.any(
-        (Map<String, String> query) =>
-            query['level_id'] == 'l2' &&
-            query['parent_level_value_id'] == 'ET01',
-      ),
-      isTrue,
-    );
-    expect(
-      script.queries.any(
-        (Map<String, String> query) =>
-            query['level_id'] == 'l3' &&
-            query['parent_level_value_id'] == 'ET0101',
-      ),
-      isTrue,
-    );
-    expect(
-      script.queries.any(
-        (Map<String, String> query) =>
-            query['level_id'] == 'l4' &&
-            query['parent_level_value_id'] == 'ET010101',
-      ),
-      isTrue,
-    );
-    await tester.scrollUntilVisible(
-      find.text('Region'),
-      400,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Tigray'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Afar'));
-    await tester.pumpAndSettle();
-    expect(
-      script.queries.any(
-        (Map<String, String> query) =>
-            query['level_id'] == 'l2' &&
-            query['parent_level_value_id'] == 'ET02',
-      ),
-      isTrue,
-    );
-    await tester.tap(find.text('Select zone'));
-    await tester.pumpAndSettle();
-    expect(find.text('Awsi /Zone 1'), findsWidgets);
-    expect(find.text('Kilbati /Zone2'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Mahi /Zone 6'),
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await tester.scrollUntilVisible(
-      find.text('Awsi /Zone 1'),
-      -200,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await tester.tap(find.text('Awsi /Zone 1').last);
-    await tester.pumpAndSettle();
-    expect(
-      script.queries.any(
-        (Map<String, String> query) =>
-            query['level_id'] == 'l3' &&
-            query['parent_level_value_id'] == 'ET0201',
-      ),
-      isTrue,
-    );
-    await tester.tap(find.text('Select woreda'));
-    await tester.pumpAndSettle();
-    expect(find.text('Dubti'), findsOneWidget);
-    expect(find.text('Elidar'), findsOneWidget);
-    await tester.tap(find.text('Dubti'));
-    await tester.pumpAndSettle();
-    expect(
-      script.queries.any(
-        (Map<String, String> query) =>
-            query['level_id'] == 'l4' &&
-            query['parent_level_value_id'] == 'ET020101',
-      ),
-      isTrue,
-    );
-    await tester.tap(find.text('Select kebele'));
-    await tester.pumpAndSettle();
-    expect(find.text('Seha Ena Guhun'), findsOneWidget);
-    expect(find.text('Degabana Skoyota'), findsOneWidget);
-    final ScrollableState list = tester.state<ScrollableState>(
-      find
-          .descendant(
-            of: find.byType(ListView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    list.position.jumpTo(0);
-    await tester.pump();
-    expect(find.text('Crop Sown'), findsOneWidget);
-    expect(find.text('Crop Year'), findsOneWidget);
-    expect(find.text('Farmer ID'), findsWidgets);
     expect(find.text('Genet Bekele'), findsWidgets);
-    expect(find.text('2026'), findsWidgets);
+
+    await tester.tap(find.text('Select form'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cultivation intake form'), findsOneWidget);
+    expect(find.text('Harvesting intake form'), findsOneWidget);
+    expect(find.text('Planning intake form'), findsOneWidget);
+    expect(find.text('Sowing intake form'), findsOneWidget);
+    await tester.tap(find.text('Planning intake form'));
+    await tester.pumpAndSettle();
+    expect(script.paths, contains('/v1/da-services/registry_intake_form'));
+    expect(find.text('Farmer ID'), findsOneWidget);
+    expect(
+      script.paths.where(
+        (String path) =>
+            path.contains('/plots') ||
+            path.contains('/crops') ||
+            path.contains('crop-sown/intake-form') ||
+            path.contains('geo-level-values'),
+      ),
+      isEmpty,
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -608,7 +480,11 @@ class _CropScript extends http.BaseClient {
     queries.add(request.url.queryParameters);
     forms.add(request.url.queryParameters['form']);
     submissions.add(request.url.queryParameters['submission_id']);
-    final Object body = request.url.path.endsWith('geo-level-values')
+    final Object body = request.url.path.endsWith('get_all_intake_forms')
+        ? _intakeForms
+        : request.url.path.endsWith('registry_intake_form')
+        ? _registryForm
+        : request.url.path.endsWith('geo-level-values')
         ? _geoBody(request.url.queryParameters)
         : request.url.path.endsWith('/crops')
         ? (request.url.queryParameters.containsKey('submission_id')
@@ -710,6 +586,36 @@ Map<String, Object?> _geoBody(Map<String, String> query) {
   };
 }
 
+const Map<String, Object?> _intakeForms = <String, Object?>{
+  'status': 'success',
+  'data': <Object?>[
+    <String, Object?>{
+      'form_id': '6be15ab9-0f1b-4c38-995f-395d52a1b17a',
+      'form_mnemonic': 'Crop cultivation intake',
+      'form_description': 'Cultivation intake form',
+      'register_mnemonic': 'CropSown',
+    },
+    <String, Object?>{
+      'form_id': '52150a37-153d-496d-9cd9-2a3815d6e13b',
+      'form_mnemonic': 'Crop harvesting intake',
+      'form_description': 'Harvesting intake form',
+      'register_mnemonic': 'CropSown',
+    },
+    <String, Object?>{
+      'form_id': '5bf0068c-ce19-46f8-874c-7147997f793b',
+      'form_mnemonic': 'Crop planning intake',
+      'form_description': 'Planning intake form',
+      'register_mnemonic': 'CropSown',
+    },
+    <String, Object?>{
+      'form_id': '4a7c2c98-0ffb-41d8-8fea-f22349823675',
+      'form_mnemonic': 'Crop sowing intake',
+      'form_description': 'Sowing intake form',
+      'register_mnemonic': 'CropSown',
+    },
+  ],
+};
+
 const Map<String, Object?> _farmers = <String, Object?>{
   'status': 'success',
   'data': <String, Object?>{
@@ -718,6 +624,7 @@ const Map<String, Object?> _farmers = <String, Object?>{
         'farmer_id': '441863fc-7a09-48a4-aaf5-c11a3c483871',
         'farmer_name': 'Genet Bekele',
         'reg_id': 'FR-913731039093',
+        'foundational_id': '4563214569874123',
         'kebele': 'Adi Hageray',
         'woreda': 'Tahtay Adiyabo',
         'region': 'Tigray',
@@ -802,6 +709,43 @@ const Map<String, Object?> _detail = <String, Object?>{
         ],
       },
     ],
+  },
+};
+
+const Map<String, Object?> _registryForm = <String, Object?>{
+  'data': <String, Object?>{
+    'form_id': '5bf0068c-ce19-46f8-874c-7147997f793b',
+    'form_name': 'cropsown',
+    'intake_form': <String, Object?>{
+      'form_description': 'Planning intake form',
+      'tabs': <Object?>[
+        <String, Object?>{
+          'sections': <Object?>[
+            <String, Object?>{
+              'section_id': 'crop_farmer_lookup',
+              'section_order': 1,
+              'section_register_id': '6b06a95a-9a6c-5a33-a33d-c1625716c59c',
+              'is_list': false,
+              'section_ui_schema': <String, Object?>{
+                'section-title': 'Farmer lookup',
+                'panels': <Object?>[
+                  <String, Object?>{
+                    'widgets': <Object?>[
+                      <String, Object?>{
+                        'widget': 'text',
+                        'widget-id': 'farmer_id',
+                        'widget-label': 'Farmer ID',
+                        'widget-required': true,
+                      },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    },
   },
 };
 

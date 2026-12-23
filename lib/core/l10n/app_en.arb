@@ -1684,7 +1684,45 @@
   "livestockReportTitle": "Livestock survey",
   "submitCropReportTitle": "Crop sown survey",
   "submitLivestockReportTitle": "Livestock survey",
-  "cropReportIntro": "Find the farmer by Farmer ID. Their registry details fill in automatically; complete each Crop Sown stage and submit.",
+  "cropReportIntro": "Select a farmer. Their registry details fill in automatically; complete each Crop Sown stage and submit.",
+  "cropFarmerLabel": "Farmer",
+  "cropSelectFarmer": "Select farmer",
+  "cropSelectForm": "Select form",
+  "cropFarmerPickTitle": "Select farmer",
+  "cropFarmersEmpty": "No farmers found.",
+  "cropFormsUnavailable": "Crop sown forms could not be loaded.",
+  "cropStartOver": "Start over",
+  "cropFilledByForm": "Filled by the form",
+  "cropFieldRequired": "This field is required",
+  "cropRemove": "Remove",
+  "cropAddCultivation": "Add Cultivation",
+  "cropAddCluster": "Add cultivation cluster",
+  "cropConfirmSubmit": "Confirm & submit",
+  "cropSubmitBody": "It goes for approval and can no longer be changed here.",
+  "cropSubmitTitle": "Submit Crop Sown Survey for {name}?",
+  "@cropSubmitTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "cropRecordCount": "{count, plural, =1{1 record} other{{count} records}}",
+  "@cropRecordCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "cropSelectNamed": "Select {label}",
+  "@cropSelectNamed": {
+    "placeholders": {
+      "label": {"type": "String"}
+    }
+  },
+  "cropEnterNamed": "Enter {label}",
+  "@cropEnterNamed": {
+    "placeholders": {
+      "label": {"type": "String"}
+    }
+  },
   "livestockReportIntro": "Find the farmer by Farmer ID. Their registry details fill in automatically; record herd, health, feeding and production for this season and submit.",
   "findFarmer": "Find Farmer",
   "findFarmerHint": "Assigned location, kebele details, and regional placement info",
@@ -2968,8 +3006,8 @@
   "raiseKebele": "Kebele",
   "raiseSubject": "Subject",
   "raiseSubjectHint": "Short title",
-  "raiseSubjectRule": "At least 3 characters.",
-  "raiseDescriptionRule": "At least 20 characters.",
+  "raiseSubjectRule": "Subject must contain at least 20 characters.",
+  "raiseDescriptionRule": "Description must contain at least 20 characters.",
   "raiseRecord": "Record",
   "raiseRecording": "Recording",
   "raiseStop": "Stop",

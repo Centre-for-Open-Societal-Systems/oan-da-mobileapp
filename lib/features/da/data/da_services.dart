@@ -239,6 +239,90 @@ class DaServicesApi {
     );
   }
 
+  /// Crop sown intake forms. Call this before the crop survey farmer list.
+  Future<ApiResult> cropSownForms() {
+    return client.get(
+      ApiEndpoints.daCropSownForms,
+      query: const <String, String>{'form_name': 'cropsown'},
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Registry intake schema for one crop sown form.
+  Future<ApiResult> registryIntakeForm({
+    required String formId,
+    String formName = 'cropsown',
+  }) {
+    return client.get(
+      ApiEndpoints.daRegistryIntakeForm,
+      query: <String, String>{'form_id': formId, 'form_name': formName},
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Saves one registry intake section. The first save sends a null submission.
+  Future<ApiResult> saveRegistryIntakeSection(Map<String, Object?> body) {
+    return client.send(
+      method: 'POST',
+      path: ApiEndpoints.daRegistryIntakeForm,
+      body: body,
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Crop sown dropdown rows. Attribute lists use `field_name` and page size 1000.
+  Future<ApiResult> cropMasterData({
+    required String dataType,
+    required String fieldName,
+    String parent = '',
+    int pageSize = 1000,
+  }) {
+    return client.get(
+      ApiEndpoints.daMasterData,
+      query: <String, String>{
+        'data_type': dataType,
+        'field_name': fieldName,
+        'page_size': '$pageSize',
+        if (parent.isNotEmpty) 'parent': parent,
+      },
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// One page of farmers for the crop survey picker.
+  Future<ApiResult> cropSurveyFarmers({
+    String searchText = '',
+    int page = 1,
+    int pageSize = 50,
+  }) {
+    return client.get(
+      ApiEndpoints.daFarmers,
+      query: <String, String>{
+        'search_text': searchText,
+        'current_page': '$page',
+        'page_size': '$pageSize',
+      },
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Every crop survey farmer page, merged into one `data` list.
+  Future<ApiResult> cropSurveyFarmersAll({
+    String searchText = '',
+    int pageSize = 50,
+  }) {
+    return _collectPages(
+      pageSize: pageSize,
+      fetch: (int page) => cropSurveyFarmers(
+        searchText: searchText,
+        page: page,
+        pageSize: pageSize,
+      ),
+      rowsOf: _farmerRows,
+      rebuild: _withFarmerList,
+    );
+  }
+
   /// One visit, used when a plan location is selected.
   Future<ApiResult> visit(String name) {
     return client.get(
@@ -2476,7 +2560,7 @@ DaVisitDetail? visitFromResponse(Map<String, Object?>? json) {
     priority: _text(data['priority']) ?? '',
     visitType: _text(data['visit_type']) ?? '',
     durationMin: _int(data['duration_min']),
-    scheduledAt: _time(data['scheduled_at']),
+    scheduledAt: _scheduledAt(data),
     daId: _text(data['da_id']) ?? '',
     farmerName: _text(data['farmer_name']) ?? '',
     plotRef: _text(data['plot_ref']) ?? '',
@@ -2546,7 +2630,7 @@ List<DaVisit> visitsFromResponse(Map<String, Object?>? json) {
               _text(row['confirmation_status']) ??
               _text(row['farmer_confirmation']) ??
               '',
-          scheduledAt: _time(row['scheduled_at']),
+          scheduledAt: _scheduledAt(row),
           latitude: _coord(
             row['location_lat'] ?? row['latitude'] ?? row['lat'],
           ),
@@ -2592,7 +2676,7 @@ List<DaGathering> gatheringsFromResponse(Map<String, Object?>? json) {
             name: _text(row['name']) ?? '',
             title: _text(row['title']) ?? '',
             place: _gatheringPlace(row),
-            scheduledAt: _time(row['scheduled_at']),
+            scheduledAt: _scheduledAt(row),
             uiStatus: _text(row['ui_status']) ?? '',
             physicalStatus: _text(row['physical_status']) ?? '',
             plannerStatus: _text(row['planner_status']) ?? '',
@@ -2655,7 +2739,7 @@ GatheringDetail? gatheringDetailFromResponse(Map<String, Object?>? json) {
         _text(data['ui_status']) ??
         _text(data['physical_status']) ??
         '',
-    scheduledAt: _time(data['scheduled_at']),
+    scheduledAt: _scheduledAt(data),
     attendees: <GatheringAttendee>[
       for (final Object? item in _list(data['attendees']))
         if (_map(item) case final Map<String, Object?> row)
@@ -2756,6 +2840,7 @@ class RegistryFarmer {
     this.plotCount = 0,
     this.registeredAt = '',
     this.status = '',
+    this.foundationalId = '',
   });
 
   final String farmerId;
@@ -2772,6 +2857,9 @@ class RegistryFarmer {
 
   /// Registry status, such as `Active` or `Inactive`. Empty counts as active.
   final String status;
+
+  /// Fayda FAN or FIN from `foundational_id`.
+  final String foundationalId;
 
   /// Same rule as [FarmerRegistryProfile.active]: empty, active, or approved.
   bool get active {
@@ -6250,6 +6338,11 @@ RegistryFarmer? _registryFarmer(Map<String, Object?> farmer) {
         _text(farmer['verification_state']) ??
         _text(farmer['active_status']) ??
         '',
+    foundationalId:
+        _text(farmer['foundational_id']) ??
+        _text(farmer['fayda_id']) ??
+        _text(farmer['fayda_fan_id']) ??
+        '',
   );
 }
 
@@ -7948,6 +8041,26 @@ DateTime? _time(Object? value) {
     return null;
   }
   return DateTime.tryParse(text);
+}
+
+/// Visit and gathering times arrive as `scheduled_at`, or as split
+/// `scheduled_date` and `scheduled_time`.
+DateTime? _scheduledAt(Map<String, Object?> row) {
+  final DateTime? at = _time(row['scheduled_at']);
+  if (at != null) {
+    return at;
+  }
+  final String? date = _text(row['scheduled_date']);
+  if (date == null) {
+    return null;
+  }
+  final String? time = _text(row['scheduled_time']);
+  if (time == null) {
+    return DateTime.tryParse(date);
+  }
+  final String stamp = time.length == 5 ? '$time:00' : time;
+  return DateTime.tryParse('$date $stamp') ??
+      DateTime.tryParse('${date}T$stamp');
 }
 
 String _personName(Map<String, Object?>? person) {

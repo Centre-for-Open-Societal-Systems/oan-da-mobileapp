@@ -18,6 +18,8 @@ import '../domain/crop_intake.dart';
 import '../domain/farmer_crops.dart';
 import '../domain/livestock_search.dart';
 import '../domain/report_farmer.dart';
+import 'crop_farmer_pick_page.dart';
+import 'crop_registry_intake_page.dart';
 import 'farmer_edit_page.dart';
 import 'report_widgets.dart';
 
@@ -34,6 +36,7 @@ class ReportPage extends ConsumerStatefulWidget {
 class _ReportPageState extends ConsumerState<ReportPage> {
   final TextEditingController _id = TextEditingController();
   ReportFarmer? _farmer;
+  RegistryFarmer? _registryFarmer;
   List<FarmerCrop> _crops = const <FarmerCrop>[];
   String _regionId = '';
   String _zoneId = '';
@@ -44,11 +47,77 @@ class _ReportPageState extends ConsumerState<ReportPage> {
   String _plotOwnership = '';
   String? _error;
   bool _busy = false;
+  bool _cropFormsReady = false;
+  List<CropSownForm> _cropForms = const <CropSownForm>[];
+  String _selectedFormLabel = '';
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.kind == ReportKind.crop) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _loadCropIntakeForms();
+        }
+      });
+    }
+  }
 
   @override
   void dispose() {
     _id.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadCropIntakeForms() async {
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (mounted) {
+        setState(() => _cropFormsReady = true);
+      }
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
+    final String token = account?.token ?? '';
+    if (token.isEmpty || accessTokenExpired(token)) {
+      if (mounted) {
+        setState(() {
+          _cropFormsReady = true;
+          _error = l10n.authSessionExpired;
+        });
+        SessionPrompt.show();
+      }
+      return;
+    }
+    final ApiResult? listed = await _load(
+      () => DaServicesApi(ref.read(apiClientProvider)).cropSownForms(),
+    );
+    if (!mounted) {
+      return;
+    }
+    if (listed != null &&
+        !listed.ok &&
+        listed.status == ApiStatus.unauthorized) {
+      setState(() {
+        _cropFormsReady = true;
+        _error = l10n.authSessionExpired;
+      });
+      SessionPrompt.show();
+      return;
+    }
+    final List<CropSownForm> forms = listed != null && listed.ok
+        ? cropSownFormsFromResponse(listed.json)
+        : const <CropSownForm>[];
+    setState(() {
+      _cropForms = forms;
+      _cropFormsReady = true;
+      if (listed == null || !listed.ok || forms.isEmpty) {
+        _error = l10n.cropFormsUnavailable;
+      }
+    });
   }
 
   void _search(AppLocalizations l10n) {
@@ -70,7 +139,6 @@ class _ReportPageState extends ConsumerState<ReportPage> {
       return;
     }
     if (widget.kind == ReportKind.crop) {
-      _searchCrops(l10n, raw);
       return;
     }
     _searchLivestock(l10n, raw);
@@ -94,154 +162,47 @@ class _ReportPageState extends ConsumerState<ReportPage> {
     ref.read(livestockPrefillProvider.notifier).clear();
   }
 
-  Future<void> _searchCrops(AppLocalizations l10n, String raw) async {
-    if (!await ref.read(connectivityPortProvider).isOnline) {
-      if (mounted) {
-        _showLocal(l10n, raw);
-      }
+  Future<void> _pickCropFarmer(AppLocalizations l10n) async {
+    if (_busy) {
       return;
     }
-    if (!mounted) {
+    final RegistryFarmer? chosen = await Navigator.of(context)
+        .push<RegistryFarmer>(
+          MaterialPageRoute<RegistryFarmer>(
+            builder: (_) => const CropFarmerPickPage(),
+          ),
+        );
+    if (chosen == null || !mounted) {
       return;
     }
-    final LocalAccount? account = await ref.read(accountStoreProvider).read();
-    final String token = account?.token ?? '';
-    if (token.isEmpty || accessTokenExpired(token)) {
-      setState(() {
-        _farmer = null;
-        _crops = const <FarmerCrop>[];
-        _regionId = '';
-        _zoneId = '';
-        _woredaId = '';
-        _plotId = '';
-        _plotArea = '';
-        _plotSoil = '';
-        _plotOwnership = '';
-        _error = l10n.authSessionExpired;
-        _busy = false;
-      });
-      SessionPrompt.show();
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
-    ApiResult? farmersResult;
-    try {
-      farmersResult = await api.farmersAll(searchText: raw, pageSize: 20);
-    } on Object {
-      farmersResult = null;
-    }
-    if (!mounted) {
-      return;
-    }
-    if (farmersResult != null &&
-        !farmersResult.ok &&
-        farmersResult.status == ApiStatus.unauthorized) {
-      setState(() {
-        _farmer = null;
-        _crops = const <FarmerCrop>[];
-        _regionId = '';
-        _zoneId = '';
-        _woredaId = '';
-        _plotId = '';
-        _plotArea = '';
-        _plotSoil = '';
-        _plotOwnership = '';
-        _error = l10n.authSessionExpired;
-        _busy = false;
-      });
-      SessionPrompt.show();
-      return;
-    }
-    final RegistryFarmer? registry = farmersResult != null && farmersResult.ok
-        ? _matchFarmer(farmersFromResponse(farmersResult.json), raw)
-        : null;
-    if (registry == null) {
-      _showLocal(l10n, raw);
-      return;
-    }
-    final String farmerId = registry.regId.isNotEmpty ? registry.regId : raw;
-    final List<ApiResult?> loaded = await Future.wait<ApiResult?>(
-      <Future<ApiResult?>>[
-        _load(() => api.farmerPlots(farmerId)),
-        _load(() => api.farmerCrops(farmerId, source: 'submission')),
-        _load(() => api.cropIntakeForm(form: 'cultivation')),
-        _load(() => api.cropIntakeForm(form: 'sowing')),
-        _load(() => api.cropIntakeForm(form: 'harvesting')),
-      ],
-    );
-    if (!mounted) {
-      return;
-    }
-    final List<FarmerPlot> plots = loaded[0] != null && loaded[0]!.ok
-        ? farmerPlotsFromResponse(loaded[0]!.json)
-        : const <FarmerPlot>[];
-    final FarmerPlot? plot = plots.isEmpty ? null : plots.first;
-    final ApiResult? cropsResult = loaded[1];
-    final FarmerCropList? list = cropsResult != null && cropsResult.ok
-        ? farmerCropListFromResponse(cropsResult.json)
-        : null;
-    final List<FarmerCrop> crops = list?.crops ?? const <FarmerCrop>[];
-    final List<ApiResult?> details = await Future.wait<ApiResult?>(
-      <Future<ApiResult?>>[
-        for (final FarmerCrop crop in crops)
-          if (crop.submissionId.isNotEmpty)
-            _load(
-              () => api.farmerCrops(farmerId, submissionId: crop.submissionId),
-            ),
-      ],
-    );
-    String regionId = '';
-    String zoneId = '';
-    String woredaId = '';
-    for (final ApiResult? detail in details) {
-      if (detail == null || !detail.ok) {
-        continue;
-      }
-      final CropFieldValues values = cropValuesFromResponse(detail.json);
-      final String region = values.value('', 'region');
-      final String zone = values.value('', 'zone');
-      final String woreda = values.value('', 'woreda');
-      if (region.isEmpty && zone.isEmpty && woreda.isEmpty) {
-        continue;
-      }
-      regionId = region;
-      zoneId = zone;
-      woredaId = woreda;
-      break;
-    }
-    if (!mounted) {
-      return;
-    }
-    final String fayda = crops
-        .map((FarmerCrop crop) => crop.faydaId)
-        .firstWhere((String id) => id.isNotEmpty, orElse: () => '');
-    final String cropPlace = farmerCropPlace(crops);
-    final String registryPlace = <String>[
+    _loadChosenCropFarmer(chosen);
+  }
+
+  void _loadChosenCropFarmer(RegistryFarmer registry) {
+    final String farmerId = registry.regId.isNotEmpty
+        ? registry.regId
+        : registry.farmerId;
+    final String place = <String>[
       registry.kebele,
       registry.woreda,
       registry.region,
     ].where((String part) => part.isNotEmpty).join(' · ');
     setState(() {
+      _registryFarmer = registry;
       _farmer = ReportFarmer(
         id: farmerId,
         name: registry.name.isEmpty ? farmerId : registry.name,
-        place: <String>[
-          fayda,
-          registryPlace.isNotEmpty ? registryPlace : cropPlace,
-        ].where((String part) => part.isNotEmpty).join(' · '),
+        place: place,
       );
-      _crops = crops;
-      _regionId = regionId;
-      _zoneId = zoneId;
-      _woredaId = woredaId;
-      _plotId = plot?.plot ?? '';
-      _plotArea = plot?.area ?? '';
-      _plotSoil = plot?.soil ?? '';
-      _plotOwnership = plot?.ownership ?? '';
+      _crops = const <FarmerCrop>[];
+      _regionId = '';
+      _zoneId = '';
+      _woredaId = '';
+      _plotId = '';
+      _plotArea = '';
+      _plotSoil = '';
+      _plotOwnership = '';
+      _selectedFormLabel = '';
       _error = null;
       _busy = false;
     });
@@ -383,18 +344,27 @@ class _ReportPageState extends ConsumerState<ReportPage> {
     }
   }
 
-  RegistryFarmer? _matchFarmer(List<RegistryFarmer> farmers, String raw) {
-    final String query = raw.trim().toUpperCase();
-    if (query.isEmpty) {
-      return null;
+  Future<void> _openCropForm(CropSownForm form) async {
+    final RegistryFarmer? farmer = _registryFarmer;
+    if (farmer == null) {
+      return;
     }
-    for (final RegistryFarmer farmer in farmers) {
-      if (farmer.regId.toUpperCase() == query ||
-          farmer.farmerId.toUpperCase() == query) {
-        return farmer;
-      }
+    setState(() => _selectedFormLabel = form.label);
+    final String? result = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (_) => CropRegistryIntakePage(form: form, farmer: farmer),
+      ),
+    );
+    if (!mounted) {
+      return;
     }
-    return farmers.isEmpty ? null : farmers.first;
+    if (result == 'startOver') {
+      setState(() {
+        _registryFarmer = null;
+        _farmer = null;
+        _selectedFormLabel = '';
+      });
+    }
   }
 
   @override
@@ -410,9 +380,6 @@ class _ReportPageState extends ConsumerState<ReportPage> {
     final String intro = crop
         ? l10n.cropReportIntro
         : l10n.livestockReportIntro;
-    if (crop) {
-      ref.watch(cropPlanningIntakeProvider);
-    }
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
@@ -424,7 +391,7 @@ class _ReportPageState extends ConsumerState<ReportPage> {
               heading,
               intro,
               l10n.findFarmer,
-              l10n.farmerIdLabel,
+              if (crop) l10n.cropFarmerLabel else l10n.farmerIdLabel,
             ].join('. '),
           ),
           Expanded(
@@ -437,41 +404,62 @@ class _ReportPageState extends ConsumerState<ReportPage> {
                   body: intro,
                 ),
                 const SizedBox(height: 12),
-                _FindCard(
-                  title: l10n.findFarmer,
-                  hint: l10n.findFarmerHint,
-                  label: l10n.farmerIdLabel,
-                  fieldHint: l10n.farmerIdHint,
-                  searchLabel: l10n.searchAction,
-                  controller: _id,
-                  error: _error,
-                  busy: _busy,
-                  onSearch: () => _search(l10n),
-                ),
+                if (crop)
+                  _CropFarmerCard(
+                    title: l10n.findFarmer,
+                    hint: l10n.findFarmerHint,
+                    label: l10n.cropFarmerLabel,
+                    fieldHint: _farmer?.name ?? l10n.cropSelectFarmer,
+                    selected: _farmer != null,
+                    error: _error,
+                    busy: _busy || !_cropFormsReady,
+                    onSelect: () => _pickCropFarmer(l10n),
+                  )
+                else
+                  _FindCard(
+                    title: l10n.findFarmer,
+                    hint: l10n.findFarmerHint,
+                    label: l10n.farmerIdLabel,
+                    fieldHint: l10n.farmerIdHint,
+                    searchLabel: l10n.searchAction,
+                    controller: _id,
+                    error: _error,
+                    busy: _busy,
+                    onSearch: () => _search(l10n),
+                  ),
                 if (_farmer != null) ...<Widget>[
                   const SizedBox(height: 12),
-                  _FarmerResult(
-                    farmer: _farmer!,
-                    action: l10n.editAction,
-                    onAction: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => FarmerEditPage(
-                            kind: widget.kind,
-                            farmer: _farmer!,
-                            submissionId: _submissionId(),
-                            regionId: _regionId,
-                            zoneId: _zoneId,
-                            woredaId: _woredaId,
-                            plotId: _plotId,
-                            plotArea: _plotArea,
-                            plotSoil: _plotSoil,
-                            plotOwnership: _plotOwnership,
+                  if (crop)
+                    _CropFormCard(
+                      farmer: _farmer!,
+                      hint: l10n.cropSelectForm,
+                      value: _selectedFormLabel,
+                      forms: _cropForms,
+                      onSelect: _openCropForm,
+                    )
+                  else
+                    _FarmerResult(
+                      farmer: _farmer!,
+                      action: l10n.editAction,
+                      onAction: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => FarmerEditPage(
+                              kind: widget.kind,
+                              farmer: _farmer!,
+                              submissionId: _submissionId(),
+                              regionId: _regionId,
+                              zoneId: _zoneId,
+                              woredaId: _woredaId,
+                              plotId: _plotId,
+                              plotArea: _plotArea,
+                              plotSoil: _plotSoil,
+                              plotOwnership: _plotOwnership,
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
+                        );
+                      },
+                    ),
                 ],
               ],
             ),
@@ -531,6 +519,144 @@ class _IntroCard extends StatelessWidget {
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CropFarmerCard extends StatelessWidget {
+  const _CropFarmerCard({
+    required this.title,
+    required this.hint,
+    required this.label,
+    required this.fieldHint,
+    required this.selected,
+    required this.error,
+    required this.busy,
+    required this.onSelect,
+  });
+
+  final String title;
+  final String hint;
+  final String label;
+  final String fieldHint;
+  final bool selected;
+  final String? error;
+  final bool busy;
+  final VoidCallback onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: reportCardDecoration(),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                const Icon(
+                  Icons.person_search_outlined,
+                  color: AppColors.primary,
+                  size: 22,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        title,
+                        style: AppText.listTitle.copyWith(fontSize: 16),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        hint,
+                        style: AppText.listSubtitle.copyWith(
+                          fontSize: 13,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            const Divider(
+              height: 1,
+              thickness: 1,
+              color: AppColors.buttonBorder,
+            ),
+            const SizedBox(height: 12),
+            Text.rich(
+              TextSpan(
+                text: label,
+                style: AppText.listTitle.copyWith(fontSize: 16),
+                children: const <InlineSpan>[
+                  TextSpan(
+                    text: ' *',
+                    style: TextStyle(color: AppColors.priceDown),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Semantics(
+              button: true,
+              label: fieldHint,
+              child: GestureDetector(
+                key: const Key('crop-select-farmer'),
+                onTap: busy ? null : onSelect,
+                behavior: HitTestBehavior.opaque,
+                child: DecoratedBox(
+                  decoration: AppFieldStyle.box(selected),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              fieldHint,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppFieldStyle.textStyle(selected),
+                            ),
+                          ),
+                          Icon(
+                            Icons.keyboard_arrow_down,
+                            color: AppFieldStyle.caret,
+                            size: 22,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (busy) ...<Widget>[
+              const SizedBox(height: 12),
+              const Center(child: CircularProgressIndicator()),
+            ],
+            if (error != null) ...<Widget>[
+              const SizedBox(height: 8),
+              Text(
+                error!,
+                style: AppText.listSubtitle.copyWith(
+                  color: AppColors.priceDown,
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -686,6 +812,171 @@ class _FindCard extends StatelessWidget {
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CropFormCard extends StatelessWidget {
+  const _CropFormCard({
+    required this.farmer,
+    required this.hint,
+    required this.value,
+    required this.forms,
+    required this.onSelect,
+  });
+
+  final ReportFarmer farmer;
+  final String hint;
+  final String value;
+  final List<CropSownForm> forms;
+  final ValueChanged<CropSownForm> onSelect;
+
+  String get _initials {
+    final List<String> parts = farmer.name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((String part) => part.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) {
+      return '';
+    }
+    String letter(String word) => word.substring(0, 1).toUpperCase();
+    if (parts.length == 1) {
+      return letter(parts.first);
+    }
+    return '${letter(parts.first)}${letter(parts[1])}';
+  }
+
+  Future<void> _open(BuildContext context) async {
+    if (forms.isEmpty) {
+      return;
+    }
+    final RenderBox button = context.findRenderObject()! as RenderBox;
+    final RenderBox overlay =
+        Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+    final Offset origin = button.localToGlobal(Offset.zero, ancestor: overlay);
+    final CropSownForm? chosen = await showMenu<CropSownForm>(
+      context: context,
+      position: RelativeRect.fromLTRB(
+        origin.dx,
+        origin.dy + button.size.height + 4,
+        overlay.size.width - origin.dx - button.size.width,
+        0,
+      ),
+      color: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+      items: <PopupMenuEntry<CropSownForm>>[
+        for (final CropSownForm form in forms)
+          PopupMenuItem<CropSownForm>(
+            value: form,
+            child: Text(
+              form.label,
+              style: AppText.listTitle.copyWith(fontWeight: FontWeight.w500),
+            ),
+          ),
+      ],
+    );
+    if (chosen != null) {
+      onSelect(chosen);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool filled = value.trim().isNotEmpty;
+    return DecoratedBox(
+      decoration: reportCardDecoration(),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+        child: Row(
+          children: <Widget>[
+            DecoratedBox(
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+              ),
+              child: SizedBox.square(
+                dimension: 48,
+                child: Center(
+                  child: Text(
+                    _initials,
+                    style: AppText.listTitle.copyWith(
+                      color: AppColors.onFilled,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    farmer.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.listTitle.copyWith(fontSize: 16),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    farmer.id,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.listSubtitle.copyWith(fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: 148,
+              child: Builder(
+                builder: (BuildContext fieldContext) {
+                  return Semantics(
+                    button: true,
+                    label: filled ? value : hint,
+                    child: GestureDetector(
+                      key: const Key('crop-select-form'),
+                      onTap: () => _open(fieldContext),
+                      behavior: HitTestBehavior.opaque,
+                      child: DecoratedBox(
+                        decoration: AppFieldStyle.box(filled),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: Text(
+                                    filled ? value : hint,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppFieldStyle.textStyle(filled),
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.keyboard_arrow_down,
+                                  color: AppFieldStyle.caret,
+                                  size: 22,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
           ],
         ),
       ),

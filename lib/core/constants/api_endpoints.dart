@@ -177,6 +177,13 @@ abstract final class ApiEndpoints {
   static const String daCropSownIntake =
       '/v1/da-services/crop-sown/intake-form';
 
+  /// Crop sown intake forms.
+  static const String daCropSownForms = '/v1/da-services/get_all_intake_forms';
+
+  /// Registry intake schema and section save for a crop sown form.
+  static const String daRegistryIntakeForm =
+      '/v1/da-services/registry_intake_form';
+
   static const String daCropSownGeo =
       '/v1/da-services/crop-sown/geo-level-values';
   static const String daLivestockGeo =

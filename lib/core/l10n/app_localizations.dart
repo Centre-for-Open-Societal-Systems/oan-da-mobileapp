@@ -7517,8 +7517,116 @@ abstract class AppLocalizations {
   /// No description provided for @cropReportIntro.
   ///
   /// In en, this message translates to:
-  /// **'Find the farmer by Farmer ID. Their registry details fill in automatically; complete each Crop Sown stage and submit.'**
+  /// **'Select a farmer. Their registry details fill in automatically; complete each Crop Sown stage and submit.'**
   String get cropReportIntro;
+
+  /// No description provided for @cropFarmerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer'**
+  String get cropFarmerLabel;
+
+  /// No description provided for @cropSelectFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Select farmer'**
+  String get cropSelectFarmer;
+
+  /// No description provided for @cropSelectForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Select form'**
+  String get cropSelectForm;
+
+  /// No description provided for @cropFarmerPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select farmer'**
+  String get cropFarmerPickTitle;
+
+  /// No description provided for @cropFarmersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No farmers found.'**
+  String get cropFarmersEmpty;
+
+  /// No description provided for @cropFormsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop sown forms could not be loaded.'**
+  String get cropFormsUnavailable;
+
+  /// No description provided for @cropStartOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get cropStartOver;
+
+  /// No description provided for @cropFilledByForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled by the form'**
+  String get cropFilledByForm;
+
+  /// No description provided for @cropFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get cropFieldRequired;
+
+  /// No description provided for @cropRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get cropRemove;
+
+  /// No description provided for @cropAddCultivation.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Cultivation'**
+  String get cropAddCultivation;
+
+  /// No description provided for @cropAddCluster.
+  ///
+  /// In en, this message translates to:
+  /// **'Add cultivation cluster'**
+  String get cropAddCluster;
+
+  /// No description provided for @cropConfirmSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm & submit'**
+  String get cropConfirmSubmit;
+
+  /// No description provided for @cropSubmitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes for approval and can no longer be changed here.'**
+  String get cropSubmitBody;
+
+  /// No description provided for @cropSubmitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit crop report for {name}?'**
+  String cropSubmitTitle(String name);
+
+  /// No description provided for @cropRecordCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record} other{{count} records}}'**
+  String cropRecordCount(int count);
+
+  /// No description provided for @cropSelectNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Select {label}'**
+  String cropSelectNamed(String label);
+
+  /// No description provided for @cropEnterNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter {label}'**
+  String cropEnterNamed(String label);
 
   /// No description provided for @livestockReportIntro.
   ///
@@ -8671,12 +8779,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start'**
   String get cropSubmitStart;
-
-  /// No description provided for @cropSubmitTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Submit crop report for {name}?'**
-  String cropSubmitTitle(String name);
 
   /// No description provided for @cropSubmitIntro.
   ///
@@ -13006,13 +13108,13 @@ abstract class AppLocalizations {
   /// No description provided for @raiseSubjectRule.
   ///
   /// In en, this message translates to:
-  /// **'At least 3 characters.'**
+  /// **'Subject must contain at least 20 characters.'**
   String get raiseSubjectRule;
 
   /// No description provided for @raiseDescriptionRule.
   ///
   /// In en, this message translates to:
-  /// **'At least 20 characters.'**
+  /// **'Description must contain at least 20 characters.'**
   String get raiseDescriptionRule;
 
   /// No description provided for @raiseRecord.

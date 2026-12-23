@@ -3945,7 +3945,75 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get cropReportIntro =>
-      'ገበሬውን በገበሬ መታወቂያ ያግኙ። የመዝገብ ዝርዝሮች በራስ-ሰር ይሞላሉ፤ እያንዳንዱን የተዘራ ሰብል ደረጃ ይሙሉ እና ያስገቡ።';
+      'ገበሬ ይምረጡ። የመዝገብ ዝርዝሮች በራስ-ሰር ይሞላሉ፤ እያንዳንዱን የተዘራ ሰብል ደረጃ ይሙሉ እና ያስገቡ።';
+
+  @override
+  String get cropFarmerLabel => 'ገበሬ';
+
+  @override
+  String get cropSelectFarmer => 'ገበሬ ይምረጡ';
+
+  @override
+  String get cropSelectForm => 'ቅጽ ይምረጡ';
+
+  @override
+  String get cropFarmerPickTitle => 'ገበሬ ይምረጡ';
+
+  @override
+  String get cropFarmersEmpty => 'ገበሬ አልተገኘም።';
+
+  @override
+  String get cropFormsUnavailable => 'የተዘራ ሰብል ቅጾችን መጫን አልተቻለም።';
+
+  @override
+  String get cropStartOver => 'እንደገና ጀምር';
+
+  @override
+  String get cropFilledByForm => 'በቅጹ ተሞልቷል';
+
+  @override
+  String get cropFieldRequired => 'ይህ መስክ ያስፈልጋል';
+
+  @override
+  String get cropRemove => 'አስወግድ';
+
+  @override
+  String get cropAddCultivation => 'እርሻ ጨምር';
+
+  @override
+  String get cropAddCluster => 'የእርሻ ክላስተር ጨምር';
+
+  @override
+  String get cropConfirmSubmit => 'አረጋግጥ እና አስገባ';
+
+  @override
+  String get cropSubmitBody => 'ለማጽደቅ ይሄዳል እና ከዚህ መቀየር አይቻልም።';
+
+  @override
+  String cropSubmitTitle(String name) {
+    return 'የሰብል ሪፖርት ለ$name ይላክ?';
+  }
+
+  @override
+  String cropRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count መዝገቦች',
+      one: '1 መዝገብ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cropSelectNamed(String label) {
+    return '$label ይምረጡ';
+  }
+
+  @override
+  String cropEnterNamed(String label) {
+    return '$label ያስገቡ';
+  }
 
   @override
   String get livestockReportIntro =>
@@ -4532,11 +4600,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get cropSubmitStart => 'ጀምር';
-
-  @override
-  String cropSubmitTitle(String name) {
-    return 'የሰብል ሪፖርት ለ$name ይላክ?';
-  }
 
   @override
   String get cropSubmitIntro =>
@@ -6844,10 +6907,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get raiseSubjectHint => 'አጭር ርዕስ';
 
   @override
-  String get raiseSubjectRule => 'ቢያንስ 3 ቁምፊዎች።';
+  String get raiseSubjectRule => 'ርዕስ ቢያንስ 20 ቁምፊዎች መያዝ አለበት።';
 
   @override
-  String get raiseDescriptionRule => 'ቢያንስ 20 ቁምፊዎች።';
+  String get raiseDescriptionRule => 'መግለጫ ቢያንስ 20 ቁምፊዎች መያዝ አለበት።';
 
   @override
   String get raiseRecord => 'ቅዳ';
