@@ -7126,7 +7126,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get visitsSearchCrop => 'ሰብል ፈልግ...';
 
   @override
-  String get visitsAllStatus => 'ሁሉም ሁኔታ';
+  String get visitsAllStatus => 'ሁሉም';
 
   @override
   String get visitsSearchStatus => 'ሁኔታ ፈልግ...';

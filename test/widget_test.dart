@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,12 +7,7 @@ import 'package:open_agri_net/core/database/app_database.dart';
 import 'package:open_agri_net/core/sync/remote_sync_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/core/sync/sync_scheduler.dart';
-import 'package:open_agri_net/features/pest_id/presentation/analyzing_screen.dart';
-import 'package:open_agri_net/features/pest_id/data/image_source_service.dart';
-import 'package:open_agri_net/features/pest_id/presentation/capture_screen.dart';
 import 'package:open_agri_net/features/credit/presentation/credit_home_page.dart';
-import 'package:open_agri_net/features/pest_id/presentation/home_screen.dart';
-import 'package:open_agri_net/features/pest_id/presentation/result_screen.dart';
 import 'package:open_agri_net/features/profile/application/farmer_profile.dart';
 import 'package:open_agri_net/features/profile/presentation/profile_page.dart';
 import 'package:open_agri_net/app/providers.dart';
@@ -23,12 +16,9 @@ import 'package:open_agri_net/core/widgets/app_toggle.dart';
 import 'package:open_agri_net/core/widgets/setting_switch_row.dart';
 import 'package:open_agri_net/core/widgets/accessible_tap_target.dart';
 import 'package:open_agri_net/core/widgets/app_back_button.dart';
-import 'package:open_agri_net/core/widgets/app_button.dart';
-import 'package:open_agri_net/core/widgets/app_choice_chip.dart';
 import 'package:open_agri_net/core/widgets/menu_row.dart';
 import 'package:open_agri_net/core/widgets/price_tile.dart';
 import 'package:open_agri_net/core/widgets/screen_app_bar.dart';
-import 'package:open_agri_net/features/faq/presentation/faq_page.dart';
 import 'package:open_agri_net/features/home/presentation/dashboard_page.dart';
 import 'package:open_agri_net/features/settings/presentation/settings_page.dart';
 
@@ -54,90 +44,6 @@ class _IdleScheduler implements SyncScheduler {
   @override
   Future<void> enqueue() async {}
 }
-
-class _FakePestPhotos implements PestPhotoPicker {
-  PestPhotoSource? last;
-
-  @override
-  Future<Uint8List?> pick(PestPhotoSource source) async {
-    last = source;
-    return Uint8List.fromList(_png);
-  }
-
-  @override
-  Future<Uint8List?> recover() async => null;
-}
-
-const List<int> _png = <int>[
-  137,
-  80,
-  78,
-  71,
-  13,
-  10,
-  26,
-  10,
-  0,
-  0,
-  0,
-  13,
-  73,
-  72,
-  68,
-  82,
-  0,
-  0,
-  0,
-  1,
-  0,
-  0,
-  0,
-  1,
-  8,
-  6,
-  0,
-  0,
-  0,
-  31,
-  21,
-  196,
-  137,
-  0,
-  0,
-  0,
-  13,
-  73,
-  68,
-  65,
-  84,
-  120,
-  156,
-  99,
-  248,
-  15,
-  4,
-  0,
-  0,
-  1,
-  0,
-  1,
-  15,
-  208,
-  212,
-  205,
-  0,
-  0,
-  0,
-  0,
-  73,
-  69,
-  78,
-  68,
-  174,
-  66,
-  96,
-  130,
-];
 
 Future<void> _popPage(WidgetTester tester, Finder page) async {
   await tester.tap(
@@ -486,20 +392,6 @@ void main() {
     );
     await tester.pump();
 
-    await _push(tester, const PestHomeScreen());
-    expect(find.text('Identify a new pest'), findsOneWidget);
-    await tester.tap(find.text('Identify a new pest'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Allow camera access'), findsOneWidget);
-    expect(find.text('Not now'), findsOneWidget);
-    await tester.tap(find.text('Not now'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Allow camera access'), findsNothing);
-    await _popPage(tester, find.byType(PestHomeScreen));
-
     await _push(tester, const CreditHomePage());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -592,73 +484,6 @@ void main() {
     await tester.pump(Duration.zero);
   });
 
-  testWidgets('FAQ questions open their article', (WidgetTester tester) async {
-    final AppDatabase database = AppDatabase.memory();
-    addTearDown(database.close);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appDatabaseProvider.overrideWithValue(database),
-          connectivityPortProvider.overrideWithValue(_Offline()),
-          remoteSyncClientProvider.overrideWithValue(_UnusedRemote()),
-          syncSchedulerProvider.overrideWithValue(_IdleScheduler()),
-          onboardingCompletedProvider.overrideWithBuild(
-            (Ref ref, OnboardingNotifier notifier) => true,
-          ),
-        ],
-        child: const OpenAgriApp(),
-      ),
-    );
-    await tester.pump();
-
-    final BuildContext context = tester.element(find.byType(DashboardPage));
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const FaqPage()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Crop FAQ'), findsOneWidget);
-    expect(find.text('Livestock FAQ'), findsOneWidget);
-
-    await tester.tap(find.widgetWithText(MenuRow, 'Crop FAQ'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(
-      find.text('Why is adequate soil moisture important before sowing teff?'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('What is the recommended row spacing for maize?'),
-      findsNothing,
-    );
-
-    await tester.tap(find.widgetWithText(AppChoiceChip, 'Maize'));
-    await tester.pump();
-    expect(
-      find.text('What is the maturity period for lowland maize varieties?'),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.widgetWithText(AppChoiceChip, 'Teff'));
-    await tester.pump();
-    await tester.tap(
-      find.text('Why is adequate soil moisture important before sowing teff?'),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Teff'), findsWidgets);
-    expect(
-      find.text(
-        'This answer loads when the phone is connected. It stays on this phone after that.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Ask the Assistant'), findsNothing);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(Duration.zero);
-  });
-
   testWidgets('home Profile and Settings open their screens', (
     WidgetTester tester,
   ) async {
@@ -701,122 +526,6 @@ void main() {
     await _push(tester, const SettingsPage());
     expect(find.text('High contrast'), findsNothing);
     expect(find.text('Read Screen'), findsNothing);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(Duration.zero);
-  });
-
-  testWidgets('Pest ID asks again after Not now and identifies offline', (
-    WidgetTester tester,
-  ) async {
-    final AppDatabase database = AppDatabase.memory();
-    final _FakePestPhotos photos = _FakePestPhotos();
-    addTearDown(database.close);
-    addTearDown(() => AppTone.brightness = Brightness.light);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appDatabaseProvider.overrideWithValue(database),
-          connectivityPortProvider.overrideWithValue(_Offline()),
-          remoteSyncClientProvider.overrideWithValue(_UnusedRemote()),
-          syncSchedulerProvider.overrideWithValue(_IdleScheduler()),
-          onboardingCompletedProvider.overrideWithBuild(
-            (Ref ref, OnboardingNotifier notifier) => true,
-          ),
-          pestPhotoPickerProvider.overrideWithValue(photos),
-        ],
-        child: const OpenAgriApp(),
-      ),
-    );
-    await tester.pump();
-
-    await _push(tester, const PestHomeScreen());
-    expect(find.text('Identify a new pest'), findsOneWidget);
-
-    await tester.tap(find.text('Identify a new pest'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Allow camera access'), findsOneWidget);
-
-    await tester.tap(find.text('Not now'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Allow camera access'), findsNothing);
-    expect(find.text('Identify a new pest'), findsOneWidget);
-    expect(await database.readSetting('pest_camera_access'), isNull);
-
-    await tester.tap(find.text('Identify a new pest'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Allow camera access'), findsOneWidget);
-
-    await tester.tap(find.text('Allow'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Take a clear photo'), findsOneWidget);
-    expect(find.text('On-device model · Pest-ID v4'), findsNothing);
-    expect(
-      tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor,
-      AppColors.screenBackground,
-    );
-
-    await tester.tap(find.text('Capture'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(photos.last, PestPhotoSource.camera);
-    expect(find.text('Analyzing image...'), findsOneWidget);
-    expect(
-      find.text('Matching against 18 pest & disease classes'),
-      findsOneWidget,
-    );
-    expect(find.text('On-device model · Pest-ID v4'), findsOneWidget);
-
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Pod borer (Helicoverpa)'), findsOneWidget);
-    expect(find.text('92% match'), findsOneWidget);
-    expect(find.text('Save to history'), findsOneWidget);
-
-    await tester.tap(find.text('Save to history'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Saved on this phone'), findsOneWidget);
-    final List<FarmRecord> saved = await database
-        .select(database.farmRecords)
-        .get();
-    expect(saved.single.note, contains('Pod borer'));
-
-    await _popPage(tester, find.byType(PestResultPage));
-    await _popPage(tester, find.byType(PestAnalyzingPage));
-
-    await tester.tap(find.text('Upload from gallery'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(photos.last, PestPhotoSource.gallery);
-    expect(find.text('Analyzing image...'), findsOneWidget);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Pod borer (Helicoverpa)'), findsOneWidget);
-    await _popPage(tester, find.byType(PestResultPage));
-    await _popPage(tester, find.byType(PestAnalyzingPage));
-
-    await _popPage(tester, find.byType(PestIdentifyPage));
-    await _popPage(tester, find.byType(PestHomeScreen));
-    expect(find.text('Search here'), findsOneWidget);
-    expect(find.text('Tadesse Alemu'), findsNothing);
-
-    expect(await database.readSetting('pest_camera_access'), 'granted');
-    await _push(tester, const PestHomeScreen());
-    expect(find.text('Allow camera access'), findsNothing);
-    expect(find.text('Identify a new pest'), findsOneWidget);
-
-    await tester.tap(find.text('Identify a new pest'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 700));
-    expect(find.text('Allow camera access'), findsNothing);
-    expect(find.text('Take a clear photo'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);

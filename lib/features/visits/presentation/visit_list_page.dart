@@ -719,13 +719,14 @@ class _VisitCard extends StatelessWidget {
                     border: AppColors.primary,
                     onTap: () => _showVisit(context, visit, l10n),
                   ),
-                  _ActionPill(
-                    label: l10n.visitsReschedule,
-                    icon: Icons.calendar_today_outlined,
-                    foreground: AppTone.ink,
-                    background: AppColors.surface,
-                    border: AppColors.buttonBorder,
-                  ),
+                  if (!_visitMissed(visit))
+                    _ActionPill(
+                      label: l10n.visitsReschedule,
+                      icon: Icons.calendar_today_outlined,
+                      foreground: AppTone.ink,
+                      background: AppColors.surface,
+                      border: AppColors.buttonBorder,
+                    ),
                   _ActionPill(
                     label: l10n.visitsCancel,
                     icon: Icons.close,
@@ -748,6 +749,13 @@ class _VisitCard extends StatelessWidget {
       ),
     );
   }
+}
+
+bool _visitMissed(DaVisit visit) {
+  final String status = visit.physicalStatus.trim().isNotEmpty
+      ? visit.physicalStatus
+      : visit.uiStatus;
+  return status.toLowerCase().contains('miss');
 }
 
 ({String label, Color color}) _visitStatus(

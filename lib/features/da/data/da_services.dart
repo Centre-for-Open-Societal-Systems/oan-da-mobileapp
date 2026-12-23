@@ -31,14 +31,6 @@ class DaServicesApi {
 
   final ApiClient client;
 
-  Future<ApiResult> summary({required String from, required String to}) {
-    return client.get(
-      ApiEndpoints.daDashboardSummary,
-      query: <String, String>{'from': from, 'to': to},
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
-    );
-  }
-
   Future<ApiResult> today({required String date}) {
     return client.get(
       ApiEndpoints.daDashboardToday,
@@ -388,20 +380,6 @@ class DaServicesApi {
     );
   }
 
-  /// Every farmer-assignment page for [agent].
-  Future<ApiResult> farmerAssignmentsAll({
-    required String agent,
-    int limit = 500,
-  }) {
-    return _collectStarts(
-      limit: limit,
-      fetch: (int start) =>
-          farmerAssignments(agent: agent, limit: limit, start: start),
-      rowsOf: _assignmentRows,
-      rebuild: _withAssignments,
-    );
-  }
-
   /// Peers and the supervisor for the signed-in agent.
   Future<ApiResult> myTeam({int limit = 500, int start = 0}) {
     return client.get(
@@ -425,17 +403,6 @@ class DaServicesApi {
   Future<ApiResult> myTeamTree() {
     return client.get(
       ApiEndpoints.daMyTeamTree,
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
-    );
-  }
-
-  /// Administrative areas for one level, such as `Woreda`.
-  ///
-  /// [query] is sent as `q` and narrows the list by name.
-  Future<ApiResult> masterAreas({required String level, String query = ''}) {
-    return client.get(
-      ApiEndpoints.daMasterAreas,
-      query: <String, String>{'level': level, if (query.isNotEmpty) 'q': query},
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
     );
   }
@@ -619,47 +586,6 @@ class DaServicesApi {
         'page_size': '500',
         'search': '',
       },
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
-    );
-  }
-
-  /// Woreda experts listed on My team. The registry pages with limit and start.
-  Future<ApiResult> experts({int limit = 200, int start = 0}) {
-    return client.get(
-      ApiEndpoints.daExperts,
-      query: <String, String>{'limit': '$limit', 'start': '$start'},
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
-    );
-  }
-
-  /// Advisor directory. An empty query loads `limit=500`. Search sends `q`.
-  /// Filters send `status`, `woreda`, and `specialisation`.
-  Future<ApiResult> advisors({
-    String query = '',
-    String status = '',
-    String woreda = '',
-    String specialisation = '',
-  }) {
-    final Map<String, String> params = <String, String>{};
-    if (query.isNotEmpty) {
-      params['q'] = query;
-    }
-    if (status.isNotEmpty) {
-      params['status'] = status;
-    }
-    if (woreda.isNotEmpty) {
-      params['woreda'] = woreda;
-    }
-    if (specialisation.isNotEmpty) {
-      params['specialisation'] = specialisation;
-    }
-    if (params.isEmpty) {
-      params['limit'] = '500';
-      params['start'] = '0';
-    }
-    return client.get(
-      ApiEndpoints.daAdvisors,
-      query: params,
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
     );
   }
@@ -1426,17 +1352,6 @@ class DaServicesApi {
     );
   }
 
-  /// Areas for the raise form. No [parent] returns regions. The selected
-  /// `area_id` is the next parent: `region-ET14` returns zones, `zone-ET1401`
-  /// returns woredas, and `woreda-ET140108` returns kebeles.
-  Future<ApiResult> grievanceAreas([String parent = '']) {
-    return client.get(
-      ApiEndpoints.daGrievanceAreas,
-      query: parent.isEmpty ? null : <String, String>{'parent': parent},
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
-    );
-  }
-
   /// Registry profile for one farmer. [farmerId] is the farmer UUID.
   Future<ApiResult> farmerProfile(String farmerId) {
     return client.get(
@@ -1765,16 +1680,6 @@ class DaServicesApi {
     );
   }
 
-  /// Sends one broadcast. The registry may refuse the caller.
-  Future<ApiResult> broadcast(Map<String, Object?> body) {
-    return client.send(
-      method: 'POST',
-      path: ApiEndpoints.daBroadcast,
-      body: body,
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
-    );
-  }
-
   /// Form-data broadcast, including evidence files when the compose form has them.
   Future<ApiResult> broadcastForm({
     required Map<String, String> fields,
@@ -1859,16 +1764,6 @@ class DaServicesApi {
       fetch: (int start) => notifications(limit: limit, start: start),
       rowsOf: _dataRows,
       rebuild: _withDataList,
-    );
-  }
-
-  /// Marks the given registry notifications as read.
-  Future<ApiResult> markNotificationsRead(List<String> notificationIds) {
-    return client.send(
-      method: 'PATCH',
-      path: '${ApiEndpoints.daNotifications}/read',
-      body: <String, Object>{'notification_ids': notificationIds},
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
     );
   }
 
@@ -8296,10 +8191,6 @@ List<Object?> _grievanceRows(Map<String, Object?>? json) {
   return _list(_map(data)?['items']);
 }
 
-List<Object?> _assignmentRows(Map<String, Object?>? json) {
-  return _list(_map(json?['data'])?['assignments']);
-}
-
 List<Object?> _teamRows(Map<String, Object?>? json) {
   return _list(_map(json?['data'])?['agents']);
 }
@@ -8341,18 +8232,6 @@ Map<String, Object?> _withGrievanceItems(
   final Map<String, Object?> data = <String, Object?>{
     ...?_map(last?['data']),
     'items': rows,
-  };
-  return <String, Object?>{...?last, 'data': data};
-}
-
-Map<String, Object?> _withAssignments(
-  Map<String, Object?>? last,
-  List<Object?> rows,
-) {
-  final Map<String, Object?> data = <String, Object?>{
-    ...?_map(last?['data']),
-    'assignments': rows,
-    'total': rows.length,
   };
   return <String, Object?>{...?last, 'data': data};
 }

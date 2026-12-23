@@ -7,12 +7,11 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/search_clear_button.dart';
 import '../../da/data/da_services.dart';
 
-/// Status values shown in the visits filter. Labels come from l10n.
+/// Physical status values shown in the visits filter.
 const List<String> visitFilterStatuses = <String>[
-  'in_progress',
-  'complete',
-  'missed',
-  'cancelled',
+  'Physical Visit Complete',
+  'Superseded',
+  'Cancelled',
 ];
 
 /// Choices from the visits advanced-filters dialog.
@@ -51,8 +50,6 @@ class VisitFilters {
 Future<VisitFilters?> showVisitFiltersDialog(
   BuildContext context, {
   required VisitFilters initial,
-  required List<String> kebeles,
-  required List<String> crops,
 }) {
   return showDialog<VisitFilters>(
     context: context,
@@ -60,11 +57,7 @@ Future<VisitFilters?> showVisitFiltersDialog(
     builder: (BuildContext context) {
       return Dialog.fullscreen(
         backgroundColor: AppColors.surface,
-        child: _VisitFiltersDialog(
-          initial: initial,
-          kebeles: kebeles,
-          crops: crops,
-        ),
+        child: _VisitFiltersDialog(initial: initial),
       );
     },
   );
@@ -112,46 +105,19 @@ bool visitPassesFilters(DaVisit visit, VisitFilters filters) {
 }
 
 bool _statusHit(DaVisit visit, String id) {
-  final String raw =
-      '${visit.physicalStatus} ${visit.uiStatus} ${visit.plannerStatus}'
-          .toLowerCase();
-  return switch (id) {
-    'in_progress' => raw.contains('progress'),
-    'complete' => raw.contains('complete'),
-    'missed' => raw.contains('miss') || raw.contains('reschedul'),
-    'cancelled' => raw.contains('cancel'),
-    _ => raw.contains(id.toLowerCase()),
-  };
-}
-
-String visitStatusLabel(AppLocalizations l10n, String id) {
-  return switch (id) {
-    'in_progress' => l10n.farmersInProgress,
-    'complete' => l10n.visitsStatusComplete,
-    'missed' => l10n.farmersMissedStatus,
-    'cancelled' => l10n.farmersCancelled,
-    _ => id,
-  };
+  return visit.physicalStatus.trim().toLowerCase() == id.trim().toLowerCase();
 }
 
 class _VisitFiltersDialog extends StatefulWidget {
-  const _VisitFiltersDialog({
-    required this.initial,
-    required this.kebeles,
-    required this.crops,
-  });
+  const _VisitFiltersDialog({required this.initial});
 
   final VisitFilters initial;
-  final List<String> kebeles;
-  final List<String> crops;
 
   @override
   State<_VisitFiltersDialog> createState() => _VisitFiltersDialogState();
 }
 
 class _VisitFiltersDialogState extends State<_VisitFiltersDialog> {
-  late Set<String> _kebeles = Set<String>.of(widget.initial.kebeles);
-  late Set<String> _crops = Set<String>.of(widget.initial.crops);
   late Set<String> _statuses = Set<String>.of(widget.initial.statuses);
   late DateTime? _from = widget.initial.from;
   late DateTime? _to = widget.initial.to;
@@ -160,8 +126,6 @@ class _VisitFiltersDialogState extends State<_VisitFiltersDialog> {
 
   VisitFilters _current() {
     return VisitFilters(
-      kebeles: Set<String>.of(_kebeles),
-      crops: Set<String>.of(_crops),
       statuses: Set<String>.of(_statuses),
       from: _from,
       to: _to,
@@ -262,41 +226,12 @@ class _VisitFiltersDialogState extends State<_VisitFiltersDialog> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
               children: <Widget>[
                 _FilterSelect(
-                  label: l10n.visitsKebele,
-                  allLabel: l10n.visitsAllKebele,
-                  searchHint: l10n.visitsSearchKebele,
-                  options: widget.kebeles,
-                  selected: _kebeles,
-                  open: _open == 'kebele',
-                  onOpen: () => setState(() {
-                    _open = _open == 'kebele' ? null : 'kebele';
-                  }),
-                  onToggle: (String value) => _toggle(_kebeles, value),
-                  onAll: () => setState(_kebeles.clear),
-                ),
-                const SizedBox(height: 16),
-                _FilterSelect(
-                  label: l10n.visitsCrop,
-                  allLabel: l10n.visitsAllCrop,
-                  searchHint: l10n.visitsSearchCrop,
-                  options: widget.crops,
-                  selected: _crops,
-                  open: _open == 'crop',
-                  onOpen: () => setState(() {
-                    _open = _open == 'crop' ? null : 'crop';
-                  }),
-                  onToggle: (String value) => _toggle(_crops, value),
-                  onAll: () => setState(_crops.clear),
-                ),
-                const SizedBox(height: 16),
-                _FilterSelect(
                   label: l10n.visitsStatus,
                   allLabel: l10n.visitsAllStatus,
                   searchHint: l10n.visitsSearchStatus,
                   options: visitFilterStatuses,
                   selected: _statuses,
                   open: _open == 'status',
-                  labelOf: (String id) => visitStatusLabel(l10n, id),
                   onOpen: () => setState(() {
                     _open = _open == 'status' ? null : 'status';
                   }),
@@ -570,7 +505,6 @@ class _FilterSelect extends StatefulWidget {
     required this.onOpen,
     required this.onToggle,
     required this.onAll,
-    this.labelOf,
   });
 
   final String label;
@@ -582,7 +516,6 @@ class _FilterSelect extends StatefulWidget {
   final VoidCallback onOpen;
   final ValueChanged<String> onToggle;
   final VoidCallback onAll;
-  final String Function(String value)? labelOf;
 
   @override
   State<_FilterSelect> createState() => _FilterSelectState();
@@ -600,19 +533,11 @@ class _FilterSelectState extends State<_FilterSelect> {
   @override
   Widget build(BuildContext context) {
     final bool all = widget.selected.isEmpty;
-    final String shown = all
-        ? widget.allLabel
-        : widget.selected
-              .map((String value) => widget.labelOf?.call(value) ?? value)
-              .join(', ');
+    final String shown = all ? widget.allLabel : widget.selected.join(', ');
     final String needle = _query.text.trim().toLowerCase();
     final List<String> options = <String>[
       for (final String option in widget.options)
-        if (needle.isEmpty ||
-            (widget.labelOf?.call(option) ?? option).toLowerCase().contains(
-              needle,
-            ))
-          option,
+        if (needle.isEmpty || option.toLowerCase().contains(needle)) option,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -704,7 +629,7 @@ class _FilterSelectState extends State<_FilterSelect> {
                     children: <Widget>[
                       for (final String option in options)
                         _FilterChoice(
-                          label: widget.labelOf?.call(option) ?? option,
+                          label: option,
                           checked: widget.selected.contains(option),
                           onTap: () => widget.onToggle(option),
                         ),

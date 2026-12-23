@@ -8,10 +8,8 @@ abstract final class ApiEndpoints {
   static const String register = '/v1/auth/register';
   static const String login = '/v1/auth/login';
   static const String catalogProducts = '/v1/catalog/products';
-  static const String applications = '/v1/applications';
   static const String notifications = '/v1/notifications';
   static const String markNotificationsRead = '/v1/notifications/read';
-  static const String faqChat = '/api/chat';
 
   /// Consent portal. Not a development-agent host.
   static const String consentBaseUrl = String.fromEnvironment(
@@ -100,7 +98,6 @@ abstract final class ApiEndpoints {
     return '$daKnowledgeArticles/${Uri.encodeComponent(name)}';
   }
 
-  static const String daDashboardSummary = '/v1/da-services/dashboard/summary';
   static const String daDashboardToday = '/v1/da-services/dashboard/today';
   static const String daAttendancePunches =
       '/v1/da-services/attendance-punches';
@@ -138,14 +135,12 @@ abstract final class ApiEndpoints {
       '/v1/da-services/beneficiary-segments';
   static const String daFarmerBeneficiaries =
       '/v1/da-services/farmer-beneficiaries';
-  static const String daExperts = '/v1/da-services/experts';
   static const String daAdvisors = '/v1/da-services/advisors';
 
   static String daAdvisor(String id) {
     return '$daAdvisors/${Uri.encodeComponent(id)}';
   }
 
-  static const String daMasterAreas = '/v1/da-services/master/areas';
   static const String daMasterData = '/v1/da-services/get_master_data';
   static const String daAssignmentMe = '/v1/da-services/assignments/me';
   static const String daAssignments = '/v1/da-services/assignments';
@@ -178,7 +173,6 @@ abstract final class ApiEndpoints {
   }
 
   static const String daGrievanceOptions = '/v1/da-services/grievances/options';
-  static const String daGrievanceAreas = '/api/grievance-areas';
 
   static const String daCropSownIntake =
       '/v1/da-services/crop-sown/intake-form';

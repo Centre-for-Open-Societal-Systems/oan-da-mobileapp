@@ -390,23 +390,10 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
     ].join(' ').toLowerCase().contains(query);
   }
 
-  List<String> _choices(String Function(DaVisit visit) read) {
-    final List<String> values = <String>[];
-    for (final DaVisit visit in _rows) {
-      final String text = read(visit).trim();
-      if (text.isNotEmpty && !values.contains(text)) {
-        values.add(text);
-      }
-    }
-    return values;
-  }
-
   Future<void> _openFilters() async {
     final VisitFilters? chosen = await showVisitFiltersDialog(
       context,
       initial: _filters,
-      kebeles: _choices((DaVisit visit) => visit.kebele),
-      crops: _choices((DaVisit visit) => visit.crop),
     );
     if (!mounted || chosen == null) {
       return;
@@ -1071,33 +1058,18 @@ class _LiveVisitCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final _Kind kind = _kind(visit);
-    final (Color badge, Color fill, String label) = switch (kind) {
-      _Kind.cancelled => (
-        AppColors.priceDown,
-        AppColors.surface,
-        l10n.farmersCancelled,
-      ),
-      _Kind.completed => (
-        AppColors.primary,
-        AppColors.creditFill,
-        l10n.farmersCompleted,
-      ),
-      _Kind.missed => (
-        AppColors.priceDown,
-        AppColors.surface,
-        l10n.farmersMissedStatus,
-      ),
-      _Kind.progress => (
-        const Color(0xFF1D4ED8),
-        const Color(0xFFDBEAFE),
-        l10n.farmersInProgress,
-      ),
-      _Kind.planned => (
-        const Color(0xFF1D4ED8),
-        const Color(0xFFDBEAFE),
-        l10n.farmersPlanned,
-      ),
-    };
+    final String label = visit.physicalStatus.trim();
+    final String status = label.toLowerCase();
+    final Color badge = status.contains('cancel') || status.contains('miss')
+        ? AppColors.priceDown
+        : status.contains('complete')
+        ? AppColors.primary
+        : const Color(0xFF1D4ED8);
+    final Color fill = status.contains('complete')
+        ? AppColors.creditFill
+        : status.contains('cancel') || status.contains('miss')
+        ? AppColors.surface
+        : const Color(0xFFDBEAFE);
     final DateTime? at = visit.scheduledAt;
     final String title = visit.farmerName.isNotEmpty
         ? visit.farmerName
@@ -1116,6 +1088,7 @@ class _LiveVisitCard extends StatelessWidget {
         child: Column(
           children: <Widget>[
             Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
                 DecoratedBox(
                   decoration: const BoxDecoration(
@@ -1155,35 +1128,53 @@ class _LiveVisitCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: fill,
-                    borderRadius: const BorderRadius.all(Radius.circular(16)),
-                    border: Border.all(color: badge),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    child: Text(
-                      label,
-                      style: AppText.listTitle.copyWith(
-                        fontSize: 12,
-                        color: badge,
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (label.isNotEmpty)
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 148),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: fill,
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(16),
+                            ),
+                            border: Border.all(color: badge),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            child: Text(
+                              label,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: AppText.listTitle.copyWith(
+                                fontSize: 12,
+                                color: badge,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    GestureDetector(
+                      key: Key('visit-expand-${visit.name}'),
+                      onTap: onToggle,
+                      behavior: HitTestBehavior.opaque,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Icon(
+                          open ? Icons.expand_less : Icons.expand_more,
+                          color: AppColors.body,
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                GestureDetector(
-                  key: Key('visit-expand-${visit.name}'),
-                  onTap: onToggle,
-                  behavior: HitTestBehavior.opaque,
-                  child: Icon(
-                    open ? Icons.expand_less : Icons.expand_more,
-                    color: AppColors.body,
-                  ),
+                  ],
                 ),
               ],
             ),
@@ -1285,15 +1276,6 @@ class _LiveVisitCard extends StatelessWidget {
                     onPressed: onReschedule,
                   ),
                 ],
-                if (kind == _Kind.missed) ...<Widget>[
-                  const SizedBox(height: 8),
-                  VisitActionButton(
-                    label: l10n.visitsReschedule,
-                    icon: Icons.calendar_today_outlined,
-                    filled: false,
-                    onPressed: onReschedule,
-                  ),
-                ],
               ],
             ],
           ],
@@ -1318,9 +1300,12 @@ class _VisitDetailsDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final String status = _detailStatus(detail, l10n);
     final String shownVisitId = detail.name.isNotEmpty ? detail.name : visitId;
-    final bool missed = status == l10n.farmersMissedStatus;
-    final Color badge = missed || status == l10n.farmersCancelled
+    final String statusKey = status.toLowerCase();
+    final bool missed = statusKey.contains('miss');
+    final Color badge = missed || statusKey.contains('cancel')
         ? AppColors.priceDown
+        : statusKey.contains('complete')
+        ? AppColors.primary
         : const Color(0xFF1D4ED8);
     final DateTime? at = detail.scheduledAt;
     final bool geo =
@@ -1552,25 +1537,11 @@ class _InfoLine extends StatelessWidget {
 }
 
 String _detailStatus(DaVisitDetail detail, AppLocalizations l10n) {
-  final String status =
-      '${detail.uiStatus} ${detail.physicalStatus} ${detail.plannerStatus}'
-          .toLowerCase();
-  if (status.contains('miss')) {
-    return l10n.farmersMissedStatus;
+  final String physical = detail.physicalStatus.trim();
+  if (physical.isNotEmpty) {
+    return physical;
   }
-  if (status.contains('cancel')) {
-    return l10n.farmersCancelled;
-  }
-  if (status.contains('complete')) {
-    return l10n.farmersCompleted;
-  }
-  if (status.contains('progress')) {
-    return l10n.farmersInProgress;
-  }
-  if (detail.uiStatus.isNotEmpty) {
-    return detail.uiStatus;
-  }
-  return l10n.farmersPlanned;
+  return l10n.visitsDash;
 }
 
 const List<String> _months = <String>[

@@ -3,10 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
 import '../../features/profile/application/farmer_profile.dart';
-import '../../features/pest_id/data/pest_camera_access.dart';
-import '../../features/pest_id/presentation/camera_prompt.dart';
-import '../../features/pest_id/presentation/capture_screen.dart';
-import '../../app/providers.dart';
 import '../../features/settings/application/app_preferences.dart';
 import '../../features/auth/application/farmer_session.dart';
 import '../../features/auth/data/local_account.dart';
@@ -62,19 +58,6 @@ abstract final class AppPrompts {
         },
         onSecondary: () => Navigator.of(context).maybePop(),
       ),
-    );
-  }
-
-  static Future<void> camera(BuildContext context, WidgetRef ref) async {
-    final bool granted = await PestCameraAccess.isGranted(
-      ref.read(appDatabaseProvider),
-    );
-    if (!context.mounted) {
-      return;
-    }
-    _open(
-      context,
-      granted ? const PestIdentifyPage() : const PestCameraPrompt(),
     );
   }
 

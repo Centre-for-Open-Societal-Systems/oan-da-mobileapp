@@ -95,23 +95,22 @@ void main() {
     await tester.tap(find.byIcon(Icons.tune));
     await tester.pumpAndSettle();
     expect(find.text('Advanced Filters'), findsOneWidget);
-    expect(find.text('Kebele'), findsOneWidget);
-    expect(find.text('All kebeles'), findsOneWidget);
-    expect(find.text('Crop'), findsOneWidget);
-    expect(find.text('All crops'), findsOneWidget);
+    expect(find.text('Kebele'), findsNothing);
+    expect(find.text('Crop'), findsNothing);
     expect(find.text('Status'), findsOneWidget);
-    expect(find.text('All status'), findsOneWidget);
+    expect(find.text('All'), findsOneWidget);
     expect(find.text('Date range'), findsOneWidget);
     expect(find.text('Last 30 days'), findsOneWidget);
     expect(find.text('Reset Filters'), findsOneWidget);
     expect(find.text('Apply Filters'), findsOneWidget);
-    await tester.tap(find.text('All status'));
+    await tester.tap(find.text('All'));
     await tester.pumpAndSettle();
     expect(find.text('Search status...'), findsOneWidget);
-    expect(find.text('In progress'), findsOneWidget);
-    expect(find.text('Completed'), findsWidgets);
-    expect(find.text('Missed'), findsOneWidget);
+    expect(find.text('Physical Visit Complete'), findsOneWidget);
+    expect(find.text('Superseded'), findsOneWidget);
     expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.text('In progress'), findsNothing);
+    expect(find.text('Missed'), findsNothing);
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
     expect(find.text('Advanced Filters'), findsNothing);
@@ -128,6 +127,7 @@ void main() {
     expect(all.url.queryParameters['limit'], '500');
     expect(all.url.queryParameters.containsKey('date'), isFalse);
     expect(find.text('FR-906129387150'), findsWidgets);
+    expect(find.text('Planned'), findsWidgets);
     expect(find.text('In progress'), findsOneWidget);
     expect(find.text('Missed'), findsOneWidget);
 
@@ -262,6 +262,10 @@ void main() {
     await tester.tap(find.byKey(const Key('visit-expand-DA-VIS-2026-0000356')));
     await tester.pump();
     expect(find.text('Start'), findsNothing);
+    expect(find.text('Reschedule'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('visit-expand-DA-VIS-2026-0000353')));
+    await tester.pump();
     await tester.tap(find.text('Reschedule'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Select a reason'));
@@ -277,7 +281,7 @@ void main() {
     );
     final Map<String, Object?> movedBody =
         jsonDecode(moved.body) as Map<String, Object?>;
-    expect(moved.url.path, endsWith('/visits/DA-VIS-2026-0000356/reschedule'));
+    expect(moved.url.path, endsWith('/visits/DA-VIS-2026-0000353/reschedule'));
     final DateTime now = DateTime.now();
     final String nowIso =
         '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';

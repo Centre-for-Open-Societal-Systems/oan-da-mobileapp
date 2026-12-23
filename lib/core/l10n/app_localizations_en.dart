@@ -7240,7 +7240,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visitsSearchCrop => 'Search crop...';
 
   @override
-  String get visitsAllStatus => 'All status';
+  String get visitsAllStatus => 'All';
 
   @override
   String get visitsSearchStatus => 'Search status...';

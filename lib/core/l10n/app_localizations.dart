@@ -13558,7 +13558,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitsAllStatus.
   ///
   /// In en, this message translates to:
-  /// **'All status'**
+  /// **'All'**
   String get visitsAllStatus;
 
   /// No description provided for @visitsSearchStatus.
