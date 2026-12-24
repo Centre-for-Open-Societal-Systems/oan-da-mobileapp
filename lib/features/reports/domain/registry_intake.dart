@@ -208,8 +208,14 @@ class RegistryIntakeField {
       return true;
     }
     for (final RegistryIntakeCondition rule in showRules) {
-      if (_blank(values[rule.field]) && !hideUntilShown) {
-        return true;
+      if (_blank(values[rule.field])) {
+        // A blank parent stays visible on crop forms. Livestock waits for the
+        // parent value, so a `notEquals` show rule does not match an empty
+        // event type.
+        if (rule.operator == 'empty' || !hideUntilShown) {
+          return true;
+        }
+        continue;
       }
       if (conditionMet(values, rule)) {
         return true;

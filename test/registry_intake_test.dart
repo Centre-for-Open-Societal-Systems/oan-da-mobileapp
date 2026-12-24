@@ -777,4 +777,131 @@ void main() {
       isFalse,
     );
   });
+
+  test('livestock health dates stay hidden until an event type is chosen', () {
+    final RegistryIntakeForm? form = registryIntakeFromResponse(
+      <String, Object?>{
+        'data': <String, Object?>{
+          'form_id': 'e92e8be1-207f-518e-99c2-8bc21cc1f112',
+          'form_name': 'livestock',
+          'register_id': '997676d3-7008-59f9-b23e-613ad79bbb08',
+          'intake_form': <String, Object?>{
+            'form_description': 'Livestock intake',
+            'tabs': <Object?>[
+              <String, Object?>{
+                'sections': <Object?>[
+                  <String, Object?>{
+                    'section_id': 'livestock_health_event_details_section_01',
+                    'section_order': 5,
+                    'section_register_id': 'health-register',
+                    'is_list': true,
+                    'section_ui_schema': <String, Object?>{
+                      'section-title': 'Health event details',
+                      'panels': <Object?>[
+                        <String, Object?>{
+                          'widgets': <Object?>[
+                            <String, Object?>{
+                              'widget': 'dialog-table',
+                              'widget-data-columns': <Object?>[
+                                <String, Object?>{
+                                  'column-key': 'event_type',
+                                  'widget': 'select',
+                                  'widget-label': 'Event type',
+                                },
+                                <String, Object?>{
+                                  'column-key': 'date_onset',
+                                  'widget': 'date',
+                                  'widget-label': 'Date of onset',
+                                  'widget-data-options': <String, Object?>{
+                                    'actions': <Object?>[
+                                      <String, Object?>{
+                                        'action': 'show',
+                                        'condition': <String, Object?>{
+                                          'field': 'event_type',
+                                          'operator': 'notEquals',
+                                          'value': 'RECOVERY',
+                                        },
+                                      },
+                                      <String, Object?>{
+                                        'action': 'require',
+                                        'condition': <String, Object?>{
+                                          'field': 'event_type',
+                                          'operator': 'notEquals',
+                                          'value': 'RECOVERY',
+                                        },
+                                      },
+                                    ],
+                                  },
+                                },
+                                <String, Object?>{
+                                  'column-key': 'date_resolution',
+                                  'widget': 'date',
+                                  'widget-label': 'Date of resolution',
+                                  'widget-data-options': <String, Object?>{
+                                    'actions': <Object?>[
+                                      <String, Object?>{
+                                        'action': 'show',
+                                        'condition': <String, Object?>{
+                                          'field': 'event_type',
+                                          'operator': 'notEquals',
+                                          'value': 'TREATMENT',
+                                        },
+                                      },
+                                      <String, Object?>{
+                                        'action': 'require',
+                                        'condition': <String, Object?>{
+                                          'field': 'event_type',
+                                          'operator': 'equals',
+                                          'value': 'RECOVERY',
+                                        },
+                                      },
+                                    ],
+                                  },
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    );
+
+    final RegistryIntakeSection section = form!.sections.single;
+    final RegistryIntakeField onset = section.fields[1];
+    final RegistryIntakeField resolution = section.fields[2];
+    const Map<String, Object?> blank = <String, Object?>{};
+    const Map<String, Object?> disease = <String, Object?>{
+      'event_type': 'DISEASE',
+    };
+    const Map<String, Object?> treatment = <String, Object?>{
+      'event_type': 'TREATMENT',
+    };
+    const Map<String, Object?> recovery = <String, Object?>{
+      'event_type': 'RECOVERY',
+    };
+
+    expect(onset.visibleIn(blank, hideUntilShown: true), isFalse);
+    expect(onset.requiredIn(blank, hideUntilShown: true), isFalse);
+    expect(resolution.visibleIn(blank, hideUntilShown: true), isFalse);
+    expect(resolution.requiredIn(blank, hideUntilShown: true), isFalse);
+
+    expect(onset.visibleIn(disease, hideUntilShown: true), isTrue);
+    expect(onset.requiredIn(disease, hideUntilShown: true), isTrue);
+    expect(resolution.visibleIn(disease, hideUntilShown: true), isTrue);
+    expect(resolution.requiredIn(disease, hideUntilShown: true), isFalse);
+
+    expect(onset.visibleIn(treatment, hideUntilShown: true), isTrue);
+    expect(resolution.visibleIn(treatment, hideUntilShown: true), isFalse);
+
+    expect(onset.visibleIn(recovery, hideUntilShown: true), isFalse);
+    expect(resolution.visibleIn(recovery, hideUntilShown: true), isTrue);
+    expect(resolution.requiredIn(recovery, hideUntilShown: true), isTrue);
+  });
 }
