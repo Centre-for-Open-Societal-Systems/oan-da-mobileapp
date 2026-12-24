@@ -501,7 +501,7 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
     final Object? result = await Navigator.of(context).push(
       MaterialPageRoute<Object>(
         builder: (_) => RescheduleVisitPage(
-          name: visit.farmerId,
+          name: visit.farmerName.isNotEmpty ? visit.farmerName : visit.farmerId,
           farmerId: visit.farmerId,
           visitName: visit.name,
           live: true,
@@ -848,7 +848,9 @@ _Kind _kind(DaVisit visit) {
   if (status.contains('complete')) {
     return _Kind.completed;
   }
-  if (status.contains('miss') || status.contains('reschedul')) {
+  if (status.contains('miss') ||
+      status.contains('reschedul') ||
+      status.contains('supersed')) {
     return _Kind.missed;
   }
   if (status.contains('progress')) {

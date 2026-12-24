@@ -150,6 +150,12 @@ void main() {
     expect(find.text('Reschedule'), findsNothing);
     await tester.tap(find.byKey(const Key('visit-expand-DA-VIS-2026-0000539')));
     await tester.pump();
+    await tester.tap(find.byKey(const Key('visit-expand-DA-VIS-2026-0000537')));
+    await tester.pump();
+    expect(find.text('Start'), findsNothing);
+    expect(find.text('Reschedule'), findsNothing);
+    await tester.tap(find.byKey(const Key('visit-expand-DA-VIS-2026-0000537')));
+    await tester.pump();
 
     final Rect complete = tester.getRect(find.text('Physical Visit Complete'));
     final Rect superseded = tester.getRect(find.text('Superseded'));

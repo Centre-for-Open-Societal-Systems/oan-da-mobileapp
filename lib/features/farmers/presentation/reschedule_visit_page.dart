@@ -222,8 +222,8 @@ class _RescheduleVisitPageState extends ConsumerState<RescheduleVisitPage> {
     try {
       final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
           .rescheduleVisit(widget.visitName, <String, Object?>{
-            'date': _iso(_date),
-            'time': _apiClock(_time),
+            'scheduled_date': _iso(_date),
+            'scheduled_time': _apiClock(_time),
             'reason': _reason,
           });
       if (!mounted) {

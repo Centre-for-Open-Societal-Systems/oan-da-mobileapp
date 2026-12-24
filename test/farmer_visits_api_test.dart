@@ -285,9 +285,11 @@ void main() {
     final DateTime now = DateTime.now();
     final String nowIso =
         '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-    expect(movedBody['date'], nowIso);
-    expect(movedBody['time'], '09:00');
+    expect(movedBody['scheduled_date'], nowIso);
+    expect(movedBody['scheduled_time'], '09:00');
     expect(movedBody['reason'], 'Agent schedule conflict');
+    expect(movedBody.containsKey('date'), isFalse);
+    expect(movedBody.containsKey('time'), isFalse);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

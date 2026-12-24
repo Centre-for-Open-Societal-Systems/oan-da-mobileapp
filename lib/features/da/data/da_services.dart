@@ -367,6 +367,7 @@ class DaServicesApi {
   }
 
   /// Moves one visit to a new date and time.
+  /// The body uses `scheduled_date`, `scheduled_time`, and `reason`.
   Future<ApiResult> rescheduleVisit(String name, Map<String, Object?> body) {
     return client.send(
       method: 'POST',
