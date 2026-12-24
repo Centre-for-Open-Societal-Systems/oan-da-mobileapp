@@ -143,6 +143,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('FR-763298575803'), findsWidgets);
     expect(find.text('Genet Bekele Mulugeta'), findsWidgets);
+    expect(
+      find.text('No crop has been recorded for this farmer yet.'),
+      findsOneWidget,
+    );
 
     await tester.ensureVisible(find.text('Visit history'));
     await tester.tap(find.text('Visit history'));
@@ -193,6 +197,14 @@ class _ProfileScript extends http.BaseClient {
         ? _visits
         : path.endsWith('/update-status')
         ? _status
+        : path.endsWith('/livestock')
+        ? _livestock
+        : path.contains('/crops')
+        ? _emptyCrops
+        : path.endsWith('/documents') || path.endsWith('/attachments')
+        ? _emptyDocuments
+        : path.endsWith('/advisory')
+        ? _emptyAdvisory
         : _livestock;
     return http.StreamedResponse(
       Stream<List<int>>.value(utf8.encode(jsonEncode(body))),
@@ -248,6 +260,21 @@ const Map<String, Object?> _status = <String, Object?>{
     'pending_updates': <Object>[],
     'total_pending': 0,
   },
+};
+
+const Map<String, Object?> _emptyCrops = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{'crops': <Object>[]},
+};
+
+const Map<String, Object?> _emptyDocuments = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{'items': <Object>[]},
+};
+
+const Map<String, Object?> _emptyAdvisory = <String, Object?>{
+  'status': 'success',
+  'data': <Object>[],
 };
 
 const Map<String, Object?> _livestock = <String, Object?>{

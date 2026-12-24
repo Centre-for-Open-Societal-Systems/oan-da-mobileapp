@@ -228,6 +228,18 @@ abstract final class ApiEndpoints {
     return '${_daFarmer(farmerId)}/livestock';
   }
 
+  static String daFarmerDocuments(String farmerId) {
+    return '${_daFarmer(farmerId)}/documents';
+  }
+
+  static String daFarmerAttachments(String farmerId) {
+    return '${_daFarmer(farmerId)}/attachments';
+  }
+
+  static String daFarmerAdvisory(String farmerId) {
+    return '${_daFarmer(farmerId)}/advisory';
+  }
+
   static String daFarmerCreditApplications(String farmerId) {
     return '${_daFarmer(farmerId)}/credit-applications';
   }

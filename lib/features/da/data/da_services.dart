@@ -1841,6 +1841,33 @@ class DaServicesApi {
     );
   }
 
+  /// Documents attached to one farmer's visits and grievances.
+  Future<ApiResult> farmerDocuments(String farmerId) {
+    return client.get(
+      ApiEndpoints.daFarmerDocuments(farmerId),
+      query: const <String, String>{'page': '1', 'page_size': '100'},
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Visit and grievance attachments for one farmer.
+  Future<ApiResult> farmerAttachments(String farmerId) {
+    return client.get(
+      ApiEndpoints.daFarmerAttachments(farmerId),
+      query: const <String, String>{'limit': '500', 'start': '0'},
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Advisory questions recorded for one farmer.
+  Future<ApiResult> farmerAdvisory(String farmerId) {
+    return client.get(
+      ApiEndpoints.daFarmerAdvisory(farmerId),
+      query: const <String, String>{'limit': '500'},
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
   /// Knowledge-base categories, in registry sort order.
   Future<ApiResult> knowledgeCategories() {
     return client.get(
@@ -2674,6 +2701,7 @@ class DaVisitDetail {
     this.nextActionType = '',
     this.nextActionDate,
     this.timeline = const <VisitEvent>[],
+    this.advisoryQa = const <VisitAdvisoryQa>[],
   });
 
   DaVisitDetail withKebele(String kebele) {
@@ -2700,6 +2728,7 @@ class DaVisitDetail {
       nextActionType: nextActionType,
       nextActionDate: nextActionDate,
       timeline: timeline,
+      advisoryQa: advisoryQa,
     );
   }
 
@@ -2729,6 +2758,7 @@ class DaVisitDetail {
   final String nextActionType;
   final DateTime? nextActionDate;
   final List<VisitEvent> timeline;
+  final List<VisitAdvisoryQa> advisoryQa;
 
   /// Kebele, woreda, then region. Empty parts are left out.
   String get place {
@@ -2767,6 +2797,7 @@ DaVisitDetail? visitFromResponse(Map<String, Object?>? json) {
     outcome: _loggedText(data['outcome']),
     nextActionType: _nextActionType(data['next_action_type']),
     nextActionDate: _time(data['next_action_date']),
+    advisoryQa: visitAdvisoryFrom(data['advisory_qa']),
     timeline: <VisitEvent>[
       for (final Object? item in _list(data['timeline']))
         if (_map(item) case final Map<String, Object?> event)
@@ -3271,11 +3302,77 @@ class FarmerLivestockEntry {
     required this.id,
     required this.status,
     required this.headCount,
+    this.fayda = '',
+    this.daName = '',
+    this.daMobile = '',
+    this.supervisor = '',
+    this.supervisorMobile = '',
+    this.region = '',
+    this.zone = '',
+    this.woreda = '',
+    this.kebele = '',
+    this.latitude = '',
+    this.longitude = '',
+    this.animals = const <FarmerLivestockRecord>[],
+    this.health = const <FarmerLivestockRecord>[],
+    this.vaccinations = const <FarmerLivestockRecord>[],
+    this.breeding = const <FarmerLivestockRecord>[],
+    this.vital = const <FarmerLivestockRecord>[],
   });
 
   final String id;
   final String status;
   final int headCount;
+  final String fayda;
+  final String daName;
+  final String daMobile;
+  final String supervisor;
+  final String supervisorMobile;
+  final String region;
+  final String zone;
+  final String woreda;
+  final String kebele;
+  final String latitude;
+  final String longitude;
+  final List<FarmerLivestockRecord> animals;
+  final List<FarmerLivestockRecord> health;
+  final List<FarmerLivestockRecord> vaccinations;
+  final List<FarmerLivestockRecord> breeding;
+  final List<FarmerLivestockRecord> vital;
+}
+
+/// One livestock, health, vaccination, breeding, or vital row.
+class FarmerLivestockRecord {
+  const FarmerLivestockRecord({required this.title, required this.fields});
+
+  final String title;
+  final List<({String label, String value})> fields;
+}
+
+class VisitAdvisoryQa {
+  const VisitAdvisoryQa({required this.question, required this.answer});
+
+  final String question;
+  final String answer;
+}
+
+class FarmerDocument {
+  const FarmerDocument({
+    required this.name,
+    required this.kind,
+    this.when = '',
+  });
+
+  final String name;
+  final String kind;
+  final String when;
+}
+
+class FarmerAdvisoryItem {
+  const FarmerAdvisoryItem({required this.question, required this.answer});
+
+  final String question;
+  final String answer;
 }
 
 class RegistrySchedule {
@@ -8119,12 +8216,435 @@ List<FarmerLivestockEntry> farmerLivestockFromResponse(
   return <FarmerLivestockEntry>[
     for (final Object? row in rows)
       if (_map(row) case final Map<String, Object?> entry)
-        FarmerLivestockEntry(
-          id: _text(entry['livestock_id']) ?? _text(entry['id']) ?? '',
-          status: _text(entry['status']) ?? '',
-          headCount: _int(entry['head_count'] ?? entry['headCount']),
-        ),
+        _livestockEntry(entry),
   ];
+}
+
+FarmerLivestockEntry _livestockEntry(Map<String, Object?> entry) {
+  final List<Map<String, Object?>> sections = <Map<String, Object?>>[
+    for (final Object? item in _list(entry['sections']))
+      if (_map(item) case final Map<String, Object?> section) section,
+  ];
+  if (sections.isEmpty &&
+      _text(entry['application_reference']) == null &&
+      _text(entry['approval_status']) == null) {
+    return FarmerLivestockEntry(
+      id: _text(entry['livestock_id']) ?? _text(entry['id']) ?? '',
+      status: _livestockStatus(_text(entry['status']) ?? ''),
+      headCount: _int(entry['head_count'] ?? entry['headCount']),
+    );
+  }
+  final Map<String, Object?> holding = _livestockHolding(sections);
+  final List<Map<String, Object?>> animals = _livestockRecords(
+    sections,
+    'livestock_animal_details_section_01',
+  );
+  int heads = 0;
+  for (final Map<String, Object?> animal in animals) {
+    final int quantity = _int(animal['quantity']);
+    heads += quantity > 0 ? quantity : 1;
+  }
+  if (heads == 0) {
+    heads = _int(entry['head_count'] ?? holding['total_animals']);
+  }
+  return FarmerLivestockEntry(
+    id:
+        _text(entry['application_reference']) ??
+        _text(entry['livestock_id']) ??
+        _text(entry['submission_id']) ??
+        _text(entry['id']) ??
+        '',
+    status: _livestockStatus(
+      _text(entry['approval_status']) ?? _text(entry['status']) ?? '',
+    ),
+    headCount: heads,
+    fayda:
+        _livestockText(holding['fayda_fan_id']) ??
+        _livestockText(holding['fayda_id']) ??
+        '',
+    daName:
+        _livestockText(holding['surveyor_name']) ??
+        _text(entry['created_by']) ??
+        '',
+    daMobile: _livestockText(holding['surveyor_mobile_number']) ?? '',
+    supervisor: _livestockText(holding['supervisor_name']) ?? '',
+    supervisorMobile: _livestockText(holding['supervisor_mobile_number']) ?? '',
+    region: _livestockText(holding['region']) ?? '',
+    zone: _livestockText(holding['zone']) ?? '',
+    woreda: _livestockText(holding['woreda']) ?? '',
+    kebele: _livestockText(holding['kebele']) ?? '',
+    latitude: _livestockText(holding['latitude']) ?? '',
+    longitude: _livestockText(holding['longitude']) ?? '',
+    animals: <FarmerLivestockRecord>[
+      for (final Map<String, Object?> animal in animals)
+        _livestockAnimal(animal),
+    ],
+    health: <FarmerLivestockRecord>[
+      for (final Map<String, Object?> row in _livestockRecords(
+        sections,
+        'livestock_health_event_details_section_01',
+      ))
+        _livestockHealth(row),
+    ],
+    vaccinations: <FarmerLivestockRecord>[
+      for (final Map<String, Object?> row in _livestockRecords(
+        sections,
+        'livestock_vaccination_details_section_01',
+      ))
+        _livestockVaccination(row),
+    ],
+    breeding: _livestockNamedRecords(sections, 'breeding'),
+    vital: _livestockNamedRecords(sections, 'vital'),
+  );
+}
+
+Map<String, Object?> _livestockHolding(List<Map<String, Object?>> sections) {
+  const List<String> order = <String>[
+    'livestock_livestock_location_section_03',
+    'livestock_survey_personnel_section_02',
+    'livestock_farmer_lookup',
+  ];
+  final Map<String, Object?> merged = <String, Object?>{};
+  for (final String id in order.reversed) {
+    for (final Map<String, Object?> section in sections) {
+      if (_text(section['section_id']) != id) {
+        continue;
+      }
+      final List<Object?> records = _list(section['records']);
+      if (records.isEmpty) {
+        continue;
+      }
+      final Map<String, Object?>? row = _map(records.first);
+      if (row != null) {
+        merged.addAll(row);
+      }
+    }
+  }
+  return merged;
+}
+
+List<Map<String, Object?>> _livestockRecords(
+  List<Map<String, Object?>> sections,
+  String sectionId,
+) {
+  for (final Map<String, Object?> section in sections) {
+    if (_text(section['section_id']) == sectionId) {
+      return <Map<String, Object?>>[
+        for (final Object? item in _list(section['records']))
+          if (_map(item) case final Map<String, Object?> row) row,
+      ];
+    }
+  }
+  return const <Map<String, Object?>>[];
+}
+
+List<FarmerLivestockRecord> _livestockNamedRecords(
+  List<Map<String, Object?>> sections,
+  String needle,
+) {
+  final List<FarmerLivestockRecord> rows = <FarmerLivestockRecord>[];
+  for (final Map<String, Object?> section in sections) {
+    final String id = (_text(section['section_id']) ?? '').toLowerCase();
+    if (!id.contains(needle)) {
+      continue;
+    }
+    for (final Object? item in _list(section['records'])) {
+      final Map<String, Object?>? row = _map(item);
+      if (row == null) {
+        continue;
+      }
+      rows.add(
+        FarmerLivestockRecord(
+          title: _livestockText(row['record_name']) ?? needle,
+          fields: <({String label, String value})>[
+            for (final MapEntry<String, Object?> field in row.entries)
+              if (_livestockShown(field.key) &&
+                  (_livestockText(field.value) ?? '').isNotEmpty)
+                (
+                  label: _livestockLabel(field.key),
+                  value: _livestockPretty(field.value),
+                ),
+          ],
+        ),
+      );
+    }
+  }
+  return rows;
+}
+
+FarmerLivestockRecord _livestockAnimal(Map<String, Object?> row) {
+  final String tag =
+      _livestockText(row['ear_tag_id']) ??
+      _livestockText(row['secondary_identifier']) ??
+      '';
+  return FarmerLivestockRecord(
+    title: tag.isEmpty ? 'Livestock' : tag,
+    fields: <({String label, String value})>[
+      (label: 'Ear tag', value: _livestockPretty(row['ear_tag_id'])),
+      (
+        label: 'Secondary identifier',
+        value: _livestockPretty(row['secondary_identifier']),
+      ),
+      (label: 'Species', value: _livestockPretty(row['species'])),
+      (label: 'Breed', value: _livestockPretty(row['breed'])),
+      (label: 'Quantity', value: _livestockPretty(row['quantity'])),
+      (label: 'Weight', value: _livestockPretty(row['weight'])),
+      (label: 'Date of birth', value: _livestockDate(row['date_of_birth'])),
+      (label: 'Age', value: _livestockPretty(row['age'])),
+      (label: 'Sex', value: _livestockPretty(row['gender'])),
+      (label: 'Health status', value: _livestockPretty(row['health_status'])),
+      (
+        label: 'Vaccination status',
+        value: _livestockPretty(row['vaccination_status']),
+      ),
+      (
+        label: 'Registration date',
+        value: _livestockDate(row['registration_date']),
+      ),
+    ],
+  );
+}
+
+FarmerLivestockRecord _livestockHealth(Map<String, Object?> row) {
+  final String tag =
+      _livestockText(row['ear_tag_id']) ??
+      _livestockText(row['secondary_identifier']) ??
+      '';
+  return FarmerLivestockRecord(
+    title: tag.isEmpty ? 'Health event' : tag,
+    fields: <({String label, String value})>[
+      (label: 'Ear tag / secondary identifier', value: tag.isEmpty ? '—' : tag),
+      (label: 'Species', value: _livestockPretty(row['species'])),
+      (label: 'Age', value: _livestockPretty(row['age'])),
+      (label: 'Event type', value: _livestockPretty(row['event_type'])),
+      (label: 'Disease', value: _livestockPretty(row['disease_type'])),
+      (label: 'Date of onset', value: _livestockDate(row['date_onset'])),
+      (
+        label: 'Date of resolution',
+        value: _livestockDate(row['date_resolution']),
+      ),
+      (
+        label: 'Notifiable disease',
+        value: _livestockPretty(row['is_notifiable']),
+      ),
+      (label: 'Treatment', value: _livestockPretty(row['treatment'])),
+      (
+        label: 'Veterinarian / officer',
+        value: _livestockPretty(row['veterinarian_name']),
+      ),
+      (label: 'Notes', value: _livestockPretty(row['notes'])),
+    ],
+  );
+}
+
+FarmerLivestockRecord _livestockVaccination(Map<String, Object?> row) {
+  final String tag =
+      _livestockText(row['ear_tag_id']) ??
+      _livestockText(row['secondary_identifier']) ??
+      '';
+  return FarmerLivestockRecord(
+    title: tag.isEmpty ? 'Vaccination' : tag,
+    fields: <({String label, String value})>[
+      (label: 'Ear tag / secondary identifier', value: tag.isEmpty ? '—' : tag),
+      (label: 'Species', value: _livestockPretty(row['species'])),
+      (label: 'Vaccine', value: _livestockPretty(row['vaccine_type'])),
+      (
+        label: 'Vaccination date',
+        value: _livestockDate(row['vaccination_date']),
+      ),
+      (label: 'Next due date', value: _livestockDate(row['next_due_date'])),
+      (
+        label: 'Batch / lot number',
+        value: _livestockPretty(row['batch_number']),
+      ),
+      (
+        label: 'Administered by',
+        value: _livestockPretty(row['administered_by']),
+      ),
+      (label: 'Notes', value: _livestockPretty(row['notes'])),
+    ],
+  );
+}
+
+String _livestockStatus(String raw) {
+  final String text = raw.trim();
+  if (text.isEmpty) {
+    return '';
+  }
+  if (text == text.toUpperCase()) {
+    return text[0] + text.substring(1).toLowerCase().replaceAll('_', ' ');
+  }
+  return text;
+}
+
+String? _livestockText(Object? value) {
+  if (value is bool) {
+    return value ? 'Yes' : 'No';
+  }
+  if (value is num) {
+    return value.toString();
+  }
+  if (value is List) {
+    final String joined = value
+        .map(_livestockText)
+        .whereType<String>()
+        .where((String part) => part.isNotEmpty)
+        .join(', ');
+    return joined.isEmpty ? null : joined;
+  }
+  return _text(value);
+}
+
+String _livestockPretty(Object? value) {
+  final String? text = _livestockText(value);
+  if (text == null || text.isEmpty) {
+    return '—';
+  }
+  if (text == 'Yes' || text == 'No' || RegExp(r'^\d').hasMatch(text)) {
+    return text;
+  }
+  String shown = text;
+  for (final String prefix in <String>[
+    'VACCINE_TYPE_',
+    'BREED_',
+    'SEX_',
+    'HEALTH_',
+    'STATUS_',
+  ]) {
+    if (shown.startsWith(prefix)) {
+      shown = shown.substring(prefix.length);
+    }
+  }
+  if (shown.contains('_') ||
+      (shown == shown.toUpperCase() && !RegExp(r'\d').hasMatch(shown))) {
+    shown = shown
+        .toLowerCase()
+        .split(RegExp(r'[_\s]+'))
+        .where((String part) => part.isNotEmpty)
+        .map((String part) => part[0].toUpperCase() + part.substring(1))
+        .join(' ');
+  }
+  if (shown == 'Newcastle') {
+    return 'Newcastle disease';
+  }
+  return shown;
+}
+
+String _livestockDate(Object? value) {
+  final String? text = _livestockText(value);
+  if (text == null) {
+    return '—';
+  }
+  final DateTime? parsed = DateTime.tryParse(text);
+  if (parsed == null) {
+    return text;
+  }
+  const List<String> months = <String>[
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  return '${parsed.day} ${months[parsed.month - 1]} ${parsed.year}';
+}
+
+String _livestockLabel(String key) {
+  return key
+      .split('_')
+      .where((String part) => part.isNotEmpty)
+      .map((String part) => part[0].toUpperCase() + part.substring(1))
+      .join(' ');
+}
+
+bool _livestockShown(String key) {
+  const Set<String> hidden = <String>{
+    'internal_record_id',
+    'link_internal_record_id',
+    'search_text',
+    'record_image_document_id',
+    'functional_record_id',
+    'created_at',
+    'created_by',
+    'last_approved_at',
+    'last_approved_by',
+    'application_reference',
+  };
+  return !hidden.contains(key);
+}
+
+List<VisitAdvisoryQa> visitAdvisoryFrom(Object? raw) {
+  return <VisitAdvisoryQa>[
+    for (final Object? item in _list(raw))
+      if (_map(item) case final Map<String, Object?> row)
+        if ((_text(row['question']) ?? '').isNotEmpty)
+          VisitAdvisoryQa(
+            question: _text(row['question']) ?? '',
+            answer: _text(row['answer']) ?? '',
+          ),
+  ];
+}
+
+List<FarmerAdvisoryItem> farmerAdvisoryFromResponse(
+  Map<String, Object?>? json,
+) {
+  final Object? data = json?['data'];
+  final Object? rows = data is List ? data : _map(data)?['items'] ?? data;
+  return <FarmerAdvisoryItem>[
+    for (final Object? item in _list(rows))
+      if (_map(item) case final Map<String, Object?> row)
+        if ((_text(row['question']) ?? '').isNotEmpty)
+          FarmerAdvisoryItem(
+            question: _text(row['question']) ?? '',
+            answer: _text(row['answer']) ?? '',
+          ),
+  ];
+}
+
+List<FarmerDocument> farmerDocumentsFromResponse(
+  Map<String, Object?>? json, {
+  String fallbackKind = 'Document',
+}) {
+  final Object? data = json?['data'];
+  final Object? rows = data is List
+      ? data
+      : _map(data)?['items'] ??
+            _map(data)?['documents'] ??
+            _map(data)?['attachments'];
+  return <FarmerDocument>[
+    for (final Object? item in _list(rows))
+      if (_map(item) case final Map<String, Object?> row)
+        if (_documentName(row).isNotEmpty)
+          FarmerDocument(
+            name: _documentName(row),
+            kind:
+                _text(row['kind']) ??
+                _text(row['source']) ??
+                _text(row['category']) ??
+                fallbackKind,
+            when:
+                _text(row['created_at']) ??
+                _text(row['uploaded_at']) ??
+                _text(row['creation']) ??
+                '',
+          ),
+  ];
+}
+
+String _documentName(Map<String, Object?> row) {
+  return _text(row['file_name']) ??
+      _text(row['filename']) ??
+      _text(row['name']) ??
+      _text(row['title']) ??
+      _text(row['document_name']) ??
+      '';
 }
 
 List<DaPlanItem> planFromResponse(Map<String, Object?>? json) {

@@ -98,6 +98,8 @@ void main() {
     expect(find.text('FR-297590870792'), findsNothing);
     expect(find.text('09:00'), findsOneWidget);
     expect(find.text('DUE TODAY'), findsOneWidget);
+    expect(find.text('13:44'), findsNothing);
+    expect(find.text('Log visit outcome'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -154,6 +156,7 @@ void main() {
 
     expect(find.text('Zewditu Bekele Mulugetaa'), findsOneWidget);
     expect(find.text('11:11'), findsOneWidget);
+    expect(find.text('Log visit outcome'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -206,6 +209,20 @@ class _VisitScript extends http.BaseClient {
     if (request.url.path.endsWith('/farmers')) {
       return http.StreamedResponse(
         Stream<List<int>>.value(utf8.encode(jsonEncode(_farmers))),
+        200,
+        headers: const <String, String>{'content-type': 'application/json'},
+      );
+    }
+    if (request.url.path.endsWith('/gatherings')) {
+      return http.StreamedResponse(
+        Stream<List<int>>.value(
+          utf8.encode(
+            jsonEncode(const <String, Object?>{
+              'status': 'success',
+              'data': <Object>[],
+            }),
+          ),
+        ),
         200,
         headers: const <String, String>{'content-type': 'application/json'},
       );
@@ -277,8 +294,20 @@ const Map<String, Object?> _day = <String, Object?>{
       'purpose': 'Planning-round crop survey',
       'ui_status': 'Planned',
       'planner_status': 'overdue',
+      'name': 'DA-VIS-2026-0001296',
       'physical_status': 'In progress',
       'scheduled_at': '2026-11-05T09:00:00',
+    },
+    <String, Object?>{
+      'name': 'DA-VIS-2026-0001295',
+      'farmer_id': 'FR-297590870792',
+      'farmer_name': 'Zewditu Bekele Mulugetaa',
+      'kebele': 'ET01010805',
+      'purpose': 'Plan test visit',
+      'ui_status': 'Planned',
+      'planner_status': 'scheduled',
+      'physical_status': 'Superseded',
+      'scheduled_at': '2026-11-05T13:44:00',
     },
   ],
 };

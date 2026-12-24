@@ -5196,6 +5196,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visitNextDate => 'Date';
 
   @override
+  String get visitNextTime => 'Time';
+
+  @override
+  String get visitObservedRequired =>
+      'Describe what was observed; it becomes the visit\'s outcome.';
+
+  @override
+  String get visitNextWhenRequired =>
+      'Choose the date and time of the next action.';
+
+  @override
+  String get visitAdvisoryQuestion => 'Question';
+
+  @override
+  String get visitAdvisoryAnswer => 'Answer';
+
+  @override
+  String get visitAdvisoryAdd => 'Add question';
+
+  @override
+  String get visitAdvisoryRequired =>
+      'Add at least one question the farmer asked on this Advisory visit.';
+
+  @override
   String get visitEvidenceCategory => 'Category';
 
   @override
@@ -6651,6 +6675,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get farmerProfileNoDocuments => 'No documents';
 
   @override
+  String get farmerProfileNoCrops =>
+      'No crop has been recorded for this farmer yet.';
+
+  @override
+  String get farmerProfileLongitude => 'Geo longitude';
+
+  @override
   String get farmerProfileNoLivestockTitle => 'No livestock on record';
 
   @override
@@ -6662,7 +6693,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get farmerProfileLivestockRecord => 'Livestock Record';
 
   @override
-  String get farmerProfileLivestockId => 'Livestock ID';
+  String get farmerProfileLivestockId => 'Application reference';
 
   @override
   String get farmerProfileStatus => 'Status';

@@ -5097,6 +5097,28 @@ class AppLocalizationsAm extends AppLocalizations {
   String get visitNextDate => 'ቀን';
 
   @override
+  String get visitNextTime => 'ሰዓት';
+
+  @override
+  String get visitObservedRequired => 'የታየውን ይግለጹ፤ ይህ የጉብኝቱ ውጤት ይሆናል።';
+
+  @override
+  String get visitNextWhenRequired => 'የቀጣዩ እርምጃ ቀን እና ሰዓት ይምረጡ።';
+
+  @override
+  String get visitAdvisoryQuestion => 'ጥያቄ';
+
+  @override
+  String get visitAdvisoryAnswer => 'መልስ';
+
+  @override
+  String get visitAdvisoryAdd => 'ጥያቄ ጨምር';
+
+  @override
+  String get visitAdvisoryRequired =>
+      'በዚህ የምክር ጉብኝት ገበሬው የጠየቀውን ቢያንስ አንድ ጥያቄ ያክሉ።';
+
+  @override
   String get visitEvidenceCategory => 'ምድብ';
 
   @override
@@ -6540,6 +6562,12 @@ class AppLocalizationsAm extends AppLocalizations {
   String get farmerProfileNoDocuments => 'ሰነድ የለም';
 
   @override
+  String get farmerProfileNoCrops => 'ለዚህ ገበሬ እስካሁን ሰብል አልተመዘገበም።';
+
+  @override
+  String get farmerProfileLongitude => 'ጂኦ ሎንግቲዩድ';
+
+  @override
   String get farmerProfileNoLivestockTitle => 'የተመዘገበ ከብት የለም';
 
   @override
@@ -6551,7 +6579,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get farmerProfileLivestockRecord => 'የከብት መዝገብ';
 
   @override
-  String get farmerProfileLivestockId => 'የከብት መታወቂያ';
+  String get farmerProfileLivestockId => 'የማመልከቻ ማጣቀሻ';
 
   @override
   String get farmerProfileStatus => 'ሁኔታ';

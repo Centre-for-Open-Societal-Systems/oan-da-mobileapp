@@ -9722,6 +9722,48 @@ abstract class AppLocalizations {
   /// **'Date'**
   String get visitNextDate;
 
+  /// No description provided for @visitNextTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get visitNextTime;
+
+  /// No description provided for @visitObservedRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what was observed; it becomes the visit\'s outcome.'**
+  String get visitObservedRequired;
+
+  /// No description provided for @visitNextWhenRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the date and time of the next action.'**
+  String get visitNextWhenRequired;
+
+  /// No description provided for @visitAdvisoryQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get visitAdvisoryQuestion;
+
+  /// No description provided for @visitAdvisoryAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get visitAdvisoryAnswer;
+
+  /// No description provided for @visitAdvisoryAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add question'**
+  String get visitAdvisoryAdd;
+
+  /// No description provided for @visitAdvisoryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one question the farmer asked on this Advisory visit.'**
+  String get visitAdvisoryRequired;
+
   /// No description provided for @visitEvidenceCategory.
   ///
   /// In en, this message translates to:
@@ -12421,6 +12463,18 @@ abstract class AppLocalizations {
   /// **'No documents'**
   String get farmerProfileNoDocuments;
 
+  /// No description provided for @farmerProfileNoCrops.
+  ///
+  /// In en, this message translates to:
+  /// **'No crop has been recorded for this farmer yet.'**
+  String get farmerProfileNoCrops;
+
+  /// No description provided for @farmerProfileLongitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Geo longitude'**
+  String get farmerProfileLongitude;
+
   /// No description provided for @farmerProfileNoLivestockTitle.
   ///
   /// In en, this message translates to:
@@ -12442,7 +12496,7 @@ abstract class AppLocalizations {
   /// No description provided for @farmerProfileLivestockId.
   ///
   /// In en, this message translates to:
-  /// **'Livestock ID'**
+  /// **'Application reference'**
   String get farmerProfileLivestockId;
 
   /// No description provided for @farmerProfileStatus.
