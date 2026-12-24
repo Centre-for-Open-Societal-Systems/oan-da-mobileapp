@@ -241,9 +241,14 @@ class DaServicesApi {
 
   /// Crop sown intake forms. Call this before the crop survey farmer list.
   Future<ApiResult> cropSownForms() {
+    return intakeForms(formName: 'cropsown');
+  }
+
+  /// Intake forms for one survey, such as `cropsown` or `livestock`.
+  Future<ApiResult> intakeForms({required String formName}) {
     return client.get(
       ApiEndpoints.daCropSownForms,
-      query: const <String, String>{'form_name': 'cropsown'},
+      query: <String, String>{'form_name': formName},
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
     );
   }
@@ -265,6 +270,16 @@ class DaServicesApi {
     return client.send(
       method: 'POST',
       path: ApiEndpoints.daRegistryIntakeForm,
+      body: body,
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Finalizes a registry intake submission for approval.
+  Future<ApiResult> finalizeRegistryIntake(Map<String, Object?> body) {
+    return client.send(
+      method: 'POST',
+      path: ApiEndpoints.daRegistryIntakeFinalize,
       body: body,
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
     );
@@ -5886,6 +5901,7 @@ class MasterValue {
     required this.name,
     required this.parent,
     required this.fieldName,
+    this.attributes = const <String, Object?>{},
   });
 
   final String id;
@@ -5893,6 +5909,7 @@ class MasterValue {
   final String name;
   final String parent;
   final String fieldName;
+  final Map<String, Object?> attributes;
 }
 
 MasterValue? _masterMatch(List<MasterValue> rows, String name) {
@@ -5939,6 +5956,7 @@ List<MasterValue> masterDataFromResponse(Map<String, Object?>? json) {
             name: name,
             parent: _text(item['parent']) ?? '',
             fieldName: _text(item['field_name']) ?? '',
+            attributes: _map(item['attributes']) ?? const <String, Object?>{},
           ),
   ];
 }

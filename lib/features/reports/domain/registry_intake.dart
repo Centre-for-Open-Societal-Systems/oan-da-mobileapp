@@ -41,11 +41,17 @@ class RegistryIntakeSection {
 }
 
 class RegistryIntakeOption {
-  const RegistryIntakeOption({required this.id, required this.label, this.raw});
+  const RegistryIntakeOption({
+    required this.id,
+    required this.label,
+    this.raw,
+    this.attributes = const <String, Object?>{},
+  });
 
   final String id;
   final String label;
   final Object? raw;
+  final Map<String, Object?> attributes;
 }
 
 class RegistryIntakeCondition {
@@ -88,12 +94,36 @@ class RegistryIntakeField {
     required this.source,
     required this.condition,
     this.requireWhen,
+    this.rules = const <RegistryIntakeCondition>[],
     required this.parentKey,
     required this.pattern,
     required this.patternMessage,
     required this.maxLength,
     required this.equalsPath,
     required this.equalsMessage,
+    this.hideValues = const <String>[],
+    this.filterField = '',
+    this.filterAttribute = '',
+    this.filterFallback = '',
+    this.copyColumn = '',
+    this.copyAttributes = const <String>[],
+    this.optionsField = '',
+    this.optionsAttribute = '',
+    this.optionsDefault = const <String>[],
+    this.optionsByValue = const <String, List<String>>{},
+    this.defaultValue = '',
+    this.ageFrom = '',
+    this.dueBaseField = '',
+    this.dueDaysKey = '',
+    this.dueListCode = '',
+    this.dueOptionsField = '',
+    this.pickerSectionId = '',
+    this.pickerMatchField = '',
+    this.pickerAutofill = const <String, String>{},
+    this.optionFilters = const <RegistryIntakeOptionFilter>[],
+    this.dateConstraint = '',
+    this.notBeforeField = '',
+    this.notBeforeMessage = '',
   });
 
   final String key;
@@ -106,55 +136,139 @@ class RegistryIntakeField {
   final RegistryIntakeSource? source;
   final RegistryIntakeCondition? condition;
   final RegistryIntakeCondition? requireWhen;
+  final List<RegistryIntakeCondition> rules;
   final String parentKey;
   final String pattern;
   final String patternMessage;
   final int maxLength;
   final String equalsPath;
   final String equalsMessage;
+  final List<String> hideValues;
+  final String filterField;
+  final String filterAttribute;
+  final String filterFallback;
+  final String copyColumn;
+  final List<String> copyAttributes;
+  final String optionsField;
+  final String optionsAttribute;
+  final List<String> optionsDefault;
+  final Map<String, List<String>> optionsByValue;
+  final String defaultValue;
+  final String ageFrom;
+  final String dueBaseField;
+  final String dueDaysKey;
+  final String dueListCode;
+  final String dueOptionsField;
+  final String pickerSectionId;
+  final String pickerMatchField;
+  final Map<String, String> pickerAutofill;
+  final List<RegistryIntakeOptionFilter> optionFilters;
+  final String dateConstraint;
+  final String notBeforeField;
+  final String notBeforeMessage;
 
   bool get chooses =>
       widget == 'select' ||
       widget == 'radio' ||
       widget == 'multi-select' ||
+      widget == 'oan-animal-picker' ||
       options.isNotEmpty;
 
-  bool get picksDate => widget == 'date';
+  bool get picksDate => widget == 'date' || widget == 'oan-next-due-date';
 
   bool get picksMany => widget == 'multi-select';
 
   bool get numeric => widget == 'number';
 
-  bool visibleIn(Map<String, Object?> values) {
-    final RegistryIntakeCondition? rule = condition;
-    if (rule == null || rule.action != 'show') {
-      return true;
+  bool get picksAnimal => widget == 'oan-animal-picker';
+
+  bool get computesAge => widget == 'oan-age' || ageFrom.isNotEmpty;
+
+  List<RegistryIntakeCondition> get visibilityRules {
+    if (rules.isNotEmpty) {
+      return rules;
     }
-    final Object? actual = values[rule.field];
-    if (_blank(actual)) {
-      return true;
-    }
-    return _matches(actual, rule);
+    return <RegistryIntakeCondition>[
+      if (condition != null) condition!,
+      if (requireWhen != null) requireWhen!,
+    ];
   }
 
-  bool requiredIn(Map<String, Object?> values) {
-    if (!visibleIn(values)) {
+  bool visibleIn(Map<String, Object?> values, {bool hideUntilShown = false}) {
+    final List<RegistryIntakeCondition> showRules = <RegistryIntakeCondition>[];
+    for (final RegistryIntakeCondition rule in visibilityRules) {
+      if (rule.action == 'hide' && conditionMet(values, rule)) {
+        return false;
+      }
+      if (rule.action == 'show') {
+        showRules.add(rule);
+      }
+    }
+    if (showRules.isEmpty) {
+      return true;
+    }
+    for (final RegistryIntakeCondition rule in showRules) {
+      if (_blank(values[rule.field]) && !hideUntilShown) {
+        return true;
+      }
+      if (conditionMet(values, rule)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool requiredIn(Map<String, Object?> values, {bool hideUntilShown = false}) {
+    if (!visibleIn(values, hideUntilShown: hideUntilShown)) {
       return false;
     }
     if (required) {
       return true;
     }
-    final RegistryIntakeCondition? rule =
-        requireWhen ?? (condition?.action == 'require' ? condition : null);
-    if (rule == null) {
-      return false;
+    for (final RegistryIntakeCondition rule in visibilityRules) {
+      if (rule.action != 'require') {
+        continue;
+      }
+      if (rule.operator == 'empty') {
+        if (_blank(values[rule.field])) {
+          return true;
+        }
+        continue;
+      }
+      if (rule.operator == 'notEmpty') {
+        if (!_blank(values[rule.field])) {
+          return true;
+        }
+        continue;
+      }
+      if (_blank(values[rule.field]) && rule.operator != 'notEquals') {
+        return true;
+      }
+      if (conditionMet(values, rule)) {
+        return true;
+      }
     }
-    final Object? actual = values[rule.field];
-    if (_blank(actual)) {
-      return true;
-    }
-    return _matches(actual, rule);
+    return false;
   }
+}
+
+/// Filter applied to an animal picker option.
+class RegistryIntakeOptionFilter {
+  const RegistryIntakeOptionFilter({
+    required this.field,
+    required this.operator,
+    required this.value,
+    this.whenField = '',
+    this.whenOperator = '',
+    this.whenValue,
+  });
+
+  final String field;
+  final String operator;
+  final Object? value;
+  final String whenField;
+  final String whenOperator;
+  final Object? whenValue;
 }
 
 RegistryIntakeForm? registryIntakeFromResponse(Map<String, Object?>? json) {
@@ -562,13 +676,48 @@ RegistryIntakeField? _field(
       _map(validation['equals']) ?? const <String, Object?>{};
   final Map<String, Object?> equalsValue =
       _map(equals['value']) ?? const <String, Object?>{};
+  final Map<String, Object?> filterBy =
+      _map(raw['widget-filter-by']) ?? const <String, Object?>{};
+  final Map<String, Object?> copy =
+      _map(raw['widget-copy-attributes']) ?? const <String, Object?>{};
+  final Map<String, Object?> optionsBy =
+      _map(raw['widget-options-by']) ?? const <String, Object?>{};
+  final Map<String, Object?> ageFrom =
+      _map(raw['widget-age-from-date']) ?? const <String, Object?>{};
+  final Map<String, Object?> due =
+      _map(raw['widget-date-offset']) ?? const <String, Object?>{};
+  final Map<String, Object?> autofill =
+      _map(raw['widget-autofill']) ?? const <String, Object?>{};
+  final Map<String, Object?> format =
+      _map(raw['widget-data-format']) ?? const <String, Object?>{};
   final String parentFromSchema = _text(raw['oan-parent-column']);
+  final String parentFromFilter = _text(filterBy['field']);
   final String parentFromSource = source?.parent ?? '';
   final String parentKey = parentFromSchema.isNotEmpty
       ? parentFromSchema
+      : parentFromFilter.isNotEmpty
+      ? parentFromFilter
       : (parentFromSource.isEmpty || parentFromSource == 'ET'
             ? ''
             : parentFromSource);
+  final Map<String, List<String>> optionsByValue = <String, List<String>>{};
+  final Map<String, Object?> optionValues =
+      _map(optionsBy['values']) ?? const <String, Object?>{};
+  for (final MapEntry<String, Object?> entry in optionValues.entries) {
+    optionsByValue[entry.key] = <String>[
+      for (final Object? item in _list(entry.value))
+        if (_text(item).isNotEmpty) _text(item),
+    ];
+  }
+  final Map<String, String> pickerAutofill = <String, String>{};
+  final Map<String, Object?> autofillFields =
+      _map(autofill['fields']) ?? const <String, Object?>{};
+  for (final MapEntry<String, Object?> entry in autofillFields.entries) {
+    final String target = _text(entry.value);
+    if (entry.key.isNotEmpty && target.isNotEmpty) {
+      pickerAutofill[entry.key] = target;
+    }
+  }
   return RegistryIntakeField(
     key: key,
     label: _text(raw['widget-label']).isEmpty
@@ -577,18 +726,80 @@ RegistryIntakeField? _field(
     widget: widget.isEmpty ? 'text' : widget,
     required: raw['widget-required'] == true,
     readOnly: raw['widget-readonly'] == true,
-    placeholder: _text(raw['widget-data-placeholder']),
+    placeholder: _firstText(<Object?>[
+      raw['widget-data-placeholder'],
+      raw['widget-placeholder'],
+    ]),
     options: options,
     source: source,
     condition: condition,
     requireWhen: requireWhen,
+    rules: rules,
     parentKey: parentKey,
     pattern: _text(validation['pattern']),
     patternMessage: _text(validation['patternMessage']),
     maxLength: _int(validation['maxLength'], 0),
     equalsPath: _text(equalsValue['path']),
     equalsMessage: _text(equals['message']),
+    hideValues: <String>[
+      for (final Object? item in _list(raw['widget-hide-values']))
+        if (_text(item).isNotEmpty) _text(item),
+    ],
+    filterField: parentFromFilter,
+    filterAttribute: _text(filterBy['attribute']),
+    filterFallback: _text(filterBy['fallback']),
+    copyColumn: _text(copy['column']),
+    copyAttributes: <String>[
+      for (final Object? item in _list(copy['attributes']))
+        if (_text(item).isNotEmpty) _text(item),
+    ],
+    optionsField: _text(optionsBy['field']),
+    optionsAttribute: _text(optionsBy['attribute']),
+    optionsDefault: <String>[
+      for (final Object? item in _list(optionsBy['default']))
+        if (_text(item).isNotEmpty) _text(item),
+    ],
+    optionsByValue: optionsByValue,
+    defaultValue: raw['widget-data-default'] == null
+        ? ''
+        : raw['widget-data-default'].toString(),
+    ageFrom: _text(ageFrom['baseField']),
+    dueBaseField: _text(due['baseField']),
+    dueDaysKey: _text(due['daysKey']),
+    dueListCode: _text(due['listCode']),
+    dueOptionsField: _text(due['optionsField']),
+    pickerSectionId: _text(autofill['sourceSectionId']),
+    pickerMatchField: _text(autofill['matchField']),
+    pickerAutofill: pickerAutofill,
+    optionFilters: _optionFilters(raw['widget-option-filter']),
+    dateConstraint: _text(format['dateConstraint']),
+    notBeforeField: _text(validation['notBeforeField']),
+    notBeforeMessage: _text(validation['notBeforeFieldMessage']),
   );
+}
+
+List<RegistryIntakeOptionFilter> _optionFilters(Object? raw) {
+  final List<RegistryIntakeOptionFilter> filters =
+      <RegistryIntakeOptionFilter>[];
+  for (final Object? item in _list(raw)) {
+    final Map<String, Object?>? map = _map(item);
+    if (map == null) {
+      continue;
+    }
+    final Map<String, Object?> when =
+        _map(map['when']) ?? const <String, Object?>{};
+    filters.add(
+      RegistryIntakeOptionFilter(
+        field: _text(map['field']),
+        operator: _text(map['operator']),
+        value: map['value'],
+        whenField: _text(when['field']),
+        whenOperator: _text(when['operator']),
+        whenValue: when['value'],
+      ),
+    );
+  }
+  return filters;
 }
 
 List<RegistryIntakeCondition> _conditions(Map<String, Object?>? optionsMap) {
@@ -635,7 +846,22 @@ RegistryIntakeCondition? _condition(
   );
 }
 
-bool _matches(Object? actual, RegistryIntakeCondition rule) {
+/// True when [rule] matches the current row.
+bool conditionMet(Map<String, Object?> values, RegistryIntakeCondition rule) {
+  final Object? actual = values[rule.field];
+  if (rule.operator == 'empty') {
+    return _blank(actual);
+  }
+  if (rule.operator == 'notEmpty') {
+    return !_blank(actual);
+  }
+  if (rule.operator == 'notEquals') {
+    return !_same(actual, rule.value);
+  }
+  if (rule.operator == 'in' || rule.operator == 'notIn') {
+    final bool found = _inList(actual, rule.value);
+    return rule.operator == 'in' ? found : !found;
+  }
   if (rule.operator == 'contains') {
     return _contains(actual, rule.value);
   }
@@ -643,6 +869,70 @@ bool _matches(Object? actual, RegistryIntakeCondition rule) {
     return false;
   }
   return _same(actual, rule.value);
+}
+
+/// Age text used by livestock rows, such as `0 years, 0 months`.
+String registryAgeFromDate(String isoDate, [DateTime? now]) {
+  final DateTime? born = DateTime.tryParse(isoDate);
+  if (born == null) {
+    return '';
+  }
+  final DateTime today = now ?? DateTime.now();
+  int months = (today.year - born.year) * 12 + today.month - born.month;
+  if (today.day < born.day) {
+    months -= 1;
+  }
+  if (months < 0) {
+    months = 0;
+  }
+  final int years = months ~/ 12;
+  final int rest = months % 12;
+  return '$years years, $rest months';
+}
+
+/// ISO date [days] after [isoDate].
+String registryDateAfter(String isoDate, int days) {
+  final DateTime? start = DateTime.tryParse(isoDate);
+  if (start == null) {
+    return '';
+  }
+  final DateTime next = start.add(Duration(days: days));
+  final String month = next.month.toString().padLeft(2, '0');
+  final String day = next.day.toString().padLeft(2, '0');
+  return '${next.year.toString().padLeft(4, '0')}-$month-$day';
+}
+
+/// Species rule text copied from master-data attributes.
+String registryCopiedAttributes(
+  Map<String, Object?> attributes,
+  List<String> keys,
+) {
+  return <String>[
+    for (final String key in keys)
+      if (attributes.containsKey(key)) '$key=${attributes[key]}',
+  ].join(',');
+}
+
+bool _inList(Object? actual, Object? expected) {
+  final List<Object?> wanted = expected is List
+      ? expected
+      : <Object?>[expected];
+  if (actual is List) {
+    for (final Object? item in actual) {
+      for (final Object? value in wanted) {
+        if (_same(item, value)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+  for (final Object? value in wanted) {
+    if (_same(actual, value)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 bool _contains(Object? actual, Object? expected) {
@@ -655,6 +945,10 @@ bool _contains(Object? actual, Object? expected) {
     return false;
   }
   final String text = actual?.toString() ?? '';
+  final String needle = expected?.toString() ?? '';
+  if (needle.contains('=') && text.contains(needle)) {
+    return true;
+  }
   if (text.contains(',')) {
     for (final String part in text.split(',')) {
       if (_same(part.trim(), expected)) {

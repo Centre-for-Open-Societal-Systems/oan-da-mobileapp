@@ -1572,7 +1572,16 @@
   "cropRecordCount": "{count, plural, =1{1 መዝገብ} other{{count} መዝገቦች}}",
   "cropSelectNamed": "{label} ይምረጡ",
   "cropEnterNamed": "{label} ያስገቡ",
-  "livestockReportIntro": "ገበሬውን በገበሬ መታወቂያ ያግኙ። የመዝገብ ዝርዝሮች በራስ-ሰር ይሞላሉ፤ የመንጋ፣ ጤና፣ መኖ እና ምርት ለዚህ ወቅት ይመዝግቡ እና ያስገቡ።",
+  "livestockReportIntro": "ገበሬውን ይምረጡ፣ እንስሳትን፣ ጤናን፣ ክትባትን፣ ማዳቀልን እና ወሳኝ ክስተቶችን ይመዝግቡ፣ ቅጹንም ለማጽደቅ ይላኩ።",
+  "livestockFindFarmerHint": "ከዝርዝርዎ ገበሬ ይምረጡ፣ ወይም ለመፈለግ ስም ወይም የገበሬ መታወቂያ ይተይቡ።",
+  "livestockFormsUnavailable": "የእንስሳት ቅጾችን መጫን አልተቻለም።",
+  "livestockNothingToSend": "የሚላክ የለም",
+  "livestockSubmitTitle": "የ{name} የእንስሳት ዳሰሳ ይገባ?",
+  "@livestockSubmitTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
   "findFarmer": "ገበሬ ያግኙ",
   "findFarmerHint": "የተመደበ ቦታ፣ የቀበሌ ዝርዝር እና የክልል አቀማመጥ",
   "farmerIdLabel": "የገበሬ መታወቂያ",

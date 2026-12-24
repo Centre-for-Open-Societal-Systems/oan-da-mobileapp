@@ -4088,7 +4088,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get livestockReportIntro =>
-      'Find the farmer by Farmer ID. Their registry details fill in automatically; record herd, health, feeding and production for this season and submit.';
+      'Pick the farmer, record their animals, health, vaccination, breeding and vital events, and send the form for approval.';
+
+  @override
+  String get livestockFindFarmerHint =>
+      'Pick the farmer from your list, or type a name or Farmer ID in the box to search.';
+
+  @override
+  String get livestockFormsUnavailable =>
+      'Livestock forms could not be loaded.';
+
+  @override
+  String get livestockNothingToSend => 'Nothing to send';
+
+  @override
+  String livestockSubmitTitle(String name) {
+    return 'Submit Livestock Survey for $name?';
+  }
 
   @override
   String get findFarmer => 'Find Farmer';

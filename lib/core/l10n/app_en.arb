@@ -1723,7 +1723,16 @@
       "label": {"type": "String"}
     }
   },
-  "livestockReportIntro": "Find the farmer by Farmer ID. Their registry details fill in automatically; record herd, health, feeding and production for this season and submit.",
+  "livestockReportIntro": "Pick the farmer, record their animals, health, vaccination, breeding and vital events, and send the form for approval.",
+  "livestockFindFarmerHint": "Pick the farmer from your list, or type a name or Farmer ID in the box to search.",
+  "livestockFormsUnavailable": "Livestock forms could not be loaded.",
+  "livestockNothingToSend": "Nothing to send",
+  "livestockSubmitTitle": "Submit Livestock Survey for {name}?",
+  "@livestockSubmitTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
   "findFarmer": "Find Farmer",
   "findFarmerHint": "Assigned location, kebele details, and regional placement info",
   "farmerIdLabel": "Farmer ID",

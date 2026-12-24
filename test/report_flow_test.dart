@@ -37,9 +37,9 @@ class _IdleScheduler implements SyncScheduler {
 }
 
 Future<void> _openReport(WidgetTester tester, ReportKind kind) async {
-  tester.state<NavigatorState>(find.byType(Navigator)).push(
-    MaterialPageRoute<void>(builder: (_) => ReportPage(kind: kind)),
-  );
+  tester
+      .state<NavigatorState>(find.byType(Navigator))
+      .push(MaterialPageRoute<void>(builder: (_) => ReportPage(kind: kind)));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
 }
@@ -98,23 +98,13 @@ void main() {
     await _openReport(tester, ReportKind.livestock);
 
     expect(find.text('Livestock survey'), findsWidgets);
+    expect(find.text('Select farmer'), findsOneWidget);
+    expect(find.text('Search'), findsNothing);
 
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Enter farmer ID...'),
-      'no-such-farmer',
-    );
-    await tester.tap(find.text('Search'));
+    await tester.tap(find.text('Select farmer'));
     await tester.pump();
-    expect(find.text('No farmer was found for this ID.'), findsOneWidget);
-    expect(find.text('Lelise Gudeta'), findsNothing);
-
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Enter farmer ID...'),
-      'FR-88466',
-    );
-    await tester.tap(find.text('Search'));
-    await tester.pump();
-    expect(find.text('No farmer was found for this ID.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('No farmers found.'), findsOneWidget);
     expect(find.byType(FarmerEditPage), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());

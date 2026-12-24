@@ -4017,7 +4017,22 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get livestockReportIntro =>
-      'ገበሬውን በገበሬ መታወቂያ ያግኙ። የመዝገብ ዝርዝሮች በራስ-ሰር ይሞላሉ፤ የመንጋ፣ ጤና፣ መኖ እና ምርት ለዚህ ወቅት ይመዝግቡ እና ያስገቡ።';
+      'ገበሬውን ይምረጡ፣ እንስሳትን፣ ጤናን፣ ክትባትን፣ ማዳቀልን እና ወሳኝ ክስተቶችን ይመዝግቡ፣ ቅጹንም ለማጽደቅ ይላኩ።';
+
+  @override
+  String get livestockFindFarmerHint =>
+      'ከዝርዝርዎ ገበሬ ይምረጡ፣ ወይም ለመፈለግ ስም ወይም የገበሬ መታወቂያ ይተይቡ።';
+
+  @override
+  String get livestockFormsUnavailable => 'የእንስሳት ቅጾችን መጫን አልተቻለም።';
+
+  @override
+  String get livestockNothingToSend => 'የሚላክ የለም';
+
+  @override
+  String livestockSubmitTitle(String name) {
+    return 'የ$name የእንስሳት ዳሰሳ ይገባ?';
+  }
 
   @override
   String get findFarmer => 'ገበሬ ያግኙ';

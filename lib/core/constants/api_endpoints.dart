@@ -184,6 +184,10 @@ abstract final class ApiEndpoints {
   static const String daRegistryIntakeForm =
       '/v1/da-services/registry_intake_form';
 
+  /// Finalizes a registry intake submission.
+  static const String daRegistryIntakeFinalize =
+      '/v1/da-services/registry_intake_form/finalize';
+
   static const String daCropSownGeo =
       '/v1/da-services/crop-sown/geo-level-values';
   static const String daLivestockGeo =

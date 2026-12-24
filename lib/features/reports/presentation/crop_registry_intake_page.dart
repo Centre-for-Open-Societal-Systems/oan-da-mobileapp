@@ -24,10 +24,14 @@ class CropRegistryIntakePage extends ConsumerStatefulWidget {
     super.key,
     required this.form,
     required this.farmer,
+    this.formName = 'cropsown',
+    this.finalizeOnConfirm = false,
   });
 
   final CropSownForm form;
   final RegistryFarmer farmer;
+  final String formName;
+  final bool finalizeOnConfirm;
 
   @override
   ConsumerState<CropRegistryIntakePage> createState() =>
@@ -133,6 +137,7 @@ class _CropRegistryIntakePageState
       }
       final ApiResult result = await _api.registryIntakeForm(
         formId: widget.form.formId,
+        formName: widget.formName,
       );
       if (!mounted) {
         return;
@@ -183,17 +188,41 @@ class _CropRegistryIntakePageState
         continue;
       }
       _records[section.id] = <Map<String, Object?>>[row];
+      _applySeedEffects(section, 0, row);
       if (section.isList) {
         _expanded.add('${section.id}:0');
       }
     }
   }
 
+  void _applySeedEffects(
+    RegistryIntakeSection section,
+    int index,
+    Map<String, Object?> row,
+  ) {
+    for (final RegistryIntakeField field in section.fields) {
+      if (_text(row[field.key]).isEmpty) {
+        continue;
+      }
+      _applyFieldEffects(section, index, field, row);
+    }
+  }
+
   Map<String, Object?> _blank(RegistryIntakeSection section) {
     return <String, Object?>{
       for (final RegistryIntakeField field in section.fields)
-        field.key: field.picksMany ? <String>[] : '',
+        field.key: field.picksMany ? <String>[] : _defaultValue(field),
     };
+  }
+
+  String _defaultValue(RegistryIntakeField field) {
+    if (field.defaultValue == 'today') {
+      final DateTime now = DateTime.now();
+      final String month = now.month.toString().padLeft(2, '0');
+      final String day = now.day.toString().padLeft(2, '0');
+      return '${now.year.toString().padLeft(4, '0')}-$month-$day';
+    }
+    return field.defaultValue;
   }
 
   String _chosenSeason() {
@@ -329,6 +358,8 @@ class _CropRegistryIntakePageState
       'fayda_id': _farmer.foundationalId,
       'da_name': _daName,
       'da_mobile_number': _daMobile,
+      'surveyor_name': _daName,
+      'surveyor_mobile_number': _daMobile,
       'season': _chosenSeason(),
       'region': _farmer.region,
       'zone': _farmer.zone,
@@ -362,12 +393,41 @@ class _CropRegistryIntakePageState
       for (final RegistryIntakeField field in section.fields)
         if (field.source != null && !field.source!.dependsOnParent)
           _loadOptions(field, parent: field.source!.parent == 'ET' ? 'ET' : ''),
+      if (section.fields.any(
+        (RegistryIntakeField field) =>
+            field.optionsAttribute.isNotEmpty ||
+            field.dueListCode == 'LIVESTOCK_SPECIES',
+      ))
+        _loadNamedOptions('LIVESTOCK_SPECIES'),
     ]);
     final List<Map<String, Object?>> rows =
         _records[section.id] ?? const <Map<String, Object?>>[];
     for (int index = 0; index < rows.length; index++) {
       await _resolveAutofill(section, rows[index]);
     }
+  }
+
+  Future<void> _loadNamedOptions(String fieldName) async {
+    final String key = 'attribute|$fieldName|';
+    if (_options.containsKey(key)) {
+      return;
+    }
+    final ApiResult result = await _api.cropMasterData(
+      dataType: 'attribute',
+      fieldName: fieldName,
+    );
+    if (!result.ok) {
+      _options[key] = const <RegistryIntakeOption>[];
+      return;
+    }
+    _options[key] = <RegistryIntakeOption>[
+      for (final MasterValue row in masterDataFromResponse(result.json))
+        RegistryIntakeOption(
+          id: row.code.isNotEmpty ? row.code : row.id,
+          label: row.name,
+          attributes: row.attributes,
+        ),
+    ];
   }
 
   Future<void> _loadOptions(
@@ -400,6 +460,7 @@ class _CropRegistryIntakePageState
         RegistryIntakeOption(
           id: row.code.isNotEmpty ? row.code : row.id,
           label: row.name,
+          attributes: row.attributes,
         ),
     ];
   }
@@ -454,18 +515,37 @@ class _CropRegistryIntakePageState
     RegistryIntakeField field,
     Map<String, Object?> row,
   ) {
-    if (!field.visibleIn(row)) {
+    if (!field.visibleIn(row, hideUntilShown: widget.formName == 'livestock')) {
       return false;
     }
-    final RegistryIntakeCondition? rule = field.condition;
-    if (rule == null || rule.action != 'show') {
-      return true;
+    for (final RegistryIntakeCondition rule in field.visibilityRules) {
+      if (rule.action != 'show') {
+        continue;
+      }
+      final RegistryIntakeField? controller = _fieldByKey(section, rule.field);
+      if (controller == null || identical(controller, field)) {
+        continue;
+      }
+      if (_hiddenHelper(controller)) {
+        continue;
+      }
+      if (!_fieldVisible(section, controller, row)) {
+        return false;
+      }
     }
-    final RegistryIntakeField? controller = _fieldByKey(section, rule.field);
-    if (controller == null || identical(controller, field)) {
-      return true;
+    return true;
+  }
+
+  bool _hiddenHelper(RegistryIntakeField field) {
+    if (field.visibilityRules.isEmpty) {
+      return false;
     }
-    return _fieldVisible(section, controller, row);
+    for (final RegistryIntakeCondition rule in field.visibilityRules) {
+      if (rule.field != field.key) {
+        return false;
+      }
+    }
+    return true;
   }
 
   RegistryIntakeField? _fieldByKey(RegistryIntakeSection section, String key) {
@@ -486,9 +566,22 @@ class _CropRegistryIntakePageState
     RegistryIntakeField field,
     Map<String, Object?> row,
   ) {
-    if (field.options.isNotEmpty) {
-      return field.options;
+    if (field.picksAnimal) {
+      return _animalOptions(field, row);
     }
+    final List<RegistryIntakeOption> loaded = field.options.isNotEmpty
+        ? field.options
+        : _loadedOptions(field, row);
+    return <RegistryIntakeOption>[
+      for (final RegistryIntakeOption option in loaded)
+        if (_optionAllowed(field, row, option)) option,
+    ];
+  }
+
+  List<RegistryIntakeOption> _loadedOptions(
+    RegistryIntakeField field,
+    Map<String, Object?> row,
+  ) {
     final RegistryIntakeSource? source = field.source;
     if (source == null) {
       return const <RegistryIntakeOption>[];
@@ -498,6 +591,135 @@ class _CropRegistryIntakePageState
         : (source.parent == 'ET' ? 'ET' : '');
     return _options[_optionKey(field, parent)] ??
         const <RegistryIntakeOption>[];
+  }
+
+  bool _optionAllowed(
+    RegistryIntakeField field,
+    Map<String, Object?> row,
+    RegistryIntakeOption option,
+  ) {
+    if (field.hideValues.contains(option.id)) {
+      return false;
+    }
+    if (field.filterField.isNotEmpty) {
+      final String wanted = _text(row[field.filterField]);
+      if (wanted.isEmpty) {
+        return false;
+      }
+      final Object? attribute = option.attributes[field.filterAttribute];
+      final String actual = attribute?.toString() ?? '';
+      if (actual.isEmpty) {
+        return field.filterFallback == 'unattributed';
+      }
+      if (actual != wanted) {
+        return false;
+      }
+    }
+    final List<String> allowed = _allowedOptionIds(field, row);
+    if (allowed.isNotEmpty && !allowed.contains(option.id)) {
+      return false;
+    }
+    return true;
+  }
+
+  List<String> _allowedOptionIds(
+    RegistryIntakeField field,
+    Map<String, Object?> row,
+  ) {
+    if (field.optionsByValue.isEmpty && field.optionsDefault.isEmpty) {
+      return const <String>[];
+    }
+    if (field.optionsField.isEmpty || field.optionsAttribute.isEmpty) {
+      return field.optionsDefault;
+    }
+    final String selected = _text(row[field.optionsField]);
+    final RegistryIntakeOption? source = _matchOption(
+      _speciesOptions(),
+      selected,
+    );
+    final Object? flag = source?.attributes[field.optionsAttribute];
+    if (flag == null) {
+      return field.optionsDefault;
+    }
+    return field.optionsByValue[flag.toString()] ?? field.optionsDefault;
+  }
+
+  List<RegistryIntakeOption> _speciesOptions() {
+    return _options['attribute|LIVESTOCK_SPECIES|'] ??
+        const <RegistryIntakeOption>[];
+  }
+
+  List<RegistryIntakeOption> _animalOptions(
+    RegistryIntakeField field,
+    Map<String, Object?> row,
+  ) {
+    final List<Map<String, Object?>> animals =
+        _records[field.pickerSectionId] ?? const <Map<String, Object?>>[];
+    final List<RegistryIntakeOption> options = <RegistryIntakeOption>[];
+    for (final Map<String, Object?> animal in animals) {
+      if (!_animalAllowed(field, row, animal)) {
+        continue;
+      }
+      final String id = _animalId(animal, field.pickerMatchField);
+      if (id.isEmpty) {
+        continue;
+      }
+      options.add(
+        RegistryIntakeOption(
+          id: id,
+          label: id,
+          attributes: <String, Object?>{
+            for (final MapEntry<String, Object?> entry in animal.entries)
+              entry.key: entry.value,
+          },
+        ),
+      );
+    }
+    return options;
+  }
+
+  String _animalId(Map<String, Object?> animal, String matchField) {
+    final String matched = _text(animal[matchField]);
+    if (matched.isNotEmpty) {
+      return matched;
+    }
+    return _text(animal['secondary_identifier']);
+  }
+
+  bool _animalAllowed(
+    RegistryIntakeField field,
+    Map<String, Object?> row,
+    Map<String, Object?> animal,
+  ) {
+    for (final RegistryIntakeOptionFilter filter in field.optionFilters) {
+      if (filter.whenField.isNotEmpty) {
+        final bool when = conditionMet(
+          row,
+          RegistryIntakeCondition(
+            field: filter.whenField,
+            operator: filter.whenOperator,
+            value: filter.whenValue,
+            action: 'show',
+          ),
+        );
+        if (!when) {
+          continue;
+        }
+      }
+      final bool matches = conditionMet(
+        animal,
+        RegistryIntakeCondition(
+          field: filter.field,
+          operator: filter.operator,
+          value: filter.value,
+          action: 'show',
+        ),
+      );
+      if (!matches) {
+        return false;
+      }
+    }
+    return true;
   }
 
   RegistryIntakeOption? _matchOption(
@@ -621,8 +843,9 @@ class _CropRegistryIntakePageState
       _openMenu = null;
     });
     try {
-      if (!nextLeading) {
-        final bool saved = leading && !_savedLeading
+      if (widget.formName == 'livestock' || !nextLeading) {
+        final bool saved =
+            widget.formName != 'livestock' && leading && !_savedLeading
             ? await _saveLeading(schema)
             : await _saveSection(section);
         if (!saved) {
@@ -783,7 +1006,61 @@ class _CropRegistryIntakePageState
       }
       payload[field.key] = encoded;
     }
+    if (widget.formName == 'livestock' &&
+        (payload.containsKey('kebele') || payload.containsKey('region'))) {
+      final Map<String, Object?>? hierarchy = _geoHierarchy(section, row);
+      if (hierarchy != null) {
+        payload['geo_lowest_level_value_id'] =
+            hierarchy['lowest_level_value_id'];
+        payload['geo_code_hierarchy_json'] = hierarchy;
+      }
+    }
+    for (final String key in <String>['latitude', 'longitude']) {
+      final Object? value = payload[key];
+      if (value is String) {
+        payload[key] = num.tryParse(value) ?? value;
+      }
+    }
     return payload;
+  }
+
+  Map<String, Object?>? _geoHierarchy(
+    RegistryIntakeSection section,
+    Map<String, Object?> row,
+  ) {
+    const List<(String, String, String)> levels = <(String, String, String)>[
+      ('region', 'l1', 'region'),
+      ('zone', 'l2', 'zone'),
+      ('woreda', 'l3', 'woreda'),
+      ('kebele', 'l4', 'kebele'),
+    ];
+    final List<Map<String, Object?>> hierarchy = <Map<String, Object?>>[];
+    String lowest = '';
+    for (final (String key, String levelId, String mnemonic) in levels) {
+      final String id = _text(row[key]);
+      if (id.isEmpty) {
+        continue;
+      }
+      final RegistryIntakeField? field = _fieldByKey(section, key);
+      final String label = field == null
+          ? id
+          : (_matchOption(_optionsFor(field, row), id)?.label ?? id);
+      hierarchy.add(<String, Object?>{
+        'level': mnemonic,
+        'level_id': levelId,
+        'level_mnemonic': mnemonic,
+        'level_value_id': id,
+        'level_value_mnemonic': label,
+      });
+      lowest = id;
+    }
+    if (lowest.isEmpty) {
+      return null;
+    }
+    return <String, Object?>{
+      'hierarchy': hierarchy,
+      'lowest_level_value_id': lowest,
+    };
   }
 
   Object? _encode(RegistryIntakeField field, Object? value) {
@@ -828,8 +1105,20 @@ class _CropRegistryIntakePageState
         final String value = field.picksMany
             ? _strings(row[field.key]).join(',')
             : _text(row[field.key]);
-        if (field.requiredIn(row) && value.isEmpty) {
+        if (field.requiredIn(
+              row,
+              hideUntilShown: widget.formName == 'livestock',
+            ) &&
+            value.isEmpty) {
           return '${field.label}: ${l10n.cropFieldRequired}';
+        }
+        if (field.notBeforeField.isNotEmpty && value.isNotEmpty) {
+          final String earlier = _text(row[field.notBeforeField]);
+          if (earlier.isNotEmpty && value.compareTo(earlier) < 0) {
+            return field.notBeforeMessage.isEmpty
+                ? field.label
+                : field.notBeforeMessage;
+          }
         }
         if (field.equalsPath.isNotEmpty && value.isNotEmpty) {
           final String expected = _priorLandId(equalsPath: field.equalsPath);
@@ -866,42 +1155,168 @@ class _CropRegistryIntakePageState
     final bool? submit = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(l10n.cropSubmitTitle(_farmer.name)),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(l10n.cropSubmitBody),
-              const SizedBox(height: 12),
-              Text(
-                '${l10n.cropFarmerLabel}: ${_farmer.name} — ${_farmer.regId}',
-              ),
-              for (final RegistryIntakeSection section in schema.sections)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    '${section.title}: ${l10n.cropRecordCount((_records[section.id] ?? const <Map<String, Object?>>[]).length)}',
-                  ),
+        if (!widget.finalizeOnConfirm) {
+          return AlertDialog(
+            title: Text(l10n.cropSubmitTitle(_farmer.name)),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(l10n.cropSubmitBody),
+                const SizedBox(height: 12),
+                Text(
+                  '${l10n.cropFarmerLabel}: ${_farmer.name} — ${_farmer.regId}',
                 ),
+                for (final RegistryIntakeSection section in schema.sections)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      '${section.title}: ${_sectionCountLabel(section, l10n)}',
+                    ),
+                  ),
+              ],
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(l10n.cancel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(l10n.cropConfirmSubmit),
+              ),
             ],
+          );
+        }
+        return AlertDialog(
+          title: Text(l10n.livestockSubmitTitle(_farmer.name)),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(l10n.cropSubmitBody),
+                  const SizedBox(height: 16),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
+                      border: Border.all(color: AppColors.buttonBorder),
+                    ),
+                    child: Column(
+                      children: <Widget>[
+                        _confirmRow(
+                          l10n.cropFarmerLabel,
+                          '${_farmer.name} — ${_farmer.regId}',
+                        ),
+                        for (final RegistryIntakeSection section
+                            in schema.sections)
+                          _confirmRow(
+                            section.title,
+                            _sectionCountLabel(section, l10n),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
           actions: <Widget>[
-            TextButton(
+            OutlinedButton(
               onPressed: () => Navigator.of(context).pop(false),
               child: Text(l10n.cancel),
             ),
-            TextButton(
+            FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.cropConfirmSubmit),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.onFilled,
+              ),
+              child: Text('${l10n.cropConfirmSubmit} →'),
             ),
           ],
         );
       },
     );
-    if (submit == true && mounted) {
-      Navigator.of(context).pop();
+    if (submit != true || !mounted) {
+      return;
     }
+    if (!widget.finalizeOnConfirm) {
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final ApiResult result = await _api.finalizeRegistryIntake(
+      <String, Object?>{
+        'form_name': _schema?.formName ?? widget.formName,
+        'form_id': widget.form.formId,
+        'submission_id': _submissionId,
+      },
+    );
+    if (!mounted) {
+      return;
+    }
+    if (!result.ok && result.status == ApiStatus.unauthorized) {
+      setState(() => _busy = false);
+      SessionPrompt.show();
+      return;
+    }
+    if (!result.ok) {
+      setState(() {
+        _busy = false;
+        _error = (result.message ?? '').isEmpty
+            ? l10n.livestockFormsUnavailable
+            : result.message;
+      });
+      return;
+    }
+    Navigator.of(context).pop();
+  }
+
+  Widget _confirmRow(String label, String value) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.buttonBorder)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                label,
+                style: AppText.listSubtitle.copyWith(color: AppColors.body),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                value,
+                textAlign: TextAlign.right,
+                style: AppText.listTitle.copyWith(fontSize: 14),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _sectionCountLabel(
+    RegistryIntakeSection section,
+    AppLocalizations l10n,
+  ) {
+    final int count =
+        (_records[section.id] ?? const <Map<String, Object?>>[]).length;
+    if (count == 0 && widget.finalizeOnConfirm) {
+      return l10n.livestockNothingToSend;
+    }
+    return l10n.cropRecordCount(count);
   }
 
   Future<void> _pickDate(
@@ -911,11 +1326,14 @@ class _CropRegistryIntakePageState
     Map<String, Object?> row,
   ) async {
     final DateTime now = DateTime.now();
+    final DateTime last = field.dateConstraint == 'past-only'
+        ? now
+        : DateTime(now.year + 5);
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: now,
+      initialDate: now.isAfter(last) ? last : now,
       firstDate: DateTime(1900),
-      lastDate: DateTime(now.year + 5),
+      lastDate: last,
     );
     if (picked == null || !mounted) {
       return;
@@ -926,7 +1344,94 @@ class _CropRegistryIntakePageState
       row[field.key] = value;
       _autofilled['${section.id}:$index']?.remove(field.key);
       _controller(section, index, field, row).text = value;
+      _applyFieldEffects(section, index, field, row);
     });
+  }
+
+  void _applyFieldEffects(
+    RegistryIntakeSection section,
+    int index,
+    RegistryIntakeField field,
+    Map<String, Object?> row,
+  ) {
+    if (field.copyColumn.isNotEmpty && field.copyAttributes.isNotEmpty) {
+      final RegistryIntakeOption? option = _matchOption(
+        _optionsFor(field, row),
+        _text(row[field.key]),
+      );
+      row[field.copyColumn] = registryCopiedAttributes(
+        option?.attributes ?? const <String, Object?>{},
+        field.copyAttributes,
+      );
+    }
+    if (field.picksAnimal) {
+      final RegistryIntakeOption? animal = _matchOption(
+        _animalOptions(field, row),
+        _text(row[field.key]),
+      );
+      for (final MapEntry<String, String> entry
+          in field.pickerAutofill.entries) {
+        final String value = _text(animal?.attributes[entry.value]);
+        row[entry.key] = value;
+        final RegistryIntakeField? target = _fieldByKey(section, entry.key);
+        if (target != null) {
+          _controller(section, index, target, row).text = value;
+        }
+        if (value.isNotEmpty) {
+          _autofilled
+              .putIfAbsent('${section.id}:$index', () => <String>{})
+              .add(entry.key);
+        }
+      }
+    }
+    for (final RegistryIntakeField other in section.fields) {
+      if (other.computesAge && other.ageFrom == field.key) {
+        final String age = registryAgeFromDate(_text(row[other.ageFrom]));
+        row[other.key] = age;
+        _controller(section, index, other, row).text = age;
+      }
+      if (other.dueBaseField == field.key ||
+          other.dueOptionsField == field.key) {
+        _fillDueDate(section, index, other, row);
+      }
+    }
+  }
+
+  void _fillDueDate(
+    RegistryIntakeSection section,
+    int index,
+    RegistryIntakeField field,
+    Map<String, Object?> row,
+  ) {
+    final String base = _text(row[field.dueBaseField]);
+    final String selected = _text(row[field.dueOptionsField]);
+    if (base.isEmpty || selected.isEmpty || field.dueDaysKey.isEmpty) {
+      return;
+    }
+    final RegistryIntakeField? source = _fieldByKey(
+      section,
+      field.dueOptionsField,
+    );
+    final List<RegistryIntakeOption> options = source == null
+        ? _options['attribute|${field.dueListCode}|'] ??
+              const <RegistryIntakeOption>[]
+        : _loadedOptions(source, row);
+    final RegistryIntakeOption? match = _matchOption(options, selected);
+    final int? days = int.tryParse(
+      match?.attributes[field.dueDaysKey]?.toString() ?? '',
+    );
+    if (days == null) {
+      return;
+    }
+    final String due = registryDateAfter(base, days);
+    if (due.isEmpty) {
+      return;
+    }
+    row[field.key] = due;
+    _controller(section, index, field, row).text = due;
+    _autofilled
+        .putIfAbsent('${section.id}:$index', () => <String>{})
+        .add(field.key);
   }
 
   Future<void> _toggleMenu(
@@ -972,6 +1477,7 @@ class _CropRegistryIntakePageState
       }
       _autofilled['${section.id}:$index']?.remove(field.key);
       _clearDependents(section, index, field, row);
+      _applyFieldEffects(section, index, field, row);
     });
     for (final RegistryIntakeField child in section.fields) {
       if (child.parentKey == field.key) {
@@ -1003,6 +1509,7 @@ class _CropRegistryIntakePageState
     final List<Map<String, Object?>> rows = _records[section.id]!;
     final Map<String, Object?> row = _blank(section);
     _applyAutofill(section, row, rows.length);
+    _applySeedEffects(section, rows.length, row);
     await _resolveAutofill(section, row);
     if (!mounted) {
       return;
@@ -1035,7 +1542,9 @@ class _CropRegistryIntakePageState
       body: Column(
         children: <Widget>[
           LightAppBar(
-            title: l10n.cropFarmerLabel,
+            title: widget.formName == 'livestock'
+                ? l10n.livestockReportTitle
+                : l10n.cropFarmerLabel,
             spoken: schema?.description ?? widget.form.label,
           ),
           Expanded(
@@ -1390,7 +1899,10 @@ class _CropRegistryIntakePageState
     Map<String, Object?> row,
   ) {
     final bool auto = _isAutofilled(section, index, field.key);
-    final bool required = field.requiredIn(row);
+    final bool required = field.requiredIn(
+      row,
+      hideUntilShown: widget.formName == 'livestock',
+    );
     if (field.chooses || field.options.isNotEmpty) {
       final String menuId = '${section.id}:$index:${field.key}';
       final List<RegistryIntakeOption> options = _optionsFor(field, row);

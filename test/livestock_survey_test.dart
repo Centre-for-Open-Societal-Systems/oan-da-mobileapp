@@ -11,7 +11,6 @@ import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
-import 'package:open_agri_net/features/reports/domain/crop_geo.dart';
 import 'package:open_agri_net/features/reports/domain/livestock_intake.dart';
 import 'package:open_agri_net/features/reports/domain/livestock_search.dart';
 import 'package:open_agri_net/features/reports/domain/report_farmer.dart';
@@ -34,9 +33,7 @@ void main() {
   });
 
   test('livestock intake folds lookup into the Farmer tab', () {
-    final LivestockIntakeForm? form = livestockIntakeFromResponse(
-      _intakeBody,
-    );
+    final LivestockIntakeForm? form = livestockIntakeFromResponse(_intakeBody);
     expect(form?.tabs.map((LivestockIntakeTab tab) => tab.label), <String>[
       'Farmer',
       'Livestock',
@@ -60,22 +57,27 @@ void main() {
     );
   });
 
-  testWidgets('livestock search loads the herd and place lists', (
+  testWidgets('livestock survey loads the registry form after Continue', (
     WidgetTester tester,
   ) async {
+    tester.view.physicalSize = const Size(390, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final AppDatabase database = AppDatabase.memory();
     addTearDown(database.close);
     await AccountStore(database).save(
       const LocalAccount(
         email: 'da@example.com',
-        fullName: 'Selamawit Tesfaye Girma',
-        phone: '',
+        fullName: 'Lami Kuma',
+        phone: '+251922034620',
         passwordHash: 'hash',
         token: 'token',
         pending: false,
       ),
     );
-    final _LivestockScript script = _LivestockScript();
+    final _LivestockIntakeScript script = _LivestockIntakeScript();
 
     await tester.pumpWidget(
       ProviderScope(
@@ -98,47 +100,72 @@ void main() {
       ),
     );
     await tester.pump();
-
-    await tester.enterText(find.byType(TextField), 'FR-906129387150');
-    await tester.tap(find.text('Search'));
-    await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
+    expect(script.formNames, contains('livestock'));
+    expect(find.text('Select farmer'), findsOneWidget);
+    expect(find.text('Search'), findsNothing);
+
+    await tester.tap(find.text('Select farmer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Farmer QA Test'));
+    await tester.pumpAndSettle();
+    expect(find.text('FR-9216058798'), findsWidgets);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(script.paths, contains('/v1/da-services/registry_intake_form'));
+    expect(script.registryFormNames, contains('livestock'));
+    expect(find.text('Farmer lookup'), findsWidgets);
+    expect(find.text('FR-9216058798'), findsWidgets);
+    expect(find.text('4563214569874123'), findsWidgets);
+
+    await tester.tap(find.text('Save & Next'));
+    await tester.pumpAndSettle();
+    expect(script.savedSections, <String>['livestock_farmer_lookup']);
+    expect(find.text('DA name'), findsOneWidget);
+    expect(find.text('Lami Kuma'), findsWidgets);
+
+    await tester.tap(find.text('Save & Next'));
+    await tester.pumpAndSettle();
+    expect(script.savedSections, <String>[
+      'livestock_farmer_lookup',
+      'livestock_survey_personnel_section_02',
+    ]);
+    expect(find.text('Region'), findsOneWidget);
+
+    await tester.tap(find.text('Save & Next'));
+    await tester.pumpAndSettle();
+    expect(script.savedSections, <String>[
+      'livestock_farmer_lookup',
+      'livestock_survey_personnel_section_02',
+      'livestock_livestock_location_section_03',
+    ]);
+    expect(script.savedBodies.last['submission_id'], isNotNull);
     expect(
-      script.paths,
-      contains('/v1/da-services/farmers/FR-906129387150/livestock'),
+      (script.savedBodies.last['section_payload'] as List<Object?>).first,
+      containsPair('geo_lowest_level_value_id', '41006888015'),
     );
+    expect(find.text('Species'), findsOneWidget);
+    expect(find.text('Ear tag'), findsOneWidget);
+    expect(find.text('Number of animals (head count)'), findsNothing);
+
+    await tester.tap(find.text('Select Species'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cattle'), findsOneWidget);
+    expect(find.text('Equines'), findsNothing);
+    await tester.tap(find.text('Poultry'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ear tag'), findsNothing);
     expect(
-      script.queries,
-      containsAll(<Map<String, String>>[
-        <String, String>{'level_id': 'l2', 'parent_level_value_id': 'ET01'},
-        <String, String>{'level_id': 'l3', 'parent_level_value_id': 'ET0101'},
-        <String, String>{'level_id': 'l4', 'parent_level_value_id': 'ET010101'},
-      ]),
-    );
-    expect(
-      find.text('Apidingijobhdjmeklj Automation Synthetic'),
+      find.text('Number of animals (head count)', skipOffstage: false),
       findsOneWidget,
     );
-    final CropGeoLists lists = ProviderScope.containerOf(
-      tester.element(find.byType(ReportPage)),
-    ).read(livestockGeoListsProvider);
-    expect(lists.zones.single.name, 'North Western');
-    expect(lists.woredas.single.name, 'Tahtay Adiyabo');
-    expect(lists.kebeles.single.name, 'Adi Hageray');
-
-    await tester.ensureVisible(find.text('Edit'));
-    await tester.tap(find.text('Edit'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-
     expect(
-      script.paths,
-      contains('/v1/da-services/livestock/intake-form'),
+      find.text('Secondary identifier', skipOffstage: false),
+      findsOneWidget,
     );
-    expect(find.text('Farmer lookup'), findsOneWidget);
-    expect(find.text('FR-906129387150'), findsWidgets);
-    expect(find.text('Livestock Holding'), findsNothing);
   });
 }
 
@@ -150,41 +177,49 @@ class _Online implements ConnectivityPort {
   Stream<bool> get onStatusChanged => const Stream<bool>.empty();
 }
 
-class _LivestockScript extends http.BaseClient {
+class _LivestockIntakeScript extends http.BaseClient {
   final List<String> paths = <String>[];
-  final List<Map<String, String>> queries = <Map<String, String>>[];
+  final List<String> formNames = <String>[];
+  final List<String> registryFormNames = <String>[];
+  final List<String> savedSections = <String>[];
+  final List<Map<String, Object?>> savedBodies = <Map<String, Object?>>[];
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     paths.add(request.url.path);
-    queries.add(request.url.queryParameters);
-    final bool intake = request.url.path.contains('intake-form');
-    final bool livestock = request.url.path.endsWith('/livestock');
-    final Object body = intake
-        ? _intakeBody
-        : livestock
-        ? _livestockBody
-        : <String, Object?>{
-            'status': 'success',
-            'data': <String, Object?>{
-              'values': <Map<String, String>>[
-                <String, String>{
-                  'level_value_id':
-                      request.url.queryParameters['level_id'] == 'l2'
-                      ? 'ET0101'
-                      : request.url.queryParameters['level_id'] == 'l3'
-                      ? 'ET010101'
-                      : 'ET01010101',
-                  'level_value_mnemonic':
-                      request.url.queryParameters['level_id'] == 'l2'
-                      ? 'North Western'
-                      : request.url.queryParameters['level_id'] == 'l3'
-                      ? 'Tahtay Adiyabo'
-                      : 'Adi Hageray',
-                },
-              ],
-            },
-          };
+    if (request.method == 'POST' &&
+        request.url.path == '/v1/da-services/registry_intake_form' &&
+        request is http.Request) {
+      final Object? decoded = jsonDecode(request.body);
+      if (decoded is Map<String, Object?>) {
+        savedBodies.add(decoded);
+        savedSections.add(decoded['section_id']?.toString() ?? '');
+      } else if (decoded is Map) {
+        final Map<String, Object?> body = Map<String, Object?>.from(decoded);
+        savedBodies.add(body);
+        savedSections.add(body['section_id']?.toString() ?? '');
+      }
+    }
+    final String? formName = request.url.queryParameters['form_name'];
+    if (request.url.path == '/v1/da-services/get_all_intake_forms' &&
+        formName != null) {
+      formNames.add(formName);
+    }
+    if (request.url.path == '/v1/da-services/registry_intake_form' &&
+        formName != null) {
+      registryFormNames.add(formName);
+    }
+    final Object body = switch (request.url.path) {
+      '/v1/da-services/get_all_intake_forms' => _livestockForms,
+      '/v1/da-services/farmers' => _livestockFarmers,
+      '/v1/da-services/registry_intake_form' =>
+        request.method == 'POST' ? _livestockSave : _livestockSchema,
+      '/v1/da-services/get_master_data' => _livestockMaster(
+        request.url.queryParameters['field_name'],
+      ),
+      '/v1/da-services/me' => _livestockMe,
+      _ => <String, Object?>{'status': 'success', 'data': <String, Object?>{}},
+    };
     return http.StreamedResponse(
       Stream<List<int>>.value(utf8.encode(jsonEncode(body))),
       200,
@@ -277,6 +312,326 @@ const Map<String, Object?> _intakeBody = <String, Object?>{
         ],
       },
     ],
+  },
+};
+
+const Map<String, Object?> _livestockForms = <String, Object?>{
+  'status': 'success',
+  'data': <Object?>[
+    <String, Object?>{
+      'form_description': 'Livestock intake',
+      'form_id': 'e92e8be1-207f-518e-99c2-8bc21cc1f112',
+      'form_mnemonic': 'Livestock Intake',
+      'register_id': '997676d3-7008-59f9-b23e-613ad79bbb08',
+      'register_mnemonic': 'Livestock',
+    },
+  ],
+};
+
+const Map<String, Object?> _livestockFarmers = <String, Object?>{
+  'status': 'success',
+  'data': <Object?>[
+    <String, Object?>{
+      'functional_record_id': 'FR-9216058798',
+      'record_name': 'Farmer QA Test',
+      'foundational_id': '4563214569874123',
+      'region_name': 'Oromiya',
+      'zone_name': 'Misrak Hararge',
+      'woreda_name': 'Haremaya',
+      'kebele_name': 'Adele Welteha',
+    },
+  ],
+};
+
+const Map<String, Object?> _livestockMe = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{
+    'user': <String, Object?>{
+      'name': 'Lami Kuma',
+      'mobile_number': '+251922034620',
+    },
+  },
+};
+
+const Map<String, Object?> _livestockSave = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{
+    'submission_id': '0e614590-473a-44d1-a5ee-1ae763e02a61',
+    'section_payloads': <Object?>[
+      <String, Object?>{
+        'is_list': false,
+        'records': <Object?>[
+          <String, Object?>{
+            'farmer_id': 'FR-9216058798',
+            'internal_record_id': '709ba501-c623-46ca-a352-688091b4307e',
+          },
+        ],
+      },
+    ],
+  },
+};
+
+Map<String, Object?> _livestockMaster(String? fieldName) {
+  if (fieldName == 'LIVESTOCK_SPECIES') {
+    return <String, Object?>{
+      'data': <Object?>[
+        <String, Object?>{
+          'id': 'CATTLE',
+          'code': 'CATTLE',
+          'name': 'Cattle',
+          'attributes': <String, Object?>{
+            'requires_ear_tag': true,
+            'is_flock_species': false,
+          },
+        },
+        <String, Object?>{
+          'id': 'POULTRY',
+          'code': 'POULTRY',
+          'name': 'Poultry',
+          'attributes': <String, Object?>{
+            'requires_ear_tag': false,
+            'is_flock_species': true,
+          },
+        },
+        <String, Object?>{
+          'id': 'EQUINES',
+          'code': 'EQUINES',
+          'name': 'Equines',
+          'attributes': <String, Object?>{
+            'requires_ear_tag': true,
+            'is_flock_species': false,
+          },
+        },
+      ],
+    };
+  }
+  final String name = switch (fieldName) {
+    'region' => 'Oromiya',
+    'zone' => 'Misrak Hararge',
+    'woreda' => 'Haremaya',
+    'kebele' => 'Adele Welteha',
+    _ => fieldName ?? 'value',
+  };
+  final String id = switch (fieldName) {
+    'region' => 'ET04',
+    'zone' => 'ET0410',
+    'woreda' => 'ET041006',
+    'kebele' => '41006888015',
+    _ => 'ID',
+  };
+  return <String, Object?>{
+    'data': <Object?>[
+      <String, Object?>{'id': id, 'code': id, 'name': name},
+    ],
+  };
+}
+
+Map<String, Object?> _livestockField({
+  required String id,
+  required String label,
+  String widget = 'text',
+  bool required = false,
+}) {
+  return <String, Object?>{
+    'widget': widget,
+    'widget-id': id,
+    'widget-label': label,
+    'widget-required': required,
+  };
+}
+
+final Map<String, Object?> _livestockSchema = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{
+    'form_id': 'e92e8be1-207f-518e-99c2-8bc21cc1f112',
+    'form_name': 'livestock',
+    'register_id': '997676d3-7008-59f9-b23e-613ad79bbb08',
+    'intake_form': <String, Object?>{
+      'form_description': 'Livestock intake',
+      'tabs': <Object?>[
+        <String, Object?>{
+          'sections': <Object?>[
+            <String, Object?>{
+              'section_id': 'livestock_farmer_lookup',
+              'section_order': 1,
+              'section_register_id': '997676d3-7008-59f9-b23e-613ad79bbb08',
+              'is_list': false,
+              'section_ui_schema': <String, Object?>{
+                'section-title': 'Farmer lookup',
+                'section-required-for-submit': true,
+                'panels': <Object?>[
+                  <String, Object?>{
+                    'widgets': <Object?>[
+                      _livestockField(
+                        id: 'farmer_id',
+                        label: 'Farmer ID',
+                        required: true,
+                      ),
+                      _livestockField(id: 'fayda_id', label: 'Fayda ID'),
+                    ],
+                  },
+                ],
+              },
+            },
+            <String, Object?>{
+              'section_id': 'livestock_survey_personnel_section_02',
+              'section_order': 2,
+              'section_register_id': '997676d3-7008-59f9-b23e-613ad79bbb08',
+              'is_list': false,
+              'section_ui_schema': <String, Object?>{
+                'section-title': 'Survey personnel',
+                'panels': <Object?>[
+                  <String, Object?>{
+                    'widgets': <Object?>[
+                      _livestockField(
+                        id: 'surveyor_name',
+                        label: 'DA name',
+                        required: true,
+                      ),
+                      _livestockField(
+                        id: 'surveyor_mobile_number',
+                        label: 'DA mobile number',
+                      ),
+                    ],
+                  },
+                ],
+              },
+            },
+            <String, Object?>{
+              'section_id': 'livestock_livestock_location_section_03',
+              'section_order': 3,
+              'section_register_id': '997676d3-7008-59f9-b23e-613ad79bbb08',
+              'is_list': false,
+              'section_ui_schema': <String, Object?>{
+                'section-title': 'Location',
+                'panels': <Object?>[
+                  <String, Object?>{
+                    'widgets': <Object?>[
+                      <String, Object?>{
+                        'widget': 'geo-hierarchy',
+                        'widget-label': 'Administrative hierarchy',
+                        'widget-required': true,
+                      },
+                    ],
+                  },
+                ],
+              },
+            },
+            <String, Object?>{
+              'section_id': 'livestock_animal_details_section_01',
+              'section_order': 4,
+              'section_register_id': '041a9f79-2142-548a-a15b-a4c76fc9f6f7',
+              'is_list': true,
+              'section_ui_schema': <String, Object?>{
+                'section-title': 'Livestock details',
+                'panels': <Object?>[
+                  <String, Object?>{
+                    'widgets': <Object?>[
+                      <String, Object?>{
+                        'widget': 'dialog-table',
+                        'widget-required': true,
+                        'widget-data-dialog-title-add': 'Add livestock details',
+                        'widget-data-columns': <Object?>[
+                          <String, Object?>{
+                            'column-key': 'species',
+                            'widget': 'select',
+                            'widget-label': 'Species',
+                            'widget-required': true,
+                            'widget-hide-values': <String>['EQUINES', 'OTHER'],
+                            'widget-copy-attributes': <String, Object?>{
+                              'attributes': <String>[
+                                'requires_ear_tag',
+                                'is_flock_species',
+                              ],
+                              'column': 'species_rules',
+                            },
+                            'widget-data-source': <String, Object?>{
+                              'type': 'api',
+                              'params': <String, Object?>{
+                                'attribute_id': 'LIVESTOCK_SPECIES',
+                                'data_type': 'attribute',
+                              },
+                            },
+                          },
+                          <String, Object?>{
+                            'column-key': 'ear_tag_id',
+                            'widget': 'text',
+                            'widget-label': 'Ear tag',
+                            'widget-data-options': <String, Object?>{
+                              'actions': <Object?>[
+                                <String, Object?>{
+                                  'action': 'hide',
+                                  'condition': <String, Object?>{
+                                    'field': 'species_rules',
+                                    'operator': 'contains',
+                                    'value': 'requires_ear_tag=false',
+                                  },
+                                },
+                              ],
+                            },
+                          },
+                          <String, Object?>{
+                            'column-key': 'secondary_identifier',
+                            'widget': 'text',
+                            'widget-label': 'Secondary identifier',
+                            'widget-data-options': <String, Object?>{
+                              'actions': <Object?>[
+                                <String, Object?>{
+                                  'action': 'show',
+                                  'condition': <String, Object?>{
+                                    'field': 'species_rules',
+                                    'operator': 'contains',
+                                    'value': 'requires_ear_tag=false',
+                                  },
+                                },
+                              ],
+                            },
+                          },
+                          <String, Object?>{
+                            'column-key': 'quantity',
+                            'widget': 'number',
+                            'widget-label': 'Number of animals (head count)',
+                            'widget-data-options': <String, Object?>{
+                              'actions': <Object?>[
+                                <String, Object?>{
+                                  'action': 'show',
+                                  'condition': <String, Object?>{
+                                    'field': 'species_rules',
+                                    'operator': 'contains',
+                                    'value': 'is_flock_species=true',
+                                  },
+                                },
+                              ],
+                            },
+                          },
+                          <String, Object?>{
+                            'column-key': 'species_rules',
+                            'widget': 'text',
+                            'widget-label': 'Species rules',
+                            'widget-data-options': <String, Object?>{
+                              'actions': <Object?>[
+                                <String, Object?>{
+                                  'action': 'hide',
+                                  'condition': <String, Object?>{
+                                    'field': 'species_rules',
+                                    'operator': 'notEquals',
+                                    'value': '__shown_never__',
+                                  },
+                                },
+                              ],
+                            },
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    },
   },
 };
 

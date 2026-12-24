@@ -7631,8 +7631,32 @@ abstract class AppLocalizations {
   /// No description provided for @livestockReportIntro.
   ///
   /// In en, this message translates to:
-  /// **'Find the farmer by Farmer ID. Their registry details fill in automatically; record herd, health, feeding and production for this season and submit.'**
+  /// **'Pick the farmer, record their animals, health, vaccination, breeding and vital events, and send the form for approval.'**
   String get livestockReportIntro;
+
+  /// No description provided for @livestockFindFarmerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the farmer from your list, or type a name or Farmer ID in the box to search.'**
+  String get livestockFindFarmerHint;
+
+  /// No description provided for @livestockFormsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock forms could not be loaded.'**
+  String get livestockFormsUnavailable;
+
+  /// No description provided for @livestockNothingToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to send'**
+  String get livestockNothingToSend;
+
+  /// No description provided for @livestockSubmitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Livestock Survey for {name}?'**
+  String livestockSubmitTitle(String name);
 
   /// No description provided for @findFarmer.
   ///

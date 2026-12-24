@@ -54,13 +54,11 @@ class _ReportPageState extends ConsumerState<ReportPage> {
   @override
   void initState() {
     super.initState();
-    if (widget.kind == ReportKind.crop) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _loadCropIntakeForms();
-        }
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _loadIntakeForms();
+      }
+    });
   }
 
   @override
@@ -69,7 +67,7 @@ class _ReportPageState extends ConsumerState<ReportPage> {
     super.dispose();
   }
 
-  Future<void> _loadCropIntakeForms() async {
+  Future<void> _loadIntakeForms() async {
     if (!await ref.read(connectivityPortProvider).isOnline) {
       if (mounted) {
         setState(() => _cropFormsReady = true);
@@ -92,8 +90,13 @@ class _ReportPageState extends ConsumerState<ReportPage> {
       }
       return;
     }
+    final String formName = widget.kind == ReportKind.crop
+        ? 'cropsown'
+        : 'livestock';
     final ApiResult? listed = await _load(
-      () => DaServicesApi(ref.read(apiClientProvider)).cropSownForms(),
+      () =>
+          DaServicesApi(ref.read(apiClientProvider))
+              .intakeForms(formName: formName),
     );
     if (!mounted) {
       return;
@@ -115,7 +118,9 @@ class _ReportPageState extends ConsumerState<ReportPage> {
       _cropForms = forms;
       _cropFormsReady = true;
       if (listed == null || !listed.ok || forms.isEmpty) {
-        _error = l10n.cropFormsUnavailable;
+        _error = widget.kind == ReportKind.crop
+            ? l10n.cropFormsUnavailable
+            : l10n.livestockFormsUnavailable;
       }
     });
   }
@@ -138,7 +143,7 @@ class _ReportPageState extends ConsumerState<ReportPage> {
       });
       return;
     }
-    if (widget.kind == ReportKind.crop) {
+    if (widget.kind == ReportKind.crop || widget.kind == ReportKind.livestock) {
       return;
     }
     _searchLivestock(l10n, raw);
@@ -344,6 +349,13 @@ class _ReportPageState extends ConsumerState<ReportPage> {
     }
   }
 
+  Future<void> _openLivestockForm() async {
+    if (_cropForms.isEmpty) {
+      return;
+    }
+    await _openCropForm(_cropForms.first);
+  }
+
   Future<void> _openCropForm(CropSownForm form) async {
     final RegistryFarmer? farmer = _registryFarmer;
     if (farmer == null) {
@@ -352,7 +364,14 @@ class _ReportPageState extends ConsumerState<ReportPage> {
     setState(() => _selectedFormLabel = form.label);
     final String? result = await Navigator.of(context).push<String>(
       MaterialPageRoute<String>(
-        builder: (_) => CropRegistryIntakePage(form: form, farmer: farmer),
+        builder: (_) => CropRegistryIntakePage(
+          form: form,
+          farmer: farmer,
+          formName: widget.kind == ReportKind.livestock
+              ? 'livestock'
+              : 'cropsown',
+          finalizeOnConfirm: widget.kind == ReportKind.livestock,
+        ),
       ),
     );
     if (!mounted) {
@@ -380,6 +399,7 @@ class _ReportPageState extends ConsumerState<ReportPage> {
     final String intro = crop
         ? l10n.cropReportIntro
         : l10n.livestockReportIntro;
+    final bool registrySurvey = crop || widget.kind == ReportKind.livestock;
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
@@ -391,7 +411,7 @@ class _ReportPageState extends ConsumerState<ReportPage> {
               heading,
               intro,
               l10n.findFarmer,
-              if (crop) l10n.cropFarmerLabel else l10n.farmerIdLabel,
+              if (registrySurvey) l10n.cropFarmerLabel else l10n.farmerIdLabel,
             ].join('. '),
           ),
           Expanded(
@@ -404,10 +424,12 @@ class _ReportPageState extends ConsumerState<ReportPage> {
                   body: intro,
                 ),
                 const SizedBox(height: 12),
-                if (crop)
+                if (registrySurvey)
                   _CropFarmerCard(
                     title: l10n.findFarmer,
-                    hint: l10n.findFarmerHint,
+                    hint: crop
+                        ? l10n.findFarmerHint
+                        : l10n.livestockFindFarmerHint,
                     label: l10n.cropFarmerLabel,
                     fieldHint: _farmer?.name ?? l10n.cropSelectFarmer,
                     selected: _farmer != null,
@@ -436,6 +458,12 @@ class _ReportPageState extends ConsumerState<ReportPage> {
                       value: _selectedFormLabel,
                       forms: _cropForms,
                       onSelect: _openCropForm,
+                    )
+                  else if (widget.kind == ReportKind.livestock)
+                    _LivestockContinueCard(
+                      farmer: _farmer!,
+                      enabled: _cropForms.isNotEmpty && !_busy,
+                      onContinue: _openLivestockForm,
                     )
                   else
                     _FarmerResult(
@@ -976,6 +1004,60 @@ class _CropFormCard extends StatelessWidget {
                   );
                 },
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LivestockContinueCard extends StatelessWidget {
+  const _LivestockContinueCard({
+    required this.farmer,
+    required this.enabled,
+    required this.onContinue,
+  });
+
+  final ReportFarmer farmer;
+  final bool enabled;
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return DecoratedBox(
+      decoration: reportCardDecoration(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        child: Row(
+          children: <Widget>[
+            FarmerAvatar(initials: farmer.initials),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(farmer.name, style: AppText.listTitle),
+                  const SizedBox(height: 2),
+                  Text(
+                    farmer.id,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.listSubtitle.copyWith(fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            FilledButton(
+              key: const Key('livestock-continue'),
+              onPressed: enabled ? onContinue : null,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.onFilled,
+              ),
+              child: Text(l10n.continueAction),
             ),
           ],
         ),

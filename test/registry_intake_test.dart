@@ -606,4 +606,175 @@ void main() {
       isFalse,
     );
   });
+
+  test('livestock intake keeps species rules, filters, and hidden fields', () {
+    final RegistryIntakeForm? form = registryIntakeFromResponse(
+      <String, Object?>{
+        'data': <String, Object?>{
+          'form_id': 'e92e8be1-207f-518e-99c2-8bc21cc1f112',
+          'form_name': 'livestock',
+          'register_id': '997676d3-7008-59f9-b23e-613ad79bbb08',
+          'intake_form': <String, Object?>{
+            'form_description': 'Livestock intake',
+            'tabs': <Object?>[
+              <String, Object?>{
+                'sections': <Object?>[
+                  <String, Object?>{
+                    'section_id': 'livestock_animal_details_section_01',
+                    'section_order': 4,
+                    'section_register_id':
+                        '041a9f79-2142-548a-a15b-a4c76fc9f6f7',
+                    'is_list': true,
+                    'section_ui_schema': <String, Object?>{
+                      'section-title': 'Livestock details',
+                      'panels': <Object?>[
+                        <String, Object?>{
+                          'widgets': <Object?>[
+                            <String, Object?>{
+                              'widget': 'dialog-table',
+                              'widget-required': true,
+                              'widget-data-dialog-title-add':
+                                  'Add livestock details',
+                              'widget-data-columns': <Object?>[
+                                <String, Object?>{
+                                  'column-key': 'species',
+                                  'widget': 'select',
+                                  'widget-label': 'Species',
+                                  'widget-required': true,
+                                  'widget-hide-values': <String>[
+                                    'EQUINES',
+                                    'OTHER',
+                                  ],
+                                  'widget-copy-attributes': <String, Object?>{
+                                    'attributes': <String>[
+                                      'requires_ear_tag',
+                                      'is_flock_species',
+                                    ],
+                                    'column': 'species_rules',
+                                  },
+                                  'widget-data-source': <String, Object?>{
+                                    'type': 'api',
+                                    'params': <String, Object?>{
+                                      'attribute_id': 'LIVESTOCK_SPECIES',
+                                      'data_type': 'attribute',
+                                    },
+                                  },
+                                },
+                                <String, Object?>{
+                                  'column-key': 'breed',
+                                  'widget': 'select',
+                                  'widget-label': 'Breed',
+                                  'widget-filter-by': <String, Object?>{
+                                    'attribute': 'species',
+                                    'fallback': 'unattributed',
+                                    'field': 'species',
+                                  },
+                                  'widget-data-source': <String, Object?>{
+                                    'type': 'api',
+                                    'params': <String, Object?>{
+                                      'attribute_id': 'LIVESTOCK_BREED',
+                                      'data_type': 'attribute',
+                                    },
+                                  },
+                                },
+                                <String, Object?>{
+                                  'column-key': 'ear_tag_id',
+                                  'widget': 'text',
+                                  'widget-label': 'Ear tag',
+                                  'widget-data-options': <String, Object?>{
+                                    'actions': <Object?>[
+                                      <String, Object?>{
+                                        'action': 'hide',
+                                        'condition': <String, Object?>{
+                                          'field': 'species_rules',
+                                          'operator': 'contains',
+                                          'value': 'requires_ear_tag=false',
+                                        },
+                                      },
+                                    ],
+                                  },
+                                },
+                                <String, Object?>{
+                                  'column-key': 'quantity',
+                                  'widget': 'number',
+                                  'widget-label': 'Number of animals',
+                                  'widget-data-options': <String, Object?>{
+                                    'actions': <Object?>[
+                                      <String, Object?>{
+                                        'action': 'show',
+                                        'condition': <String, Object?>{
+                                          'field': 'species_rules',
+                                          'operator': 'contains',
+                                          'value': 'is_flock_species=true',
+                                        },
+                                      },
+                                      <String, Object?>{
+                                        'action': 'require',
+                                        'condition': <String, Object?>{
+                                          'field': 'species_rules',
+                                          'operator': 'contains',
+                                          'value': 'is_flock_species=true',
+                                        },
+                                      },
+                                    ],
+                                  },
+                                },
+                                <String, Object?>{
+                                  'column-key': 'species_rules',
+                                  'widget': 'text',
+                                  'widget-label': 'Species rules',
+                                  'widget-data-options': <String, Object?>{
+                                    'actions': <Object?>[
+                                      <String, Object?>{
+                                        'action': 'hide',
+                                        'condition': <String, Object?>{
+                                          'field': 'species_rules',
+                                          'operator': 'notEquals',
+                                          'value': '__shown_never__',
+                                        },
+                                      },
+                                    ],
+                                  },
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    );
+
+    expect(form?.formName, 'livestock');
+    final RegistryIntakeSection section = form!.sections.single;
+    expect(section.title, 'Livestock details');
+    expect(section.needsRecord, isTrue);
+    final RegistryIntakeField species = section.fields.first;
+    expect(species.hideValues, <String>['EQUINES', 'OTHER']);
+    expect(species.copyColumn, 'species_rules');
+    expect(section.fields[1].filterField, 'species');
+    expect(section.fields[1].filterFallback, 'unattributed');
+
+    const Map<String, Object?> cattle = <String, Object?>{
+      'species_rules': 'requires_ear_tag=true,is_flock_species=false',
+    };
+    const Map<String, Object?> poultry = <String, Object?>{
+      'species_rules': 'requires_ear_tag=false,is_flock_species=true',
+    };
+    expect(section.fields[2].visibleIn(cattle, hideUntilShown: true), isTrue);
+    expect(section.fields[2].visibleIn(poultry, hideUntilShown: true), isFalse);
+    expect(section.fields[3].visibleIn(cattle, hideUntilShown: true), isFalse);
+    expect(section.fields[3].visibleIn(poultry, hideUntilShown: true), isTrue);
+    expect(section.fields[3].requiredIn(poultry, hideUntilShown: true), isTrue);
+    expect(
+      section.fields.last.visibleIn(cattle, hideUntilShown: true),
+      isFalse,
+    );
+  });
 }
