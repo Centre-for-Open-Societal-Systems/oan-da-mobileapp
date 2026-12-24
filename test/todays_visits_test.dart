@@ -66,8 +66,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(script.paths, <String>['/v1/da-services/visits']);
-    expect(script.queries.single['date'], formatIsoDate(DateTime.now()));
+    expect(script.paths, contains('/v1/da-services/visits'));
+    expect(script.paths, contains('/v1/da-services/get_master_data'));
+    expect(
+      script.queries.firstWhere(
+        (Map<String, String> query) => query.containsKey('date'),
+      )['date'],
+      formatIsoDate(DateTime.now()),
+    );
     expect(find.text('FR-906129387150'), findsOneWidget);
     expect(find.text('FR-675618129549'), findsOneWidget);
     expect(find.text('Planned arrival · 09:00'), findsWidgets);
@@ -85,9 +91,10 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('Planned arrival · 09:00 · ET01010805 kebele'),
+      find.text('Planned arrival · 09:00 · Damota kebele'),
       findsWidgets,
     );
+    expect(find.textContaining('ET01010805'), findsNothing);
     expect(find.text('0.0000°N, 0.0000°E'), findsWidgets);
     expect(find.text('9.0300°N, 38.7400°E'), findsOneWidget);
 
@@ -118,8 +125,22 @@ class _VisitScript extends http.BaseClient {
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     paths.add(request.url.path);
     queries.add(request.url.queryParameters);
+    final Object body = request.url.path.endsWith('/get_master_data')
+        ? <String, Object?>{
+            'status': 'success',
+            'data': <Object>[
+              <String, Object?>{
+                'code': '41006888010',
+                'id': '41006888010',
+                'name': 'Damota',
+                'parent': 'ET041006',
+                'field_name': 'kebele',
+              },
+            ],
+          }
+        : _visits;
     return http.StreamedResponse(
-      Stream<List<int>>.value(utf8.encode(jsonEncode(_visits))),
+      Stream<List<int>>.value(utf8.encode(jsonEncode(body))),
       200,
       headers: const <String, String>{'content-type': 'application/json'},
     );
@@ -133,7 +154,8 @@ const Map<String, Object?> _visits = <String, Object?>{
       'name': 'DA-VIS-2026-0000201',
       'farmer_id': '441863fc-7a09-48a4-aaf5-c11a3c483871',
       'reg_id': 'FR-906129387150',
-      'kebele': 'ET01010805',
+      'kebele': '41006888010',
+      'woreda': 'ET041006',
       'ui_status': 'Unknown',
       'confirmation_status': 'unknown',
       'planner_status': 'planned',
@@ -145,7 +167,8 @@ const Map<String, Object?> _visits = <String, Object?>{
     <String, Object?>{
       'name': 'DA-VIS-2026-0000202',
       'farmer_id': 'FR-675618129549',
-      'kebele': 'ET01010805',
+      'kebele': '41006888010',
+      'woreda': 'ET041006',
       'ui_status': 'Planned',
       'physical_status': 'Planned',
       'scheduled_at': '2026-11-16T09:00:00',

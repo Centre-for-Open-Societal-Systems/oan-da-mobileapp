@@ -58,14 +58,22 @@ class _TodaysVisitsPageState extends ConsumerState<TodaysVisitsPage> {
       return;
     }
     try {
-      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .visitsAll(date: formatIsoDate(DateTime.now()));
+      final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+      final ApiResult result = await api.visitsAll(
+        date: formatIsoDate(DateTime.now()),
+      );
       if (!mounted) {
         return;
       }
       if (result.ok) {
+        final List<DaVisit> rows = await api.visitsWithKebeleNames(
+          visitsFromResponse(result.json),
+        );
+        if (!mounted) {
+          return;
+        }
         setState(() {
-          _visits = visitsFromResponse(result.json);
+          _visits = rows;
           _live = true;
         });
         return;

@@ -98,20 +98,23 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
     }
     try {
       final bool ranged = _filters.from != null || _filters.to != null;
-      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .visitsAll(
-            date: !ranged && _today ? formatIsoDate(DateTime.now()) : null,
-            from: _filters.from == null ? null : formatIsoDate(_filters.from!),
-            to: _filters.to == null ? null : formatIsoDate(_filters.to!),
-            limit: !ranged && _today ? null : 500,
-          );
+      final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+      final ApiResult result = await api.visitsAll(
+        date: !ranged && _today ? formatIsoDate(DateTime.now()) : null,
+        from: _filters.from == null ? null : formatIsoDate(_filters.from!),
+        to: _filters.to == null ? null : formatIsoDate(_filters.to!),
+        limit: !ranged && _today ? null : 500,
+      );
+      final List<DaVisit> rows = result.ok
+          ? await api.visitsWithKebeleNames(visitsFromResponse(result.json))
+          : const <DaVisit>[];
       if (!mounted) {
         return;
       }
       setState(() {
         _loading = false;
         if (result.ok) {
-          _rows = visitsFromResponse(result.json);
+          _rows = rows;
         } else {
           _rows = const <DaVisit>[];
           _error = result.message;
@@ -424,14 +427,20 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
   }
 
   Future<void> _view(DaVisit visit) async {
-    final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-        .visit(visit.name);
+    final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+    final ApiResult result = await api.visit(visit.name);
     if (!mounted) {
       return;
     }
-    final DaVisitDetail? detail = result.ok
+    final DaVisitDetail? parsed = result.ok
         ? visitFromResponse(result.json)
         : null;
+    final DaVisitDetail? detail = parsed == null
+        ? null
+        : await api.detailWithKebeleName(parsed);
+    if (!mounted) {
+      return;
+    }
     if (detail == null) {
       final String message = result.message ?? '';
       if (message.isNotEmpty) {
@@ -469,10 +478,11 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
   Future<void> _outcome(DaVisit visit) async {
     DaVisitDetail? detail;
     try {
-      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .visit(visit.name);
+      final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+      final ApiResult result = await api.visit(visit.name);
       if (result.ok) {
-        detail = visitFromResponse(result.json);
+        final DaVisitDetail? parsed = visitFromResponse(result.json);
+        detail = parsed == null ? null : await api.detailWithKebeleName(parsed);
       }
     } on Object {
       detail = null;

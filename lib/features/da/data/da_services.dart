@@ -670,6 +670,123 @@ class DaServicesApi {
     );
   }
 
+  /// Visit rows carry a kebele code. Replace it with the catalog name.
+  Future<List<DaVisit>> visitsWithKebeleNames(List<DaVisit> visits) async {
+    if (visits.every(
+      (DaVisit visit) => !_looksLikeLandCode(visit.kebele, 'kebele'),
+    )) {
+      return visits;
+    }
+    final Map<String, String> byCode = await _kebeleNamesByCode(
+      visits.map((DaVisit visit) => visit.woreda),
+    );
+    Map<String, String> byFarmer = const <String, String>{};
+    final bool unresolved = visits.any((DaVisit visit) {
+      return _looksLikeLandCode(visit.kebele, 'kebele') &&
+          (byCode[visit.kebele] ?? '').isEmpty;
+    });
+    if (unresolved) {
+      byFarmer = await _farmerKebeleNames();
+    }
+    return <DaVisit>[
+      for (final DaVisit visit in visits)
+        visit.withKebele(
+          _shownKebeleName(
+            kebele: visit.kebele,
+            farmerId: visit.farmerId,
+            regId: visit.regId,
+            byCode: byCode,
+            byFarmer: byFarmer,
+          ),
+        ),
+    ];
+  }
+
+  /// Visit details carry a kebele code. Replace it with the catalog name.
+  Future<DaVisitDetail> detailWithKebeleName(DaVisitDetail detail) async {
+    if (!_looksLikeLandCode(detail.kebele, 'kebele')) {
+      return detail;
+    }
+    final Map<String, String> byCode = await _kebeleNamesByCode(<String>[
+      detail.woreda,
+    ]);
+    Map<String, String> byFarmer = const <String, String>{};
+    if ((byCode[detail.kebele] ?? '').isEmpty) {
+      byFarmer = await _farmerKebeleNames();
+    }
+    return detail.withKebele(
+      _shownKebeleName(
+        kebele: detail.kebele,
+        farmerId: detail.farmerId,
+        regId: '',
+        byCode: byCode,
+        byFarmer: byFarmer,
+      ),
+    );
+  }
+
+  Future<Map<String, String>> _kebeleNamesByCode(
+    Iterable<String> woredas,
+  ) async {
+    final Map<String, String> names = <String, String>{};
+    final Set<String> parents = <String>{
+      for (final String woreda in woredas)
+        if (woreda.trim().isNotEmpty) woreda.trim(),
+    };
+    for (final String parent in parents) {
+      try {
+        final ApiResult result = await masterData(
+          dataType: 'geo',
+          fieldName: 'kebele',
+          parent: parent,
+        );
+        if (!result.ok) {
+          continue;
+        }
+        for (final MasterValue row in masterDataFromResponse(result.json)) {
+          final String name = row.name.trim();
+          if (name.isEmpty || _looksLikeLandCode(name, 'kebele')) {
+            continue;
+          }
+          if (row.code.trim().isNotEmpty) {
+            names[row.code.trim()] = name;
+          }
+          if (row.id.trim().isNotEmpty) {
+            names[row.id.trim()] = name;
+          }
+        }
+      } on Object {
+        continue;
+      }
+    }
+    return names;
+  }
+
+  Future<Map<String, String>> _farmerKebeleNames() async {
+    try {
+      final ApiResult result = await farmersAll();
+      if (!result.ok) {
+        return const <String, String>{};
+      }
+      final Map<String, String> names = <String, String>{};
+      for (final RegistryFarmer farmer in farmersFromResponse(result.json)) {
+        final String kebele = farmer.kebele.trim();
+        if (kebele.isEmpty || _looksLikeLandCode(kebele, 'kebele')) {
+          continue;
+        }
+        if (farmer.farmerId.isNotEmpty) {
+          names[farmer.farmerId] = kebele;
+        }
+        if (farmer.regId.isNotEmpty) {
+          names[farmer.regId] = kebele;
+        }
+      }
+      return names;
+    } on Object {
+      return const <String, String>{};
+    }
+  }
+
   /// Geo catalog rows. Regions use `field_name=region` and `parent=ET`.
   Future<ApiResult> masterData({
     required String dataType,
@@ -2469,6 +2586,7 @@ class DaVisit {
     this.confirmation = '',
     this.latitude,
     this.longitude,
+    this.woreda = '',
   });
 
   final String name;
@@ -2485,6 +2603,27 @@ class DaVisit {
   final String confirmation;
   final double? latitude;
   final double? longitude;
+  final String woreda;
+
+  DaVisit withKebele(String kebele) {
+    return DaVisit(
+      name: name,
+      farmerId: farmerId,
+      farmerName: farmerName,
+      kebele: kebele,
+      purpose: purpose,
+      crop: crop,
+      uiStatus: uiStatus,
+      plannerStatus: plannerStatus,
+      physicalStatus: physicalStatus,
+      scheduledAt: scheduledAt,
+      regId: regId,
+      confirmation: confirmation,
+      latitude: latitude,
+      longitude: longitude,
+      woreda: woreda,
+    );
+  }
 
   /// Registry id when the visit has one, otherwise the farmer id.
   String get farmerLabel {
@@ -2536,6 +2675,33 @@ class DaVisitDetail {
     this.nextActionDate,
     this.timeline = const <VisitEvent>[],
   });
+
+  DaVisitDetail withKebele(String kebele) {
+    return DaVisitDetail(
+      name: name,
+      farmerId: farmerId,
+      kebele: kebele,
+      woreda: woreda,
+      region: region,
+      purpose: purpose,
+      priority: priority,
+      visitType: visitType,
+      durationMin: durationMin,
+      scheduledAt: scheduledAt,
+      daId: daId,
+      farmerName: farmerName,
+      plotRef: plotRef,
+      physicalStatus: physicalStatus,
+      uiStatus: uiStatus,
+      plannerStatus: plannerStatus,
+      latitude: latitude,
+      longitude: longitude,
+      outcome: outcome,
+      nextActionType: nextActionType,
+      nextActionDate: nextActionDate,
+      timeline: timeline,
+    );
+  }
 
   final String name;
   final String farmerId;
@@ -2646,6 +2812,7 @@ List<DaVisit> visitsFromResponse(Map<String, Object?>? json) {
               _text(row['registration_id']) ??
               '',
           kebele: _text(row['kebele']) ?? '',
+          woreda: _text(row['woreda']) ?? '',
           purpose: _text(row['purpose']) ?? '',
           crop:
               _text(row['crop']) ??
@@ -7169,6 +7336,28 @@ String? _landCodeValue(Object? value, String level) {
     return raw;
   }
   return null;
+}
+
+String _shownKebeleName({
+  required String kebele,
+  required String farmerId,
+  required String regId,
+  required Map<String, String> byCode,
+  required Map<String, String> byFarmer,
+}) {
+  if (!_looksLikeLandCode(kebele, 'kebele')) {
+    return kebele;
+  }
+  final String named = byCode[kebele] ?? '';
+  if (named.isNotEmpty) {
+    return named;
+  }
+  final String farmer =
+      byFarmer[farmerId] ?? (regId.isEmpty ? '' : byFarmer[regId] ?? '');
+  if (farmer.isNotEmpty) {
+    return farmer;
+  }
+  return kebele;
 }
 
 bool _looksLikeLandCode(String value, String level) {

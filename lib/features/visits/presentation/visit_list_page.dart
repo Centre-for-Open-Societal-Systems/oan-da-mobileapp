@@ -58,15 +58,20 @@ class _VisitListPageState extends ConsumerState<VisitListPage> {
       });
     }
     try {
-      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .visitsAll(date: _allDates ? null : formatIsoDate(_day));
+      final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+      final ApiResult result = await api.visitsAll(
+        date: _allDates ? null : formatIsoDate(_day),
+      );
+      final List<DaVisit> rows = result.ok
+          ? await api.visitsWithKebeleNames(visitsFromResponse(result.json))
+          : const <DaVisit>[];
       if (!mounted) {
         return;
       }
       setState(() {
         _loading = false;
         if (result.ok) {
-          _visits = visitsFromResponse(result.json);
+          _visits = rows;
         } else {
           _visits = const <DaVisit>[];
           _error = result.message;

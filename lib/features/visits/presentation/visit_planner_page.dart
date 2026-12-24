@@ -111,31 +111,46 @@ class _VisitPlannerPageState extends ConsumerState<VisitPlannerPage> {
       if (!mounted) {
         return;
       }
+      var index = 0;
+      List<DaVisit> monthVisits = _monthVisits;
+      List<DaVisit> dayVisits = _dayVisits;
+      List<DaGathering> gatherings = _gatherings;
+      Map<String, String> names = _names;
+      var namesLoaded = _namesLoaded;
+      if (month) {
+        monthVisits = results[index].ok
+            ? visitsFromResponse(results[index].json)
+            : const <DaVisit>[];
+        index += 1;
+      }
+      if (day) {
+        dayVisits = results[index].ok
+            ? visitsFromResponse(results[index].json)
+            : const <DaVisit>[];
+        index += 1;
+        gatherings = results[index].ok
+            ? gatheringsFromResponse(results[index].json)
+            : const <DaGathering>[];
+        index += 1;
+      }
+      if (needNames) {
+        namesLoaded = true;
+        names = results[index].ok
+            ? _farmerNames(farmersFromResponse(results[index].json))
+            : const <String, String>{};
+      }
+      monthVisits = await api.visitsWithKebeleNames(monthVisits);
+      dayVisits = await api.visitsWithKebeleNames(dayVisits);
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _loading = false;
-        var index = 0;
-        if (month) {
-          _monthVisits = results[index].ok
-              ? visitsFromResponse(results[index].json)
-              : const <DaVisit>[];
-          index += 1;
-        }
-        if (day) {
-          _dayVisits = results[index].ok
-              ? visitsFromResponse(results[index].json)
-              : const <DaVisit>[];
-          index += 1;
-          _gatherings = results[index].ok
-              ? gatheringsFromResponse(results[index].json)
-              : const <DaGathering>[];
-          index += 1;
-        }
-        if (needNames) {
-          _namesLoaded = true;
-          _names = results[index].ok
-              ? _farmerNames(farmersFromResponse(results[index].json))
-              : const <String, String>{};
-        }
+        _monthVisits = monthVisits;
+        _dayVisits = dayVisits;
+        _gatherings = gatherings;
+        _namesLoaded = namesLoaded;
+        _names = names;
       });
     } on Object {
       if (!mounted) {

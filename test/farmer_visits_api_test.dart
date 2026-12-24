@@ -162,6 +162,17 @@ void main() {
     expect(find.text('Visit ID'), findsOneWidget);
     expect(find.text('45 min'), findsOneWidget);
     expect(find.text('DA-5167618350'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(Dialog), matching: find.text('Damota')),
+      findsWidgets,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('41006888010'),
+      ),
+      findsNothing,
+    );
     expect(find.text('Planned'), findsWidgets);
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
@@ -314,6 +325,19 @@ class _VisitScript extends http.BaseClient {
     final String path = sent.url.path;
     final Object body = sent.method == 'POST'
         ? <String, Object?>{'status': 'success', 'message': 'Visit updated'}
+        : path.endsWith('/get_master_data')
+        ? <String, Object?>{
+            'status': 'success',
+            'data': <Object>[
+              <String, Object?>{
+                'code': '41006888010',
+                'id': '41006888010',
+                'name': 'Damota',
+                'parent': 'ET041006',
+                'field_name': 'kebele',
+              },
+            ],
+          }
         : path.endsWith('/DA-VIS-2026-0000353') ||
               path.endsWith('/DA-VIS-2026-0000385')
         ? _detail
@@ -375,7 +399,8 @@ const Map<String, Object?> _detail = <String, Object?>{
   'data': <String, Object?>{
     'name': 'DA-VIS-2026-0000353',
     'farmer_id': 'FR-906129387150',
-    'kebele': 'ET01010805',
+    'kebele': '41006888010',
+    'woreda': 'ET041006',
     'da_id': 'DA-5167618350',
     'purpose':
         'Planning-round crop survey — record plot boundary and crop split',
