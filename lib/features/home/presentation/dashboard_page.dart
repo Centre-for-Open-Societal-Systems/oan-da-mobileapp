@@ -29,6 +29,7 @@ import '../../visits/presentation/visit_list_page.dart';
 import '../../visits/presentation/visit_planner_page.dart';
 import 'sync_queue_page.dart';
 import '../../farmers/presentation/beneficiaries_page.dart';
+import '../../farmers/presentation/farmer_visits_page.dart';
 import '../../farmers/presentation/my_farmers_page.dart';
 import '../../teams/presentation/my_team_page.dart';
 import '../../da/application/da_home.dart';
@@ -585,6 +586,17 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                             stats: home.stats,
                             summary: live?.summary,
                             signedIn: signedIn,
+                            onTap: (SummaryStat stat) {
+                              if (stat.id == 'grievances') {
+                                _open('grievances');
+                                return;
+                              }
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const FarmerVisitsPage(),
+                                ),
+                              );
+                            },
                           ),
                           const SizedBox(height: 22),
                           _PlanCard(
@@ -594,6 +606,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                             emptyBody: home.planEmptyBody,
                             items: plan,
                             onAction: () => _open('visit'),
+                            onItem: (_) => _open('visit'),
                           ),
                         ],
                         if (services.isNotEmpty) ...<Widget>[
@@ -1128,11 +1141,13 @@ class _SummaryCards extends StatelessWidget {
     required this.stats,
     required this.summary,
     required this.signedIn,
+    required this.onTap,
   });
 
   final List<SummaryStat> stats;
   final DaSummary? summary;
   final bool signedIn;
+  final ValueChanged<SummaryStat> onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1156,6 +1171,7 @@ class _SummaryCards extends StatelessWidget {
                       stat: stats[index],
                       summary: summary,
                       signedIn: signedIn,
+                      onTap: () => onTap(stats[index]),
                     ),
                   ),
                 ],
@@ -1173,11 +1189,13 @@ class _SummaryCard extends StatelessWidget {
     required this.stat,
     required this.summary,
     required this.signedIn,
+    required this.onTap,
   });
 
   final SummaryStat stat;
   final DaSummary? summary;
   final bool signedIn;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1191,64 +1209,68 @@ class _SummaryCard extends StatelessWidget {
     // Two-line slot keeps counts and icons on one line when a label wraps.
     final double labelHeight =
         MediaQuery.textScalerOf(context).scale(13) * 1.25 * 2;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppTone.card,
-        borderRadius: const BorderRadius.all(Radius.circular(18)),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            DecoratedBox(
-              decoration: const BoxDecoration(
-                color: AppColors.greenBackground,
-                borderRadius: BorderRadius.all(Radius.circular(12)),
-              ),
-              child: SizedBox.square(
-                dimension: 40,
-                child: Center(
-                  child: Icon(
-                    _summaryIcon(stat.id),
-                    size: 22,
-                    color: AppColors.homeIcon,
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppTone.card,
+          borderRadius: const BorderRadius.all(Radius.circular(18)),
+          boxShadow: const <BoxShadow>[
+            BoxShadow(
+              color: Color(0x14000000),
+              blurRadius: 10,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: AppColors.greenBackground,
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                ),
+                child: SizedBox.square(
+                  dimension: 40,
+                  child: Center(
+                    child: Icon(
+                      _summaryIcon(stat.id),
+                      size: 22,
+                      color: AppColors.homeIcon,
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              _summaryValue(stat, summary, signedIn),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppText.pageTitle.copyWith(
-                fontSize: 28,
-                height: 1,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 6),
-            SizedBox(
-              height: labelHeight,
-              width: double.infinity,
-              child: ClipRect(
-                child: Text(
-                  stat.label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: labelStyle,
+              const SizedBox(height: 12),
+              Text(
+                _summaryValue(stat, summary, signedIn),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.pageTitle.copyWith(
+                  fontSize: 28,
+                  height: 1,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 6),
+              SizedBox(
+                height: labelHeight,
+                width: double.infinity,
+                child: ClipRect(
+                  child: Text(
+                    stat.label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: labelStyle,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1308,6 +1330,7 @@ class _PlanCard extends StatelessWidget {
     required this.emptyBody,
     required this.items,
     required this.onAction,
+    required this.onItem,
   });
 
   final String title;
@@ -1316,6 +1339,7 @@ class _PlanCard extends StatelessWidget {
   final String emptyBody;
   final List<DaPlanItem> items;
   final VoidCallback onAction;
+  final ValueChanged<DaPlanItem> onItem;
 
   @override
   Widget build(BuildContext context) {
@@ -1330,34 +1354,55 @@ class _PlanCard extends StatelessWidget {
                 style: AppText.pageTitle.copyWith(fontSize: 22),
               ),
             ),
-            Semantics(
-              button: true,
-              label: action,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onAction,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        action,
-                        style: AppText.listSubtitle.copyWith(
+            Flexible(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Semantics(
+                  button: true,
+                  label: action,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onAction,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: DecoratedBox(
+                        decoration: const BoxDecoration(
                           color: AppColors.primary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                          borderRadius: BorderRadius.all(Radius.circular(24)),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              const Icon(
+                                Icons.calendar_month,
+                                size: 18,
+                                color: AppColors.onFilled,
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  action,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.listTitle.copyWith(
+                                    color: AppColors.onFilled,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              const Icon(
+                                Icons.chevron_right,
+                                size: 20,
+                                color: AppColors.onFilled,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      const Icon(
-                        Icons.chevron_right,
-                        size: 18,
-                        color: AppColors.primary,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -1365,14 +1410,22 @@ class _PlanCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: const BorderRadius.all(Radius.circular(18)),
-          child: Image.asset(
-            AppImages.homePlanMap,
-            height: 148,
-            width: double.infinity,
-            fit: BoxFit.cover,
-            excludeFromSemantics: true,
+        Semantics(
+          button: true,
+          label: action,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onAction,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.all(Radius.circular(18)),
+              child: Image.asset(
+                AppImages.homePlanMap,
+                height: 148,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+              ),
+            ),
           ),
         ),
         if (items.isEmpty) ...<Widget>[
@@ -1397,6 +1450,7 @@ class _PlanCard extends StatelessWidget {
               item: items[index],
               first: index == 0,
               last: index == items.length - 1,
+              onTap: () => onItem(items[index]),
             ),
         ],
       ],
@@ -1405,11 +1459,17 @@ class _PlanCard extends StatelessWidget {
 }
 
 class _PlanRow extends StatelessWidget {
-  const _PlanRow({required this.item, required this.first, required this.last});
+  const _PlanRow({
+    required this.item,
+    required this.first,
+    required this.last,
+    required this.onTap,
+  });
 
   final DaPlanItem item;
   final bool first;
   final bool last;
+  final VoidCallback onTap;
 
   static const Color _rail = Color(0xFF388047);
   static const double _dot = 14;
@@ -1419,123 +1479,130 @@ class _PlanRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool done = item.status.toLowerCase() == 'completed';
     final String kind = item.subtitle.trim();
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          SizedBox(
-            width: 46,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 14),
-              child: Text(
-                item.time,
-                style: AppText.listTitle.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppTone.ink,
+    final bool visit = !'${item.id} ${item.title} ${item.subtitle}'
+        .toLowerCase()
+        .contains('gather');
+    return GestureDetector(
+      onTap: visit ? onTap : null,
+      behavior: HitTestBehavior.opaque,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            SizedBox(
+              width: 46,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: Text(
+                  item.time,
+                  style: AppText.listTitle.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppTone.ink,
+                  ),
                 ),
               ),
             ),
-          ),
-          SizedBox(
-            width: 18,
-            child: SizedBox.expand(
-              child: Stack(
-                alignment: Alignment.topCenter,
-                children: <Widget>[
-                  if (!first)
-                    const Positioned(
-                      top: 0,
-                      child: ColoredBox(
-                        color: _rail,
-                        child: SizedBox(width: 2, height: _dotTop + 2),
+            SizedBox(
+              width: 18,
+              child: SizedBox.expand(
+                child: Stack(
+                  alignment: Alignment.topCenter,
+                  children: <Widget>[
+                    if (!first)
+                      const Positioned(
+                        top: 0,
+                        child: ColoredBox(
+                          color: _rail,
+                          child: SizedBox(width: 2, height: _dotTop + 2),
+                        ),
                       ),
-                    ),
-                  if (!last)
-                    const Positioned(
-                      top: _dotTop + _dot - 2,
-                      bottom: 0,
-                      child: ColoredBox(
-                        color: _rail,
-                        child: SizedBox(width: 2),
+                    if (!last)
+                      const Positioned(
+                        top: _dotTop + _dot - 2,
+                        bottom: 0,
+                        child: ColoredBox(
+                          color: _rail,
+                          child: SizedBox(width: 2),
+                        ),
                       ),
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: _dotTop),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: first ? _rail : AppColors.surface,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: _rail, width: 2),
+                    Padding(
+                      padding: const EdgeInsets.only(top: _dotTop),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: first ? _rail : AppColors.surface,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: _rail, width: 2),
+                        ),
+                        child: const SizedBox.square(dimension: _dot),
                       ),
-                      child: const SizedBox.square(dimension: _dot),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(top: 12, bottom: last ? 0 : 12),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppTone.card,
-                  borderRadius: const BorderRadius.all(Radius.circular(18)),
-                  boxShadow: const <BoxShadow>[
-                    BoxShadow(
-                      color: Color(0x14000000),
-                      blurRadius: 10,
-                      offset: Offset(0, 2),
                     ),
                   ],
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        item.title,
-                        style: AppText.listTitle.copyWith(fontSize: 16),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: <Widget>[
-                          if (kind.isNotEmpty)
-                            _PlanChip(
-                              label: kind,
-                              fill: AppColors.surface,
-                              ink: _rail,
-                              outlined: true,
-                            ),
-                          if (item.status.isNotEmpty)
-                            done
-                                ? _PlanChip(
-                                    label: item.status,
-                                    fill: AppColors.greenBackground,
-                                    ink: _rail,
-                                  )
-                                : Text(
-                                    item.status,
-                                    style: AppText.listTitle.copyWith(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                        ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(top: 12, bottom: last ? 0 : 12),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppTone.card,
+                    borderRadius: const BorderRadius.all(Radius.circular(18)),
+                    boxShadow: const <BoxShadow>[
+                      BoxShadow(
+                        color: Color(0x14000000),
+                        blurRadius: 10,
+                        offset: Offset(0, 2),
                       ),
                     ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          item.title,
+                          style: AppText.listTitle.copyWith(fontSize: 16),
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: <Widget>[
+                            if (kind.isNotEmpty)
+                              _PlanChip(
+                                label: kind,
+                                fill: AppColors.surface,
+                                ink: _rail,
+                                outlined: true,
+                              ),
+                            if (item.status.isNotEmpty)
+                              done
+                                  ? _PlanChip(
+                                      label: item.status,
+                                      fill: AppColors.greenBackground,
+                                      ink: _rail,
+                                    )
+                                  : Text(
+                                      item.status,
+                                      style: AppText.listTitle.copyWith(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

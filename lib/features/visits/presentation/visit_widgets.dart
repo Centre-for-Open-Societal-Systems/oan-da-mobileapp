@@ -46,31 +46,38 @@ class VisitActionButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.filled = true,
+    this.enabled = true,
     this.icon,
   });
 
   final String label;
   final VoidCallback onPressed;
   final bool filled;
+  final bool enabled;
   final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final Color background = filled ? AppColors.confirmFill : AppColors.surface;
-    final Color foreground = filled
-        ? AppColors.onFilled
-        : AppColors.outlinedLabel;
+    final Color background = !enabled
+        ? AppColors.disabledFill
+        : (filled ? AppColors.confirmFill : AppColors.surface);
+    final Color foreground = !enabled
+        ? AppColors.body
+        : (filled ? AppColors.onFilled : AppColors.outlinedLabel);
     return Semantics(
       button: true,
+      enabled: enabled,
       label: label,
       child: GestureDetector(
-        onTap: onPressed,
+        onTap: enabled ? onPressed : null,
         behavior: HitTestBehavior.opaque,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: background,
             borderRadius: const BorderRadius.all(Radius.circular(10)),
-            border: Border.all(color: AppColors.confirmFill),
+            border: Border.all(
+              color: enabled ? AppColors.confirmFill : AppColors.disabledFill,
+            ),
           ),
           child: SizedBox(
             height: 48,

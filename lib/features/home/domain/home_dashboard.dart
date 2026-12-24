@@ -84,12 +84,12 @@ class HomeDashboard {
           title: l10n.startFarmVisit,
           subtitle: l10n.startFarmVisitHint,
         ),
-        AgentAction(
+       /* AgentAction(
           id: 'sync',
           asset: AppImages.homeSyncQueue,
           title: l10n.syncQueue,
           subtitle: l10n.syncQueueHint,
-        ),
+        ),*/
       ],
       servicesTitle: l10n.yourServices,
       services: <AgentService>[

@@ -70,17 +70,28 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
   String? _type;
   final String _priority = 'medium';
   final List<_RaisedFile> _attachments = <_RaisedFile>[];
-  bool _hasVoice = false;
   Uint8List? _voiceBytes;
+  bool _signedIn = false;
+  bool _online = false;
 
   @override
   void initState() {
     super.initState();
+    _subject.addListener(_refreshForm);
+    _description.addListener(_refreshForm);
+    _name.addListener(_refreshForm);
+    _mobile.addListener(_refreshForm);
+    _farmerId.addListener(_refreshForm);
     _load();
   }
 
   @override
   void dispose() {
+    _subject.removeListener(_refreshForm);
+    _description.removeListener(_refreshForm);
+    _name.removeListener(_refreshForm);
+    _mobile.removeListener(_refreshForm);
+    _farmerId.removeListener(_refreshForm);
     _farmerId.dispose();
     _farmerName.dispose();
     _name.dispose();
@@ -91,16 +102,65 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     super.dispose();
   }
 
+  void _refreshForm() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  bool get _fieldsValid {
+    if (_forFarmer && _farmerId.text.trim().length < 3) {
+      return false;
+    }
+    if ((_submitter ?? '').trim().isEmpty) {
+      return false;
+    }
+    final String name = _name.text.trim().isNotEmpty
+        ? _name.text.trim()
+        : _fallbackName;
+    final String mobile = _mobile.text.trim().isNotEmpty
+        ? _mobile.text.trim()
+        : _fallbackPhone;
+    if (name.length < 2 || mobile.length < 6) {
+      return false;
+    }
+    if ((_category ?? '').trim().isEmpty ||
+        (_type ?? '').trim().isEmpty ||
+        _areaId.isEmpty) {
+      return false;
+    }
+    return _subject.text.trim().length >= 20 &&
+        _description.text.trim().length >= 20;
+  }
+
+  bool get _canSubmit {
+    if (_submitting || !_consent) {
+      return false;
+    }
+    if (!_signedIn || !_online) {
+      return true;
+    }
+    return _fieldsValid;
+  }
+
   Future<void> _load() async {
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
-    if (!mounted || account == null || account.token.isEmpty) {
+    if (!mounted) {
+      return;
+    }
+    final bool online = await ref.read(connectivityPortProvider).isOnline;
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _signedIn = account != null && account.token.isNotEmpty;
+      _online = online;
+    });
+    if (account == null || account.token.isEmpty) {
       return;
     }
     _applyIdentity(account, null, null);
-    if (!await ref.read(connectivityPortProvider).isOnline) {
-      if (mounted) {
-        setState(() {});
-      }
+    if (!online) {
       return;
     }
     final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
@@ -589,6 +649,7 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
                             Expanded(
                               child: VisitActionButton(
                                 label: l10n.submit,
+                                enabled: _canSubmit,
                                 onPressed: _submit,
                               ),
                             ),
@@ -639,14 +700,16 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
         controller: _subject,
         hint: l10n.raiseSubjectHint,
         caption: l10n.raiseSubjectRule,
+        captionError: _subject.text.trim().length < 20,
       ),
       const SizedBox(height: 12),
       _Entry(
         label: l10n.grievanceDescriptionHeading,
         controller: _description,
         hint: l10n.raiseIssueHint,
-        required: !_hasVoice,
-        caption: _hasVoice ? null : l10n.raiseDescriptionRule,
+        required: true,
+        caption: l10n.raiseDescriptionRule,
+        captionError: _description.text.trim().length < 20,
       ),
       const SizedBox(height: 12),
       _Label(l10n.raiseVoiceNote, required: false),
@@ -654,7 +717,6 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       _VoiceNote(
         onChanged: (Uint8List? bytes) {
           setState(() {
-            _hasVoice = bytes != null;
             _voiceBytes = bytes != null && bytes.isNotEmpty ? bytes : null;
           });
         },
@@ -896,25 +958,9 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       Navigator.of(context).pop();
       return;
     }
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<String> missing = <String>[
-      if (_forFarmer && _farmerId.text.trim().length < 3) l10n.raiseFarmerId,
-      if ((_category ?? '').trim().isEmpty) l10n.raiseServiceCategory,
-      if ((_type ?? '').trim().isEmpty) l10n.raiseGrievanceType,
-      if (_subject.text.trim().length < 3) l10n.raiseSubject,
-      if (_areaId.isEmpty) l10n.raiseKebele,
-    ];
-    if (missing.isNotEmpty ||
-        (_description.text.trim().length < 20 && !_hasVoice)) {
-      final String message = <String>[
-        for (final String field in missing) l10n.raiseFieldRequired(field),
-        if (_description.text.trim().length < 20 && !_hasVoice)
-          l10n.raiseDescriptionRule,
-      ].join('\n');
-      debugPrint('Raise grievance blocked: $message');
-      setState(() {
-        _error = message;
-      });
+    if (!_fieldsValid) {
+      debugPrint('Raise grievance blocked: form is incomplete');
+      setState(() {});
       return;
     }
     setState(() {
@@ -957,6 +1003,7 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       final String? ticket = grievanceRaisedTicketId(result);
       debugPrint('Raise grievance submitted: ${ticket ?? result.statusCode}');
       final String caseId = ticket ?? '';
+      final AppLocalizations l10n = AppLocalizations.of(context);
       await Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
           builder: (_) => AppSuccessPage(
@@ -1162,6 +1209,7 @@ class _Entry extends StatelessWidget {
     this.keyboard,
     this.readOnly = false,
     this.caption,
+    this.captionError = false,
   });
 
   final String label;
@@ -1171,6 +1219,7 @@ class _Entry extends StatelessWidget {
   final TextInputType? keyboard;
   final bool readOnly;
   final String? caption;
+  final bool captionError;
 
   @override
   Widget build(BuildContext context) {
@@ -1199,7 +1248,11 @@ class _Entry extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             caption!,
-            style: AppText.listSubtitle.copyWith(fontSize: 12, height: 1.3),
+            style: AppText.listSubtitle.copyWith(
+              fontSize: 12,
+              height: 1.3,
+              color: captionError ? AppColors.priceDown : null,
+            ),
           ),
         ],
       ],

@@ -102,6 +102,62 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
+
+  testWidgets('start farm visit shows split scheduled date and time', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'DA Agent',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+        daId: 'DA-5167618350',
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          remoteSyncClientProvider.overrideWithValue(_UnusedRemote()),
+          syncSchedulerProvider.overrideWithValue(_IdleScheduler()),
+          onboardingCompletedProvider.overrideWithBuild(
+            (Ref ref, OnboardingNotifier notifier) => true,
+          ),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: _SplitVisitScript(),
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const OpenAgriApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await _show(tester, find.text('View calendar'));
+    await tester.tap(find.text('View calendar').hitTestable());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Zewditu Bekele Mulugetaa'), findsOneWidget);
+    expect(find.text('11:11'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
 }
 
 Future<void> _show(WidgetTester tester, Finder finder) async {
@@ -226,3 +282,45 @@ const Map<String, Object?> _day = <String, Object?>{
     },
   ],
 };
+
+class _SplitVisitScript extends http.BaseClient {
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    if (request.url.path.endsWith('/farmers')) {
+      return http.StreamedResponse(
+        Stream<List<int>>.value(utf8.encode(jsonEncode(_farmers))),
+        200,
+        headers: const <String, String>{'content-type': 'application/json'},
+      );
+    }
+    final DateTime today = DateTime.now();
+    final String date =
+        '${today.year.toString().padLeft(4, '0')}-'
+        '${today.month.toString().padLeft(2, '0')}-'
+        '${today.day.toString().padLeft(2, '0')}';
+    return http.StreamedResponse(
+      Stream<List<int>>.value(
+        utf8.encode(
+          jsonEncode(<String, Object?>{
+            'status': 'success',
+            'data': <Object?>[
+              <String, Object?>{
+                'farmer_id': 'FR-297590870792',
+                'farmer_name': 'Zewditu Bekele Mulugetaa',
+                'kebele': 'ET01010805',
+                'purpose': 'Planning-round crop survey',
+                'ui_status': 'Planned',
+                'planner_status': 'scheduled',
+                'physical_status': 'Planned',
+                'scheduled_date': date,
+                'scheduled_time': '11:11:00',
+              },
+            ],
+          }),
+        ),
+      ),
+      200,
+      headers: const <String, String>{'content-type': 'application/json'},
+    );
+  }
+}

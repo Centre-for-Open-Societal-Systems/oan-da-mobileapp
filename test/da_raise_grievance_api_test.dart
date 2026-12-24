@@ -13,6 +13,7 @@ import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/grievances/presentation/da_raise_grievance_page.dart';
+import 'package:open_agri_net/features/visits/presentation/visit_widgets.dart';
 
 void main() {
   testWidgets('raise grievance for myself fills options and the kebele', (
@@ -170,15 +171,36 @@ void main() {
     expect(find.text('Recording 0:00'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Recording 0:01'), findsOneWidget);
-    expect(find.text('At least 20 characters.'), findsOneWidget);
+    expect(
+      find.text('Subject must contain at least 20 characters.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Description must contain at least 20 characters.'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Stop'));
     await tester.pump();
     expect(find.text('0:00 / 0:01'), findsOneWidget);
-    expect(find.text('At least 20 characters.'), findsNothing);
+    expect(
+      find.text('Subject must contain at least 20 characters.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Description must contain at least 20 characters.'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Delete'));
     await tester.pump();
     expect(find.text('Record'), findsOneWidget);
-    expect(find.text('At least 20 characters.'), findsOneWidget);
+    expect(
+      find.text('Subject must contain at least 20 characters.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Description must contain at least 20 characters.'),
+      findsOneWidget,
+    );
 
     await tester.ensureVisible(hintField('Short title'));
     await tester.enterText(hintField('Short title'), 'testing raise grievence');
@@ -291,6 +313,35 @@ void main() {
     await tester.tap(find.text('Interest Rate Discrepancy'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(hintField('Short title'));
+    await tester.enterText(hintField('Short title'), 'short subject');
+    await tester.enterText(
+      hintField('What happened, where, and when'),
+      'too short',
+    );
+    await tester.ensureVisible(find.textContaining('Submit anonymously'));
+    await tester.tap(find.textContaining('Submit anonymously'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Submit'));
+    expect(
+      find.text('Subject must contain at least 20 characters.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Description must contain at least 20 characters.'),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<VisitActionButton>(
+            find.widgetWithText(VisitActionButton, 'Submit'),
+          )
+          .enabled,
+      isFalse,
+    );
+    await tester.tap(find.text('Submit'));
+    await tester.pumpAndSettle();
+    expect(script.methods, isNot(contains('POST')));
+
     await tester.enterText(hintField('Short title'), 'testing raise grievence');
     await tester.enterText(
       hintField('What happened, where, and when'),
@@ -300,10 +351,15 @@ void main() {
       hintField('What resolution the submitter is seeking'),
       'grievence testing reult',
     );
-    await tester.ensureVisible(find.textContaining('Submit anonymously'));
-    await tester.tap(find.textContaining('Submit anonymously'));
-    await tester.pump();
     await tester.ensureVisible(find.text('Submit'));
+    expect(
+      tester
+          .widget<VisitActionButton>(
+            find.widgetWithText(VisitActionButton, 'Submit'),
+          )
+          .enabled,
+      isTrue,
+    );
     await tester.tap(find.text('Submit'));
     await tester.pumpAndSettle();
 
