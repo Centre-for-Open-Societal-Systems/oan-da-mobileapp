@@ -10,7 +10,6 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_error_alert.dart';
 import '../../../core/widgets/app_success_page.dart';
@@ -19,6 +18,7 @@ import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
 import '../../grievances/data/grievance_files.dart';
+import 'visit_evidence_grievance_picker_page.dart';
 import 'visit_widgets.dart';
 
 const int _maxBytes = 10 * 1024 * 1024;
@@ -54,41 +54,11 @@ class VisitUploadEvidencePage extends ConsumerStatefulWidget {
 
 class _VisitUploadEvidencePageState
     extends ConsumerState<VisitUploadEvidencePage> {
-  final TextEditingController _ticket = TextEditingController();
   final List<_PendingFile> _files = <_PendingFile>[];
   String? _foundId;
   List<DaGrievanceAttachment> _attachments = const <DaGrievanceAttachment>[];
   bool _searching = false;
   bool _submitting = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _ticket.addListener(_onTicketChanged);
-  }
-
-  @override
-  void dispose() {
-    _ticket
-      ..removeListener(_onTicketChanged)
-      ..dispose();
-    super.dispose();
-  }
-
-  void _onTicketChanged() {
-    final String? foundId = _foundId;
-    if (foundId != null && _ticket.text.trim() != foundId) {
-      setState(() {
-        _foundId = null;
-        _attachments = const <DaGrievanceAttachment>[];
-      });
-    } else {
-      setState(() {});
-    }
-  }
-
-  bool get _canSearch =>
-      !_searching && !_submitting && _ticket.text.trim().isNotEmpty;
 
   bool get _canSubmit =>
       !_searching && !_submitting && _foundId != null && _files.isNotEmpty;
@@ -98,8 +68,22 @@ class _VisitUploadEvidencePageState
     return room < 0 ? 0 : room;
   }
 
-  Future<void> _search() async {
-    final String ticketId = _ticket.text.trim();
+  Future<void> _pickGrievance() async {
+    if (_searching || _submitting) {
+      return;
+    }
+    final String? ticketId = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (_) => const VisitEvidenceGrievancePickerPage(),
+      ),
+    );
+    if (!mounted || ticketId == null || ticketId.trim().isEmpty) {
+      return;
+    }
+    await _select(ticketId.trim());
+  }
+
+  Future<void> _select(String ticketId) async {
     if (ticketId.isEmpty || _searching) {
       return;
     }
@@ -321,83 +305,11 @@ class _VisitUploadEvidencePageState
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: TextField(
-                                key: const Key('visit-evidence-id'),
-                                controller: _ticket,
-                                enabled: !_searching && !_submitting,
-                                style: AppFieldStyle.textStyle(
-                                  AppFieldStyle.hasText(_ticket.text),
-                                  fontSize: 15,
-                                ),
-                                decoration: InputDecoration(
-                                  isDense: true,
-                                  filled: true,
-                                  fillColor: AppColors.surface,
-                                  hintText: l10n.visitEvidenceIdHint,
-                                  hintStyle: AppFieldStyle.textStyle(
-                                    false,
-                                    fontSize: 15,
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 14,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(
-                                      color: AppColors.homeCardBorder,
-                                    ),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(
-                                      color: AppColors.homeCardBorder,
-                                    ),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(
-                                      color: AppColors.visitGreen,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            SizedBox(
-                              height: 48,
-                              child: FilledButton(
-                                key: const Key('visit-evidence-search'),
-                                onPressed: _canSearch ? _search : null,
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: AppColors.buttonFill,
-                                  foregroundColor: AppColors.onFilled,
-                                  disabledBackgroundColor:
-                                      AppColors.disabledFill,
-                                  elevation: 0,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
-                                  ),
-                                  shape: const RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.all(
-                                      Radius.circular(12),
-                                    ),
-                                  ),
-                                  textStyle: const TextStyle(
-                                    fontFamily: AppTheme.fontFamily,
-                                    fontFamilyFallback:
-                                        AppTheme.fontFamilyFallback,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                child: Text(l10n.searchAction),
-                              ),
-                            ),
-                          ],
+                        _GrievanceDropdown(
+                          value: foundId ?? l10n.visitEvidenceIdHint,
+                          filled: foundId != null,
+                          enabled: !_searching && !_submitting,
+                          onTap: _pickGrievance,
                         ),
                         if (_searching) ...<Widget>[
                           const SizedBox(height: 16),
@@ -501,6 +413,54 @@ class _VisitUploadEvidencePageState
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _GrievanceDropdown extends StatelessWidget {
+  const _GrievanceDropdown({
+    required this.value,
+    required this.filled,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final String value;
+  final bool filled;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: value,
+      child: GestureDetector(
+        key: const Key('visit-evidence-id'),
+        onTap: enabled ? onTap : null,
+        behavior: HitTestBehavior.opaque,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
+            border: Border.all(color: AppColors.homeCardBorder),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    value,
+                    style: AppFieldStyle.textStyle(filled, fontSize: 15),
+                  ),
+                ),
+                const Icon(Icons.expand_more, color: AppColors.body),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

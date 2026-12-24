@@ -4958,14 +4958,22 @@ class AppLocalizationsAm extends AppLocalizations {
   String get visitsUploadEvidence => 'የማስረጃ ስቀላ';
 
   @override
-  String get visitEvidenceSearchHint =>
-      'አቤቱታ ይፈልጉ፣ ዝርዝሩን ይገምግሙ፣ ከዚያ ሰነዶችዎን ይስቀሉ።';
+  String get visitEvidenceSearchHint => 'አቤቱታ ይምረጡ፣ ከዚያ ሰነዶችዎን ይስቀሉ።';
 
   @override
   String get visitEvidenceId => 'የአቤቱታ መታወቂያ';
 
   @override
-  String get visitEvidenceIdHint => 'መታወቂያ ያስገቡ...';
+  String get visitEvidenceIdHint => 'አቤቱታ ይምረጡ';
+
+  @override
+  String get visitEvidencePickerTitle => 'አቤቱታ ይምረጡ';
+
+  @override
+  String get visitEvidenceSearchId => 'የአቤቱታ መታወቂያ ይፈልጉ';
+
+  @override
+  String get visitEvidenceNoGrievances => 'አቤቱታ አልተገኘም';
 
   @override
   String visitEvidenceDocumentsSaved(String ticketId) {

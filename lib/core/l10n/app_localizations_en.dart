@@ -5036,13 +5036,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visitEvidenceSearchHint =>
-      'Search for a grievance, review its details, then upload your documents.';
+      'Select a grievance, then upload your documents.';
 
   @override
   String get visitEvidenceId => 'Grievance ID';
 
   @override
-  String get visitEvidenceIdHint => 'Enter ID...';
+  String get visitEvidenceIdHint => 'Select a grievance';
+
+  @override
+  String get visitEvidencePickerTitle => 'Select grievance';
+
+  @override
+  String get visitEvidenceSearchId => 'Search grievance ID';
+
+  @override
+  String get visitEvidenceNoGrievances => 'No grievances found';
 
   @override
   String visitEvidenceDocumentsSaved(String ticketId) {

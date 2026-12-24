@@ -9473,7 +9473,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitEvidenceSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search for a grievance, review its details, then upload your documents.'**
+  /// **'Select a grievance, then upload your documents.'**
   String get visitEvidenceSearchHint;
 
   /// No description provided for @visitEvidenceId.
@@ -9485,8 +9485,26 @@ abstract class AppLocalizations {
   /// No description provided for @visitEvidenceIdHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter ID...'**
+  /// **'Select a grievance'**
   String get visitEvidenceIdHint;
+
+  /// No description provided for @visitEvidencePickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select grievance'**
+  String get visitEvidencePickerTitle;
+
+  /// No description provided for @visitEvidenceSearchId.
+  ///
+  /// In en, this message translates to:
+  /// **'Search grievance ID'**
+  String get visitEvidenceSearchId;
+
+  /// No description provided for @visitEvidenceNoGrievances.
+  ///
+  /// In en, this message translates to:
+  /// **'No grievances found'**
+  String get visitEvidenceNoGrievances;
 
   /// No description provided for @visitEvidenceDocumentsSaved.
   ///

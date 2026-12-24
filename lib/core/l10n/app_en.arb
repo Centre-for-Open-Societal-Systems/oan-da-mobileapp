@@ -2082,9 +2082,12 @@
   "logVisitOutcome": "Log visit outcome",
   "planVisit": "Plan visit",
   "visitsUploadEvidence": "Upload Evidence",
-  "visitEvidenceSearchHint": "Search for a grievance, review its details, then upload your documents.",
+  "visitEvidenceSearchHint": "Select a grievance, then upload your documents.",
   "visitEvidenceId": "Grievance ID",
-  "visitEvidenceIdHint": "Enter ID...",
+  "visitEvidenceIdHint": "Select a grievance",
+  "visitEvidencePickerTitle": "Select grievance",
+  "visitEvidenceSearchId": "Search grievance ID",
+  "visitEvidenceNoGrievances": "No grievances found",
   "visitEvidenceDocumentsSaved": "Supporting documents for grievance {ticketId} are saved.",
   "@visitEvidenceDocumentsSaved": {
     "placeholders": {
