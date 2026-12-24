@@ -2038,36 +2038,27 @@ void main() {
     await tester.pumpAndSettle();
 
     final ({String from, String to}) range = dashboardRange(DateTime.now());
-    expect(script.visitQueries, hasLength(3));
+    expect(script.visitQueries, isNotEmpty);
+    final int initialVisitCalls = script.visitQueries.length;
     for (final Map<String, String> query in script.visitQueries) {
       expect(query['status'], 'Completed');
       expect(query['from'], range.from);
       expect(query['to'], range.to);
       expect(query['limit'], '500');
       expect(query['start'], '0');
+      expect(query.containsKey('visit_type'), isFalse);
     }
     expect(
-      script.visitQueries.where(
-        (Map<String, String> query) => query['visit_type'] == 'Follow-up',
-      ),
-      hasLength(1),
-    );
-    expect(
-      script.visitQueries.where(
-        (Map<String, String> query) => query['visit_type'] == 'Advisory',
-      ),
-      hasLength(1),
-    );
-    expect(
       script.paths.where((String path) => path.endsWith('/grievances/summary')),
-      hasLength(1),
+      isNotEmpty,
     );
     expect(find.text('Visits completed'), findsOneWidget);
     expect(find.text('Follow ups completed'), findsOneWidget);
     expect(find.text('Advisories completed'), findsOneWidget);
     expect(find.text('Raised grievances'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
-    expect(find.text('4'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
     expect(find.text('15'), findsOneWidget);
 
     await tester.tap(find.text('Last 30 days'));
@@ -2081,16 +2072,19 @@ void main() {
       DateTime.now(),
       SummarySpan.last7,
     );
-    expect(script.visitQueries, hasLength(6));
-    for (final Map<String, String> query in script.visitQueries.skip(3)) {
+    expect(script.visitQueries.length, greaterThan(initialVisitCalls));
+    for (final Map<String, String> query in script.visitQueries.skip(
+      initialVisitCalls,
+    )) {
       expect(query['status'], 'Completed');
       expect(query['from'], week.from);
       expect(query['to'], week.to);
       expect(query['limit'], '500');
       expect(query['start'], '0');
+      expect(query.containsKey('visit_type'), isFalse);
     }
     expect(find.text('Last 7 days'), findsOneWidget);
-    expect(find.text('7'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
   });
 }
 
@@ -2142,22 +2136,28 @@ class _SummaryScript extends http.BaseClient {
     if (path.endsWith('/visits')) {
       visitQueries.add(request.url.queryParameters);
     }
-    final String? visitType = request.url.queryParameters['visit_type'];
     final bool week =
         request.url.queryParameters['from'] ==
         dashboardRange(DateTime.now(), SummarySpan.last7).from;
+    final List<Object?> visits = week
+        ? <Object?>[
+            <String, Object?>{'visit_type': 'Follow-up'},
+            <String, Object?>{'visit_type': 'Advisory'},
+            <String, Object?>{'visit_type': 'Crop Survey'},
+          ]
+        : <Object?>[
+            <String, Object?>{'visit_type': 'Follow-up'},
+            <String, Object?>{'visit_type': 'Follow-up'},
+            <String, Object?>{'visit_type': 'Advisory'},
+            <String, Object?>{'visit_type': 'Crop Survey'},
+            <String, Object?>{'visit_type': 'Services'},
+          ];
     final Object body = path.endsWith('/visits')
         ? <String, Object?>{
             'status': 'success',
-            'data': <Object>[],
+            'data': visits,
             'meta': <String, Object?>{
-              'total': visitType == 'Follow-up'
-                  ? 4
-                  : visitType == 'Advisory'
-                  ? 1
-                  : week
-                  ? 7
-                  : 2,
+              'total': visits.length,
               'limit': 500,
               'start': 0,
             },

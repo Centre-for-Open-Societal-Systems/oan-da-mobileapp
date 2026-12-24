@@ -2369,6 +2369,19 @@ int visitListTotal(Map<String, Object?>? json) {
   return 0;
 }
 
+/// Completed rows whose `visit_type` matches [visitType].
+/// The visits list ignores a `visit_type` query, so the home counts read the rows.
+int completedVisitTypeCount(Map<String, Object?>? json, String visitType) {
+  int count = 0;
+  for (final Object? row in _list(json?['data'])) {
+    final Map<String, Object?>? visit = _map(row);
+    if ((_text(visit?['visit_type']) ?? '') == visitType) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
 /// Raised grievances are the `All` card on the grievance summary.
 int grievanceRaisedCount(Map<String, Object?>? json) {
   for (final DaGrievanceCard card in grievanceCardsFromResponse(json)) {
