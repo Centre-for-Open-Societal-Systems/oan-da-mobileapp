@@ -46,7 +46,11 @@ void main() {
     expect(find.text('FR-906129387150'), findsWidgets);
     expect(find.text('Credit applications'), findsOneWidget);
     expect(find.text('APP-2026-0001'), findsNothing);
-    expect(find.text('No applications yet'), findsOneWidget);
+    expect(find.text('Services - Selamawit Dawitn Tadesse'), findsOneWidget);
+    expect(
+      find.text('No credit applications for this farmer yet'),
+      findsOneWidget,
+    );
     expect(find.text('+ New Credit Application'), findsOneWidget);
   });
 }

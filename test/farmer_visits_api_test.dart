@@ -14,6 +14,7 @@ import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/farmers/presentation/farmer_visits_page.dart';
 import 'package:open_agri_net/features/visits/presentation/visit_outcome_page.dart';
+import 'package:open_agri_net/features/visits/presentation/visit_widgets.dart';
 import 'package:open_agri_net/features/visits/presentation/visit_upload_evidence_page.dart';
 
 void main() {
@@ -89,6 +90,22 @@ void main() {
     expect(plan.left, greaterThan(upload.right));
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('All dates'), findsOneWidget);
+    expect(find.text('Planned'), findsOneWidget);
+    expect(find.text('Overdue'), findsOneWidget);
+    expect(find.text('For today'), findsNWidgets(4));
+    final List<Size> cardSizes = tester
+        .widgetList<VisitSummaryCard>(find.byType(VisitSummaryCard))
+        .map((VisitSummaryCard card) => tester.getSize(find.byWidget(card)))
+        .toList();
+    expect(cardSizes, hasLength(4));
+    expect(
+      cardSizes.every(
+        (Size size) =>
+            size.width == cardSizes.first.width &&
+            size.height == cardSizes.first.height,
+      ),
+      isTrue,
+    );
     expect(find.text('No visits for this date'), findsOneWidget);
     expect(find.byIcon(Icons.download_outlined), findsNothing);
 
@@ -127,6 +144,7 @@ void main() {
     expect(all.url.queryParameters['limit'], '500');
     expect(all.url.queryParameters.containsKey('date'), isFalse);
     expect(find.text('FR-906129387150'), findsWidgets);
+    expect(find.text('For all dates'), findsNWidgets(4));
     expect(find.text('Planned'), findsWidgets);
     expect(find.text('In progress'), findsOneWidget);
     expect(find.text('Missed'), findsOneWidget);
@@ -148,9 +166,20 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(Dialog),
-        matching: find.text('DA-VIS-2026-0000353'),
+        matching: find.text('Selamawit Dawit Tadesse'),
       ),
-      findsWidgets,
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: find.byType(Dialog), matching: find.text('SD')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Farmer : Damota kebele'),
+      ),
+      findsOneWidget,
     );
     expect(
       find.descendant(
@@ -159,9 +188,48 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Visit ID'), findsOneWidget);
+    expect(find.text('Farmer ID'), findsOneWidget);
+    expect(find.text('Visit type'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Crop Survey'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Purpose'), findsOneWidget);
+    expect(find.text('Priority'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(Dialog), matching: find.text('Medium')),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Location (lat, lng)'),
+      ),
+      80,
+      scrollable: find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.text('Location (lat, lng)'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(Dialog), matching: find.text('0, 0')),
+      findsOneWidget,
+    );
+    expect(find.text('Visit ID'), findsNothing);
     expect(find.text('45 min'), findsOneWidget);
     expect(find.text('DA-5167618350'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.descendant(of: find.byType(Dialog), matching: find.text('Damota')),
+      80,
+      scrollable: find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(Scrollable),
+      ),
+    );
     expect(
       find.descendant(of: find.byType(Dialog), matching: find.text('Damota')),
       findsWidgets,
@@ -176,6 +244,7 @@ void main() {
     expect(find.text('Planned'), findsWidgets);
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
+    expect(find.text('Visit Details'), findsNothing);
 
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
@@ -411,6 +480,7 @@ const Map<String, Object?> _detail = <String, Object?>{
     'duration_min': 45,
     'farmer_name': 'Selamawit Dawit Tadesse',
     'visit_type': 'Crop Survey',
+    'priority': 'Medium',
     'plot_ref': null,
     'location_lat': 0.0,
     'location_lng': 0.0,

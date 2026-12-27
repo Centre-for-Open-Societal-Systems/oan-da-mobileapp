@@ -96,7 +96,7 @@ void main() {
     await _shot(tester, 'batch-form-after.png');
   });
 
-  testWidgets('a farmer with no plot cannot be planned', (
+  testWidgets('a farmer with no plot can still be planned', (
     WidgetTester tester,
   ) async {
     final _PlanScript script = _PlanScript(
@@ -107,26 +107,65 @@ void main() {
       farmers: <RegistryFarmer>[_zewditu],
       script: script,
     );
-    expect(find.text('No plots registered'), findsOneWidget);
+    expect(find.text('No plots registered'), findsWidgets);
     expect(
       find.text(
         'This farmer has no registered plot, so a visit cannot be planned.',
       ),
-      findsOneWidget,
+      findsNothing,
     );
-    await _scrollTo(tester, find.byKey(const Key('plan-visit-submit')));
-    await tester.tap(
-      find.byKey(const Key('plan-visit-submit')),
-      warnIfMissed: false,
-    );
-    await tester.pumpAndSettle();
-    expect(
-      script.posts.where(
-        (http.Request request) => request.url.path.endsWith('/visits'),
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('plan-purpose')),
+        matching: find.byType(TextFormField),
       ),
-      isEmpty,
+      'Record the crop split',
     );
-    expect(find.text('Visit Planned'), findsNothing);
+    await tester.pump();
+    await _scrollTo(tester, find.byKey(const Key('plan-visit-submit')));
+    await tester.tap(find.byKey(const Key('plan-visit-submit')));
+    await tester.pumpAndSettle();
+    final List<http.Request> visits = script.posts
+        .where((http.Request request) => request.url.path.endsWith('/visits'))
+        .toList();
+    expect(visits, hasLength(1));
+    final Map<String, Object?> body =
+        jsonDecode(visits.single.body) as Map<String, Object?>;
+    expect(body['farmer_id'], 'FR-297590870792');
+    expect(body['plot_ref'], '');
+    expect(body['plot_name'], '');
+    expect(find.text('Visit Planned'), findsOneWidget);
+  });
+
+  testWidgets('a plot without a size can still be planned', (
+    WidgetTester tester,
+  ) async {
+    final _PlanScript script = _PlanScript(
+      unsizedPlotIds: <String>{_genet.farmerId},
+    );
+    await _pumpPlan(tester, farmers: <RegistryFarmer>[_genet], script: script);
+    expect(find.text('25 ha · 20'), findsNothing);
+    expect(find.text('North field'), findsWidgets);
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('plan-purpose')),
+        matching: find.byType(TextFormField),
+      ),
+      'Record the crop split',
+    );
+    await tester.pump();
+    await _scrollTo(tester, find.byKey(const Key('plan-visit-submit')));
+    await tester.tap(find.byKey(const Key('plan-visit-submit')));
+    await tester.pumpAndSettle();
+    final List<http.Request> visits = script.posts
+        .where((http.Request request) => request.url.path.endsWith('/visits'))
+        .toList();
+    expect(visits, hasLength(1));
+    final Map<String, Object?> body =
+        jsonDecode(visits.single.body) as Map<String, Object?>;
+    expect(body['plot_ref'], 'plot-genet');
+    expect(body['plot_name'], 'North field');
+    expect(find.text('Visit Planned'), findsOneWidget);
   });
 
   testWidgets('a different visit type is allowed after a duplicate', (
@@ -151,6 +190,8 @@ void main() {
     );
     expect(find.text('Visit Planned'), findsNothing);
 
+    await tester.tap(find.byKey(const Key('app-error-ok')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Livestock Survey'));
     await tester.pump();
     await tester.tap(find.byKey(const Key('plan-visit-submit')));
@@ -327,9 +368,14 @@ class _Online implements ConnectivityPort {
 }
 
 class _PlanScript extends http.BaseClient {
-  _PlanScript({this.noPlotIds = const <String>{}, this.duplicateCrop = false});
+  _PlanScript({
+    this.noPlotIds = const <String>{},
+    this.unsizedPlotIds = const <String>{},
+    this.duplicateCrop = false,
+  });
 
   final Set<String> noPlotIds;
+  final Set<String> unsizedPlotIds;
   final bool duplicateCrop;
   final List<String> paths = <String>[];
   final List<http.Request> posts = <http.Request>[];
@@ -360,7 +406,14 @@ class _PlanScript extends http.BaseClient {
     if (request.url.path.endsWith('/land_details')) {
       final String id =
           request.url.pathSegments[request.url.pathSegments.length - 2];
-      return _json(200, _landDetails(id, plots: !noPlotIds.contains(id)));
+      return _json(
+        200,
+        _landDetails(
+          id,
+          plots: !noPlotIds.contains(id),
+          sized: !unsizedPlotIds.contains(id),
+        ),
+      );
     }
     return _json(200, _farmers);
   }
@@ -374,7 +427,11 @@ http.StreamedResponse _json(int status, Map<String, Object?> body) {
   );
 }
 
-Map<String, Object?> _landDetails(String id, {required bool plots}) {
+Map<String, Object?> _landDetails(
+  String id, {
+  required bool plots,
+  bool sized = true,
+}) {
   return <String, Object?>{
     'status': 'success',
     'data': <Object>[
@@ -389,7 +446,7 @@ Map<String, Object?> _landDetails(String id, {required bool plots}) {
                 ? _zewditu.name
                 : _genet.name,
             'kebele_name': 'Lekatit',
-            'total_land_area': plots ? 25.0 : 0,
+            'total_land_area': plots && sized ? 25.0 : 0,
             'total_plots': plots ? 1 : 0,
             'primary_phone_number': '0916547856',
             'region_code': 'ET01',
@@ -407,11 +464,11 @@ Map<String, Object?> _landDetails(String id, {required bool plots}) {
                   'internal_record_id': id == _zewditu.farmerId
                       ? 'plot-zewditu'
                       : 'plot-genet',
-                  'record_name': '25 Hectare, 20',
-                  'land_size': 25.0,
-                  'area_in_hectare': 25.0,
+                  'record_name': sized ? '25 Hectare, 20' : 'North field',
+                  if (sized) 'land_size': 25.0,
+                  if (sized) 'area_in_hectare': 25.0,
                   'unit': 'HECTARE',
-                  'current_land_use': '20',
+                  if (sized) 'current_land_use': '20',
                   'latitude': null,
                   'longitude': null,
                 },

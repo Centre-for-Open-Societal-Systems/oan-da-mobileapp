@@ -147,6 +147,10 @@ void main() {
       (script.savedBodies.last['section_payload'] as List<Object?>).first,
       containsPair('geo_lowest_level_value_id', '41006888015'),
     );
+    expect(
+      (script.savedBodies.last['section_payload'] as List<Object?>).first,
+      isNot(contains('region')),
+    );
     expect(find.text('Species'), findsOneWidget);
     expect(find.text('Ear tag'), findsOneWidget);
     expect(find.text('Number of animals (head count)'), findsNothing);

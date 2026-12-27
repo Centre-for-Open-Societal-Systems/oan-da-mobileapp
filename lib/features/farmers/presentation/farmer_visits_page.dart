@@ -205,7 +205,11 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
       for (final DaVisit visit in _rows)
         if (_listed(visit, query)) visit,
     ];
-    final _VisitTotals totals = _totals(_rows);
+    final VisitCounts totals = visitCounts(_rows);
+    final String caption =
+        _today && _filters.from == null && _filters.to == null
+        ? l10n.visitsForToday
+        : l10n.visitsForAllDates;
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
@@ -230,48 +234,58 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
                   },
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: FarmerStatCard(
-                        label: l10n.farmersPlannedWeek,
-                        value: '${totals.planned}',
-                        color: const Color(0xFFC2410C),
-                        icon: Icons.calendar_today_outlined,
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Expanded(
+                        child: VisitSummaryCard(
+                          label: l10n.visitsPlanned,
+                          value: '${totals.planned}',
+                          caption: caption,
+                          accent: const Color(0xFF2563EB),
+                          icon: Icons.calendar_today_outlined,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FarmerStatCard(
-                        label: l10n.farmersCompleted,
-                        value: '${totals.completed}',
-                        color: AppColors.primary,
-                        icon: Icons.access_time,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: VisitSummaryCard(
+                          label: l10n.visitOverdue,
+                          value: '${totals.overdue}',
+                          caption: caption,
+                          accent: const Color(0xFFC2410C),
+                          icon: Icons.schedule,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: FarmerStatCard(
-                        label: l10n.farmersMissed,
-                        value: '${totals.missed}',
-                        color: AppColors.priceDown,
-                        icon: Icons.warning_amber_outlined,
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Expanded(
+                        child: VisitSummaryCard(
+                          label: l10n.visitsCompletedCount,
+                          value: '${totals.completed}',
+                          caption: caption,
+                          accent: AppColors.primary,
+                          icon: Icons.check_circle_outline,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FarmerStatCard(
-                        label: l10n.farmersOnTime,
-                        value: totals.onTime,
-                        color: const Color(0xFF7C3AED),
-                        icon: Icons.trending_up,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: VisitSummaryCard(
+                          label: l10n.visitsMissed,
+                          value: '${totals.missed}',
+                          caption: caption,
+                          accent: AppColors.priceDown,
+                          icon: Icons.warning_amber_outlined,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 12),
                 FarmerSearchBar(
@@ -455,7 +469,8 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
         return _VisitDetailsDialog(
           detail: detail,
           l10n: l10n,
-          visitId: visit.name,
+          farmerName: visit.farmerName,
+          kebele: visit.kebele,
         );
       },
     );
@@ -869,61 +884,6 @@ _Kind _kind(DaVisit visit) {
   return _Kind.planned;
 }
 
-class _VisitTotals {
-  const _VisitTotals({
-    required this.planned,
-    required this.completed,
-    required this.missed,
-    required this.onTime,
-  });
-
-  final int planned;
-  final int completed;
-  final int missed;
-  final String onTime;
-}
-
-_VisitTotals _totals(List<DaVisit> visits) {
-  final DateTime now = DateTime.now();
-  final DateTime start = DateTime(
-    now.year,
-    now.month,
-    now.day,
-  ).subtract(Duration(days: now.weekday - 1));
-  final DateTime end = start.add(const Duration(days: 7));
-  var planned = 0;
-  var completed = 0;
-  var missed = 0;
-  for (final DaVisit visit in visits) {
-    switch (_kind(visit)) {
-      case _Kind.completed:
-        completed += 1;
-        break;
-      case _Kind.missed:
-        missed += 1;
-        break;
-      case _Kind.planned:
-        final DateTime? at = visit.scheduledAt;
-        if (at != null) {
-          final DateTime day = DateTime(at.year, at.month, at.day);
-          if (!day.isBefore(start) && day.isBefore(end)) {
-            planned += 1;
-          }
-        }
-        break;
-      case _Kind.progress:
-      case _Kind.cancelled:
-        break;
-    }
-  }
-  return _VisitTotals(
-    planned: planned,
-    completed: completed,
-    missed: missed,
-    onTime: '—',
-  );
-}
-
 class _DateTabs extends StatelessWidget {
   const _DateTabs({
     required this.today,
@@ -1140,53 +1100,48 @@ class _LiveVisitCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    if (label.isNotEmpty)
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 148),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: fill,
-                            borderRadius: const BorderRadius.all(
-                              Radius.circular(16),
-                            ),
-                            border: Border.all(color: badge),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            child: Text(
-                              label,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: AppText.listTitle.copyWith(
-                                fontSize: 12,
-                                color: badge,
-                              ),
-                            ),
-                          ),
+                if (label.isNotEmpty) ...<Widget>[
+                  const SizedBox(width: 8),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 148),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: fill,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(16),
                         ),
+                        border: Border.all(color: badge),
                       ),
-                    GestureDetector(
-                      key: Key('visit-expand-${visit.name}'),
-                      onTap: onToggle,
-                      behavior: HitTestBehavior.opaque,
                       child: Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Icon(
-                          open ? Icons.expand_less : Icons.expand_more,
-                          color: AppColors.body,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        child: Text(
+                          label,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: AppText.listTitle.copyWith(
+                            fontSize: 12,
+                            color: badge,
+                          ),
                         ),
                       ),
                     ),
-                  ],
+                  ),
+                ],
+                GestureDetector(
+                  key: Key('visit-expand-${visit.name}'),
+                  onTap: onToggle,
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: Icon(
+                      open ? Icons.expand_less : Icons.expand_more,
+                      color: AppColors.body,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -1301,17 +1256,18 @@ class _VisitDetailsDialog extends StatelessWidget {
   const _VisitDetailsDialog({
     required this.detail,
     required this.l10n,
-    required this.visitId,
+    this.farmerName = '',
+    this.kebele = '',
   });
 
   final DaVisitDetail detail;
   final AppLocalizations l10n;
-  final String visitId;
+  final String farmerName;
+  final String kebele;
 
   @override
   Widget build(BuildContext context) {
     final String status = _detailStatus(detail, l10n);
-    final String shownVisitId = detail.name.isNotEmpty ? detail.name : visitId;
     final String statusKey = status.toLowerCase();
     final bool missed = statusKey.contains('miss');
     final Color badge = missed || statusKey.contains('cancel')
@@ -1320,10 +1276,11 @@ class _VisitDetailsDialog extends StatelessWidget {
         ? AppColors.primary
         : const Color(0xFF1D4ED8);
     final DateTime? at = detail.scheduledAt;
-    final bool geo =
-        detail.latitude != null &&
-        detail.longitude != null &&
-        (detail.latitude != 0 || detail.longitude != 0);
+    final String shownName = detail.farmerName.trim().isNotEmpty
+        ? detail.farmerName.trim()
+        : (farmerName.trim().isNotEmpty ? farmerName.trim() : detail.farmerId);
+    final String shownKebele = _detailKebele(detail.kebele, kebele);
+    final String dash = l10n.visitsDash;
     return Dialog(
       backgroundColor: AppColors.surface,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -1332,174 +1289,200 @@ class _VisitDetailsDialog extends StatelessWidget {
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480, maxHeight: 640),
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                Flexible(
-                  child: Text(
-                    l10n.visitDetailsTitle,
-                    style: AppText.section.copyWith(fontSize: 18),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.all(Radius.circular(16)),
-                    border: Border.all(color: badge),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Row(
+                children: <Widget>[
+                  Flexible(
                     child: Text(
-                      status,
-                      style: AppText.listTitle.copyWith(
-                        fontSize: 12,
-                        color: badge,
-                      ),
+                      l10n.visitDetailsTitle,
+                      style: AppText.section.copyWith(fontSize: 18),
                     ),
                   ),
-                ),
-                const Spacer(),
-                GestureDetector(
-                  onTap: () => Navigator.of(context).pop(),
-                  behavior: HitTestBehavior.opaque,
-                  child: const SizedBox.square(
-                    dimension: 32,
-                    child: Icon(Icons.close, size: 20),
-                  ),
-                ),
-              ],
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.statusFill,
-                borderRadius: const BorderRadius.all(Radius.circular(12)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: <Widget>[
-                    DecoratedBox(
-                      decoration: const BoxDecoration(
-                        color: AppColors.creditFill,
-                        shape: BoxShape.circle,
+                  const SizedBox(width: 8),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.all(Radius.circular(16)),
+                      border: Border.all(color: badge),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
                       ),
-                      child: SizedBox.square(
-                        dimension: 40,
-                        child: Center(
-                          child: Text(
-                            detail.farmerId.isEmpty
-                                ? ''
-                                : detail.farmerId[0].toUpperCase(),
-                            style: AppText.listTitle.copyWith(
-                              color: AppColors.primary,
-                            ),
-                          ),
+                      child: Text(
+                        status,
+                        style: AppText.listTitle.copyWith(
+                          fontSize: 12,
+                          color: badge,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
+                  ),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).pop(),
+                    behavior: HitTestBehavior.opaque,
+                    child: const SizedBox.square(
+                      dimension: 32,
+                      child: Icon(Icons.close, size: 20),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                children: <Widget>[
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.statusFill,
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: <Widget>[
+                          DecoratedBox(
+                            decoration: const BoxDecoration(
+                              color: AppColors.creditFill,
+                              shape: BoxShape.circle,
+                            ),
+                            child: SizedBox.square(
+                              dimension: 40,
+                              child: Center(
+                                child: Text(
+                                  _visitInitials(shownName),
+                                  style: AppText.listTitle.copyWith(
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  shownName.isEmpty ? dash : shownName,
+                                  style: AppText.listTitle.copyWith(
+                                    fontSize: 15,
+                                  ),
+                                ),
+                                Text(
+                                  shownKebele.isEmpty
+                                      ? dash
+                                      : l10n.visitFarmerPlace(shownKebele),
+                                  style: AppText.listSubtitle.copyWith(
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(l10n.visitInformation, style: AppText.section),
+                  _InfoLine(
+                    label: l10n.visitAgent,
+                    value: detail.daId.isEmpty ? dash : detail.daId,
+                  ),
+                  _InfoLine(
+                    label: l10n.farmerIdLabel,
+                    value: detail.farmerId.isEmpty ? dash : detail.farmerId,
+                  ),
+                  _InfoLine(
+                    label: l10n.visitType,
+                    value: detail.visitType.isEmpty ? dash : detail.visitType,
+                  ),
+                  _InfoLine(
+                    label: l10n.visitDetailPurpose,
+                    value: detail.purpose.isEmpty ? dash : detail.purpose,
+                  ),
+                  _InfoLine(
+                    label: l10n.visitWhen,
+                    value: at == null
+                        ? dash
+                        : '${_monthDay(at)}, ${_clock(at)}',
+                    emphasis: true,
+                  ),
+                  _InfoLine(
+                    label: l10n.visitDuration,
+                    value: l10n.visitMinutes(detail.durationMin),
+                    emphasis: true,
+                  ),
+                  _InfoLine(
+                    label: l10n.planPriority,
+                    value: detail.priority.isEmpty ? dash : detail.priority,
+                  ),
+                  _InfoLine(
+                    label: l10n.visitPlot,
+                    value: detail.plotRef.isEmpty ? dash : detail.plotRef,
+                  ),
+                  _InfoLine(
+                    label: l10n.visitLocation,
+                    value: _locationLabel(
+                      detail.latitude,
+                      detail.longitude,
+                      dash,
+                    ),
+                  ),
+                  _InfoLine(
+                    label: l10n.farmerProfileKebele,
+                    value: shownKebele.isEmpty ? dash : shownKebele,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(l10n.visitTimeline, style: AppText.section),
+                  for (final VisitEvent event in detail.timeline)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(
-                            detail.farmerId,
-                            style: AppText.listTitle.copyWith(fontSize: 15),
-                          ),
-                          if (shownVisitId.isNotEmpty)
-                            Text(
-                              shownVisitId,
-                              style: AppText.listTitle.copyWith(fontSize: 13),
+                          const Padding(
+                            padding: EdgeInsets.only(top: 4),
+                            child: Icon(
+                              Icons.circle,
+                              size: 10,
+                              color: AppColors.primary,
                             ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(event.label, style: AppText.listTitle),
+                                if (event.by.isNotEmpty)
+                                  Text(
+                                    event.by,
+                                    style: AppText.listSubtitle.copyWith(
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                           Text(
-                            l10n.visitFarmerPlace(detail.kebele),
+                            _eventWhen(event.when),
                             style: AppText.listSubtitle.copyWith(fontSize: 12),
                           ),
                         ],
                       ),
                     ),
-                  ],
-                ),
+                ],
               ),
             ),
-            const SizedBox(height: 12),
-            Text(l10n.visitInformation, style: AppText.section),
-            _InfoLine(
-              label: l10n.visitIdLabel,
-              value: shownVisitId.isEmpty ? '—' : shownVisitId,
-            ),
-            _InfoLine(label: l10n.visitAgent, value: detail.daId),
-            _InfoLine(label: l10n.visitPurpose, value: detail.purpose),
-            _InfoLine(
-              label: l10n.visitWhen,
-              value: at == null ? '—' : '${_monthDay(at)}, ${_clock(at)}',
-              emphasis: true,
-            ),
-            _InfoLine(
-              label: l10n.visitPlot,
-              value: detail.plotRef.isEmpty ? '—' : detail.plotRef,
-            ),
-            _InfoLine(label: l10n.farmerProfileKebele, value: detail.kebele),
-            _InfoLine(
-              label: l10n.visitDuration,
-              value: l10n.visitMinutes(detail.durationMin),
-              emphasis: true,
-            ),
-            const SizedBox(height: 8),
-            Text(l10n.visitTimeline, style: AppText.section),
-            for (final VisitEvent event in detail.timeline)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    const Padding(
-                      padding: EdgeInsets.only(top: 4),
-                      child: Icon(
-                        Icons.circle,
-                        size: 10,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(event.label, style: AppText.listTitle),
-                          if (event.by.isNotEmpty)
-                            Text(
-                              event.by,
-                              style: AppText.listSubtitle.copyWith(
-                                fontSize: 12,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    Text(
-                      _eventWhen(event.when),
-                      style: AppText.listSubtitle.copyWith(fontSize: 12),
-                    ),
-                  ],
-                ),
-              ),
-            if (geo) ...<Widget>[
-              const SizedBox(height: 12),
-              Text(
-                l10n.visitGeoTag(
-                  detail.latitude!.toStringAsFixed(4),
-                  detail.longitude!.toStringAsFixed(4),
-                ),
-                style: AppText.listTitle.copyWith(color: AppColors.primary),
-              ),
-            ],
           ],
         ),
       ),
@@ -1546,6 +1529,39 @@ class _InfoLine extends StatelessWidget {
       ),
     );
   }
+}
+
+String _detailKebele(String detailKebele, String listKebele) {
+  final String detail = detailKebele.trim();
+  final String listed = listKebele.trim();
+  final bool detailNamed =
+      detail.isNotEmpty && !RegExp(r'^\d{8,}$').hasMatch(detail);
+  if (detailNamed) {
+    return detail;
+  }
+  final bool listedNamed =
+      listed.isNotEmpty && !RegExp(r'^\d{8,}$').hasMatch(listed);
+  if (listedNamed) {
+    return listed;
+  }
+  return detail.isNotEmpty ? detail : listed;
+}
+
+String _locationLabel(double? latitude, double? longitude, String dash) {
+  if (latitude == null && longitude == null) {
+    return dash;
+  }
+  return '${_coordLabel(latitude, dash)}, ${_coordLabel(longitude, dash)}';
+}
+
+String _coordLabel(double? value, String dash) {
+  if (value == null) {
+    return dash;
+  }
+  if (value == value.truncateToDouble()) {
+    return value.toInt().toString();
+  }
+  return value.toString();
 }
 
 String _detailStatus(DaVisitDetail detail, AppLocalizations l10n) {

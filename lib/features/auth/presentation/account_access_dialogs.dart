@@ -1,8 +1,16 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_theme.dart';
+import '../application/auth_providers.dart';
+import '../data/password_api.dart';
 
 /// Portal-access request shown from "Contact your administrator."
 ///
@@ -119,42 +127,162 @@ class _RequestPortalAccessDialogState extends State<RequestPortalAccessDialog> {
   }
 }
 
+enum _ForgotStep { request, verify, done }
+
 /// Forgot-password screen shown from the sign-in form.
-///
-/// Sending the one-time code is not wired yet.
-class ForgotPasswordDialog extends StatefulWidget {
+class ForgotPasswordDialog extends ConsumerStatefulWidget {
   const ForgotPasswordDialog({super.key});
 
   @override
-  State<ForgotPasswordDialog> createState() => _ForgotPasswordDialogState();
+  ConsumerState<ForgotPasswordDialog> createState() =>
+      _ForgotPasswordDialogState();
 }
 
-class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
+class _ForgotPasswordDialogState extends ConsumerState<ForgotPasswordDialog> {
   final TextEditingController _username = TextEditingController();
+  final TextEditingController _otp = TextEditingController();
+  final TextEditingController _created = TextEditingController();
+  final TextEditingController _confirm = TextEditingController();
   String? _usernameError;
+  String? _formError;
+  _ForgotStep _step = _ForgotStep.request;
+  String _account = '';
+  bool _busy = false;
+  bool _hideCreated = true;
+  bool _hideConfirm = true;
+  int _resendLeft = 0;
+  Timer? _resendTimer;
 
   @override
   void dispose() {
+    _resendTimer?.cancel();
     _username.dispose();
+    _otp.dispose();
+    _created.dispose();
+    _confirm.dispose();
     super.dispose();
   }
 
-  void _send() {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    setState(() {
-      _usernameError = _username.text.trim().isEmpty
-          ? l10n.usernameRequired
-          : null;
+  void _startResend() {
+    _resendTimer?.cancel();
+    setState(() => _resendLeft = passwordResendSeconds);
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_resendLeft <= 1) {
+        timer.cancel();
+        setState(() => _resendLeft = 0);
+        return;
+      }
+      setState(() => _resendLeft -= 1);
     });
-    // The one-time code is not sent yet. A filled username stays on this screen.
+  }
+
+  Future<void> _send() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String username = _username.text.trim();
+    setState(() {
+      _usernameError = username.isEmpty ? l10n.usernameRequired : null;
+      _formError = null;
+    });
+    if (username.isEmpty) {
+      return;
+    }
+    await _request(username);
+  }
+
+  Future<void> _request(String username) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      setState(() => _formError = l10n.tryAgainMoment);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _formError = null;
+    });
+    final ApiResult result = await PasswordApi(
+      ref.read(apiClientProvider),
+    ).requestForgot(username);
+    if (!mounted) {
+      return;
+    }
+    if (!result.ok && !passwordForgotHidden(result)) {
+      setState(() {
+        _busy = false;
+        _formError = result.message ?? l10n.tryAgainMoment;
+      });
+      return;
+    }
+    setState(() {
+      _busy = false;
+      _account = username;
+      _step = _ForgotStep.verify;
+      _otp.clear();
+    });
+    _startResend();
+  }
+
+  Future<void> _reset() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String? problem = !passwordOtpOk(_otp.text)
+        ? l10n.otpSixDigits
+        : _created.text.length < passwordMinLength
+        ? l10n.passwordResetMin
+        : _created.text != _confirm.text
+        ? l10n.passwordsDoNotMatch
+        : null;
+    setState(() => _formError = problem);
+    if (problem != null) {
+      return;
+    }
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      setState(() => _formError = l10n.tryAgainMoment);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _formError = null;
+    });
+    final ApiResult result = await PasswordApi(ref.read(apiClientProvider))
+        .verifyForgot(
+          username: _account,
+          otp: _otp.text,
+          newPassword: _created.text,
+        );
+    if (!mounted) {
+      return;
+    }
+    if (!result.ok || !passwordSucceeded(result.json)) {
+      final String code = passwordErrorCode(result.json);
+      setState(() {
+        _busy = false;
+        _formError = code == 'INVALID_OTP' || code == 'OTP_EXPIRED'
+            ? l10n.invalidOtp
+            : result.message ?? l10n.invalidOtp;
+      });
+      return;
+    }
+    _resendTimer?.cancel();
+    setState(() {
+      _busy = false;
+      _step = _ForgotStep.done;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final String subtitle = switch (_step) {
+      _ForgotStep.request => l10n.forgotPasswordSubtitle,
+      _ForgotStep.verify => l10n.forgotPasswordOtpLead,
+      _ForgotStep.done => l10n.passwordChangedDone,
+    };
     return _AccessCard(
       title: l10n.forgotPassword,
-      subtitle: l10n.forgotPasswordSubtitle,
+      subtitle: subtitle,
       footer: Column(
         children: <Widget>[
           const SizedBox(height: 22),
@@ -208,23 +336,137 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          _AccessField(
-            label: l10n.username,
-            required: true,
-            controller: _username,
-            hint: l10n.usernameHint,
-            textInputAction: TextInputAction.done,
-            errorText: _usernameError,
-          ),
-          const SizedBox(height: 22),
-          SizedBox(
-            height: 52,
-            child: _GreenButton(
-              label: l10n.sendCode,
-              onPressed: _send,
-              expand: true,
+          if (_formError != null) ...<Widget>[
+            Text(
+              _formError!,
+              style: const TextStyle(
+                fontFamily: AppTheme.fontFamily,
+                fontFamilyFallback: AppTheme.fontFamilyFallback,
+                color: AppColors.error,
+                fontSize: 13,
+                height: 1.4,
+              ),
             ),
-          ),
+            const SizedBox(height: 12),
+          ],
+          if (_step == _ForgotStep.request) ...<Widget>[
+            _AccessField(
+              label: l10n.username,
+              required: true,
+              controller: _username,
+              hint: l10n.usernameHint,
+              textInputAction: TextInputAction.done,
+              errorText: _usernameError,
+            ),
+            const SizedBox(height: 22),
+            SizedBox(
+              height: 52,
+              child: _GreenButton(
+                label: l10n.sendCode,
+                onPressed: _busy ? () {} : () => _send(),
+                expand: true,
+              ),
+            ),
+          ],
+          if (_step == _ForgotStep.verify) ...<Widget>[
+            Text(
+              l10n.forgotCodeSent(_account),
+              style: TextStyle(
+                fontFamily: AppTheme.fontFamily,
+                fontFamilyFallback: AppTheme.fontFamilyFallback,
+                color: AppTone.muted,
+                fontSize: 14,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 16),
+            _AccessField(
+              label: l10n.oneTimeCode,
+              required: true,
+              controller: _otp,
+              hint: l10n.sixDigitCode,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
+            ),
+            const SizedBox(height: 16),
+            _AccessField(
+              label: l10n.newPassword,
+              required: true,
+              controller: _created,
+              obscureText: _hideCreated,
+              textInputAction: TextInputAction.next,
+              onSuffix: () => setState(() => _hideCreated = !_hideCreated),
+              suffixIcon: _hideCreated
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+            ),
+            const SizedBox(height: 16),
+            _AccessField(
+              label: l10n.confirmNewPassword,
+              required: true,
+              controller: _confirm,
+              obscureText: _hideConfirm,
+              textInputAction: TextInputAction.done,
+              onSuffix: () => setState(() => _hideConfirm = !_hideConfirm),
+              suffixIcon: _hideConfirm
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+            ),
+            const SizedBox(height: 22),
+            SizedBox(
+              height: 52,
+              child: _GreenButton(
+                label: l10n.resetPassword,
+                onPressed: _busy ? () {} : () => _reset(),
+                expand: true,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Center(
+              child: TextButton(
+                onPressed: _busy || _resendLeft > 0
+                    ? null
+                    : () => _request(_account),
+                child: Text(
+                  _resendLeft > 0
+                      ? l10n.resendCodeIn(_resendLeft)
+                      : l10n.resendCodeAction,
+                ),
+              ),
+            ),
+          ],
+          if (_step == _ForgotStep.done) ...<Widget>[
+            Text(
+              l10n.passwordUpdated,
+              style: TextStyle(
+                fontFamily: AppTheme.fontFamily,
+                fontFamilyFallback: AppTheme.fontFamilyFallback,
+                color: AppTone.ink,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.signInWithNewPassword,
+              style: TextStyle(
+                fontFamily: AppTheme.fontFamily,
+                fontFamilyFallback: AppTheme.fontFamilyFallback,
+                color: AppTone.muted,
+                fontSize: 14,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 18),
+            SizedBox(
+              height: 52,
+              child: _GreenButton(
+                label: l10n.backToSignIn,
+                onPressed: () => Navigator.of(context).pop(),
+                expand: true,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -350,6 +592,9 @@ class _AccessField extends StatelessWidget {
     this.textInputAction,
     this.errorText,
     this.maxLines = 1,
+    this.obscureText = false,
+    this.suffixIcon,
+    this.onSuffix,
   });
 
   final String label;
@@ -360,6 +605,9 @@ class _AccessField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final String? errorText;
   final int maxLines;
+  final bool obscureText;
+  final IconData? suffixIcon;
+  final VoidCallback? onSuffix;
 
   @override
   Widget build(BuildContext context) {
@@ -391,52 +639,69 @@ class _AccessField extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        TextField(
-          controller: controller,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction,
-          maxLines: maxLines,
-          style: TextStyle(
-            fontFamily: AppTheme.fontFamily,
-            fontFamilyFallback: AppTheme.fontFamilyFallback,
-            color: AppTone.ink,
-            fontSize: 15,
-            fontWeight: FontWeight.w500,
-            height: 1.3,
-          ),
-          decoration: InputDecoration(
-            isDense: true,
-            filled: true,
-            fillColor: dark ? AppColors.darkPage : AppColors.surface,
-            hintText: hint,
-            hintStyle: TextStyle(
-              fontFamily: AppTheme.fontFamily,
-              fontFamilyFallback: AppTheme.fontFamilyFallback,
-              color: AppColors.fieldPlaceholder,
-              fontSize: 15,
-              fontWeight: FontWeight.w400,
-              height: 1.3,
-            ),
-            errorText: errorText,
-            errorStyle: const TextStyle(
-              color: AppColors.error,
-              fontSize: 12,
-              height: 1.2,
-            ),
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: maxLines > 1 ? 14 : 14,
-            ),
-            border: _border(const BorderSide(color: Color(0xFFE2E8F0))),
-            enabledBorder: _border(const BorderSide(color: Color(0xFFE2E8F0))),
-            focusedBorder: _border(
-              const BorderSide(color: AppColors.visitGreen, width: 1.4),
-            ),
-            errorBorder: _border(const BorderSide(color: AppColors.error)),
-            focusedErrorBorder: _border(
-              const BorderSide(color: AppColors.error),
-            ),
-          ),
+        ListenableBuilder(
+          listenable: controller,
+          builder: (BuildContext context, Widget? _) {
+            final bool filled = AppFieldStyle.hasText(controller.text);
+            return TextField(
+              controller: controller,
+              keyboardType: keyboardType,
+              textInputAction: textInputAction,
+              maxLines: maxLines,
+              obscureText: obscureText,
+              style: TextStyle(
+                fontFamily: AppTheme.fontFamily,
+                fontFamilyFallback: AppTheme.fontFamilyFallback,
+                color: AppTone.ink,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                height: 1.3,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: dark
+                    ? AppColors.darkPage
+                    : AppFieldStyle.fill(filled),
+                hintText: hint,
+                hintStyle: TextStyle(
+                  fontFamily: AppTheme.fontFamily,
+                  fontFamilyFallback: AppTheme.fontFamilyFallback,
+                  color: AppColors.fieldPlaceholder,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w400,
+                  height: 1.3,
+                ),
+                errorText: errorText,
+                errorStyle: const TextStyle(
+                  color: AppColors.error,
+                  fontSize: 12,
+                  height: 1.2,
+                ),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: maxLines > 1 ? 14 : 14,
+                ),
+                border: _border(const BorderSide(color: Color(0xFFE2E8F0))),
+                enabledBorder: _border(
+                  const BorderSide(color: Color(0xFFE2E8F0)),
+                ),
+                focusedBorder: _border(
+                  const BorderSide(color: AppColors.visitGreen, width: 1.4),
+                ),
+                errorBorder: _border(const BorderSide(color: AppColors.error)),
+                focusedErrorBorder: _border(
+                  const BorderSide(color: AppColors.error),
+                ),
+                suffixIcon: suffixIcon == null
+                    ? null
+                    : IconButton(
+                        onPressed: onSuffix,
+                        icon: Icon(suffixIcon, color: AppTone.muted),
+                      ),
+              ),
+            );
+          },
         ),
       ],
     );

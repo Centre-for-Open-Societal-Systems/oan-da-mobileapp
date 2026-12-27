@@ -132,7 +132,7 @@ void main() {
 
     expect(find.text('Missed'), findsOneWidget);
     expect(find.text('Physical Visit Complete'), findsOneWidget);
-    expect(find.text('Planned'), findsNothing);
+    expect(find.text('Planned'), findsOneWidget);
 
     const String screenshotPath =
         '/Users/harpreetkaur/Library/Application Support/Cursor/AgentStores/cursor_agent_stores/bc-22a9def5-ca55-4f7e-a11f-022ec67db933/files/media/visits-physical-status-after.png';

@@ -113,9 +113,9 @@ class DaHomeNotifier extends AsyncNotifier<DaHomeSnapshot> {
     final LocalAccount next = account.copyWith(
       fullName: me.name.isNotEmpty ? me.name : account.fullName,
       role: me.roleLabel.isNotEmpty ? me.roleLabel : account.role,
-      kebele: me.kebele,
-      woreda: me.woreda,
-      region: me.region,
+      kebele: me.kebele.isNotEmpty ? me.kebele : account.kebele,
+      woreda: me.woreda.isNotEmpty ? me.woreda : account.woreda,
+      region: me.region.isNotEmpty ? me.region : account.region,
       daId: me.daId.isNotEmpty ? me.daId : account.daId,
     );
     final bool same =

@@ -1988,6 +1988,102 @@ abstract class AppLocalizations {
   /// **'Choose a password that is easy for you to remember, but hard for others to guess.'**
   String get changePasswordHint;
 
+  /// No description provided for @changePasswordLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password and choose a new one.'**
+  String get changePasswordLead;
+
+  /// No description provided for @changePasswordOtpLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code we sent to your phone.'**
+  String get changePasswordOtpLead;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @confirmNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get confirmNewPassword;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'New password must be at least 8 characters.'**
+  String get passwordTooShort;
+
+  /// No description provided for @passwordMustDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'New password must be different from the current one.'**
+  String get passwordMustDiffer;
+
+  /// No description provided for @passwordCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'A code has been sent to {destination}, your registered phone number.'**
+  String passwordCodeSent(String destination);
+
+  /// No description provided for @oneTimeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time code'**
+  String get oneTimeCode;
+
+  /// No description provided for @sixDigitCode.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get sixDigitCode;
+
+  /// No description provided for @otpSixDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code.'**
+  String get otpSixDigits;
+
+  /// No description provided for @resendCodeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get resendCodeAction;
+
+  /// No description provided for @resendCodeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code in {seconds}s'**
+  String resendCodeIn(int seconds);
+
+  /// No description provided for @passwordChangedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get passwordChangedTitle;
+
+  /// No description provided for @passwordChangedSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'For your security you will be signed out. Sign in again with your new password.'**
+  String get passwordChangedSignOut;
+
+  /// No description provided for @signInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get signInAgain;
+
+  /// No description provided for @enterPasswordsAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your passwords again to get a new code.'**
+  String get enterPasswordsAgain;
+
   /// No description provided for @currentPassword.
   ///
   /// In en, this message translates to:
@@ -5780,6 +5876,18 @@ abstract class AppLocalizations {
   /// **'Checked-In'**
   String get homeCheckedIn;
 
+  /// No description provided for @homeCheckedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked-Out'**
+  String get homeCheckedOut;
+
+  /// No description provided for @homeWorked.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked'**
+  String get homeWorked;
+
   /// No description provided for @homeWorkStarted.
   ///
   /// In en, this message translates to:
@@ -6751,6 +6859,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Supports JPG, PNG up to 5MB. Minimum 200×200px.'**
   String get profilePhotoHint;
+
+  /// No description provided for @profileUploadPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload photo'**
+  String get profileUploadPhoto;
+
+  /// No description provided for @profilePhotoType.
+  ///
+  /// In en, this message translates to:
+  /// **'Only JPG or PNG files are supported.'**
+  String get profilePhotoType;
+
+  /// No description provided for @profilePhotoSize.
+  ///
+  /// In en, this message translates to:
+  /// **'File must be 5MB or smaller.'**
+  String get profilePhotoSize;
+
+  /// No description provided for @profileFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} cannot be empty.'**
+  String profileFieldRequired(String field);
 
   /// No description provided for @profileSalutation.
   ///
@@ -9914,6 +10046,12 @@ abstract class AppLocalizations {
   /// **'Planned this week'**
   String get visitsPlannedWeek;
 
+  /// No description provided for @visitsPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get visitsPlanned;
+
   /// No description provided for @visitsMissed.
   ///
   /// In en, this message translates to:
@@ -9931,6 +10069,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All dates'**
   String get visitsAllDates;
+
+  /// No description provided for @visitsForToday.
+  ///
+  /// In en, this message translates to:
+  /// **'For today'**
+  String get visitsForToday;
+
+  /// No description provided for @visitsForAllDates.
+  ///
+  /// In en, this message translates to:
+  /// **'For all dates'**
+  String get visitsForAllDates;
 
   /// No description provided for @visitsSearchHint.
   ///
@@ -10093,6 +10243,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time*'**
   String get planTime;
+
+  /// No description provided for @planTimePast.
+  ///
+  /// In en, this message translates to:
+  /// **'For today, pick the current time or later.'**
+  String get planTimePast;
 
   /// No description provided for @planDuration.
   ///
@@ -10433,7 +10589,7 @@ abstract class AppLocalizations {
   /// No description provided for @planPlotReference.
   ///
   /// In en, this message translates to:
-  /// **'Plot reference *'**
+  /// **'Plot reference'**
   String get planPlotReference;
 
   /// No description provided for @planFromPlots.
@@ -11647,6 +11803,18 @@ abstract class AppLocalizations {
   /// **'Evidence'**
   String get visitEvidence;
 
+  /// No description provided for @visitDetailPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose'**
+  String get visitDetailPurpose;
+
+  /// No description provided for @visitLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location (lat, lng)'**
+  String get visitLocation;
+
   /// No description provided for @visitFarmerPlace.
   ///
   /// In en, this message translates to:
@@ -12040,14 +12208,32 @@ abstract class AppLocalizations {
   /// No description provided for @farmerProfileServicesBody.
   ///
   /// In en, this message translates to:
-  /// **'Credit & marketplace'**
+  /// **'Credit applications'**
   String get farmerProfileServicesBody;
 
   /// No description provided for @farmerServicesIntro.
   ///
   /// In en, this message translates to:
-  /// **'The farmer\'s credit applications with the partner bank. Assessment and disbursement stay with the lender.'**
+  /// **'The farmer\'s credit applications with the partner bank. Assessment and approval happen at the bank; this view mirrors their status.'**
   String get farmerServicesIntro;
+
+  /// No description provided for @farmerServicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Services - {name}'**
+  String farmerServicesTitle(String name);
+
+  /// No description provided for @farmerServicesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No credit applications for this farmer yet'**
+  String get farmerServicesEmptyTitle;
+
+  /// No description provided for @farmerServicesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Applications the partner bank receives for this farmer appear here.'**
+  String get farmerServicesEmptyBody;
 
   /// No description provided for @farmerServicesCredit.
   ///
@@ -12589,11 +12775,53 @@ abstract class AppLocalizations {
   /// **'Breeding & Vital Events'**
   String get farmerProfileTabBreeding;
 
+  /// No description provided for @farmerProfileTabImports.
+  ///
+  /// In en, this message translates to:
+  /// **'Imports & Audit'**
+  String get farmerProfileTabImports;
+
+  /// No description provided for @farmerProfileImportsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The Livestock API does not provide this yet.'**
+  String get farmerProfileImportsUnavailable;
+
   /// No description provided for @farmerProfileVisitHistoryTitle.
   ///
   /// In en, this message translates to:
   /// **'Visit History'**
   String get farmerProfileVisitHistoryTitle;
+
+  /// No description provided for @farmerProfileNoVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits with this farmer yet.'**
+  String get farmerProfileNoVisits;
+
+  /// No description provided for @farmerProfileDocumentsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents attached to this farmer\'s visits and grievances'**
+  String get farmerProfileDocumentsBody;
+
+  /// No description provided for @farmerProfileDocumentsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get farmerProfileDocumentsAll;
+
+  /// No description provided for @farmerProfileVisitDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit documents'**
+  String get farmerProfileVisitDocuments;
+
+  /// No description provided for @farmerProfileGrievanceDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Grievance documents'**
+  String get farmerProfileGrievanceDocuments;
 
   /// No description provided for @farmerProfileDash.
   ///
@@ -13068,6 +13296,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Required, e.g. FR-675618129549.'**
   String get raiseFarmerIdRule;
+
+  /// No description provided for @raiseFromProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'From the farmer\'s profile.'**
+  String get raiseFromProfile;
 
   /// No description provided for @raiseNameHint.
   ///
@@ -14028,6 +14262,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter your username and we\'ll send you a one-time code.'**
   String get forgotPasswordSubtitle;
+
+  /// No description provided for @forgotPasswordOtpLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code we sent and choose a new password.'**
+  String get forgotPasswordOtpLead;
+
+  /// No description provided for @forgotCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for {username}, a code has been sent to its registered phone number.'**
+  String forgotCodeSent(String username);
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetPassword;
+
+  /// No description provided for @passwordResetMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters.'**
+  String get passwordResetMin;
+
+  /// No description provided for @passwordChangedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password has been changed.'**
+  String get passwordChangedDone;
+
+  /// No description provided for @passwordUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated'**
+  String get passwordUpdated;
+
+  /// No description provided for @signInWithNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your new password.'**
+  String get signInWithNewPassword;
+
+  /// No description provided for @invalidOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or expired OTP'**
+  String get invalidOtp;
 
   /// No description provided for @username.
   ///

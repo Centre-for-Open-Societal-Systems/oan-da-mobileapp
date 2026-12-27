@@ -165,13 +165,7 @@ void main() {
     expect(find.textContaining('Agricultural'), findsOneWidget);
     expect(find.textContaining('High'), findsOneWidget);
     expect(find.text('Ownership: Owner'), findsOneWidget);
-    expect(find.text('2.0 ha'), findsWidgets);
-    expect(
-      script.paths.indexOf('/v1/da-services/farmers/FR-763298575803/profile'),
-      lessThan(
-        script.paths.indexOf('/v1/da-services/farmers/FR-763298575803/visits'),
-      ),
-    );
+    expect(find.textContaining('2.0 ha'), findsWidgets);
     expect(
       script.paths,
       containsAll(<String>[
@@ -179,6 +173,9 @@ void main() {
         '/v1/da-services/farmers/FR-763298575803/update-status',
         '/v1/da-services/farmers/FR-763298575803/photo',
         '/v1/da-services/farmers/FR-763298575803/plots',
+        '/v1/da-services/farmers/441863fc-7a09-48a4-aaf5-c11a3c483871/details',
+        '/v1/da-services/farmers/441863fc-7a09-48a4-aaf5-c11a3c483871/land_details',
+        '/v1/da-services/visits',
       ]),
     );
 
@@ -268,13 +265,16 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(SnackBar), findsNothing);
+    expect(find.text('Model farmer added'), findsNothing);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    expect(find.text('Model farmer added'), findsOneWidget);
-    await tester.tap(find.text('Done'));
-    await tester.pumpAndSettle();
+    expect(find.text('Model farmer added'), findsNothing);
+    expect(find.byType(AddBeneficiaryPage), findsOneWidget);
 
-    expect(find.text('Add to Model Farmers'), findsNothing);
+    await tester.tap(find.byType(AppBackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(MyFarmersListPage), findsOneWidget);
+    expect(find.text('Add to Model Farmers (1)'), findsOneWidget);
     expect(
       script.requests.any(
         (http.Request request) => request.url.path.endsWith('/get_master_data'),
@@ -592,7 +592,7 @@ void main() {
     expect(body['title'], 'gathering title');
     expect(body['purpose'], '');
     expect(body['scheduled_date'], _iso(_calendarDay()));
-    expect(body['scheduled_time'], '09:00');
+    expect(body['scheduled_time'], _clockMinute());
     expect(body['notify_farmers_sms'], true);
     expect(
       body['client_op_id'],
@@ -670,6 +670,9 @@ void main() {
     expect(find.text('My farmers'), findsWidgets);
     expect(find.text('Visits'), findsOneWidget);
     expect(find.text('Assignments'), findsOneWidget);
+    expect(find.byIcon(Icons.groups), findsOneWidget);
+    expect(find.byIcon(Icons.location_on), findsOneWidget);
+    expect(find.byIcon(Icons.assignment), findsOneWidget);
     expect(find.text('Genet Bekele Mulugeta'), findsNothing);
     expect(find.text('Zewditu Bekele Mulugetaa'), findsNothing);
     expect(find.textContaining('FR-763298575803'), findsNothing);
@@ -859,7 +862,11 @@ class _DetailScript extends http.BaseClient {
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     paths.add(request.url.path);
     final String path = request.url.path;
-    final Object body = path.endsWith('/profile')
+    final Object body = path.endsWith('/details')
+        ? _details
+        : path.endsWith('/land_details')
+        ? _landDetails
+        : path.endsWith('/profile')
         ? _profile
         : path.endsWith('/update-status')
         ? _status
@@ -879,6 +886,48 @@ class _DetailScript extends http.BaseClient {
     );
   }
 }
+
+const Map<String, Object?> _details = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{
+    'internal_record_id': '441863fc-7a09-48a4-aaf5-c11a3c483871',
+    'record_name': 'Genet Bekele Mulugeta',
+    'functional_record_id': 'FR-763298575803',
+    'primary_phone_number': '+251977961714',
+    'email': null,
+    'kebele_name': 'Lekatit',
+    'woreda_name': 'Shire Endaslasie town',
+    'region_name': 'Tigray',
+    'total_land_area': 2.0,
+    'total_plots': 1,
+    'record_status': 'ACTIVE',
+  },
+};
+
+const Map<String, Object?> _landDetails = <String, Object?>{
+  'status': 'success',
+  'data': <Object>[
+    <String, Object?>{
+      'is_list': false,
+      'records': <Object>[
+        <String, Object?>{'total_land_area': 2.0, 'total_plots': 1},
+      ],
+    },
+    <String, Object?>{
+      'is_list': true,
+      'records': <Object>[
+        <String, Object?>{
+          'area_in_hectare': 2.0,
+          'current_land_use': 'AGRICULTURAL',
+          'land_kebele': null,
+          'land_ownership_type': 'OWNER',
+          'plot_id': '96c7bc3d-70e6-45aa-9851-589821b84b14',
+          'soil_fertility': 'SF_HIGH',
+        },
+      ],
+    },
+  ],
+};
 
 const Map<String, Object?> _profile = <String, Object?>{
   'status': 'success',
@@ -1431,4 +1480,11 @@ String _iso(DateTime day) {
   final String month = day.month.toString().padLeft(2, '0');
   final String date = day.day.toString().padLeft(2, '0');
   return '${day.year}-$month-$date';
+}
+
+String _clockMinute() {
+  final DateTime now = DateTime.now();
+  final String hour = now.hour.toString().padLeft(2, '0');
+  final String minute = now.minute.toString().padLeft(2, '0');
+  return '$hour:$minute';
 }

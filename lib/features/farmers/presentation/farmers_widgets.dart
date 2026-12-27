@@ -249,12 +249,12 @@ class FarmerRosterRow extends StatelessWidget {
 class FarmerMenuTile extends StatelessWidget {
   const FarmerMenuTile({
     super.key,
-    required this.asset,
+    required this.icon,
     required this.label,
     required this.onTap,
   });
 
-  final String asset;
+  final IconData icon;
   final String label;
   final VoidCallback onTap;
 
@@ -283,7 +283,9 @@ class FarmerMenuTile extends StatelessWidget {
                   ),
                   child: SizedBox.square(
                     dimension: 44,
-                    child: Center(child: _glyph()),
+                    child: Center(
+                      child: Icon(icon, size: 28, color: AppColors.homeIcon),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -300,18 +302,5 @@ class FarmerMenuTile extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  Widget _glyph() {
-    const double size = 28;
-    if (asset.endsWith('.svg')) {
-      return SvgPicture.asset(
-        asset,
-        width: size,
-        height: size,
-        fit: BoxFit.contain,
-      );
-    }
-    return Image.asset(asset, width: size, height: size, fit: BoxFit.contain);
   }
 }

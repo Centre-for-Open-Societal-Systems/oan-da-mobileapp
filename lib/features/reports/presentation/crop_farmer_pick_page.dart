@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,6 +27,8 @@ class _CropFarmerPickPageState extends ConsumerState<CropFarmerPickPage> {
   final TextEditingController _search = TextEditingController();
   List<RegistryFarmer> _farmers = const <RegistryFarmer>[];
   bool _loading = true;
+  Timer? _searchDebounce;
+  int _loadId = 0;
 
   @override
   void initState() {
@@ -34,24 +38,39 @@ class _CropFarmerPickPageState extends ConsumerState<CropFarmerPickPage> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _search.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    if (!await ref.read(connectivityPortProvider).isOnline) {
+  void _onSearchChanged(String _) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
       if (mounted) {
+        _load();
+      }
+    });
+  }
+
+  Future<void> _load() async {
+    final int loadId = ++_loadId;
+    final String searchText = _search.text.trim();
+    if (mounted) {
+      setState(() => _loading = true);
+    }
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (mounted && loadId == _loadId) {
         setState(() => _loading = false);
       }
       return;
     }
-    if (!mounted) {
+    if (!mounted || loadId != _loadId) {
       return;
     }
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
     final String token = account?.token ?? '';
     if (token.isEmpty || accessTokenExpired(token)) {
-      if (mounted) {
+      if (mounted && loadId == _loadId) {
         setState(() => _loading = false);
         SessionPrompt.show();
       }
@@ -60,8 +79,8 @@ class _CropFarmerPickPageState extends ConsumerState<CropFarmerPickPage> {
     try {
       final ApiResult listed = await DaServicesApi(
         ref.read(apiClientProvider),
-      ).cropSurveyFarmersAll();
-      if (!mounted) {
+      ).cropSurveyFarmers(searchText: searchText, pageSize: 50);
+      if (!mounted || loadId != _loadId) {
         return;
       }
       if (!listed.ok && listed.status == ApiStatus.unauthorized) {
@@ -76,22 +95,10 @@ class _CropFarmerPickPageState extends ConsumerState<CropFarmerPickPage> {
         _loading = false;
       });
     } on Object {
-      if (mounted) {
+      if (mounted && loadId == _loadId) {
         setState(() => _loading = false);
       }
     }
-  }
-
-  bool _matches(RegistryFarmer farmer, String query) {
-    final String haystack = <String>[
-      farmer.name,
-      farmer.regId,
-      farmer.farmerId,
-      farmer.phone,
-      farmer.kebele,
-      farmer.woreda,
-    ].join(' ').toLowerCase();
-    return haystack.contains(query);
   }
 
   String _rowId(RegistryFarmer farmer) {
@@ -104,11 +111,7 @@ class _CropFarmerPickPageState extends ConsumerState<CropFarmerPickPage> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String query = _search.text.trim().toLowerCase();
-    final List<RegistryFarmer> shown = <RegistryFarmer>[
-      for (final RegistryFarmer farmer in _farmers)
-        if (query.isEmpty || _matches(farmer, query)) farmer,
-    ];
+    final List<RegistryFarmer> shown = _farmers;
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
@@ -123,7 +126,7 @@ class _CropFarmerPickPageState extends ConsumerState<CropFarmerPickPage> {
                 final bool filled = AppFieldStyle.hasText(_search.text);
                 return TextField(
                   controller: _search,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: _onSearchChanged,
                   style: AppFieldStyle.textStyle(filled),
                   decoration: AppFieldStyle.decoration(
                     filled: filled,

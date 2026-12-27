@@ -235,6 +235,29 @@ void main() {
     expect(find.text('Meher (main rains)'), findsOneWidget);
     expect(find.text('Belg (short rains)'), findsOneWidget);
     expect(find.text('Irrigation (dry season)'), findsOneWidget);
+    expect(
+      script.farmerQueries,
+      contains(
+        predicate<Map<String, String>>(
+          (Map<String, String> query) =>
+              query['search_text'] == '' &&
+              query['current_page'] == '1' &&
+              query['page_size'] == '50',
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Meher (main rains)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save & Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Confirm & submit'), findsOneWidget);
+    await tester.tap(find.text('Confirm & submit'));
+    await tester.pumpAndSettle();
+    expect(
+      script.paths,
+      contains('/v1/da-services/registry_intake_form/finalize'),
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -267,18 +290,24 @@ class _IdleScheduler implements SyncScheduler {
 class _IntakeScript extends http.BaseClient {
   final List<String> paths = <String>[];
   final List<String?> forms = <String?>[];
+  final List<Map<String, String>> farmerQueries = <Map<String, String>>[];
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     paths.add(request.url.path);
     forms.add(request.url.queryParameters['form']);
+    if (request.url.path == '/v1/da-services/farmers') {
+      farmerQueries.add(Map<String, String>.from(request.url.queryParameters));
+    }
     final Object body =
         request.url.path == '/v1/da-services/get_all_intake_forms'
         ? _intakeForms
         : request.url.path == '/v1/da-services/farmers'
         ? _farmers
+        : request.url.path == '/v1/da-services/registry_intake_form/finalize'
+        ? _cropFinalize
         : request.url.path == '/v1/da-services/registry_intake_form'
-        ? _registryForm
+        ? (request.method == 'POST' ? _cropSave : _registryForm)
         : request.url.path == '/v1/da-services/get_master_data'
         ? _masterData(request.url.queryParameters['field_name'])
         : request.url.path == '/v1/da-services/me'
@@ -462,6 +491,29 @@ const Map<String, Object?> _registryForm = <String, Object?>{
       ],
     },
   },
+};
+
+const Map<String, Object?> _cropSave = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{
+    'submission_id': 'crop-submission-1',
+    'section_payloads': <Object?>[
+      <String, Object?>{
+        'is_list': false,
+        'records': <Object?>[
+          <String, Object?>{
+            'farmer_id': 'FR-88466',
+            'internal_record_id': 'crop-record-1',
+          },
+        ],
+      },
+    ],
+  },
+};
+
+const Map<String, Object?> _cropFinalize = <String, Object?>{
+  'status': 'success',
+  'data': <String, Object?>{'application_reference': 'CROP-REF-1'},
 };
 
 const Map<String, Object?> _payload = <String, Object?>{

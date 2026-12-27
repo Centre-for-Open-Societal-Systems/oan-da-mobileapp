@@ -987,6 +987,63 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose a password that is easy for you to remember, but hard for others to guess.';
 
   @override
+  String get changePasswordLead =>
+      'Enter your current password and choose a new one.';
+
+  @override
+  String get changePasswordOtpLead =>
+      'Enter the 6-digit code we sent to your phone.';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get confirmNewPassword => 'Confirm new password';
+
+  @override
+  String get passwordTooShort => 'New password must be at least 8 characters.';
+
+  @override
+  String get passwordMustDiffer =>
+      'New password must be different from the current one.';
+
+  @override
+  String passwordCodeSent(String destination) {
+    return 'A code has been sent to $destination, your registered phone number.';
+  }
+
+  @override
+  String get oneTimeCode => 'One-time code';
+
+  @override
+  String get sixDigitCode => '6-digit code';
+
+  @override
+  String get otpSixDigits => 'Enter the 6-digit code.';
+
+  @override
+  String get resendCodeAction => 'Resend code';
+
+  @override
+  String resendCodeIn(int seconds) {
+    return 'Resend code in ${seconds}s';
+  }
+
+  @override
+  String get passwordChangedTitle => 'Password changed';
+
+  @override
+  String get passwordChangedSignOut =>
+      'For your security you will be signed out. Sign in again with your new password.';
+
+  @override
+  String get signInAgain => 'Sign in again';
+
+  @override
+  String get enterPasswordsAgain =>
+      'Enter your passwords again to get a new code.';
+
+  @override
   String get currentPassword => 'Current password';
 
   @override
@@ -3026,6 +3083,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeCheckedIn => 'Checked-In';
 
   @override
+  String get homeCheckedOut => 'Checked-Out';
+
+  @override
+  String get homeWorked => 'Worked';
+
+  @override
   String get homeWorkStarted => 'Work started at';
 
   @override
@@ -3573,6 +3636,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profilePhotoHint =>
       'Supports JPG, PNG up to 5MB. Minimum 200×200px.';
+
+  @override
+  String get profileUploadPhoto => 'Upload photo';
+
+  @override
+  String get profilePhotoType => 'Only JPG or PNG files are supported.';
+
+  @override
+  String get profilePhotoSize => 'File must be 5MB or smaller.';
+
+  @override
+  String profileFieldRequired(String field) {
+    return '$field cannot be empty.';
+  }
 
   @override
   String get profileSalutation => 'Salutation';
@@ -5295,6 +5372,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visitsPlannedWeek => 'Planned this week';
 
   @override
+  String get visitsPlanned => 'Planned';
+
+  @override
   String get visitsMissed => 'Missed / rescheduled';
 
   @override
@@ -5302,6 +5382,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visitsAllDates => 'All dates';
+
+  @override
+  String get visitsForToday => 'For today';
+
+  @override
+  String get visitsForAllDates => 'For all dates';
 
   @override
   String get visitsSearchHint => 'Search name, farmer ID, phone ...';
@@ -5386,6 +5472,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planTime => 'Time*';
+
+  @override
+  String get planTimePast => 'For today, pick the current time or later.';
 
   @override
   String get planDuration => 'Duration';
@@ -5565,7 +5654,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planPriorityReasonHint => 'e.g. Overdue by 4 days';
 
   @override
-  String get planPlotReference => 'Plot reference *';
+  String get planPlotReference => 'Plot reference';
 
   @override
   String get planFromPlots => 'From the farmer\'s registered plots';
@@ -6231,6 +6320,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visitEvidence => 'Evidence';
 
   @override
+  String get visitDetailPurpose => 'Purpose';
+
+  @override
+  String get visitLocation => 'Location (lat, lng)';
+
+  @override
   String visitFarmerPlace(String place) {
     return 'Farmer : $place kebele';
   }
@@ -6451,11 +6546,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get farmerProfileServices => 'Services';
 
   @override
-  String get farmerProfileServicesBody => 'Credit & marketplace';
+  String get farmerProfileServicesBody => 'Credit applications';
 
   @override
   String get farmerServicesIntro =>
-      'The farmer\'s credit applications with the partner bank. Assessment and disbursement stay with the lender.';
+      'The farmer\'s credit applications with the partner bank. Assessment and approval happen at the bank; this view mirrors their status.';
+
+  @override
+  String farmerServicesTitle(String name) {
+    return 'Services - $name';
+  }
+
+  @override
+  String get farmerServicesEmptyTitle =>
+      'No credit applications for this farmer yet';
+
+  @override
+  String get farmerServicesEmptyBody =>
+      'Applications the partner bank receives for this farmer appear here.';
 
   @override
   String get farmerServicesCredit => 'Credit applications';
@@ -6741,7 +6849,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get farmerProfileTabBreeding => 'Breeding & Vital Events';
 
   @override
+  String get farmerProfileTabImports => 'Imports & Audit';
+
+  @override
+  String get farmerProfileImportsUnavailable =>
+      'The Livestock API does not provide this yet.';
+
+  @override
   String get farmerProfileVisitHistoryTitle => 'Visit History';
+
+  @override
+  String get farmerProfileNoVisits => 'No visits with this farmer yet.';
+
+  @override
+  String get farmerProfileDocumentsBody =>
+      'Documents attached to this farmer\'s visits and grievances';
+
+  @override
+  String get farmerProfileDocumentsAll => 'All';
+
+  @override
+  String get farmerProfileVisitDocuments => 'Visit documents';
+
+  @override
+  String get farmerProfileGrievanceDocuments => 'Grievance documents';
 
   @override
   String get farmerProfileDash => '—';
@@ -7003,6 +7134,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get raiseFarmerIdRule => 'Required, e.g. FR-675618129549.';
+
+  @override
+  String get raiseFromProfile => 'From the farmer\'s profile.';
 
   @override
   String get raiseNameHint => 'Full name';
@@ -7508,6 +7642,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get forgotPasswordSubtitle =>
       'Enter your username and we\'ll send you a one-time code.';
+
+  @override
+  String get forgotPasswordOtpLead =>
+      'Enter the 6-digit code we sent and choose a new password.';
+
+  @override
+  String forgotCodeSent(String username) {
+    return 'If an account exists for $username, a code has been sent to its registered phone number.';
+  }
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String get passwordResetMin => 'Password must be at least 8 characters.';
+
+  @override
+  String get passwordChangedDone => 'Your password has been changed.';
+
+  @override
+  String get passwordUpdated => 'Password updated';
+
+  @override
+  String get signInWithNewPassword => 'Sign in with your new password.';
+
+  @override
+  String get invalidOtp => 'Invalid or expired OTP';
 
   @override
   String get username => 'Username';

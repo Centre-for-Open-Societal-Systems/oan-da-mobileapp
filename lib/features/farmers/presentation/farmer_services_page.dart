@@ -129,7 +129,12 @@ class _FarmerServicesPageState extends ConsumerState<FarmerServicesPage> {
       backgroundColor: pageBackground(context),
       body: Column(
         children: <Widget>[
-          LightAppBar(title: l10n.farmerProfileServices, showReadScreen: false),
+          LightAppBar(
+            title: widget.name.trim().isEmpty
+                ? l10n.farmerProfileServices
+                : l10n.farmerServicesTitle(widget.name.trim()),
+            showReadScreen: false,
+          ),
           Expanded(
             child: ListView(
               key: const Key('farmer-services-list'),
@@ -252,8 +257,8 @@ class _FarmerServicesPageState extends ConsumerState<FarmerServicesPage> {
                       else if (applications.isEmpty)
                         EmptyState(
                           icon: Icons.description_outlined,
-                          title: l10n.applicationsEmptyTitle,
-                          message: l10n.applicationsEmptyMessage,
+                          title: l10n.farmerServicesEmptyTitle,
+                          message: l10n.farmerServicesEmptyBody,
                         )
                       else
                         for (

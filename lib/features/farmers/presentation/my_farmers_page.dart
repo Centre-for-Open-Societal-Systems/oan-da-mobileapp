@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/light_app_bar.dart';
@@ -27,19 +26,19 @@ class MyFarmersPage extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: <Widget>[
                 FarmerMenuTile(
-                  asset: AppImages.farmer,
+                  icon: Icons.groups,
                   label: l10n.myFarmers,
                   onTap: () => _open(context, const MyFarmersListPage()),
                 ),
                 const SizedBox(height: 12),
                 FarmerMenuTile(
-                  asset: AppImages.homeDaVisit,
+                  icon: Icons.location_on,
                   label: l10n.visitVisits,
                   onTap: () => _open(context, const FarmerVisitsPage()),
                 ),
                 const SizedBox(height: 12),
                 FarmerMenuTile(
-                  asset: AppImages.homeDaTask,
+                  icon: Icons.assignment,
                   label: l10n.farmersAssignments,
                   onTap: () => _open(context, const FarmerAssignmentsPage()),
                 ),

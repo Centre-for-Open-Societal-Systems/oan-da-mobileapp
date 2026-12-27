@@ -26,6 +26,48 @@ import 'package:open_agri_net/features/visits/presentation/visit_list_page.dart'
 import 'package:open_agri_net/features/visits/presentation/visit_planner_page.dart';
 
 void main() {
+  test('already-added model farmer responses are not a create', () {
+    expect(
+      modelFarmerAlreadyAdded(<String, Object?>{
+        'status': 'success',
+        'message': '0 farmer beneficiaries created, 1 already in the segment.',
+        'data': <String, Object?>{
+          'created': <Object>[],
+          'skipped': <Object>['FR-763298575803'],
+        },
+      }),
+      isTrue,
+    );
+    expect(
+      modelFarmerAlreadyAdded(<String, Object?>{
+        'status': 'success',
+        'message': '1 farmer beneficiaries created, 0 already in the segment.',
+        'data': <String, Object?>{
+          'created': <Object>['FR-9216058798'],
+          'skipped': <Object>[],
+        },
+      }),
+      isFalse,
+    );
+    expect(
+      modelFarmerAlreadyAdded(<String, Object?>{
+        'status': 'success',
+        'message': 'Package is already added.',
+      }),
+      isTrue,
+    );
+  });
+
+  test('worked hours use the check-in and check-out clocks', () {
+    expect(
+      workedHoursLabel(
+        DateTime(2026, 12, 24, 8, 15),
+        DateTime(2026, 12, 24, 17, 2),
+      ),
+      '8h 47m',
+    );
+  });
+
   test('today attendance uses next_action for the next punch', () {
     final AttendanceToday? today = attendanceTodayFromResponse(
       <String, Object?>{
@@ -194,6 +236,43 @@ void main() {
     );
     expect(kept.canCheckIn, isFalse);
     expect(kept.checkedOut, checkedOut.checkedOut);
+  });
+
+  test('signed-in me keeps the nested place names', () {
+    final DaAgent? placed = agentFromMe(<String, Object?>{
+      'data': <String, Object?>{
+        'kebele': <String, String>{'id': '41006888010', 'name': 'Damota'},
+        'region': <String, String>{'id': 'ET04', 'name': 'Oromiya'},
+        'woreda': <String, String>{'id': 'ET041006', 'name': 'Haremaya'},
+        'zone': <String, String>{'id': 'ET0410', 'name': 'Misrak Hararge'},
+        'roles': <String>['Development Agent'],
+        'user': <String, String>{'name': 'Lami Kuma'},
+      },
+    });
+    expect(placed?.name, 'Lami Kuma');
+    expect(placed?.roleLabel, 'Development Agent');
+    expect(placed?.kebele, 'Damota');
+    expect(placed?.woreda, 'Haremaya');
+    expect(placed?.region, 'Oromiya');
+    expect(
+      attendancePlaceFromOwnProfile(<String, Object?>{
+        'data': <String, String>{
+          'region': 'ET04',
+          'zone': 'ET0410',
+          'woreda': 'ET041006',
+          'kebele': '41006888010',
+        },
+      }).kebele,
+      '41006888010',
+    );
+    expect(
+      attendanceDuplicate('You have already punched in on 2026-12-24.'),
+      AttendanceDuplicate.punchedIn,
+    );
+    expect(
+      attendanceDuplicate('You have already punched out on 2026-12-24.'),
+      AttendanceDuplicate.punchedOut,
+    );
   });
 
   testWidgets('timesheet loads the month of attendance punches', (
@@ -385,7 +464,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Plan visit'), findsOneWidget);
-    expect(find.text('Planned this week'), findsOneWidget);
+    expect(find.text('Planned'), findsWidgets);
+    expect(find.text('Overdue'), findsOneWidget);
+    expect(find.text('For today'), findsNWidgets(4));
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('Visits 2 total'), findsOneWidget);
     expect(find.text('Abdulahi Shukri Zakir'), findsOneWidget);
@@ -393,7 +474,7 @@ void main() {
     expect(find.text('Physical Visit Complete'), findsOneWidget);
     expect(find.text('Kedija Jemal Redwan'), findsOneWidget);
     expect(find.text('KJ'), findsOneWidget);
-    expect(find.text('Planned'), findsOneWidget);
+    expect(find.text('Planned'), findsWidgets);
     expect(find.text('FR-670527974506 · DA-VIS-2026-0000577'), findsOneWidget);
   });
 
@@ -504,6 +585,10 @@ void main() {
 
     expect(find.text('Check-In'), findsOneWidget);
     expect(find.text('Check-Out'), findsNothing);
+    expect(
+      _buttonFill(tester, const Key('home-check-in')),
+      const Color(0xFFFFFFFF),
+    );
     final http.Request today = script.requests.singleWhere(
       (http.Request request) =>
           request.url.path.endsWith('/attendance-punches/today'),
@@ -536,9 +621,19 @@ void main() {
     expect(punchInBody['lng'], 0);
     expect(find.text('Check-In'), findsNothing);
     expect(find.text('Check-Out'), findsOneWidget);
+    expect(find.text('Checked-In'), findsOneWidget);
+    expect(find.byKey(const Key('home-work-ring')), findsOneWidget);
+    expect(
+      _buttonFill(tester, const Key('home-check-out')),
+      const Color(0xFFFFDB00),
+    );
 
     await tester.tap(find.text('Check-Out').first);
     await tester.pumpAndSettle();
+    expect(
+      _buttonFill(tester, const Key('attendance-check-out')),
+      const Color(0xFFFFDB00),
+    );
     await tester.tap(find.text('Check-Out').last);
     await tester.pumpAndSettle();
 
@@ -555,12 +650,22 @@ void main() {
     expect(punchOutBody['zone'], 'ET0101');
     expect(punchOutBody['woreda'], 'ET010108');
     expect(find.text('Attendance recorded'), findsOneWidget);
+    expect(find.text('Today you worked for'), findsOneWidget);
+    expect(find.text(script.hoursLogged), findsOneWidget);
+    expect(
+      _buttonFill(tester, const Key('attendance-done')),
+      const Color(0xFFFFDB00),
+    );
 
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(find.text('Check-In'), findsNothing);
     expect(find.text('Check-Out'), findsNothing);
-    expect(find.text('Attendance recorded'), findsOneWidget);
+    expect(find.text('Attendance recorded'), findsNothing);
+    expect(find.text('Checked-Out'), findsOneWidget);
+    expect(find.text('Worked'), findsOneWidget);
+    expect(find.text(script.hoursLogged), findsOneWidget);
+    expect(find.byKey(const Key('home-work-ring')), findsOneWidget);
     expect(
       script.requests.where(
         (http.Request request) =>
@@ -569,6 +674,135 @@ void main() {
       ),
       hasLength(2),
     );
+  });
+
+  testWidgets('punch uses /me when the saved place and profile/me are empty', (
+    WidgetTester tester,
+  ) async {
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'lami@gmail.com',
+        fullName: 'Lami Kuma',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+        serverBody: '{"data":{"user":{"user":"7c5c9f2c802bf1661583d997f0e9819f@iam.internal"}}}',
+      ),
+    );
+    final _PunchScript script = _PunchScript()
+      ..profileMissing = true
+      ..mePlace = true;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: script,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DashboardPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final http.Request listed = script.requests.lastWhere(
+      (http.Request request) =>
+          request.method == 'GET' &&
+          request.url.path.endsWith('/attendance-punches'),
+    );
+    expect(listed.url.queryParameters['kebele'], '41006888010');
+
+    await tester.tap(find.text('Check-In'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Check-In').last);
+    await tester.pumpAndSettle();
+
+    final http.Request punchIn = script.requests.lastWhere(
+      (http.Request request) =>
+          request.method == 'POST' &&
+          request.url.path.endsWith('/attendance-punches'),
+    );
+    final Map<String, Object?> body =
+        jsonDecode(punchIn.body) as Map<String, Object?>;
+    expect(body['region'], 'ET04');
+    expect(body['zone'], 'ET0410');
+    expect(body['woreda'], 'ET041006');
+    expect(body['kebele'], '41006888010');
+    expect(find.text('Check-Out'), findsOneWidget);
+  });
+
+  testWidgets('already punched today follows the registry duplicate', (
+    WidgetTester tester,
+  ) async {
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'Selamawit Tesfaye Girma',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+        region: 'ET01',
+        woreda: 'ET010108',
+        kebele: 'ET01010805',
+      ),
+    );
+    final _PunchScript script = _PunchScript()..hideToday = true;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: script,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DashboardPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Check-In'), findsOneWidget);
+
+    await tester.tap(find.text('Check-In'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Check-In').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Check-In'), findsNothing);
+    expect(find.text('Check-Out'), findsOneWidget);
+    expect(find.byKey(const Key('app-error-alert')), findsNothing);
+
+    await tester.tap(find.text('Check-Out').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Check-Out').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Attendance recorded'), findsOneWidget);
+    expect(find.byKey(const Key('app-error-alert')), findsNothing);
   });
 
   testWidgets('today punch rows block a second check-in or check-out', (
@@ -650,6 +884,7 @@ void main() {
       ..next = 'Punch In'
       ..checkIn = '08:15:00'
       ..checkOut = '17:02:11'
+      ..hoursLogged = '8h 47m'
       ..punchedDate = today;
 
     await tester.pumpWidget(
@@ -676,7 +911,11 @@ void main() {
 
     expect(find.text('Check-In'), findsNothing);
     expect(find.text('Check-Out'), findsNothing);
-    expect(find.text('Attendance recorded'), findsOneWidget);
+    expect(find.text('Attendance recorded'), findsNothing);
+    expect(find.text('Checked-Out'), findsOneWidget);
+    expect(find.text('Worked'), findsOneWidget);
+    expect(find.text('8h 47m'), findsOneWidget);
+    expect(find.byKey(const Key('home-work-ring')), findsOneWidget);
     expect(
       checkedOut.requests.where(
         (http.Request request) =>
@@ -1418,6 +1657,7 @@ void main() {
     expect(placed?.kebele, 'Bako Tibe');
     expect(placed?.woreda, 'Bako Tibe');
     expect(placed?.region, 'Oromia');
+    expect(placed?.roleLabel, 'Development Agent');
 
     final List<DaPlanItem> plan = planFromResponse(<String, Object?>{
       'data': <String, Object?>{
@@ -1508,6 +1748,7 @@ void main() {
     expect(shortTime.single.scheduledAt, DateTime(2026, 12, 23, 11, 11));
     final VisitCounts counts = visitCounts(visits);
     expect(counts.planned, 0);
+    expect(counts.overdue, 1);
     expect(counts.completed, 0);
     expect(counts.missed, 0);
     expect(counts.onTimePercent, isNull);
@@ -2423,6 +2664,28 @@ class _TimesheetScript extends http.BaseClient {
   }
 }
 
+Color? _buttonFill(WidgetTester tester, Key key) {
+  final DecoratedBox box = tester.widget<DecoratedBox>(
+    find.descendant(of: find.byKey(key), matching: find.byType(DecoratedBox)),
+  );
+  final Decoration decoration = box.decoration;
+  return decoration is BoxDecoration ? decoration.color : null;
+}
+
+String _hoursBetween(String start, String end) {
+  int minutesOf(String clock) {
+    final List<String> parts = clock.split(':');
+    if (parts.length < 2) {
+      return 0;
+    }
+    return (int.tryParse(parts[0]) ?? 0) * 60 + (int.tryParse(parts[1]) ?? 0);
+  }
+
+  final int minutes = minutesOf(end) - minutesOf(start);
+  final int safe = minutes < 0 ? 0 : minutes;
+  return '${safe ~/ 60}h ${safe % 60}m';
+}
+
 class _PunchScript extends http.BaseClient {
   final List<http.Request> requests = <http.Request>[];
   String next = 'Punch In';
@@ -2430,6 +2693,10 @@ class _PunchScript extends http.BaseClient {
   String punchedTime = '15:29:10';
   String checkIn = '';
   String checkOut = '';
+  String hoursLogged = '';
+  bool profileMissing = false;
+  bool mePlace = false;
+  bool hideToday = false;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
@@ -2443,32 +2710,54 @@ class _PunchScript extends http.BaseClient {
           jsonDecode(sent.body) as Map<String, Object?>;
       punchedDate = '${posted['punched_date'] ?? punchedDate}';
       punchedTime = '${posted['punched_time'] ?? punchedTime}';
-      if (posted['action'] == 'Punch In') {
-        next = 'Punch Out';
-        checkIn = punchedTime;
-        checkOut = '';
+      if (hideToday) {
+        status = 409;
+        body = <String, Object?>{
+          'status': 'error',
+          'code': 'DUPLICATE_ENTRY',
+          'message': posted['action'] == 'Punch In'
+              ? 'You have already punched in on $punchedDate.'
+              : 'You have already punched out on $punchedDate.',
+        };
       } else {
-        next = 'Punch In';
-        checkOut = punchedTime;
+        if (posted['action'] == 'Punch In') {
+          next = 'Punch Out';
+          checkIn = punchedTime;
+          checkOut = '';
+        } else {
+          next = 'Punch In';
+          checkOut = punchedTime;
+          hoursLogged = _hoursBetween(checkIn, checkOut);
+        }
+        status = 201;
+        body = <String, Object?>{
+          'status': 'success',
+          'message': 'Attendance punch recorded',
+          'data': null,
+        };
       }
-      status = 201;
-      body = <String, Object?>{
-        'status': 'success',
-        'message': 'Attendance punch recorded',
-        'data': null,
-      };
     } else if (path.endsWith('/attendance-punches/today')) {
-      body = <String, Object?>{
-        'status': 'success',
-        'data': <String, Object?>{
-          'id': 'DA-ATP-2026-0000453',
-          'next_action': next,
-          'punched_date': punchedDate,
-          'punched_time': punchedTime,
-        },
-      };
+      body = hideToday
+          ? <String, Object?>{
+              'status': 'success',
+              'data': <String, Object?>{
+                'id': null,
+                'next_action': 'Punch In',
+                'punched_date': null,
+                'punched_time': null,
+              },
+            }
+          : <String, Object?>{
+              'status': 'success',
+              'data': <String, Object?>{
+                'id': 'DA-ATP-2026-0000453',
+                'next_action': next,
+                'punched_date': punchedDate,
+                'punched_time': punchedTime,
+              },
+            };
     } else if (path.endsWith('/attendance-punches') && sent.method == 'GET') {
-      body = checkIn.isEmpty && checkOut.isEmpty
+      body = hideToday || (checkIn.isEmpty && checkOut.isEmpty)
           ? <String, Object?>{
               'status': 'success',
               'data': <Object?>[],
@@ -2481,7 +2770,7 @@ class _PunchScript extends http.BaseClient {
                   'check_in': checkIn,
                   'check_out': checkOut,
                   'da_id': '4c75d12f-3fb9-4aca-a1e6-0e8413c90b25',
-                  'hours_logged': '',
+                  'hours_logged': hoursLogged,
                   'kebele': 'ET01010805',
                   'punched_date': punchedDate,
                   'status': checkOut.isEmpty ? 'Checked In' : 'Checked Out',
@@ -2492,15 +2781,33 @@ class _PunchScript extends http.BaseClient {
               'meta': <String, Object?>{'limit': 50, 'start': 0, 'total': 1},
             };
     } else if (path.endsWith('/profile/me')) {
+      if (profileMissing) {
+        status = 404;
+        body = <String, Object?>{'status': 'error', 'message': 'Not found'};
+      } else {
+        body = <String, Object?>{
+          'status': 'success',
+          'data': <String, Object?>{
+            'profile': <String, Object?>{
+              'region': 'ET01',
+              'zone': 'ET0101',
+              'woreda': 'ET010108',
+              'kebele': 'ET01010805',
+            },
+          },
+        };
+      }
+    } else if (mePlace &&
+        path.endsWith('/me') &&
+        !path.endsWith('/profile/me')) {
       body = <String, Object?>{
         'status': 'success',
         'data': <String, Object?>{
-          'profile': <String, Object?>{
-            'region': 'ET01',
-            'zone': 'ET0101',
-            'woreda': 'ET010108',
-            'kebele': 'ET01010805',
-          },
+          'kebele': <String, String>{'id': '41006888010', 'name': 'Damota'},
+          'region': <String, String>{'id': 'ET04', 'name': 'Oromiya'},
+          'woreda': <String, String>{'id': 'ET041006', 'name': 'Haremaya'},
+          'zone': <String, String>{'id': 'ET0410', 'name': 'Misrak Hararge'},
+          'user': <String, String>{'name': 'Lami Kuma'},
         },
       };
     } else {

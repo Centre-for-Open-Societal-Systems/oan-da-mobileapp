@@ -1006,9 +1006,12 @@ class _CropRegistryIntakePageState
       }
       payload[field.key] = encoded;
     }
-    if (widget.formName == 'livestock' &&
-        (payload.containsKey('kebele') || payload.containsKey('region'))) {
+    if (_geoLocationSection(section)) {
       final Map<String, Object?>? hierarchy = _geoHierarchy(section, row);
+      payload.remove('region');
+      payload.remove('zone');
+      payload.remove('woreda');
+      payload.remove('kebele');
       if (hierarchy != null) {
         payload['geo_lowest_level_value_id'] =
             hierarchy['lowest_level_value_id'];
@@ -1022,6 +1025,16 @@ class _CropRegistryIntakePageState
       }
     }
     return payload;
+  }
+
+  bool _geoLocationSection(RegistryIntakeSection section) {
+    if (section.isList) {
+      return false;
+    }
+    return section.fields.any(
+      (RegistryIntakeField field) =>
+          field.key == 'region' && field.source?.dataType == 'geo',
+    );
   }
 
   Map<String, Object?>? _geoHierarchy(
@@ -1243,10 +1256,6 @@ class _CropRegistryIntakePageState
     if (submit != true || !mounted) {
       return;
     }
-    if (!widget.finalizeOnConfirm) {
-      Navigator.of(context).pop();
-      return;
-    }
     setState(() {
       _busy = true;
       _error = null;
@@ -1270,7 +1279,9 @@ class _CropRegistryIntakePageState
       setState(() {
         _busy = false;
         _error = (result.message ?? '').isEmpty
-            ? l10n.livestockFormsUnavailable
+            ? (widget.formName == 'livestock'
+                  ? l10n.livestockFormsUnavailable
+                  : l10n.cropFormsUnavailable)
             : result.message;
       });
       return;
@@ -1916,7 +1927,6 @@ class _CropRegistryIntakePageState
               : field.placeholder,
           value: _labelFor(field, row),
           open: _openMenu == menuId,
-          fill: auto ? AppColors.greenBackground : AppColors.surface,
           options: <AppSelectOption>[
             for (final RegistryIntakeOption option in options)
               AppSelectOption(id: option.id, label: option.label),

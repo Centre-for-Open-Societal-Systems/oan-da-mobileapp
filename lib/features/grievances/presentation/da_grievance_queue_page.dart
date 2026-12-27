@@ -44,6 +44,11 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
   GrievanceFilters _filters = const GrievanceFilters();
   bool _loading = true;
 
+  /// Summary-card status sent on the list request. The registry can return a
+  /// ticket whose own status differs, so the list is not matched again locally.
+  bool _statusFromServer = false;
+  int _listLoad = 0;
+
   @override
   void initState() {
     super.initState();
@@ -108,25 +113,53 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
     } on Object {
       // Category choices stay empty until a later load returns them.
     }
+    await _loadTickets(api);
+  }
+
+  /// Reloads the ticket list for the filters now on screen.
+  ///
+  /// A status that the summary cards publish is sent as `status`, matching the
+  /// web queue. Other statuses, such as `Escalated`, stay a local match because
+  /// the list endpoint does not treat them as summary filters.
+  Future<void> _loadTickets(DaServicesApi api) async {
+    final int load = ++_listLoad;
+    final String status = _filters.status.trim();
+    final bool serverStatus =
+        status.isNotEmpty && _summaryStatuses().contains(status);
     try {
-      final ApiResult list = await api.grievancesAll();
-      if (!mounted) {
+      final ApiResult list = await api.grievancesAll(
+        status: serverStatus ? status : null,
+        category: _filters.category,
+        fromDate: _filterDay(_filters.from),
+        toDate: _filterDay(_filters.to),
+      );
+      if (!mounted || load != _listLoad) {
         return;
       }
       setState(() {
         _loading = false;
+        _statusFromServer = serverStatus;
         _tickets = list.ok
             ? grievancesFromResponse(list.json)
             : const <DaGrievanceTicket>[];
       });
     } on Object {
-      if (mounted) {
+      if (mounted && load == _listLoad) {
         setState(() {
           _loading = false;
+          _statusFromServer = false;
           _tickets = const <DaGrievanceTicket>[];
         });
       }
     }
+  }
+
+  Set<String> _summaryStatuses() {
+    return <String>{
+      for (final DaGrievanceCard card in _cards ?? const <DaGrievanceCard>[])
+        if (card.status.trim().isNotEmpty && card.status.trim() != 'All')
+          card.status.trim(),
+    };
   }
 
   List<_Row> _rows(AppLocalizations l10n) {
@@ -134,7 +167,7 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
         _tickets ?? const <DaGrievanceTicket>[];
     return <_Row>[
       for (final DaGrievanceTicket ticket in tickets)
-        if (grievancePassesFilters(ticket, _filters))
+        if (_statusFromServer || grievancePassesFilters(ticket, _filters))
           _Row(
             id: ticket.ticketId,
             status: ticket.status,
@@ -210,6 +243,14 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
       _filters = chosen;
       _open = null;
     });
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
+    if (!mounted || account == null || account.token.isEmpty) {
+      return;
+    }
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      return;
+    }
+    await _loadTickets(DaServicesApi(ref.read(apiClientProvider)));
   }
 
   @override
@@ -663,40 +704,34 @@ class _Ticket extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: <Widget>[
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(20),
-                        ),
-                        border: Border.all(color: badge),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          row.status,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.listSubtitle.copyWith(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: badge,
-                          ),
-                        ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: const BorderRadius.all(Radius.circular(20)),
+                    border: Border.all(color: badge),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    child: Text(
+                      row.status,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.listSubtitle.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: badge,
                       ),
                     ),
-                    Icon(
-                      open ? Icons.expand_less : Icons.expand_more,
-                      color: AppColors.body,
-                      size: 22,
-                    ),
-                  ],
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  open ? Icons.expand_less : Icons.expand_more,
+                  color: AppColors.body,
+                  size: 22,
                 ),
               ],
             ),
@@ -793,4 +828,14 @@ class _Line extends StatelessWidget {
       ),
     );
   }
+}
+
+/// `yyyy-MM-dd` for the grievance list `from_date` and `to_date` filters.
+String? _filterDay(DateTime? day) {
+  if (day == null) {
+    return null;
+  }
+  final String month = day.month.toString().padLeft(2, '0');
+  final String date = day.day.toString().padLeft(2, '0');
+  return '${day.year}-$month-$date';
 }

@@ -42,18 +42,11 @@ class FarmerProfilePage extends ConsumerStatefulWidget {
 
 class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
   FarmerRegistryProfile? _profile;
+  FarmerLandDetails? _land;
   List<FarmerPlot> _plots = const <FarmerPlot>[];
-  List<FarmerVisitRecord> _visits = const <FarmerVisitRecord>[];
-  List<FarmerLivestockEntry> _livestock = const <FarmerLivestockEntry>[];
-  List<FarmerCrop> _cropRows = const <FarmerCrop>[];
-  List<FarmerDocument> _documents = const <FarmerDocument>[];
-  List<FarmerAdvisoryItem> _advisoryItems = const <FarmerAdvisoryItem>[];
   int _visitTotal = 0;
   int _pending = 0;
   String _photoUrl = '';
-  int _tab = -1;
-  int _cropTab = 0;
-  int _livestockTab = 0;
 
   @override
   void initState() {
@@ -78,97 +71,43 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
     final String registryId = widget.farmer.regId.isNotEmpty
         ? widget.farmer.regId
         : widget.farmer.farmerId;
-    final String profileId = widget.farmer.farmerId.isNotEmpty
+    final String detailsId = widget.farmer.farmerId.isNotEmpty
         ? widget.farmer.farmerId
         : registryId;
-    if (registryId.isEmpty) {
+    if (detailsId.isEmpty) {
       return;
     }
     try {
       final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
-      final List<ApiResult> results = widget.prefetched
-          ? await Future.wait(<Future<ApiResult>>[
-              api.farmerVisitsAll(registryId),
-              api.farmerLivestock(registryId),
-            ])
-          : await Future.wait(<Future<ApiResult>>[
-              api.farmerProfile(profileId),
-              api.farmerPlots(registryId),
-              api.farmerVisitsAll(registryId),
-              api.farmerUpdateStatus(registryId),
-              api.farmerLivestock(registryId),
-            ]);
+      final List<ApiResult> results = await Future.wait(<Future<ApiResult>>[
+        api.farmerDetails(detailsId),
+        api.farmerLandDetails(detailsId),
+        api.visits(farmerId: registryId, limit: 50, start: 0),
+      ]);
       if (!mounted) {
         return;
       }
       setState(() {
-        if (widget.prefetched) {
-          if (results[0].ok) {
-            final FarmerVisitPage page = farmerVisitsFromResponse(
-              results[0].json,
-            );
-            _visits = page.visits;
-            _visitTotal = page.total;
-          }
-          if (results[1].ok) {
-            _livestock = farmerLivestockFromResponse(results[1].json);
-          }
-          return;
-        }
         if (results[0].ok) {
-          _profile = farmerProfileFromResponse(results[0].json);
+          final FarmerRegistryProfile? details = farmerDetailsFromResponse(
+            results[0].json,
+          );
+          if (details != null) {
+            _profile = details;
+            if (details.photoUrl.isNotEmpty) {
+              _photoUrl = details.photoUrl;
+            }
+          }
         }
         if (results[1].ok) {
-          _plots = farmerPlotsFromResponse(results[1].json);
+          _land = farmerLandDetailsFromResponse(results[1].json);
+          _plots = farmerPlotsFromLandDetails(results[1].json);
         }
         if (results[2].ok) {
           final FarmerVisitPage page = farmerVisitsFromResponse(
             results[2].json,
           );
-          _visits = page.visits;
           _visitTotal = page.total;
-        }
-        if (results[3].ok) {
-          _pending = farmerPendingUpdatesFromResponse(results[3].json);
-        }
-        if (results[4].ok) {
-          _livestock = farmerLivestockFromResponse(results[4].json);
-        }
-      });
-      await _loadProfileExtras(api, registryId);
-    } on Object {
-      return;
-    }
-  }
-
-  Future<void> _loadProfileExtras(DaServicesApi api, String registryId) async {
-    try {
-      final List<ApiResult> extras = await Future.wait(<Future<ApiResult>>[
-        api.farmerCrops(registryId, source: 'submission'),
-        api.farmerCrops(registryId, source: 'register'),
-        api.farmerDocuments(registryId),
-        api.farmerAttachments(registryId),
-        api.farmerAdvisory(registryId),
-      ]);
-      if (!mounted) {
-        return;
-      }
-      final List<FarmerCrop> submitted = extras[0].ok
-          ? farmerCropsFromResponse(extras[0].json)
-          : const <FarmerCrop>[];
-      final List<FarmerCrop> registered = extras[1].ok
-          ? farmerCropsFromResponse(extras[1].json)
-          : const <FarmerCrop>[];
-      final List<FarmerDocument> documents = <FarmerDocument>[
-        if (extras[2].ok) ...farmerDocumentsFromResponse(extras[2].json),
-        if (extras[3].ok)
-          ...farmerDocumentsFromResponse(extras[3].json, fallbackKind: 'Visit'),
-      ];
-      setState(() {
-        _cropRows = submitted.isNotEmpty ? submitted : registered;
-        _documents = documents;
-        if (extras[4].ok) {
-          _advisoryItems = farmerAdvisoryFromResponse(extras[4].json);
         }
       });
     } on Object {
@@ -214,19 +153,22 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
     final String status = active
         ? l10n.farmerProfileActive
         : profile!.verificationState;
-    final FarmerLivestockEntry? livestock = _livestock.isEmpty
-        ? null
-        : _livestock.first;
-    final int heads = _livestock.fold<int>(
-      0,
-      (int sum, FarmerLivestockEntry entry) => sum + entry.headCount,
+    final int plotCount = profile != null && profile.totalPlots > 0
+        ? profile.totalPlots
+        : _plots.length;
+    final RegistryFarmer actionFarmer = RegistryFarmer(
+      farmerId: profile != null && profile.farmerId.isNotEmpty
+          ? profile.farmerId
+          : widget.farmer.farmerId,
+      name: name,
+      regId: regId,
+      kebele: kebele,
+      woreda: woreda,
+      region: region,
+      phone: phone,
+      landHectares: profile?.totalLandArea ?? widget.farmer.landHectares,
+      plotCount: plotCount,
     );
-    final String livestockId = livestock?.id ?? '';
-    final String livestockStatus = _livestock.isEmpty
-        ? l10n.farmerProfileNoRecords
-        : (livestock?.status.isNotEmpty == true
-              ? livestock!.status
-              : l10n.farmerProfileNoRecords);
 
     return Scaffold(
       backgroundColor: pageBackground(context),
@@ -304,12 +246,18 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
                       icon: Icons.event_available_outlined,
                       title: l10n.planVisit,
                       body: l10n.farmerProfilePlanVisitBody,
-                      onTap: () => _open(const PlanVisitPage()),
+                      onTap: () => _open(
+                        PlanVisitPage(
+                          selectedFarmers: <RegistryFarmer>[actionFarmer],
+                          lockFarmer: true,
+                          kebeleCode: _land?.kebeleCode ?? '',
+                        ),
+                      ),
                     ),
                     _Action(
                       icon: Icons.work_outline,
                       title: l10n.farmerProfileServices,
-                      body: l10n.farmerProfileServicesBody,
+                      body: l10n.farmerServicesCredit,
                       onTap: () => _open(
                         FarmerServicesPage(
                           name: name,
@@ -336,7 +284,8 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
                       icon: Icons.warning_amber_outlined,
                       title: l10n.grievanceRaise,
                       body: l10n.farmerProfileRaiseBody,
-                      onTap: () => _open(const DaRaiseGrievancePage()),
+                      onTap: () =>
+                          _open(DaRaiseGrievancePage(farmer: actionFarmer)),
                     ),
                   ],
                 ),
@@ -350,7 +299,7 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
                 const SizedBox(height: 12),
                 _Stat(
                   label: l10n.farmerProfileTotalPlots,
-                  value: '${_plots.length}',
+                  value: '$plotCount',
                   color: AppColors.primary,
                   fill: AppColors.greenBackground,
                   icon: Icons.grid_view_rounded,
@@ -385,46 +334,50 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
                 _TileGrid(
                   columns: 2,
                   children: <Widget>[
-                    for (final (int index, String label) in <(int, String)>[
-                      (0, l10n.farmerProfileHoldings),
-                      (1, l10n.farmerProfileCropSown),
-                      (2, l10n.farmerProfileLivestock),
-                      (3, l10n.farmerProfileVisitHistory),
-                      (4, l10n.farmerProfileDocuments),
-                      (5, l10n.farmerProfileAdvisory),
-                    ])
+                    for (final (FarmerProfileSection section, String label)
+                        in <(FarmerProfileSection, String)>[
+                          (
+                            FarmerProfileSection.holdings,
+                            l10n.farmerProfileHoldings,
+                          ),
+                          (
+                            FarmerProfileSection.crops,
+                            l10n.farmerProfileCropSown,
+                          ),
+                          (
+                            FarmerProfileSection.livestock,
+                            l10n.farmerProfileLivestock,
+                          ),
+                          (
+                            FarmerProfileSection.visits,
+                            l10n.farmerProfileVisitHistory,
+                          ),
+                          (
+                            FarmerProfileSection.documents,
+                            l10n.farmerProfileDocuments,
+                          ),
+                          (
+                            FarmerProfileSection.advisory,
+                            l10n.farmerProfileAdvisory,
+                          ),
+                        ])
                       _SectionLink(
                         label: label,
-                        selected: _tab == index,
-                        onTap: () => setState(() => _tab = index),
+                        selected: false,
+                        onTap: () => _open(
+                          FarmerProfileSectionPage(
+                            section: section,
+                            farmer: widget.farmer,
+                            name: name,
+                            regId: regId,
+                            region: region,
+                            woreda: woreda,
+                            kebele: kebele,
+                          ),
+                        ),
                       ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                if (_tab == 0) _holdings(l10n),
-                if (_tab == 1) _crops(l10n, regId, name),
-                if (_tab == 2)
-                  _livestockView(
-                    l10n,
-                    regId: regId,
-                    name: name,
-                    region: livestock?.region.isNotEmpty == true
-                        ? livestock!.region
-                        : region,
-                    woreda: livestock?.woreda.isNotEmpty == true
-                        ? livestock!.woreda
-                        : woreda,
-                    kebele: livestock?.kebele.isNotEmpty == true
-                        ? livestock!.kebele
-                        : kebele,
-                    livestockId: livestockId,
-                    livestockStatus: livestockStatus,
-                    heads: heads,
-                    entry: livestock,
-                  ),
-                if (_tab == 3) _history(l10n),
-                if (_tab == 4) _documentsView(l10n),
-                if (_tab == 5) _advisory(l10n),
               ],
             ),
           ),
@@ -435,6 +388,220 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
 
   void _open(Widget page) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  }
+}
+
+/// Section opened from a farmer profile card.
+enum FarmerProfileSection {
+  holdings,
+  crops,
+  livestock,
+  visits,
+  documents,
+  advisory,
+}
+
+/// Dedicated farmer-detail page for one profile section.
+class FarmerProfileSectionPage extends ConsumerStatefulWidget {
+  const FarmerProfileSectionPage({
+    super.key,
+    required this.section,
+    required this.farmer,
+    required this.name,
+    required this.regId,
+    required this.region,
+    required this.woreda,
+    required this.kebele,
+  });
+
+  final FarmerProfileSection section;
+  final RegistryFarmer farmer;
+  final String name;
+  final String regId;
+  final String region;
+  final String woreda;
+  final String kebele;
+
+  @override
+  ConsumerState<FarmerProfileSectionPage> createState() =>
+      _FarmerProfileSectionPageState();
+}
+
+class _FarmerProfileSectionPageState
+    extends ConsumerState<FarmerProfileSectionPage> {
+  List<FarmerPlot> _plots = const <FarmerPlot>[];
+  List<FarmerVisitRecord> _visits = const <FarmerVisitRecord>[];
+  List<FarmerLivestockEntry> _livestock = const <FarmerLivestockEntry>[];
+  List<FarmerCrop> _cropRows = const <FarmerCrop>[];
+  List<FarmerDocument> _documents = const <FarmerDocument>[];
+  List<FarmerAdvisoryItem> _advisoryItems = const <FarmerAdvisoryItem>[];
+  int _cropTab = 0;
+  int _livestockTab = 0;
+  int _documentFilter = 0;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  String get _registryId => widget.regId.isNotEmpty
+      ? widget.regId
+      : widget.farmer.regId.isNotEmpty
+      ? widget.farmer.regId
+      : widget.farmer.farmerId;
+
+  String get _detailsId =>
+      widget.farmer.farmerId.isNotEmpty ? widget.farmer.farmerId : _registryId;
+
+  Future<void> _load() async {
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
+    if (!mounted || account == null || account.token.isEmpty) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+      return;
+    }
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+      return;
+    }
+    try {
+      final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+      switch (widget.section) {
+        case FarmerProfileSection.holdings:
+          final ApiResult land = await api.farmerLandDetails(_detailsId);
+          if (land.ok) {
+            _plots = farmerPlotsFromLandDetails(land.json);
+          }
+        case FarmerProfileSection.crops:
+          final List<ApiResult> crops = await Future.wait(<Future<ApiResult>>[
+            api.farmerCrops(_registryId, source: 'submission'),
+            api.farmerCrops(_registryId, source: 'register'),
+          ]);
+          final List<FarmerCrop> submitted = crops[0].ok
+              ? farmerCropsFromResponse(crops[0].json)
+              : const <FarmerCrop>[];
+          final List<FarmerCrop> registered = crops[1].ok
+              ? farmerCropsFromResponse(crops[1].json)
+              : const <FarmerCrop>[];
+          _cropRows = submitted.isNotEmpty ? submitted : registered;
+        case FarmerProfileSection.livestock:
+          final ApiResult livestock = await api.farmerLivestock(_registryId);
+          if (livestock.ok) {
+            _livestock = farmerLivestockFromResponse(livestock.json);
+          }
+        case FarmerProfileSection.visits:
+          final ApiResult visits = await api.visits(
+            farmerId: _registryId,
+            limit: 50,
+            start: 0,
+          );
+          if (visits.ok) {
+            _visits = farmerVisitsFromResponse(visits.json).visits;
+          }
+        case FarmerProfileSection.documents:
+          final List<ApiResult> docs = await Future.wait(<Future<ApiResult>>[
+            api.farmerDocuments(_registryId),
+            api.farmerAttachments(_registryId),
+          ]);
+          _documents = <FarmerDocument>[
+            if (docs[0].ok) ...farmerDocumentsFromResponse(docs[0].json),
+            if (docs[1].ok)
+              ...farmerDocumentsFromResponse(
+                docs[1].json,
+                fallbackKind: 'Visit',
+              ),
+          ];
+        case FarmerProfileSection.advisory:
+          final ApiResult advisory = await api.farmerAdvisory(_registryId);
+          if (advisory.ok) {
+            _advisoryItems = farmerAdvisoryFromResponse(advisory.json);
+          }
+      }
+    } on Object {
+      // Keep the empty section when the registry call fails.
+    }
+    if (mounted) {
+      setState(() => _loading = false);
+    }
+  }
+
+  String _title(AppLocalizations l10n) {
+    return switch (widget.section) {
+      FarmerProfileSection.holdings => l10n.farmerProfileHoldings,
+      FarmerProfileSection.crops => l10n.farmerProfileCropSown,
+      FarmerProfileSection.livestock => l10n.farmerProfileLivestock,
+      FarmerProfileSection.visits => l10n.farmerProfileVisitHistory,
+      FarmerProfileSection.documents => l10n.farmerProfileDocuments,
+      FarmerProfileSection.advisory => l10n.farmerProfileAdvisory,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final FarmerLivestockEntry? livestock = _livestock.isEmpty
+        ? null
+        : _livestock.first;
+    final int heads = _livestock.fold<int>(
+      0,
+      (int sum, FarmerLivestockEntry entry) => sum + entry.headCount,
+    );
+    final String livestockStatus = _livestock.isEmpty
+        ? l10n.farmerProfileNoRecords
+        : (livestock?.status.isNotEmpty == true
+              ? livestock!.status
+              : l10n.farmerProfileNoRecords);
+    return Scaffold(
+      backgroundColor: pageBackground(context),
+      body: Column(
+        children: <Widget>[
+          LightAppBar(title: _title(l10n), showReadScreen: false),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    children: <Widget>[
+                      switch (widget.section) {
+                        FarmerProfileSection.holdings => _holdings(l10n),
+                        FarmerProfileSection.crops => _crops(
+                          l10n,
+                          widget.regId,
+                          widget.name,
+                        ),
+                        FarmerProfileSection.livestock => _livestockView(
+                          l10n,
+                          regId: widget.regId,
+                          name: widget.name,
+                          region: livestock?.region.isNotEmpty == true
+                              ? livestock!.region
+                              : widget.region,
+                          woreda: livestock?.woreda.isNotEmpty == true
+                              ? livestock!.woreda
+                              : widget.woreda,
+                          kebele: livestock?.kebele.isNotEmpty == true
+                              ? livestock!.kebele
+                              : widget.kebele,
+                          livestockId: livestock?.id ?? '',
+                          livestockStatus: livestockStatus,
+                          heads: heads,
+                          entry: livestock,
+                        ),
+                        FarmerProfileSection.visits => _history(l10n),
+                        FarmerProfileSection.documents => _documentsView(l10n),
+                        FarmerProfileSection.advisory => _advisory(l10n),
+                      },
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _holdings(AppLocalizations l10n) {
@@ -662,12 +829,15 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
             l10n.farmerProfileTabLivestock,
             l10n.farmerProfileTabHealth,
             l10n.farmerProfileTabBreeding,
+            l10n.farmerProfileTabImports,
           ],
           index: _livestockTab,
           onTap: (int index) => setState(() => _livestockTab = index),
         ),
         const SizedBox(height: 12),
-        if (_livestockTab != 0)
+        if (_livestockTab == 4)
+          _emptyNote(l10n.farmerProfileImportsUnavailable)
+        else if (_livestockTab != 0)
           _livestockRecords(l10n, entry)
         else ...<Widget>[
           _Card(
@@ -763,7 +933,8 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
     final List<FarmerLivestockRecord> rows = switch (_livestockTab) {
       1 => entry?.animals ?? const <FarmerLivestockRecord>[],
       2 => <FarmerLivestockRecord>[...?entry?.health, ...?entry?.vaccinations],
-      _ => <FarmerLivestockRecord>[...?entry?.breeding, ...?entry?.vital],
+      3 => <FarmerLivestockRecord>[...?entry?.breeding, ...?entry?.vital],
+      _ => const <FarmerLivestockRecord>[],
     };
     if (rows.isEmpty) {
       return _emptyNote(l10n.farmerProfileNoRecords);
@@ -789,28 +960,54 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
   }
 
   Widget _documentsView(AppLocalizations l10n) {
-    if (_documents.isEmpty) {
-      return _emptyNote(l10n.farmerProfileNoDocuments);
-    }
-    return _Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          for (final FarmerDocument document in _documents)
-            _line(
-              document.kind,
-              document.when.isEmpty
-                  ? document.name
-                  : '${document.name} · ${document.when}',
+    final List<FarmerDocument> shown = <FarmerDocument>[
+      for (final FarmerDocument document in _documents)
+        if (_documentFilter == 0 ||
+            (_documentFilter == 1 &&
+                document.kind.toLowerCase().contains('visit')) ||
+            (_documentFilter == 2 &&
+                document.kind.toLowerCase().contains('grievance')))
+          document,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(l10n.farmerProfileDocumentsBody, style: AppText.listSubtitle),
+        const SizedBox(height: 12),
+        _Tabs(
+          labels: <String>[
+            '${l10n.farmerProfileDocumentsAll} ${_documents.length}',
+            '${l10n.farmerProfileVisitDocuments} ${_documents.where((FarmerDocument document) => document.kind.toLowerCase().contains('visit')).length}',
+            '${l10n.farmerProfileGrievanceDocuments} ${_documents.where((FarmerDocument document) => document.kind.toLowerCase().contains('grievance')).length}',
+          ],
+          index: _documentFilter,
+          onTap: (int index) => setState(() => _documentFilter = index),
+        ),
+        const SizedBox(height: 12),
+        if (shown.isEmpty)
+          _emptyNote(l10n.farmerProfileNoDocuments)
+        else
+          _Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                for (final FarmerDocument document in shown)
+                  _line(
+                    document.kind,
+                    document.when.isEmpty
+                        ? document.name
+                        : '${document.name} · ${document.when}',
+                  ),
+              ],
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 
   Widget _history(AppLocalizations l10n) {
     if (_visits.isEmpty) {
-      return _emptyNote(l10n.farmerProfileNoRecords);
+      return _emptyNote(l10n.farmerProfileNoVisits);
     }
     return _Card(
       child: Column(

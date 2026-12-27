@@ -45,6 +45,12 @@ abstract final class AppColors {
   static const Color darkPositive = Color(0xFF86EFAC);
   static const Color darkNegative = Color(0xFFFCA5A5);
   static const Color priceDown = Color(0xFFDC2626);
+
+  /// Check-out fill. Dark text on this yellow stays readable.
+  static const Color checkOutFill = Color(0xFFFFDB00);
+
+  /// Check-in fill on the green home header. White stays clear of that green.
+  static const Color checkInFill = surface;
   static const Color buttonFill = Color(0xFF00632F);
   static const Color buttonPressed = Color(0xFF004A23);
   static const Color buttonBorder = Color(0xFFE6E8EA);
@@ -96,6 +102,8 @@ abstract final class AppColors {
     (textPrimary, greenBackground),
     (toggleOnEnd, greenBackground),
     (priceDown, surface),
+    (textPrimary, checkOutFill),
+    (primary, checkInFill),
     (hint, surface),
     (onFilled, primary),
     (onFilled, primaryPressed),

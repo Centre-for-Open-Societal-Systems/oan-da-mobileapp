@@ -142,6 +142,19 @@ void main() {
     );
     expect(find.text('Survey'), findsOneWidget);
     expect(find.text('Grievances'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is Icon &&
+            widget.size == 32 &&
+            (widget.icon == Icons.campaign ||
+                widget.icon == Icons.handshake ||
+                widget.icon == Icons.menu_book ||
+                widget.icon == Icons.cell_tower ||
+                widget.icon == Icons.assignment),
+      ),
+      findsNWidgets(5),
+    );
     expect(find.text('Lifecycle.mng'), findsNothing);
     expect(find.text('My leave'), findsNothing);
     expect(find.text('Team leave'), findsNothing);
@@ -238,8 +251,8 @@ void main() {
     expect(find.text('Version 1.0.0'), findsOneWidget);
     expect(find.text('Security'), findsOneWidget);
     expect(find.text('Manage your passwords'), findsOneWidget);
-    expect(find.text('Export my data'), findsOneWidget);
-    expect(find.text('Download a copy of your records'), findsOneWidget);
+    expect(find.text('Export my data'), findsNothing);
+    expect(find.text('Download a copy of your records'), findsNothing);
     expect(find.text('Log Out'), findsOneWidget);
     expect(find.text('Home screen layout'), findsNothing);
     expect(find.text('4 per row'), findsNothing);

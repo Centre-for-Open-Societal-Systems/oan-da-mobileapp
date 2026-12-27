@@ -887,15 +887,14 @@ class _DetailLine extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Expanded(
-            child: Text(
-              label.toUpperCase(),
-              style: AppText.listSubtitle.copyWith(fontSize: 12),
-            ),
+          Text(
+            label.toUpperCase(),
+            style: AppText.listSubtitle.copyWith(fontSize: 12),
           ),
           const SizedBox(width: 12),
-          Flexible(
+          Expanded(
             child: Text(
               value,
               textAlign: TextAlign.right,

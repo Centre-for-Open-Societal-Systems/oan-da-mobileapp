@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/light_app_bar.dart';
@@ -126,12 +127,14 @@ class _RescheduleVisitPageState extends ConsumerState<RescheduleVisitPage> {
                         _DropField(
                           label: l10n.rescheduleDate,
                           value: _slashDate(_date),
+                          filled: true,
                           onTap: _pickDate,
                         ),
                         const SizedBox(height: 12),
                         _DropField(
                           label: l10n.rescheduleTime,
                           value: _time,
+                          filled: _time.trim().isNotEmpty,
                           onTap: () => _pick(const <String>[
                             '08:00AM',
                             '09:00AM',
@@ -148,6 +151,7 @@ class _RescheduleVisitPageState extends ConsumerState<RescheduleVisitPage> {
                           value: _reason.isEmpty
                               ? l10n.rescheduleSelect
                               : _reason,
+                          filled: _reason.isNotEmpty,
                           onTap: () => _pick(
                             widget.live
                                 ? _liveReasons
@@ -292,11 +296,13 @@ class _DropField extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onTap,
+    required this.filled,
   });
 
   final String label;
   final String value;
   final VoidCallback onTap;
+  final bool filled;
 
   @override
   Widget build(BuildContext context) {
@@ -313,9 +319,9 @@ class _DropField extends StatelessWidget {
             onTap: onTap,
             behavior: HitTestBehavior.opaque,
             child: DecoratedBox(
-              decoration: const BoxDecoration(
-                color: AppColors.statusFill,
-                borderRadius: BorderRadius.all(Radius.circular(12)),
+              decoration: BoxDecoration(
+                color: AppFieldStyle.fill(filled),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(

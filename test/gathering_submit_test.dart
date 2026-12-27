@@ -72,7 +72,7 @@ void main() {
     expect(body['title'], 'Kebele briefing');
     expect(body['purpose'], 'Share the visit plan');
     expect(body['scheduled_date'], _iso(_calendarDay()));
-    expect(body['scheduled_time'], '09:00');
+    expect(body['scheduled_time'], _clockMinute());
     expect(body['location'], <String, Object?>{
       'name': 'Lekatit hall',
       'landmark': 'Near the school',
@@ -281,4 +281,11 @@ String _iso(DateTime day) {
   final String month = day.month.toString().padLeft(2, '0');
   final String date = day.day.toString().padLeft(2, '0');
   return '${day.year}-$month-$date';
+}
+
+String _clockMinute() {
+  final DateTime now = DateTime.now();
+  final String hour = now.hour.toString().padLeft(2, '0');
+  final String minute = now.minute.toString().padLeft(2, '0');
+  return '$hour:$minute';
 }

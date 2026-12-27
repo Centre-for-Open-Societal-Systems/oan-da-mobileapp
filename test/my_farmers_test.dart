@@ -51,6 +51,9 @@ void main() {
     expect(find.byType(MyFarmersPage), findsOneWidget);
     expect(find.text('Visits'), findsOneWidget);
     expect(find.text('Assignments'), findsOneWidget);
+    expect(find.byIcon(Icons.groups), findsOneWidget);
+    expect(find.byIcon(Icons.location_on), findsOneWidget);
+    expect(find.byIcon(Icons.assignment), findsOneWidget);
     expect(find.text('Approvals'), findsNothing);
 
     await tester.tap(find.widgetWithText(FarmerMenuTile, 'My farmers'));
@@ -64,7 +67,9 @@ void main() {
     await tester.tap(find.text('Visits'));
     await tester.pumpAndSettle();
     expect(find.byType(FarmerVisitsPage), findsOneWidget);
-    expect(find.text('Planned this week'), findsOneWidget);
+    expect(find.text('Planned'), findsOneWidget);
+    expect(find.text('Overdue'), findsOneWidget);
+    expect(find.text('For today'), findsNWidgets(4));
     expect(find.text('Lelise Gudeta'), findsNothing);
     expect(find.text('No visits for this date'), findsOneWidget);
     expect(find.byType(StartVisitPage), findsNothing);

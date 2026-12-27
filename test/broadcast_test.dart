@@ -104,6 +104,71 @@ void main() {
     await tester.pump();
   });
 
+  testWidgets('broadcast posts in-app, SMS, and Telegram channels', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'Selamawit Tesfaye Girma',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+      ),
+    );
+    final _BroadcastScript script = _BroadcastScript(succeed: true);
+
+    await tester.pumpWidget(_app(database, script));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Compose'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byType(TextField).at(0),
+      'Testing broadcast features',
+    );
+    await tester.enterText(
+      find.byType(TextField).at(1),
+      'Testing broadcast features',
+    );
+    await tester.pump();
+    await tester.ensureVisible(find.byType(Checkbox).at(1));
+    await tester.tap(find.byType(Checkbox).at(1));
+    await tester.pump();
+    await tester.ensureVisible(find.byType(Checkbox).at(2));
+    await tester.tap(find.byType(Checkbox).at(2));
+    await tester.pump();
+
+    final List<Checkbox> boxes = tester
+        .widgetList<Checkbox>(find.byType(Checkbox))
+        .toList();
+    expect(boxes[0].value, isTrue);
+    expect(boxes[1].value, isTrue);
+    expect(boxes[2].value, isTrue);
+
+    await tester.ensureVisible(find.byKey(const Key('broadcast-send')));
+    await tester.tap(find.byKey(const Key('broadcast-send')));
+    await tester.pumpAndSettle();
+
+    final Map<String, Object?> body = _body(script.posts.single);
+    expect(body['channels'], '["in_app","sms","telegram"]');
+    expect(body['title'], 'Testing broadcast features');
+    expect(body['body'], 'Testing broadcast features');
+    expect(body['href'], '/notifications');
+    expect(body['recipient_group'], 'Development Agents');
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
   testWidgets('broadcast sends to all DAs, a woreda, and the same client', (
     WidgetTester tester,
   ) async {

@@ -61,9 +61,10 @@ class HomeAttendanceCard extends StatelessWidget {
             if (!started)
               Expanded(
                 child: _AttendanceButton(
+                  key: const Key('home-check-in'),
                   label: l10n.homeCheckIn,
-                  fill: AppColors.primary,
-                  foreground: AppColors.onFilled,
+                  fill: AppColors.checkInFill,
+                  foreground: AppColors.primary,
                   radius: 28,
                   onTap: onCheckIn,
                 ),
@@ -71,23 +72,16 @@ class HomeAttendanceCard extends StatelessWidget {
             else if (!finished)
               Expanded(
                 child: _AttendanceButton(
+                  key: const Key('home-check-out'),
                   label: l10n.homeCheckOut,
-                  fill: AppColors.priceDown,
-                  foreground: AppColors.onFilled,
+                  fill: AppColors.checkOutFill,
+                  foreground: AppColors.textPrimary,
                   radius: 28,
                   onTap: onCheckOut,
                 ),
               )
             else
-              Expanded(
-                child: Text(
-                  l10n.homeAttendanceRecorded,
-                  style: AppText.listTitle.copyWith(
-                    color: AppColors.onFilled,
-                    fontSize: 15,
-                  ),
-                ),
-              ),
+              const Spacer(),
             const SizedBox(width: 10),
             GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -205,9 +199,14 @@ class AttendancePromptPage extends StatelessWidget {
               ),
               const Spacer(),
               _AttendanceButton(
+                key: checkingIn ? null : const Key('attendance-check-out'),
                 label: checkingIn ? l10n.homeCheckIn : l10n.homeCheckOut,
-                fill: AppColors.confirmFill,
-                foreground: AppColors.onFilled,
+                fill: checkingIn
+                    ? AppColors.confirmFill
+                    : AppColors.checkOutFill,
+                foreground: checkingIn
+                    ? AppColors.onFilled
+                    : AppColors.textPrimary,
                 onTap: () => Navigator.of(context).pop(true),
               ),
               const SizedBox(height: 12),
@@ -231,16 +230,19 @@ class AttendanceRecordedPage extends StatelessWidget {
     super.key,
     required this.checkedIn,
     required this.checkedOut,
+    this.hoursLogged = '',
   });
 
   final DateTime checkedIn;
   final DateTime checkedOut;
+  final String hoursLogged;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final Duration span = checkedOut.difference(checkedIn);
-    final String worked = '${span.inHours}h ${span.inMinutes.remainder(60)}m';
+    final String worked = hoursLogged.trim().isNotEmpty
+        ? hoursLogged.trim()
+        : workedHoursLabel(checkedIn, checkedOut);
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: SafeArea(
@@ -296,9 +298,10 @@ class AttendanceRecordedPage extends StatelessWidget {
               ),
               const Spacer(),
               _AttendanceButton(
+                key: const Key('attendance-done'),
                 label: l10n.doneAction,
-                fill: AppColors.confirmFill,
-                foreground: AppColors.onFilled,
+                fill: AppColors.checkOutFill,
+                foreground: AppColors.textPrimary,
                 onTap: () => Navigator.of(context).pop(),
               ),
             ],
@@ -427,39 +430,72 @@ class _AttendanceHistoryPageState extends ConsumerState<AttendanceHistoryPage> {
       });
       return;
     }
-    final String kebele = account?.kebele.trim() ?? '';
-    final bool coded = RegExp(r'^ET\d').hasMatch(kebele);
+    final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+    String kebele = account?.kebele.trim() ?? '';
+    if (!registryPlaceCode(kebele)) {
+      try {
+        kebele = await api.signedInKebeleCode();
+      } on Object {
+        kebele = '';
+      }
+      if (!mounted || generation != _request) {
+        return;
+      }
+    }
+    if (!registryPlaceCode(kebele)) {
+      kebele = '';
+    }
     final DateTime from = DateTime(_month.year, _month.month, 1);
     final DateTime to = DateTime(_month.year, _month.month + 1, 0);
-    final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
     final List<AttendancePunch> rows = <AttendancePunch>[];
     String? error;
     var start = 0;
-    while (start < 300) {
-      final ApiResult result = await api.attendancePunches(
-        user: user,
-        fromDate: formatIsoDate(from),
-        toDate: formatIsoDate(to),
-        kebele: coded ? kebele : '',
-        limit: 50,
-        start: start,
+    try {
+      while (start < 300) {
+        final ApiResult result = await api.attendancePunches(
+          user: user,
+          fromDate: formatIsoDate(from),
+          toDate: formatIsoDate(to),
+          kebele: kebele,
+          limit: 50,
+          start: start,
+        );
+        debugPrint(
+          'GET /v1/da-services/attendance-punches '
+          'timesheet user=$user from_date=${formatIsoDate(from)} '
+          'to_date=${formatIsoDate(to)} kebele=$kebele start=$start '
+          '${result.statusCode} ${result.body}',
+        );
+        if (!mounted || generation != _request) {
+          return;
+        }
+        if (!result.ok) {
+          error = result.message;
+          break;
+        }
+        final List<AttendancePunch> batch = attendancePunchesFromResponse(
+          result.json,
+        );
+        rows.addAll(batch);
+        final int total = attendancePunchTotal(result.json);
+        start += 50;
+        if (batch.isEmpty || rows.length >= total) {
+          break;
+        }
+      }
+    } on Object catch (caught) {
+      debugPrint(
+        'GET /v1/da-services/attendance-punches timesheet failed: $caught',
       );
       if (!mounted || generation != _request) {
         return;
       }
-      if (!result.ok) {
-        error = result.message;
-        break;
-      }
-      final List<AttendancePunch> batch = attendancePunchesFromResponse(
-        result.json,
-      );
-      rows.addAll(batch);
-      final int total = attendancePunchTotal(result.json);
-      start += 50;
-      if (batch.isEmpty || rows.length >= total) {
-        break;
-      }
+      setState(() {
+        _loading = false;
+        _punches = <AttendancePunch>[];
+        _error = caught.toString();
+      });
+      return;
     }
     rows.sort((AttendancePunch a, AttendancePunch b) {
       final int byDate = a.punchedDate.compareTo(b.punchedDate);
@@ -904,6 +940,13 @@ class _TimesheetRecord extends StatelessWidget {
   }
 }
 
+/// Hours and minutes between check-in and check-out, such as `7h 52m`.
+String workedHoursLabel(DateTime start, DateTime end) {
+  final Duration span = end.difference(start);
+  final int minutes = span.inMinutes < 0 ? 0 : span.inMinutes;
+  return '${minutes ~/ 60}h ${minutes % 60}m';
+}
+
 String homeClock(DateTime time, {bool tight = false}) {
   final int hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
   final String hh = hour.toString().padLeft(2, '0');
@@ -975,6 +1018,7 @@ class _Stamp extends StatelessWidget {
 
 class _AttendanceButton extends StatelessWidget {
   const _AttendanceButton({
+    super.key,
     required this.label,
     required this.fill,
     required this.foreground,

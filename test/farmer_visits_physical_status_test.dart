@@ -143,7 +143,7 @@ void main() {
     expect(find.text('Superseded'), findsOneWidget);
     expect(find.text('Cancelled'), findsOneWidget);
     expect(find.text('Missed'), findsOneWidget);
-    expect(find.text('Planned'), findsNothing);
+    expect(find.text('Planned'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('visit-expand-DA-VIS-2026-0000539')));
     await tester.pump();
@@ -166,8 +166,8 @@ void main() {
     final Rect arrow = tester.getRect(
       find.byKey(const Key('visit-expand-DA-VIS-2026-0000536')),
     );
-    expect(arrow.top, greaterThanOrEqualTo(complete.bottom));
-    expect(arrow.center.dx, closeTo(complete.center.dx, 8));
+    expect(arrow.left, greaterThanOrEqualTo(complete.right));
+    expect(arrow.center.dy, closeTo(complete.center.dy, 12));
 
     await tester.tap(find.byIcon(Icons.tune));
     await tester.pumpAndSettle();

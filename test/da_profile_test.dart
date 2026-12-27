@@ -14,6 +14,7 @@ import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/da/data/da_services.dart';
 import 'package:open_agri_net/core/widgets/app_back_button.dart';
+import 'package:open_agri_net/features/profile/presentation/da_demographics_page.dart';
 import 'package:open_agri_net/features/profile/presentation/profile_page.dart';
 
 void main() {
@@ -60,6 +61,24 @@ void main() {
     expect(profileLabel(profile.family.first.relationship), 'Brother');
     expect(profile.certificateCount, 1);
     expect(profile.qualifications.first.certificates.first.name, 'Bus.png');
+
+    final DaOwnProfile? diploma = daOwnProfileFromResponse(<String, Object?>{
+      'data': <String, Object?>{
+        'profile': <String, Object?>{
+          'da_id': 'DA-5010316927',
+          'full_name': 'Lami Kuma',
+          'qualifications': <Object>[
+            <String, Object?>{
+              'education_level': 'DIPLOMA',
+              'passout_year': 2000,
+              'is_main': true,
+              'certificates': <Object>[],
+            },
+          ],
+        },
+      },
+    });
+    expect(diploma?.certificateCount, 1);
     expect(profileLabel('CERTIFICATE'), 'Certificate');
     expect(profileLabel('LIVESTOCK'), 'Livestock');
   });
@@ -127,6 +146,107 @@ void main() {
         ],
         'reason': 'Updated from My profile',
         'client_op_id': '3d425d16-f75f-49f6-b3aa-1a35c4a57538',
+      },
+    );
+    expect(
+      profileGroupedChangeBody(
+        userId: 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
+        clientOpId: 'dbfed36b-2aae-4b89-ba76-d7a80f5e8f7c',
+        groups: <Map<String, Object?>>[
+          profileSectionChange(
+            section: 'Contact',
+            action: 'update',
+            changes: <Map<String, Object?>>[
+              profileFieldChange(
+                property: 'telegram',
+                oldValue: '',
+                newValue: '0947248199',
+              ),
+            ],
+          ),
+        ],
+      )['section'],
+      'Contact',
+    );
+    expect(
+      profileGroupedChangeBody(
+        userId: '7c5c9f2c802bf1661583d997f0e9819f@iam.internal',
+        clientOpId: 'dbfed36b-2aae-4b89-ba76-d7a80f5e8f7c',
+        groups: <Map<String, Object?>>[
+          profileSectionChange(
+            section: 'Contact',
+            action: 'update',
+            changes: <Map<String, Object?>>[
+              <String, Object?>{
+                'property': 'telegram',
+                'old': null,
+                'new': '0947248199',
+              },
+            ],
+          ),
+          profileSectionChange(
+            section: 'Qualifications',
+            action: 'update',
+            changes: <Map<String, Object?>>[
+              <String, Object?>{
+                'property': 'specialisation',
+                'old': 'AGRONOMY',
+                'new': 'CROP_PRODUCTION',
+              },
+            ],
+          ),
+          profileSectionChange(
+            section: 'Photo',
+            action: 'delete',
+            changes: <Map<String, Object?>>[
+              <String, Object?>{
+                'property': 'photo',
+                'old': <String, Object?>{'name': 'Current photo'},
+                'new': null,
+              },
+            ],
+          ),
+        ],
+      ),
+      <String, Object?>{
+        'user_id': '7c5c9f2c802bf1661583d997f0e9819f@iam.internal',
+        'changes': <Map<String, Object?>>[
+          <String, Object?>{
+            'section': 'Contact',
+            'action': 'update',
+            'changes': <Map<String, Object?>>[
+              <String, Object?>{
+                'property': 'telegram',
+                'old': null,
+                'new': '0947248199',
+              },
+            ],
+          },
+          <String, Object?>{
+            'section': 'Qualifications',
+            'action': 'update',
+            'changes': <Map<String, Object?>>[
+              <String, Object?>{
+                'property': 'specialisation',
+                'old': 'AGRONOMY',
+                'new': 'CROP_PRODUCTION',
+              },
+            ],
+          },
+          <String, Object?>{
+            'section': 'Photo',
+            'action': 'delete',
+            'changes': <Map<String, Object?>>[
+              <String, Object?>{
+                'property': 'photo',
+                'old': <String, Object?>{'name': 'Current photo'},
+                'new': null,
+              },
+            ],
+          },
+        ],
+        'reason': 'Updated from My profile',
+        'client_op_id': 'dbfed36b-2aae-4b89-ba76-d7a80f5e8f7c',
       },
     );
   });
@@ -256,6 +376,75 @@ void main() {
     expect(changes.last.fields.single.field, 'email');
     expect(changes.last.fields.single.fromValue, 'suresh@gmail.com');
     expect(changes.last.fields.single.toValue, 'suressh@gmail.com');
+
+    final List<DaProfileChange> grouped = daChangeRequestsFromResponse(
+      <String, Object?>{
+        'status': 'success',
+        'data': <Object>[
+          <String, Object?>{
+            'name': 'DA-PCR-2026-0001348',
+            'section': null,
+            'status': 'Pending',
+            'reason': 'Updated from My profile',
+            'changes': <Object>[
+              <String, Object?>{
+                'action': 'update',
+                'section': 'Contact',
+                'changes': <Object>[
+                  <String, Object?>{
+                    'property': 'telegram',
+                    'old': null,
+                    'new': '0947248199',
+                  },
+                ],
+              },
+              <String, Object?>{
+                'action': 'update',
+                'section': 'Qualifications',
+                'changes': <Object>[
+                  <String, Object?>{
+                    'property': 'specialisation',
+                    'old': 'AGRONOMY',
+                    'new': 'CROP_PRODUCTION',
+                  },
+                ],
+              },
+              <String, Object?>{
+                'action': 'delete',
+                'section': 'Photo',
+                'changes': <Object>[
+                  <String, Object?>{
+                    'property': 'photo',
+                    'old': <String, Object?>{'name': 'Current photo'},
+                    'new': null,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    );
+    expect(grouped.single.section, 'Contact, Qualifications, Photo');
+    expect(
+      grouped.single.fields.map((DaFieldChange field) => field.field),
+      <String>['telegram', 'specialisation', 'photo'],
+    );
+    expect(grouped.single.fields.first.toValue, '0947248199');
+    expect(grouped.single.fields[1].fromValue, 'AGRONOMY');
+    expect(grouped.single.fields.last.fromValue, 'Current photo');
+    expect(grouped.single.fields.last.toValue, '');
+    expect(
+      profileCertificatesFromResponse(<String, Object?>{
+        'data': <Object>[
+          <String, Object?>{
+            'document_id': 'cert-1',
+            'file_name': 'diploma.pdf',
+          },
+        ],
+      }).single.name,
+      'diploma.pdf',
+    );
   });
 
   test(
@@ -393,6 +582,35 @@ void main() {
     expect(find.text(tenure!.years), findsOneWidget);
     expect(find.text('Since ${tenure.since}'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
+    final Size yearsCard = tester.getSize(
+      find.byKey(const Key('profile-stat-years')),
+    );
+    final Size kebeleCard = tester.getSize(
+      find.byKey(const Key('profile-stat-kebele')),
+    );
+    final Size certificationCard = tester.getSize(
+      find.byKey(const Key('profile-stat-certification')),
+    );
+    expect(kebeleCard, yearsCard);
+    expect(certificationCard, yearsCard);
+    expect(
+      tester
+          .getTopLeft(
+            find.descendant(
+              of: find.byKey(const Key('profile-stat-kebele')),
+              matching: find.text('1'),
+            ),
+          )
+          .dy,
+      tester
+          .getTopLeft(
+            find.descendant(
+              of: find.byKey(const Key('profile-stat-certification')),
+              matching: find.text('0'),
+            ),
+          )
+          .dy,
+    );
 
     await tester.ensureVisible(find.text('Family members / dependents'));
     await tester.tap(find.text('Family members / dependents'));
@@ -415,15 +633,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Drag & drop your photo here'), findsOneWidget);
-    final Finder add = find.widgetWithText(FilledButton, 'Add');
-    final Finder cancel = find.widgetWithText(FilledButton, 'Cancel');
-    expect(tester.widget<FilledButton>(add).onPressed, isNull);
-    expect(tester.widget<FilledButton>(cancel).onPressed, isNull);
-    await tester.ensureVisible(find.text('Edit'));
-    await tester.tap(find.text('Edit'));
+    expect(find.widgetWithText(FilledButton, 'Add'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Cancel'), findsNothing);
+    await tester.ensureVisible(find.text('Edit Profile'));
+    await tester.tap(find.text('Edit Profile'));
     await tester.pump();
-    expect(tester.widget<FilledButton>(add).onPressed, isNotNull);
-    expect(tester.widget<FilledButton>(cancel).onPressed, isNotNull);
+    expect(find.widgetWithText(FilledButton, 'Add'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Cancel'), findsOneWidget);
+    expect(find.text('Upload photo'), findsOneWidget);
+    expect(find.text('Remove photo'), findsOneWidget);
     expect(find.text('Mrs'), findsOneWidget);
     expect(find.text('Selamawit'), findsOneWidget);
     expect(find.text('Tesfaye'), findsOneWidget);
@@ -459,7 +677,7 @@ void main() {
       script.uris.any(
         (Uri uri) =>
             uri.path.endsWith('/profile/change-requests') &&
-            uri.queryParameters['limit'] == '50' &&
+            uri.queryParameters['limit'] == '10' &&
             uri.queryParameters['start'] == '0' &&
             uri.queryParameters['user_id'] ==
                 'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
@@ -545,8 +763,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TextField), findsNothing);
-    await tester.ensureVisible(find.text('Edit'));
-    await tester.tap(find.text('Edit'));
+    expect(find.widgetWithText(FilledButton, 'Add'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Cancel'), findsNothing);
+    await tester.ensureVisible(find.text('Edit Profile'));
+    await tester.tap(find.text('Edit Profile'));
     await tester.pump();
 
     expect(find.byType(TextField), findsNWidgets(2));
@@ -609,54 +829,57 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pumpAndSettle();
 
-    expect(script.posts, hasLength(3));
+    expect(script.posts, hasLength(1));
+    expect(script.posts.single['reason'], 'Updated from My profile');
     expect(
-      script.posts.map((Map<String, Object?> body) => body['section']),
-      <String>['Identity', 'Contact', 'Qualifications'],
-    );
-    expect(script.posts[0]['action'], 'update');
-    expect(script.posts[0]['reason'], 'Updated from My profile');
-    expect(
-      script.posts[0]['user_id'],
+      script.posts.single['user_id'],
       'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
     );
-    expect(script.posts[0]['changes'], <Map<String, Object?>>[
-      <String, Object?>{
-        'property': 'marital_status',
-        'old': 'SINGLE',
-        'new': 'MARRIED',
-      },
-    ]);
-    expect(script.posts[1]['section'], 'Contact');
-    expect(script.posts[1]['action'], 'update');
-    expect(script.posts[1]['reason'], 'Updated from My profile');
-    expect(script.posts[1]['changes'], <Map<String, Object?>>[
-      <String, Object?>{
-        'property': 'mobile',
-        'old': '0911234411',
-        'new': '0912345678',
-      },
-      <String, Object?>{
-        'property': 'telegram',
-        'old': '0947248199',
-        'new': '0911000000',
-      },
-    ]);
-    expect(script.posts[2]['section'], 'Qualifications');
-    expect(script.posts[2]['changes'], <Map<String, Object?>>[
-      <String, Object?>{
-        'property': 'specialisation',
-        'old': 'LIVESTOCK',
-        'new': 'CROP_PRODUCTION',
-      },
-    ]);
+    expect(script.posts.single.containsKey('section'), isFalse);
     expect(
-      script.posts.every(
-        (Map<String, Object?> body) =>
-            (body['client_op_id'] as String).isNotEmpty,
-      ),
+      (script.posts.single['client_op_id'] as String).isNotEmpty,
       isTrue,
     );
+    expect(script.posts.single['changes'], <Map<String, Object?>>[
+      <String, Object?>{
+        'section': 'Identity',
+        'action': 'update',
+        'changes': <Map<String, Object?>>[
+          <String, Object?>{
+            'property': 'marital_status',
+            'old': 'SINGLE',
+            'new': 'MARRIED',
+          },
+        ],
+      },
+      <String, Object?>{
+        'section': 'Contact',
+        'action': 'update',
+        'changes': <Map<String, Object?>>[
+          <String, Object?>{
+            'property': 'mobile',
+            'old': '0911234411',
+            'new': '0912345678',
+          },
+          <String, Object?>{
+            'property': 'telegram',
+            'old': '0947248199',
+            'new': '0911000000',
+          },
+        ],
+      },
+      <String, Object?>{
+        'section': 'Qualifications',
+        'action': 'update',
+        'changes': <Map<String, Object?>>[
+          <String, Object?>{
+            'property': 'specialisation',
+            'old': 'LIVESTOCK',
+            'new': 'CROP_PRODUCTION',
+          },
+        ],
+      },
+    ]);
     expect(find.text('Change request submitted'), findsOneWidget);
 
     await tester.tap(find.text('Done'));
@@ -665,15 +888,168 @@ void main() {
     expect(find.text('0911234411'), findsOneWidget);
     expect(find.text('0947248199'), findsOneWidget);
     expect(find.text('Livestock'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Add'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Cancel'), findsNothing);
     expect(find.text('Married'), findsNothing);
     expect(find.text('0912345678'), findsNothing);
     expect(find.text('0911000000'), findsNothing);
     expect(find.text('Crop Production'), findsNothing);
     expect(find.byType(TextField), findsNothing);
   });
+
+  testWidgets('an empty marital status does not block saving', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'Lami Kuma',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+        serverBody:
+            '{"data":{"user":{"user":"c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal"}}}',
+      ),
+    );
+    final Map<String, Object?> profile = jsonDecode(jsonEncode(_profile))
+        as Map<String, Object?>;
+    final Map<String, Object?> data = profile['data']! as Map<String, Object?>;
+    final Map<String, Object?> row = data['profile']! as Map<String, Object?>;
+    row['marital_status'] = null;
+    final _ProfileScript script = _ProfileScript(profile: profile);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: script,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: FarmerProfilePage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Demographics & personal details'));
+    await tester.tap(find.text('Demographics & personal details'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Edit Profile'));
+    await tester.tap(find.text('Edit Profile'));
+    await tester.pump();
+    await tester.enterText(
+      find.widgetWithText(TextField, '0911234411'),
+      '0912345678',
+    );
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Add'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Required. Kept on the visit record.'), findsNothing);
+    expect(script.posts, hasLength(1));
+    expect(find.text('Change request submitted'), findsOneWidget);
+  });
+
+  testWidgets('removing the profile photo posts a Photo delete', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'Selamawit Tesfaye Girma',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+        serverBody:
+            '{"data":{"user":{"user":"c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal"}}}',
+      ),
+    );
+    final Map<String, Object?> profile = <String, Object?>{
+      ..._profile,
+      'data': <String, Object?>{
+        ...(_profile['data']! as Map<String, Object?>),
+        'profile': <String, Object?>{
+          ...((_profile['data']! as Map<String, Object?>)['profile']!
+              as Map<String, Object?>),
+          'photo': 'https://example.test/photo.png',
+        },
+      },
+    };
+    final _ProfileScript script = _ProfileScript(profile: profile);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: script,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DaDemographicsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(Image), findsOneWidget);
+    await tester.tap(find.text('Edit Profile'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Remove photo'));
+    await tester.tap(find.text('Remove photo'));
+    await tester.pump();
+    expect(find.text('Drag & drop your photo here'), findsOneWidget);
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Add'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+    await tester.pumpAndSettle();
+
+    expect(script.posts, hasLength(1));
+    expect(script.posts.single['section'], 'Photo');
+    expect(script.posts.single['action'], 'delete');
+    expect(script.posts.single['changes'], <Map<String, Object?>>[
+      <String, Object?>{
+        'property': 'photo',
+        'old': <String, Object?>{'name': 'Current photo'},
+        'new': null,
+      },
+    ]);
+  });
 }
 
 class _ProfileScript extends http.BaseClient {
+  _ProfileScript({this.profile = _profile});
+
+  final Map<String, Object?> profile;
   final List<Uri> uris = <Uri>[];
   final List<Map<String, Object?>> posts = <Map<String, Object?>>[];
 
@@ -702,7 +1078,9 @@ class _ProfileScript extends http.BaseClient {
         ? _requests
         : request.url.path.endsWith('/my_profile') ||
               request.url.path.endsWith('/profile/me')
-        ? _profile
+        ? profile
+        : request.url.path.endsWith('/profile/certificates')
+        ? const <String, Object?>{'status': 'success', 'data': <Object>[]}
         : const <String, Object?>{'status': 'success'};
     return http.StreamedResponse(
       Stream<List<int>>.value(utf8.encode(jsonEncode(body))),

@@ -73,6 +73,13 @@ abstract final class ApiEndpoints {
   static const String daProfileChangeRequests =
       '/v1/da-services/profile/change-requests';
   static const String daProfileUploads = '/v1/da-services/profile/uploads';
+  static const String daProfileCertificates =
+      '/v1/da-services/profile/certificates';
+  static const String daPasswordChange = '/v1/da-services/password/change';
+  static const String daPasswordChangeVerify =
+      '/v1/da-services/password/change/verify';
+  static const String daPasswordForgot = '/v1/da-services/password/forgot';
+  static const String daPasswordVerify = '/v1/da-services/password/verify';
   static const String daKnowledgeCategories =
       '/v1/da-services/knowledge-base/categories';
   static const String daKnowledgeArticles =
@@ -201,6 +208,11 @@ abstract final class ApiEndpoints {
 
   static String daFarmerProfile(String farmerId) {
     return '${_daFarmer(farmerId)}/profile';
+  }
+
+  /// Full registry record used by the farmer detail page. [farmerId] is the UUID.
+  static String daFarmerDetails(String farmerId) {
+    return '${_daFarmer(farmerId)}/details';
   }
 
   static String daFarmerPlots(String farmerId) {

@@ -27,12 +27,17 @@ import '../data/grievance_catalog.dart';
 import '../data/grievance_files.dart';
 import '../data/grievance_voice_mp3.dart';
 
-/// Raise form opened from the grievance queue.
+/// Raise form opened from the grievance queue or a farmer profile.
 ///
-/// For myself is the starting mode. Options and the woreda kebele list fill
-/// the dropdowns and the DA record fields. Save draft and Submit do not post.
+/// For myself is the starting mode from the queue. A farmer profile starts
+/// on behalf of that farmer, with the farmer id and name filled in.
+/// Options and the woreda kebele list fill the dropdowns and the DA record
+/// fields. Save draft and Submit do not post.
 class DaRaiseGrievancePage extends ConsumerStatefulWidget {
-  const DaRaiseGrievancePage({super.key});
+  const DaRaiseGrievancePage({super.key, this.farmer});
+
+  /// When set, the form opens on behalf of this farmer.
+  final RegistryFarmer? farmer;
 
   @override
   ConsumerState<DaRaiseGrievancePage> createState() =>
@@ -74,9 +79,19 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
   bool _signedIn = false;
   bool _online = false;
 
+  bool get _farmerLocked => widget.farmer != null;
+
   @override
   void initState() {
     super.initState();
+    final RegistryFarmer? farmer = widget.farmer;
+    if (farmer != null) {
+      _forFarmer = true;
+      _farmerId.text = farmer.regId.trim().isNotEmpty
+          ? farmer.regId.trim()
+          : farmer.farmerId.trim();
+      _farmerName.text = farmer.name.trim();
+    }
     _subject.addListener(_refreshForm);
     _description.addListener(_refreshForm);
     _name.addListener(_refreshForm);
@@ -202,7 +217,10 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     setState(() {
       _regions = regions;
       _options = options;
-      _submitter ??= _developmentAgent(options);
+      _submitter ??= _forFarmer
+          ? (_submitterNamed(_options, 'IND', 'Individual Farmer') ??
+                _developmentAgent(options))
+          : _developmentAgent(options);
       _category ??= _defaultCategory(options);
     });
     await _autofillPlaces(
@@ -585,21 +603,40 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
                         _areaLine(l10n),
                         const SizedBox(height: 14),
                         if (_forFarmer) ...<Widget>[
-                          _Menu(
-                            label: l10n.raiseFarmerId,
-                            value: _farmerId.text.trim().isEmpty
-                                ? l10n.raiseSelect
-                                : _farmerId.text.trim(),
-                            chosen: _farmerId.text.trim().isNotEmpty,
-                            onTap: _pickFarmer,
-                          ),
-                          const SizedBox(height: 12),
-                          _Entry(
-                            label: l10n.raiseFarmerName,
-                            controller: _farmerName,
-                            hint: l10n.raiseNameHint,
-                            readOnly: true,
-                          ),
+                          if (_farmerLocked) ...<Widget>[
+                            _Entry(
+                              label: l10n.raiseFarmerId,
+                              controller: _farmerId,
+                              hint: l10n.raiseFarmerIdHint,
+                              readOnly: true,
+                              caption: l10n.raiseFromProfile,
+                            ),
+                            const SizedBox(height: 12),
+                            _Entry(
+                              label: l10n.raiseFarmerName,
+                              controller: _farmerName,
+                              hint: l10n.raiseNameHint,
+                              readOnly: true,
+                              required: false,
+                              caption: l10n.raiseFromProfile,
+                            ),
+                          ] else ...<Widget>[
+                            _Menu(
+                              label: l10n.raiseFarmerId,
+                              value: _farmerId.text.trim().isEmpty
+                                  ? l10n.raiseSelect
+                                  : _farmerId.text.trim(),
+                              chosen: _farmerId.text.trim().isNotEmpty,
+                              onTap: _pickFarmer,
+                            ),
+                            const SizedBox(height: 12),
+                            _Entry(
+                              label: l10n.raiseFarmerName,
+                              controller: _farmerName,
+                              hint: l10n.raiseNameHint,
+                              readOnly: true,
+                            ),
+                          ],
                           const SizedBox(height: 12),
                         ],
                         ..._userFields(l10n),

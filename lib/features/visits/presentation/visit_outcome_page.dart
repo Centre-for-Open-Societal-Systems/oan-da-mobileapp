@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/app_text_field.dart';
@@ -828,7 +829,9 @@ class _NextActionField extends StatelessWidget {
                         behavior: HitTestBehavior.opaque,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: AppColors.surface,
+                            color: AppFieldStyle.fill(
+                              AppFieldStyle.hasText(value),
+                            ),
                             borderRadius: const BorderRadius.all(
                               Radius.circular(12),
                             ),
@@ -901,7 +904,7 @@ class _DateField extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: AppFieldStyle.fill(AppFieldStyle.hasText(value)),
                 borderRadius: const BorderRadius.all(Radius.circular(12)),
                 border: Border.all(color: AppColors.primary, width: 1.4),
               ),

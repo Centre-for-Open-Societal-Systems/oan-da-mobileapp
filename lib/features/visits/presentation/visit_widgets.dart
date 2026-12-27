@@ -38,6 +38,98 @@ BoxDecoration visitCardDecoration() {
   );
 }
 
+/// Summary count for Planned, Overdue, Completed, or Missed / rescheduled.
+class VisitSummaryCard extends StatelessWidget {
+  const VisitSummaryCard({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.caption,
+    required this.accent,
+    required this.icon,
+  });
+
+  final String label;
+  final String value;
+  final String caption;
+  final Color accent;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: visitCardDecoration(),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              ColoredBox(color: accent, child: const SizedBox(width: 4)),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            SizedBox(
+                              height: 32,
+                              width: double.infinity,
+                              child: Text(
+                                label,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.listSubtitle.copyWith(
+                                  fontSize: 12,
+                                  height: 1.3,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              value,
+                              style: AppText.pageTitle.copyWith(
+                                fontSize: 26,
+                                color: accent,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              caption,
+                              style: AppText.listSubtitle.copyWith(
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.12),
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(10),
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Icon(icon, color: accent, size: 20),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Side-by-side action. [AppButton] asks for infinite width, which a row
 /// cannot give, so visit screens use this sized button instead.
 class VisitActionButton extends StatelessWidget {

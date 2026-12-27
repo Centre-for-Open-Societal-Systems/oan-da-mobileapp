@@ -380,6 +380,32 @@
   "securityHint": "Manage your passwords",
   "changePassword": "Change password",
   "changePasswordHint": "Choose a password that is easy for you to remember, but hard for others to guess.",
+  "changePasswordLead": "Enter your current password and choose a new one.",
+  "changePasswordOtpLead": "Enter the 6-digit code we sent to your phone.",
+  "newPassword": "New password",
+  "confirmNewPassword": "Confirm new password",
+  "passwordTooShort": "New password must be at least 8 characters.",
+  "passwordMustDiffer": "New password must be different from the current one.",
+  "passwordCodeSent": "A code has been sent to {destination}, your registered phone number.",
+  "@passwordCodeSent": {
+    "placeholders": {
+      "destination": { "type": "String" }
+    }
+  },
+  "oneTimeCode": "One-time code",
+  "sixDigitCode": "6-digit code",
+  "otpSixDigits": "Enter the 6-digit code.",
+  "resendCodeAction": "Resend code",
+  "resendCodeIn": "Resend code in {seconds}s",
+  "@resendCodeIn": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "passwordChangedTitle": "Password changed",
+  "passwordChangedSignOut": "For your security you will be signed out. Sign in again with your new password.",
+  "signInAgain": "Sign in again",
+  "enterPasswordsAgain": "Enter your passwords again to get a new code.",
   "currentPassword": "Current password",
   "createPassword": "Create password",
   "confirmPassword": "Confirm password",
@@ -1159,6 +1185,8 @@
   "homeCheckInTitle": "Check-In for today?",
   "homeCheckInBody": "Your location will be captured with the check-in time",
   "homeCheckedIn": "Checked-In",
+  "homeCheckedOut": "Checked-Out",
+  "homeWorked": "Worked",
   "homeWorkStarted": "Work started at",
   "homeCheckOut": "Check-Out",
   "homeCheckOutHint": "Tap when you finish field work",
@@ -1442,6 +1470,15 @@
   "profilePhoto": "Profile Photo",
   "profilePhotoDrop": "Drag & drop your photo here",
   "profilePhotoHint": "Supports JPG, PNG up to 5MB. Minimum 200×200px.",
+  "profileUploadPhoto": "Upload photo",
+  "profilePhotoType": "Only JPG or PNG files are supported.",
+  "profilePhotoSize": "File must be 5MB or smaller.",
+  "profileFieldRequired": "{field} cannot be empty.",
+  "@profileFieldRequired": {
+    "placeholders": {
+      "field": { "type": "String" }
+    }
+  },
   "profileSalutation": "Salutation",
   "profileGivenName": "Name",
   "profileFatherName": "Father's name",
@@ -2194,9 +2231,12 @@
   "visitIpmMeta": "Ethiopian Agricultural Transformation Institute",
   "visitsCompletedCount": "Completed",
   "visitsPlannedWeek": "Planned this week",
+  "visitsPlanned": "Planned",
   "visitsMissed": "Missed / rescheduled",
   "visitsOnTime": "On-time rate",
   "visitsAllDates": "All dates",
+  "visitsForToday": "For today",
+  "visitsForAllDates": "For all dates",
   "visitsSearchHint": "Search name, farmer ID, phone ...",
   "visitsDownload": "Download",
   "visitsListTotal": "Visits {count} total",
@@ -2229,6 +2269,7 @@
   "planPurposeValue": "Planning-round crop survey — record plot boundary and crop split",
   "planDate": "Date*",
   "planTime": "Time*",
+  "planTimePast": "For today, pick the current time or later.",
   "planDuration": "Duration",
   "planLocation": "Location",
   "planLocationValue": "Addis Ababa",
@@ -2300,7 +2341,7 @@
   "planTodayOrLater": "Today or later.",
   "planPriorityReason": "Priority reason",
   "planPriorityReasonHint": "e.g. Overdue by 4 days",
-  "planPlotReference": "Plot reference *",
+  "planPlotReference": "Plot reference",
   "planFromPlots": "From the farmer's registered plots",
   "planNoGps": "This plot has no GPS in its land record",
   "planFromPickedPlot": "From the picked plot",
@@ -2614,6 +2655,8 @@
   "visitDuration": "Estimated duration",
   "visitTimeline": "Status timeline",
   "visitEvidence": "Evidence",
+  "visitDetailPurpose": "Purpose",
+  "visitLocation": "Location (lat, lng)",
   "visitFarmerPlace": "Farmer : {place} kebele",
   "@visitFarmerPlace": {
     "placeholders": {
@@ -2727,8 +2770,16 @@
   "farmerProfileEmailNa": "NA",
   "farmerProfilePlanVisitBody": "Schedule a field visit",
   "farmerProfileServices": "Services",
-  "farmerProfileServicesBody": "Credit & marketplace",
-  "farmerServicesIntro": "The farmer's credit applications with the partner bank. Assessment and disbursement stay with the lender.",
+  "farmerProfileServicesBody": "Credit applications",
+  "farmerServicesIntro": "The farmer's credit applications with the partner bank. Assessment and approval happen at the bank; this view mirrors their status.",
+  "farmerServicesTitle": "Services - {name}",
+  "@farmerServicesTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "farmerServicesEmptyTitle": "No credit applications for this farmer yet",
+  "farmerServicesEmptyBody": "Applications the partner bank receives for this farmer appear here.",
   "farmerServicesCredit": "Credit applications",
   "farmerServicesCount": "{count} for {id}",
   "@farmerServicesCount": {
@@ -2845,7 +2896,14 @@
   "farmerProfileTabLivestock": "Livestock",
   "farmerProfileTabHealth": "Health & Vaccination",
   "farmerProfileTabBreeding": "Breeding & Vital Events",
+  "farmerProfileTabImports": "Imports & Audit",
+  "farmerProfileImportsUnavailable": "The Livestock API does not provide this yet.",
   "farmerProfileVisitHistoryTitle": "Visit History",
+  "farmerProfileNoVisits": "No visits with this farmer yet.",
+  "farmerProfileDocumentsBody": "Documents attached to this farmer's visits and grievances",
+  "farmerProfileDocumentsAll": "All",
+  "farmerProfileVisitDocuments": "Visit documents",
+  "farmerProfileGrievanceDocuments": "Grievance documents",
   "farmerProfileDash": "—",
   "grievanceRaise": "Raise grievance",
   "grievanceRaiseTitle": "Raise a Grievance",
@@ -3000,6 +3058,7 @@
   "raiseFarmerId": "Farmer ID",
   "raiseFarmerIdHint": "FR-...",
   "raiseFarmerIdRule": "Required, e.g. FR-675618129549.",
+  "raiseFromProfile": "From the farmer's profile.",
   "raiseNameHint": "Full name",
   "raiseNameRule": "At least 2 characters.",
   "raiseMobileHint": "09xxxxxxxxx",
@@ -3191,6 +3250,19 @@
   "requestMessageHelp": "Your role (DA, supervisor...) and DA-ID if you have one.",
   "sendRequest": "Send request",
   "forgotPasswordSubtitle": "Enter your username and we'll send you a one-time code.",
+  "forgotPasswordOtpLead": "Enter the 6-digit code we sent and choose a new password.",
+  "forgotCodeSent": "If an account exists for {username}, a code has been sent to its registered phone number.",
+  "@forgotCodeSent": {
+    "placeholders": {
+      "username": { "type": "String" }
+    }
+  },
+  "resetPassword": "Reset password",
+  "passwordResetMin": "Password must be at least 8 characters.",
+  "passwordChangedDone": "Your password has been changed.",
+  "passwordUpdated": "Password updated",
+  "signInWithNewPassword": "Sign in with your new password.",
+  "invalidOtp": "Invalid or expired OTP",
   "username": "Username",
   "usernameHint": "Enter your username",
   "usernameRequired": "Enter your username.",

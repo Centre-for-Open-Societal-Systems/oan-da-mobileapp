@@ -331,63 +331,71 @@ class _AuthField extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction,
-          obscureText: obscureText,
-          style: const TextStyle(
-            fontFamily: AppTheme.fontFamily,
-            fontFamilyFallback: AppTheme.fontFamilyFallback,
-            color: AppColors.textPrimary,
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            height: 1.3,
-          ),
-          decoration: InputDecoration(
-            isDense: true,
-            filled: true,
-            fillColor: AppColors.surface,
-            hintText: hint,
-            hintStyle: TextStyle(
-              fontFamily: AppTheme.fontFamily,
-              fontFamilyFallback: AppTheme.fontFamilyFallback,
-              color: AppColors.fieldPlaceholder.withValues(alpha: 0.85),
-              fontSize: 15,
-              fontWeight: FontWeight.w400,
-              height: 1.3,
-            ),
-            errorText: errorText,
-            errorStyle: const TextStyle(
-              color: AppColors.error,
-              fontSize: 12,
-              height: 1.2,
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 14,
-            ),
-            suffixIcon: suffixIcon == null
-                ? null
-                : GestureDetector(
-                    onTap: onSuffix,
-                    behavior: HitTestBehavior.opaque,
-                    child: Icon(
-                      suffixIcon,
-                      color: AppFieldStyle.caret,
-                      size: 20,
-                    ),
-                  ),
-            border: _border(const BorderSide(color: Color(0xFFE2E8F0))),
-            enabledBorder: _border(const BorderSide(color: Color(0xFFE2E8F0))),
-            focusedBorder: _border(
-              const BorderSide(color: AppColors.visitGreen, width: 1.4),
-            ),
-            errorBorder: _border(const BorderSide(color: AppColors.error)),
-            focusedErrorBorder: _border(
-              const BorderSide(color: AppColors.error),
-            ),
-          ),
+        ListenableBuilder(
+          listenable: controller,
+          builder: (BuildContext context, Widget? _) {
+            final bool filled = AppFieldStyle.hasText(controller.text);
+            return TextFormField(
+              controller: controller,
+              keyboardType: keyboardType,
+              textInputAction: textInputAction,
+              obscureText: obscureText,
+              style: const TextStyle(
+                fontFamily: AppTheme.fontFamily,
+                fontFamilyFallback: AppTheme.fontFamilyFallback,
+                color: AppColors.textPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                height: 1.3,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: AppFieldStyle.fill(filled),
+                hintText: hint,
+                hintStyle: TextStyle(
+                  fontFamily: AppTheme.fontFamily,
+                  fontFamilyFallback: AppTheme.fontFamilyFallback,
+                  color: AppColors.fieldPlaceholder.withValues(alpha: 0.85),
+                  fontSize: 15,
+                  fontWeight: FontWeight.w400,
+                  height: 1.3,
+                ),
+                errorText: errorText,
+                errorStyle: const TextStyle(
+                  color: AppColors.error,
+                  fontSize: 12,
+                  height: 1.2,
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
+                suffixIcon: suffixIcon == null
+                    ? null
+                    : GestureDetector(
+                        onTap: onSuffix,
+                        behavior: HitTestBehavior.opaque,
+                        child: Icon(
+                          suffixIcon,
+                          color: AppFieldStyle.caret,
+                          size: 20,
+                        ),
+                      ),
+                border: _border(const BorderSide(color: Color(0xFFE2E8F0))),
+                enabledBorder: _border(
+                  const BorderSide(color: Color(0xFFE2E8F0)),
+                ),
+                focusedBorder: _border(
+                  const BorderSide(color: AppColors.visitGreen, width: 1.4),
+                ),
+                errorBorder: _border(const BorderSide(color: AppColors.error)),
+                focusedErrorBorder: _border(
+                  const BorderSide(color: AppColors.error),
+                ),
+              ),
+            );
+          },
         ),
       ],
     );

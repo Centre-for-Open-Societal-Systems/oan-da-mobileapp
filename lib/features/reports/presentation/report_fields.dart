@@ -125,8 +125,7 @@ class ReportFieldBox extends StatelessWidget {
 
   Widget _shell(bool filled, String shown) {
     final Widget field = DecoratedBox(
-      decoration: AppFieldStyle.box(filled)
-          .copyWith(color: autofilled ? AppColors.greenBackground : null),
+      decoration: AppFieldStyle.box(filled || (autofilled && filled)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Padding(

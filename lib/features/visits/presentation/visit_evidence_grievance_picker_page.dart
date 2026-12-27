@@ -68,9 +68,8 @@ class _VisitEvidenceGrievancePickerPageState
         });
         return;
       }
-      final ApiResult result = await DaServicesApi(
-        ref.read(apiClientProvider),
-      ).grievancesAll();
+      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
+          .grievancesAll();
       if (!mounted) {
         return;
       }
@@ -119,38 +118,45 @@ class _VisitEvidenceGrievancePickerPageState
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: TextField(
-              key: const Key('visit-evidence-grievance-search'),
-              controller: _search,
-              style: AppFieldStyle.textStyle(
-                AppFieldStyle.hasText(_search.text),
-                fontSize: 15,
-              ),
-              decoration: InputDecoration(
-                isDense: true,
-                filled: true,
-                fillColor: AppColors.surface,
-                hintText: l10n.visitEvidenceSearchId,
-                hintStyle: AppFieldStyle.textStyle(false, fontSize: 15),
-                prefixIcon: const Icon(Icons.search, color: AppColors.body),
-                suffixIcon: SearchClearButton(controller: _search),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 14,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.homeCardBorder),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.homeCardBorder),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.visitGreen),
-                ),
-              ),
+            child: ListenableBuilder(
+              listenable: _search,
+              builder: (BuildContext context, Widget? _) {
+                final bool filled = AppFieldStyle.hasText(_search.text);
+                return TextField(
+                  key: const Key('visit-evidence-grievance-search'),
+                  controller: _search,
+                  style: AppFieldStyle.textStyle(filled, fontSize: 15),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    filled: true,
+                    fillColor: AppFieldStyle.fill(filled),
+                    hintText: l10n.visitEvidenceSearchId,
+                    hintStyle: AppFieldStyle.textStyle(false, fontSize: 15),
+                    prefixIcon: const Icon(Icons.search, color: AppColors.body),
+                    suffixIcon: SearchClearButton(controller: _search),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(
+                        color: AppColors.homeCardBorder,
+                      ),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(
+                        color: AppColors.homeCardBorder,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.visitGreen),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
           Expanded(
