@@ -47,8 +47,12 @@ class FarmerServicesPage extends ConsumerStatefulWidget {
 }
 
 class _FarmerServicesPageState extends ConsumerState<FarmerServicesPage> {
+  // Temporarily paused: this endpoint returns a 401 for A2C authentication,
+  // which would otherwise prompt the user to sign in again.
+  static const bool _loadCreditApplications = false;
+
   List<_CreditApplication> _applications = const <_CreditApplication>[];
-  bool _loading = true;
+  bool _loading = _loadCreditApplications;
   String? _notice;
 
   @override
@@ -58,6 +62,9 @@ class _FarmerServicesPageState extends ConsumerState<FarmerServicesPage> {
   }
 
   Future<void> _load() async {
+    if (!_loadCreditApplications) {
+      return;
+    }
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
     if (!mounted || account == null || account.token.isEmpty) {
       if (mounted) {
@@ -129,7 +136,12 @@ class _FarmerServicesPageState extends ConsumerState<FarmerServicesPage> {
       backgroundColor: pageBackground(context),
       body: Column(
         children: <Widget>[
-          LightAppBar(title: l10n.farmerProfileServices, showReadScreen: false),
+          LightAppBar(
+            title: widget.name.trim().isEmpty
+                ? l10n.farmerProfileServices
+                : l10n.farmerServicesTitle(widget.name.trim()),
+            showReadScreen: false,
+          ),
           Expanded(
             child: ListView(
               key: const Key('farmer-services-list'),
@@ -252,8 +264,8 @@ class _FarmerServicesPageState extends ConsumerState<FarmerServicesPage> {
                       else if (applications.isEmpty)
                         EmptyState(
                           icon: Icons.description_outlined,
-                          title: l10n.applicationsEmptyTitle,
-                          message: l10n.applicationsEmptyMessage,
+                          title: l10n.farmerServicesEmptyTitle,
+                          message: l10n.farmerServicesEmptyBody,
                         )
                       else
                         for (

@@ -265,11 +265,12 @@ class _BroadcastComposePageState extends ConsumerState<BroadcastComposePage> {
       final List<String> channels = <String>[
         if (_inApp) 'in_app',
         if (_sms) 'sms',
+        if (_telegram) 'telegram',
       ];
       if (channels.isEmpty) {
         setState(() {
           _sending = false;
-          _error = l10n.broadcastTelegramUnavailable;
+          _error = l10n.broadcastInvalid;
         });
         return;
       }
@@ -338,7 +339,7 @@ class _BroadcastComposePageState extends ConsumerState<BroadcastComposePage> {
         title.length <= 140 &&
         message.length >= 5 &&
         _kebeleCode.isNotEmpty &&
-        (_inApp || _sms);
+        (_inApp || _sms || _telegram);
   }
 
   void _rememberKebele({required String code, required String name}) {

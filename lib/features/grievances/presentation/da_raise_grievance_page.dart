@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
@@ -27,12 +27,17 @@ import '../data/grievance_catalog.dart';
 import '../data/grievance_files.dart';
 import '../data/grievance_voice_mp3.dart';
 
-/// Raise form opened from the grievance queue.
+/// Raise form opened from the grievance queue or a farmer profile.
 ///
-/// For myself is the starting mode. Options and the woreda kebele list fill
-/// the dropdowns and the DA record fields. Save draft and Submit do not post.
+/// For myself is the starting mode from the queue. A farmer profile starts
+/// on behalf of that farmer, with the farmer id and name filled in.
+/// Options and the woreda kebele list fill the dropdowns and the DA record
+/// fields. Save draft and Submit do not post.
 class DaRaiseGrievancePage extends ConsumerStatefulWidget {
-  const DaRaiseGrievancePage({super.key});
+  const DaRaiseGrievancePage({super.key, this.farmer});
+
+  /// When set, the form opens on behalf of this farmer.
+  final RegistryFarmer? farmer;
 
   @override
   ConsumerState<DaRaiseGrievancePage> createState() =>
@@ -70,17 +75,38 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
   String? _type;
   final String _priority = 'medium';
   final List<_RaisedFile> _attachments = <_RaisedFile>[];
-  bool _hasVoice = false;
   Uint8List? _voiceBytes;
+  bool _signedIn = false;
+  bool _online = false;
+
+  bool get _farmerLocked => widget.farmer != null;
 
   @override
   void initState() {
     super.initState();
+    final RegistryFarmer? farmer = widget.farmer;
+    if (farmer != null) {
+      _forFarmer = true;
+      _farmerId.text = farmer.regId.trim().isNotEmpty
+          ? farmer.regId.trim()
+          : farmer.farmerId.trim();
+      _farmerName.text = farmer.name.trim();
+    }
+    _subject.addListener(_refreshForm);
+    _description.addListener(_refreshForm);
+    _name.addListener(_refreshForm);
+    _mobile.addListener(_refreshForm);
+    _farmerId.addListener(_refreshForm);
     _load();
   }
 
   @override
   void dispose() {
+    _subject.removeListener(_refreshForm);
+    _description.removeListener(_refreshForm);
+    _name.removeListener(_refreshForm);
+    _mobile.removeListener(_refreshForm);
+    _farmerId.removeListener(_refreshForm);
     _farmerId.dispose();
     _farmerName.dispose();
     _name.dispose();
@@ -91,16 +117,65 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     super.dispose();
   }
 
+  void _refreshForm() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  bool get _fieldsValid {
+    if (_forFarmer && _farmerId.text.trim().length < 3) {
+      return false;
+    }
+    if ((_submitter ?? '').trim().isEmpty) {
+      return false;
+    }
+    final String name = _name.text.trim().isNotEmpty
+        ? _name.text.trim()
+        : _fallbackName;
+    final String mobile = _mobile.text.trim().isNotEmpty
+        ? _mobile.text.trim()
+        : _fallbackPhone;
+    if (name.length < 2 || mobile.length < 6) {
+      return false;
+    }
+    if ((_category ?? '').trim().isEmpty ||
+        _selectedType.isEmpty ||
+        _areaId.isEmpty) {
+      return false;
+    }
+    return _subject.text.trim().length >= 20 &&
+        _description.text.trim().length >= 20;
+  }
+
+  bool get _canSubmit {
+    if (_submitting || !_consent) {
+      return false;
+    }
+    if (!_signedIn || !_online) {
+      return true;
+    }
+    return _fieldsValid;
+  }
+
   Future<void> _load() async {
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
-    if (!mounted || account == null || account.token.isEmpty) {
+    if (!mounted) {
+      return;
+    }
+    final bool online = await ref.read(connectivityPortProvider).isOnline;
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _signedIn = account != null && account.token.isNotEmpty;
+      _online = online;
+    });
+    if (account == null || account.token.isEmpty) {
       return;
     }
     _applyIdentity(account, null, null);
-    if (!await ref.read(connectivityPortProvider).isOnline) {
-      if (mounted) {
-        setState(() {});
-      }
+    if (!online) {
       return;
     }
     final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
@@ -142,7 +217,10 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     setState(() {
       _regions = regions;
       _options = options;
-      _submitter ??= _developmentAgent(options);
+      _submitter ??= _forFarmer
+          ? (_submitterNamed(_options, 'IND', 'Individual Farmer') ??
+                _developmentAgent(options))
+          : _developmentAgent(options);
       _category ??= _defaultCategory(options);
     });
     await _autofillPlaces(
@@ -368,12 +446,17 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     if (ids.isEmpty || !mounted) {
       return;
     }
+    final Set<String> seenLabels = <String>{};
+    final List<String> uniqueIds = <String>[
+      for (final String id in ids)
+        if (seenLabels.add(grievanceOptionKey(label(id)))) id,
+    ];
     final String? id = await Navigator.of(context).push<String>(
       MaterialPageRoute<String>(
         builder: (BuildContext pageContext) {
           return _ChoicePage(
             title: title,
-            ids: ids,
+            ids: uniqueIds,
             label: label,
             selected: selected,
           );
@@ -397,7 +480,9 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     return grievanceSubmitterTypes;
   }
 
-  List<String> _categoryIds() {
+  List<String> _categoryIds() => uniqueGrievanceOptions(_allCategoryIds());
+
+  List<String> _allCategoryIds() {
     final DaGrievanceOptions? options = _options;
     if (options != null && options.categories.isNotEmpty) {
       return <String>[
@@ -408,7 +493,33 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     return grievanceServiceCategories;
   }
 
+  String get _selectedType {
+    final List<String> types = _typeIds();
+    final String type = _type?.trim() ?? '';
+    if (type.isNotEmpty && types.contains(type)) {
+      return type;
+    }
+    return types.isEmpty ? '' : types.first;
+  }
+
+  String _submittedCategory() {
+    final String category = _category ?? '';
+    for (final DaGrievanceCategoryOption item
+        in _options?.categories ?? const <DaGrievanceCategoryOption>[]) {
+      if (item.label == category) {
+        return item.categoryForType(_selectedType);
+      }
+    }
+    return category;
+  }
+
   List<String> _typeIds() {
+    return uniqueGrievanceOptions(
+      _categoryTypeIds().where((String type) => type.trim().isNotEmpty),
+    );
+  }
+
+  List<String> _categoryTypeIds() {
     final String category = _category?.trim() ?? '';
     if (category.isEmpty) {
       return const <String>[];
@@ -525,21 +636,40 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
                         _areaLine(l10n),
                         const SizedBox(height: 14),
                         if (_forFarmer) ...<Widget>[
-                          _Menu(
-                            label: l10n.raiseFarmerId,
-                            value: _farmerId.text.trim().isEmpty
-                                ? l10n.raiseSelect
-                                : _farmerId.text.trim(),
-                            chosen: _farmerId.text.trim().isNotEmpty,
-                            onTap: _pickFarmer,
-                          ),
-                          const SizedBox(height: 12),
-                          _Entry(
-                            label: l10n.raiseFarmerName,
-                            controller: _farmerName,
-                            hint: l10n.raiseNameHint,
-                            readOnly: true,
-                          ),
+                          if (_farmerLocked) ...<Widget>[
+                            _Entry(
+                              label: l10n.raiseFarmerId,
+                              controller: _farmerId,
+                              hint: l10n.raiseFarmerIdHint,
+                              readOnly: true,
+                              caption: l10n.raiseFromProfile,
+                            ),
+                            const SizedBox(height: 12),
+                            _Entry(
+                              label: l10n.raiseFarmerName,
+                              controller: _farmerName,
+                              hint: l10n.raiseNameHint,
+                              readOnly: true,
+                              required: false,
+                              caption: l10n.raiseFromProfile,
+                            ),
+                          ] else ...<Widget>[
+                            _Menu(
+                              label: l10n.raiseFarmerId,
+                              value: _farmerId.text.trim().isEmpty
+                                  ? l10n.raiseSelect
+                                  : _farmerId.text.trim(),
+                              chosen: _farmerId.text.trim().isNotEmpty,
+                              onTap: _pickFarmer,
+                            ),
+                            const SizedBox(height: 12),
+                            _Entry(
+                              label: l10n.raiseFarmerName,
+                              controller: _farmerName,
+                              hint: l10n.raiseNameHint,
+                              readOnly: true,
+                            ),
+                          ],
                           const SizedBox(height: 12),
                         ],
                         ..._userFields(l10n),
@@ -589,6 +719,7 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
                             Expanded(
                               child: VisitActionButton(
                                 label: l10n.submit,
+                                enabled: _canSubmit,
                                 onPressed: _submit,
                               ),
                             ),
@@ -639,14 +770,16 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
         controller: _subject,
         hint: l10n.raiseSubjectHint,
         caption: l10n.raiseSubjectRule,
+        captionError: _subject.text.trim().length < 20,
       ),
       const SizedBox(height: 12),
       _Entry(
         label: l10n.grievanceDescriptionHeading,
         controller: _description,
         hint: l10n.raiseIssueHint,
-        required: !_hasVoice,
-        caption: _hasVoice ? null : l10n.raiseDescriptionRule,
+        required: true,
+        caption: l10n.raiseDescriptionRule,
+        captionError: _description.text.trim().length < 20,
       ),
       const SizedBox(height: 12),
       _Label(l10n.raiseVoiceNote, required: false),
@@ -654,7 +787,6 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       _VoiceNote(
         onChanged: (Uint8List? bytes) {
           setState(() {
-            _hasVoice = bytes != null;
             _voiceBytes = bytes != null && bytes.isNotEmpty ? bytes : null;
           });
         },
@@ -755,7 +887,8 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
           ),
           onPicked: (String id) {
             _category = id;
-            _type = null;
+            final List<String> types = _typeIds();
+            _type = types.isEmpty ? null : types.first;
           },
         ),
       ),
@@ -764,15 +897,15 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
         label: l10n.raiseGrievanceType,
         value: _choiceLabel(
           l10n,
-          _type,
+          _selectedType.isEmpty ? null : _selectedType,
           _options == null ? l10n.raiseMark : l10n.raiseSelect,
           catalog: (String id) => grievanceTypeName(l10n, id),
         ),
-        chosen: _type != null,
+        chosen: _selectedType.isNotEmpty,
         onTap: () => _choose(
           title: l10n.raiseGrievanceType,
           ids: _typeIds(),
-          selected: _type,
+          selected: _selectedType,
           label: (String id) => _choiceLabel(
             l10n,
             id,
@@ -853,6 +986,13 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
           debugPrint('Grievance attachment skipped (size): $uploadName');
           continue;
         }
+        final bool duplicate = <_RaisedFile>[..._attachments, ...next].any(
+          (_RaisedFile file) =>
+              file.name == uploadName && listEquals(file.bytes, bytes),
+        );
+        if (duplicate) {
+          continue;
+        }
         debugPrint(
           'Grievance attachment added: $uploadName (${bytes.length} bytes)',
         );
@@ -896,25 +1036,9 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       Navigator.of(context).pop();
       return;
     }
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<String> missing = <String>[
-      if (_forFarmer && _farmerId.text.trim().length < 3) l10n.raiseFarmerId,
-      if ((_category ?? '').trim().isEmpty) l10n.raiseServiceCategory,
-      if ((_type ?? '').trim().isEmpty) l10n.raiseGrievanceType,
-      if (_subject.text.trim().length < 3) l10n.raiseSubject,
-      if (_areaId.isEmpty) l10n.raiseKebele,
-    ];
-    if (missing.isNotEmpty ||
-        (_description.text.trim().length < 20 && !_hasVoice)) {
-      final String message = <String>[
-        for (final String field in missing) l10n.raiseFieldRequired(field),
-        if (_description.text.trim().length < 20 && !_hasVoice)
-          l10n.raiseDescriptionRule,
-      ].join('\n');
-      debugPrint('Raise grievance blocked: $message');
-      setState(() {
-        _error = message;
-      });
+    if (!_fieldsValid) {
+      debugPrint('Raise grievance blocked: form is incomplete');
+      setState(() {});
       return;
     }
     setState(() {
@@ -957,6 +1081,7 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       final String? ticket = grievanceRaisedTicketId(result);
       debugPrint('Raise grievance submitted: ${ticket ?? result.statusCode}');
       final String caseId = ticket ?? '';
+      final AppLocalizations l10n = AppLocalizations.of(context);
       await Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
           builder: (_) => AppSuccessPage(
@@ -1005,8 +1130,8 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       if (!_forFarmer) 'contact_email': _email,
       'administrative_area': area,
       'administrative_unit': _registryCode(_kebeleName) ? '' : _kebeleName,
-      'service_category': _category ?? '',
-      'grievance_type': _type ?? '',
+      'service_category': _submittedCategory(),
+      'grievance_type': _selectedType,
       'desired_outcome': _outcome.text.trim(),
       'consent_given': _consent ? 1 : 0,
       'is_anonymous': _anonymous ? 1 : 0,
@@ -1162,6 +1287,7 @@ class _Entry extends StatelessWidget {
     this.keyboard,
     this.readOnly = false,
     this.caption,
+    this.captionError = false,
   });
 
   final String label;
@@ -1171,6 +1297,7 @@ class _Entry extends StatelessWidget {
   final TextInputType? keyboard;
   final bool readOnly;
   final String? caption;
+  final bool captionError;
 
   @override
   Widget build(BuildContext context) {
@@ -1199,7 +1326,11 @@ class _Entry extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             caption!,
-            style: AppText.listSubtitle.copyWith(fontSize: 12, height: 1.3),
+            style: AppText.listSubtitle.copyWith(
+              fontSize: 12,
+              height: 1.3,
+              color: captionError ? AppColors.priceDown : null,
+            ),
           ),
         ],
       ],
@@ -1252,8 +1383,14 @@ class _FarmerPickPageState extends ConsumerState<_FarmerPickPage> {
         return;
       }
       setState(() {
+        final Set<String> seenFarmers = <String>{};
         _farmers = listed.ok
-            ? farmersFromResponse(listed.json)
+            ? <RegistryFarmer>[
+                for (final RegistryFarmer farmer in farmersFromResponse(
+                  listed.json,
+                ))
+                  if (_uniqueFarmer(farmer, seenFarmers)) farmer,
+              ]
             : const <RegistryFarmer>[];
         _loading = false;
       });
@@ -1262,6 +1399,13 @@ class _FarmerPickPageState extends ConsumerState<_FarmerPickPage> {
         setState(() => _loading = false);
       }
     }
+  }
+
+  bool _uniqueFarmer(RegistryFarmer farmer, Set<String> seen) {
+    final String id = farmer.farmerId.trim().isNotEmpty
+        ? farmer.farmerId.trim()
+        : farmer.regId.trim();
+    return id.isEmpty || seen.add(id);
   }
 
   bool _matches(RegistryFarmer farmer, String query) {

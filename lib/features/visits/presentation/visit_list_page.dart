@@ -58,15 +58,20 @@ class _VisitListPageState extends ConsumerState<VisitListPage> {
       });
     }
     try {
-      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .visitsAll(date: _allDates ? null : formatIsoDate(_day));
+      final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+      final ApiResult result = await api.visitsAll(
+        date: _allDates ? null : formatIsoDate(_day),
+      );
+      final List<DaVisit> rows = result.ok
+          ? await api.visitsWithKebeleNames(visitsFromResponse(result.json))
+          : const <DaVisit>[];
       if (!mounted) {
         return;
       }
       setState(() {
         _loading = false;
         if (result.ok) {
-          _visits = visitsFromResponse(result.json);
+          _visits = rows;
         } else {
           _visits = const <DaVisit>[];
           _error = result.message;
@@ -156,7 +161,13 @@ class _VisitListPageState extends ConsumerState<VisitListPage> {
                   },
                 ),
                 const SizedBox(height: 14),
-                _CountGrid(l10n: l10n, counts: counts),
+                _CountGrid(
+                  l10n: l10n,
+                  counts: counts,
+                  caption: _allDates
+                      ? l10n.visitsForAllDates
+                      : l10n.visitsForToday,
+                ),
                 const SizedBox(height: 14),
                 _SearchRow(
                   hint: l10n.visitsSearchHint,
@@ -315,128 +326,74 @@ class _PlanButton extends StatelessWidget {
 }
 
 class _CountGrid extends StatelessWidget {
-  const _CountGrid({required this.l10n, required this.counts});
+  const _CountGrid({
+    required this.l10n,
+    required this.counts,
+    required this.caption,
+  });
 
   final AppLocalizations l10n;
   final VisitCounts counts;
+  final String caption;
 
   @override
   Widget build(BuildContext context) {
-    final String rate = counts.onTimePercent == null
-        ? l10n.visitsDash
-        : '${counts.onTimePercent}%';
-    final List<_CountSpec> specs = <_CountSpec>[
-      _CountSpec(
-        label: l10n.visitsPlannedWeek,
-        value: '${counts.planned}',
-        accent: const Color(0xFFE08A1E),
-        icon: Icons.calendar_today_outlined,
-      ),
-      _CountSpec(
-        label: l10n.visitsCompletedCount,
-        value: '${counts.completed}',
-        accent: AppColors.primary,
-        icon: Icons.access_time,
-      ),
-      _CountSpec(
-        label: l10n.visitsMissed,
-        value: '${counts.missed}',
-        accent: const Color(0xFFDC2626),
-        icon: Icons.warning_amber_outlined,
-      ),
-      _CountSpec(
-        label: l10n.visitsOnTime,
-        value: rate,
-        accent: const Color(0xFF7C3AED),
-        icon: Icons.trending_up,
-      ),
-    ];
     return Column(
       children: <Widget>[
-        for (int row = 0; row < specs.length; row += 2) ...<Widget>[
-          if (row != 0) const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Expanded(child: _CountCard(spec: specs[row])),
+              Expanded(
+                child: VisitSummaryCard(
+                  label: l10n.visitsPlanned,
+                  value: '${counts.planned}',
+                  caption: caption,
+                  accent: const Color(0xFF2563EB),
+                  icon: Icons.calendar_today_outlined,
+                ),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: _CountCard(spec: specs[row + 1])),
+              Expanded(
+                child: VisitSummaryCard(
+                  label: l10n.visitOverdue,
+                  value: '${counts.overdue}',
+                  caption: caption,
+                  accent: const Color(0xFFC2410C),
+                  icon: Icons.schedule,
+                ),
+              ),
             ],
           ),
-        ],
-      ],
-    );
-  }
-}
-
-class _CountSpec {
-  const _CountSpec({
-    required this.label,
-    required this.value,
-    required this.accent,
-    required this.icon,
-  });
-
-  final String label;
-  final String value;
-  final Color accent;
-  final IconData icon;
-}
-
-class _CountCard extends StatelessWidget {
-  const _CountCard({required this.spec});
-
-  final _CountSpec spec;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: visitCardDecoration(),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-        child: Stack(
-          children: <Widget>[
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              child: ColoredBox(
-                color: spec.accent,
-                child: const SizedBox(width: 4),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          spec.label,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.listSubtitle.copyWith(fontSize: 12),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          spec.value,
-                          style: AppText.pageTitle.copyWith(
-                            fontSize: 26,
-                            color: AppTone.ink,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(spec.icon, color: spec.accent, size: 22),
-                ],
-              ),
-            ),
-          ],
         ),
-      ),
+        const SizedBox(height: 10),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Expanded(
+                child: VisitSummaryCard(
+                  label: l10n.visitsCompletedCount,
+                  value: '${counts.completed}',
+                  caption: caption,
+                  accent: AppColors.primary,
+                  icon: Icons.check_circle_outline,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: VisitSummaryCard(
+                  label: l10n.visitsMissed,
+                  value: '${counts.missed}',
+                  caption: caption,
+                  accent: const Color(0xFFDC2626),
+                  icon: Icons.warning_amber_outlined,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -719,13 +676,14 @@ class _VisitCard extends StatelessWidget {
                     border: AppColors.primary,
                     onTap: () => _showVisit(context, visit, l10n),
                   ),
-                  _ActionPill(
-                    label: l10n.visitsReschedule,
-                    icon: Icons.calendar_today_outlined,
-                    foreground: AppTone.ink,
-                    background: AppColors.surface,
-                    border: AppColors.buttonBorder,
-                  ),
+                  if (!_visitMissed(visit))
+                    _ActionPill(
+                      label: l10n.visitsReschedule,
+                      icon: Icons.calendar_today_outlined,
+                      foreground: AppTone.ink,
+                      background: AppColors.surface,
+                      border: AppColors.buttonBorder,
+                    ),
                   _ActionPill(
                     label: l10n.visitsCancel,
                     icon: Icons.close,
@@ -748,6 +706,13 @@ class _VisitCard extends StatelessWidget {
       ),
     );
   }
+}
+
+bool _visitMissed(DaVisit visit) {
+  final String status = visit.physicalStatus.trim().isNotEmpty
+      ? visit.physicalStatus
+      : visit.uiStatus;
+  return status.toLowerCase().contains('miss');
 }
 
 ({String label, Color color}) _visitStatus(

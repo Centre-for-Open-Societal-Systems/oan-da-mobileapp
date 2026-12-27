@@ -273,19 +273,18 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                     showKind: false,
                   ),
                   if (groups.more)
+
                     Center(
-                      child: TextButton(
-                        onPressed: () => setState(() => _limit += _previewSize),
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.confirmFill,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      child: GestureDetector(
+                        onTap: () => setState(() => _limit += _previewSize),
+                        behavior: HitTestBehavior.opaque,
+                        child: Text(
+                          l10n.notifLoadMore,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: _greenAction,
                         ),
-                        child: Text(l10n.notifLoadMore, style: _greenAction),
                       ),
                     ),
                   const SizedBox(height: 8),
@@ -633,6 +632,7 @@ class _NotificationBrowsePageState
                       Expanded(
                         child: _DropField(
                           label: _type ?? l10n.notifAllTypes,
+                          filled: _type != null,
                           options: <String>[l10n.notifAllTypes, ...types],
                           onSelected: (String value) => setState(() {
                             _type = value == l10n.notifAllTypes ? null : value;
@@ -643,6 +643,7 @@ class _NotificationBrowsePageState
                       Expanded(
                         child: _DropField(
                           label: _windowLabel(l10n),
+                          filled: _window != _NoticeWindow.any,
                           options: <String>[
                             l10n.notifAnyTime,
                             l10n.visitsToday,
@@ -1046,11 +1047,13 @@ class _DropField extends StatelessWidget {
     required this.label,
     required this.options,
     required this.onSelected,
+    this.filled = false,
   });
 
   final String label;
   final List<String> options;
   final ValueChanged<String> onSelected;
+  final bool filled;
 
   @override
   Widget build(BuildContext context) {
@@ -1063,7 +1066,7 @@ class _DropField extends StatelessWidget {
         ];
       },
       child: DecoratedBox(
-        decoration: AppFieldStyle.box(false),
+        decoration: AppFieldStyle.box(filled),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           child: Row(
@@ -1073,7 +1076,7 @@ class _DropField extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppFieldStyle.textStyle(false, fontSize: 14),
+                  style: AppFieldStyle.textStyle(filled, fontSize: 14),
                 ),
               ),
               const Icon(Icons.keyboard_arrow_down, color: AppColors.body),

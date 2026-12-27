@@ -113,23 +113,67 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(VisitUploadEvidencePage), findsOneWidget);
     expect(find.text('Upload evidence'), findsWidgets);
-    expect(find.text('Enter ID...'), findsOneWidget);
-    expect(find.text('Search'), findsOneWidget);
+    expect(find.text('Select a grievance'), findsOneWidget);
+    expect(find.text('Search'), findsNothing);
     expect(find.text('EVIDENCE DOCUMENTS *'), findsOneWidget);
     expect(find.text('Upload'), findsOneWidget);
     expect(find.text('Cancel'), findsOneWidget);
 
+    await tester.tap(find.byKey(const Key('visit-evidence-id')));
+    await tester.pumpAndSettle();
+    expect(find.text('Select grievance'), findsOneWidget);
+    expect(
+      find.byKey(const Key('visit-evidence-grievance-search')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('visit-evidence-grievance-0-003-0001-0')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('visit-evidence-grievance-0-003-0002-0')),
+      findsOneWidget,
+    );
+
     await tester.enterText(
-      find.byKey(const Key('visit-evidence-id')),
+      find.byKey(const Key('visit-evidence-grievance-search')),
+      '0002',
+    );
+    await tester.pump();
+    expect(
+      find.byKey(const Key('visit-evidence-grievance-0-003-0001-0')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const Key('visit-evidence-grievance-0-003-0002-0')),
+      findsOneWidget,
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('visit-evidence-grievance-search')),
       '0-003-0001-0',
     );
     await tester.pump();
-    await tester.tap(find.byKey(const Key('visit-evidence-search')));
+    expect(
+      find.byKey(const Key('visit-evidence-grievance-0-003-0001-0')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('visit-evidence-grievance-0-003-0002-0')),
+      findsNothing,
+    );
+
+    await tester.tap(
+      find.byKey(const Key('visit-evidence-grievance-0-003-0001-0')),
+    );
     await tester.pumpAndSettle();
+    expect(find.byType(VisitUploadEvidencePage), findsOneWidget);
+    expect(find.text('Select grievance'), findsNothing);
 
     expect(
       script.paths,
       containsAll(<String>[
+        '/v1/da-services/grievances',
         '/v1/da-services/grievances/0-003-0001-0',
         '/v1/da-services/grievances/0-003-0001-0/attachments',
       ]),
@@ -319,6 +363,30 @@ class _EvidenceScript extends http.BaseClient {
             'size_bytes': 88210,
           },
         ],
+      };
+    } else if (path == '/v1/da-services/grievances') {
+      body = <String, Object?>{
+        'status': 'success',
+        'data': <String, Object?>{
+          'items': <Object>[
+            <String, Object?>{
+              'ticket_number': '0-003-0001-0',
+              'status': 'Escalated',
+              'grievance_type_name': 'Payment Failure',
+              'service_category': 'Payments',
+              'description': 'Payment did not arrive.',
+              'location': 'Addis Ababa',
+            },
+            <String, Object?>{
+              'ticket_number': '0-003-0002-0',
+              'status': 'Open',
+              'grievance_type_name': 'Seed shortage',
+              'service_category': 'Inputs',
+              'description': 'Seed was not delivered.',
+              'location': 'Addis Ababa',
+            },
+          ],
+        },
       };
     } else if (path.endsWith('/grievances/0-003-0001-0')) {
       body = <String, Object?>{

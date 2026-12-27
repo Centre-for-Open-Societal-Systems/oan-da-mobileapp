@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/app_text_field.dart';
@@ -34,10 +35,12 @@ class _VisitOutcomePageState extends ConsumerState<VisitOutcomePage> {
   final TextEditingController _next = TextEditingController();
   final TextEditingController _nextNote = TextEditingController();
   final List<_PendingUpload> _uploads = <_PendingUpload>[];
+  final List<_AdvisoryDraft> _advisory = <_AdvisoryDraft>[];
   final String _clientOpId = newClientOpId();
   String _nextChoice = 'None';
   String _category = 'Crop';
   DateTime _nextDate = DateTime.now();
+  TimeOfDay _nextTime = const TimeOfDay(hour: 9, minute: 0);
   bool _filled = false;
   bool _saving = false;
   String _error = '';
@@ -64,9 +67,20 @@ class _VisitOutcomePageState extends ConsumerState<VisitOutcomePage> {
       _advice.clear();
       _inputs.clear();
       _nextChoice = _canonicalNext(detail.nextActionType);
+      for (final VisitAdvisoryQa item in detail.advisoryQa) {
+        _advisory.add(
+          _AdvisoryDraft(question: item.question, answer: item.answer),
+        );
+      }
+      if (_isAdvisory && _advisory.isEmpty) {
+        _advisory.add(_AdvisoryDraft());
+      }
     }
     _filled = true;
   }
+
+  bool get _isAdvisory =>
+      (widget.detail?.visitType ?? '').trim().toLowerCase() == 'advisory';
 
   @override
   void dispose() {
@@ -78,6 +92,9 @@ class _VisitOutcomePageState extends ConsumerState<VisitOutcomePage> {
     _inputs.dispose();
     _next.dispose();
     _nextNote.dispose();
+    for (final _AdvisoryDraft item in _advisory) {
+      item.dispose();
+    }
     super.dispose();
   }
 
@@ -210,6 +227,22 @@ class _VisitOutcomePageState extends ConsumerState<VisitOutcomePage> {
     }
   }
 
+  Future<void> _pickNextTime() async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: _nextTime,
+    );
+    if (picked != null && mounted) {
+      setState(() => _nextTime = picked);
+    }
+  }
+
+  String _clockTime(TimeOfDay time) {
+    final String hour = time.hour.toString().padLeft(2, '0');
+    final String minute = time.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
+  }
+
   Future<void> _pickNextDate() async {
     final DateTime today = DateTime.now();
     final DateTime initial = _nextDate.isBefore(today) ? today : _nextDate;
@@ -263,6 +296,27 @@ class _VisitOutcomePageState extends ConsumerState<VisitOutcomePage> {
     if (_saving) {
       return;
     }
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<Map<String, String>> advisory = <Map<String, String>>[
+      for (final _AdvisoryDraft item in _advisory)
+        if (item.question.text.trim().isNotEmpty)
+          <String, String>{
+            'question': item.question.text.trim(),
+            'answer': item.answer.text.trim(),
+          },
+    ];
+    if (_isAdvisory && advisory.isEmpty) {
+      setState(() => _error = l10n.visitAdvisoryRequired);
+      return;
+    }
+    if (!_isAdvisory && _observed.text.trim().isEmpty) {
+      setState(() => _error = l10n.visitObservedRequired);
+      return;
+    }
+    if (_nextChoice != 'None' && _isoDate(_nextDate).isEmpty) {
+      setState(() => _error = l10n.visitNextWhenRequired);
+      return;
+    }
     setState(() {
       _saving = true;
       _error = '';
@@ -274,16 +328,18 @@ class _VisitOutcomePageState extends ConsumerState<VisitOutcomePage> {
         next['note'] = note;
       }
       next['date'] = _isoDate(_nextDate);
+      next['time'] = _clockTime(_nextTime);
     }
     try {
       final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
           .submitVisit(name, <String, Object?>{
             'purpose': _purpose.text.trim(),
             'farmer_response': _response.text.trim(),
-            'observed': _observed.text.trim(),
-            'advice_given': _advice.text.trim(),
+            if (!_isAdvisory) 'observed': _observed.text.trim(),
+            if (!_isAdvisory) 'advice_given': _advice.text.trim(),
             'inputs_actions': _inputs.text.trim(),
             'next_action': next,
+            if (_isAdvisory) 'advisory_qa': advisory,
             'client_op_id': _clientOpId,
           });
       if (!mounted) {
@@ -385,24 +441,58 @@ class _VisitOutcomePageState extends ConsumerState<VisitOutcomePage> {
                 ),
                 const SizedBox(height: 16),
                 if (widget.detail != null) ...<Widget>[
-                  AppTextField(label: l10n.visitType, controller: _type),
+                  AppTextField(
+                    label: l10n.visitType,
+                    controller: _type,
+                    readOnly: true,
+                  ),
                   const SizedBox(height: 14),
                 ],
                 AppTextField(label: l10n.visitPurpose, controller: _purpose),
                 const SizedBox(height: 14),
                 AppTextField(label: l10n.farmerResponse, controller: _response),
                 const SizedBox(height: 14),
-                AppTextField(
-                  label: l10n.visitObserved,
-                  controller: _observed,
-                  maxLines: 3,
-                ),
-                const SizedBox(height: 14),
-                AppTextField(
-                  label: l10n.visitAdvice,
-                  controller: _advice,
-                  maxLines: 3,
-                ),
+                if (_isAdvisory) ...<Widget>[
+                  for (
+                    int index = 0;
+                    index < _advisory.length;
+                    index++
+                  ) ...<Widget>[
+                    AppTextField(
+                      label: l10n.visitAdvisoryQuestion,
+                      controller: _advisory[index].question,
+                    ),
+                    const SizedBox(height: 14),
+                    AppTextField(
+                      label: l10n.visitAdvisoryAnswer,
+                      controller: _advisory[index].answer,
+                      maxLines: 3,
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: () {
+                        setState(() => _advisory.add(_AdvisoryDraft()));
+                      },
+                      child: Text(l10n.visitAdvisoryAdd),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                ] else ...<Widget>[
+                  AppTextField(
+                    label: l10n.visitObserved,
+                    controller: _observed,
+                    maxLines: 3,
+                  ),
+                  const SizedBox(height: 14),
+                  AppTextField(
+                    label: l10n.visitAdvice,
+                    controller: _advice,
+                    maxLines: 3,
+                  ),
+                ],
                 const SizedBox(height: 14),
                 AppTextField(label: l10n.visitInputs, controller: _inputs),
                 const SizedBox(height: 14),
@@ -428,6 +518,12 @@ class _VisitOutcomePageState extends ConsumerState<VisitOutcomePage> {
                       label: l10n.visitNextDate,
                       value: _isoDate(_nextDate),
                       onTap: _pickNextDate,
+                    ),
+                    const SizedBox(height: 14),
+                    _DateField(
+                      label: l10n.visitNextTime,
+                      value: _clockTime(_nextTime),
+                      onTap: _pickNextTime,
                     ),
                   ],
                 ],
@@ -733,7 +829,9 @@ class _NextActionField extends StatelessWidget {
                         behavior: HitTestBehavior.opaque,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: AppColors.surface,
+                            color: AppFieldStyle.fill(
+                              AppFieldStyle.hasText(value),
+                            ),
                             borderRadius: const BorderRadius.all(
                               Radius.circular(12),
                             ),
@@ -806,7 +904,7 @@ class _DateField extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: AppFieldStyle.fill(AppFieldStyle.hasText(value)),
                 borderRadius: const BorderRadius.all(Radius.circular(12)),
                 border: Border.all(color: AppColors.primary, width: 1.4),
               ),
@@ -840,6 +938,20 @@ class _DateField extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+class _AdvisoryDraft {
+  _AdvisoryDraft({String question = '', String answer = ''})
+    : question = TextEditingController(text: question),
+      answer = TextEditingController(text: answer);
+
+  final TextEditingController question;
+  final TextEditingController answer;
+
+  void dispose() {
+    question.dispose();
+    answer.dispose();
   }
 }
 

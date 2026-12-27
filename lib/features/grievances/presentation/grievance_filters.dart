@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_select_menu.dart';
 import '../../da/data/da_services.dart';
@@ -73,10 +74,13 @@ bool grievancePassesFilters(
   DaGrievanceTicket ticket,
   GrievanceFilters filters,
 ) {
-  if (filters.category.isNotEmpty && ticket.category != filters.category) {
+  if (filters.category.isNotEmpty &&
+      grievanceOptionKey(ticket.category) !=
+          grievanceOptionKey(filters.category)) {
     return false;
   }
-  if (filters.status.isNotEmpty && ticket.status != filters.status) {
+  if (filters.status.isNotEmpty &&
+      grievanceOptionKey(ticket.status) != grievanceOptionKey(filters.status)) {
     return false;
   }
   if (filters.from != null || filters.to != null) {
@@ -246,9 +250,7 @@ class _GrievanceFiltersDialogState extends State<_GrievanceFiltersDialog> {
                   key: const Key('grievance-filter-category'),
                   label: l10n.grievanceCategory,
                   hint: l10n.grievanceAllCategories,
-                  value: _category.isEmpty
-                      ? l10n.grievanceAllCategories
-                      : _category,
+                  value: _category,
                   open: _open == 'category',
                   options: <AppSelectOption>[
                     AppSelectOption(id: '', label: l10n.grievanceAllCategories),
@@ -269,7 +271,7 @@ class _GrievanceFiltersDialogState extends State<_GrievanceFiltersDialog> {
                   key: const Key('grievance-filter-status'),
                   label: l10n.visitsStatus,
                   hint: l10n.grievanceAllStatuses,
-                  value: _status.isEmpty ? l10n.grievanceAllStatuses : _status,
+                  value: _status,
                   open: _open == 'status',
                   options: <AppSelectOption>[
                     AppSelectOption(id: '', label: l10n.grievanceAllStatuses),
@@ -511,7 +513,7 @@ class _DateField extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: AppFieldStyle.fill(filled),
               borderRadius: const BorderRadius.all(Radius.circular(12)),
               border: Border.all(
                 color: filled ? AppColors.visitGreen : AppColors.buttonBorder,

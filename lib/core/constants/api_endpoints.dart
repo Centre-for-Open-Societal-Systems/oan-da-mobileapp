@@ -8,10 +8,8 @@ abstract final class ApiEndpoints {
   static const String register = '/v1/auth/register';
   static const String login = '/v1/auth/login';
   static const String catalogProducts = '/v1/catalog/products';
-  static const String applications = '/v1/applications';
   static const String notifications = '/v1/notifications';
   static const String markNotificationsRead = '/v1/notifications/read';
-  static const String faqChat = '/api/chat';
 
   /// Consent portal. Not a development-agent host.
   static const String consentBaseUrl = String.fromEnvironment(
@@ -75,6 +73,13 @@ abstract final class ApiEndpoints {
   static const String daProfileChangeRequests =
       '/v1/da-services/profile/change-requests';
   static const String daProfileUploads = '/v1/da-services/profile/uploads';
+  static const String daProfileCertificates =
+      '/v1/da-services/profile/certificates';
+  static const String daPasswordChange = '/v1/da-services/password/change';
+  static const String daPasswordChangeVerify =
+      '/v1/da-services/password/change/verify';
+  static const String daPasswordForgot = '/v1/da-services/password/forgot';
+  static const String daPasswordVerify = '/v1/da-services/password/verify';
   static const String daKnowledgeCategories =
       '/v1/da-services/knowledge-base/categories';
   static const String daKnowledgeArticles =
@@ -100,7 +105,6 @@ abstract final class ApiEndpoints {
     return '$daKnowledgeArticles/${Uri.encodeComponent(name)}';
   }
 
-  static const String daDashboardSummary = '/v1/da-services/dashboard/summary';
   static const String daDashboardToday = '/v1/da-services/dashboard/today';
   static const String daAttendancePunches =
       '/v1/da-services/attendance-punches';
@@ -138,14 +142,12 @@ abstract final class ApiEndpoints {
       '/v1/da-services/beneficiary-segments';
   static const String daFarmerBeneficiaries =
       '/v1/da-services/farmer-beneficiaries';
-  static const String daExperts = '/v1/da-services/experts';
   static const String daAdvisors = '/v1/da-services/advisors';
 
   static String daAdvisor(String id) {
     return '$daAdvisors/${Uri.encodeComponent(id)}';
   }
 
-  static const String daMasterAreas = '/v1/da-services/master/areas';
   static const String daMasterData = '/v1/da-services/get_master_data';
   static const String daAssignmentMe = '/v1/da-services/assignments/me';
   static const String daAssignments = '/v1/da-services/assignments';
@@ -178,10 +180,20 @@ abstract final class ApiEndpoints {
   }
 
   static const String daGrievanceOptions = '/v1/da-services/grievances/options';
-  static const String daGrievanceAreas = '/api/grievance-areas';
 
   static const String daCropSownIntake =
       '/v1/da-services/crop-sown/intake-form';
+
+  /// Crop sown intake forms.
+  static const String daCropSownForms = '/v1/da-services/get_all_intake_forms';
+
+  /// Registry intake schema and section save for a crop sown form.
+  static const String daRegistryIntakeForm =
+      '/v1/da-services/registry_intake_form';
+
+  /// Finalizes a registry intake submission.
+  static const String daRegistryIntakeFinalize =
+      '/v1/da-services/registry_intake_form/finalize';
 
   static const String daCropSownGeo =
       '/v1/da-services/crop-sown/geo-level-values';
@@ -196,6 +208,11 @@ abstract final class ApiEndpoints {
 
   static String daFarmerProfile(String farmerId) {
     return '${_daFarmer(farmerId)}/profile';
+  }
+
+  /// Full registry record used by the farmer detail page. [farmerId] is the UUID.
+  static String daFarmerDetails(String farmerId) {
+    return '${_daFarmer(farmerId)}/details';
   }
 
   static String daFarmerPlots(String farmerId) {
@@ -221,6 +238,18 @@ abstract final class ApiEndpoints {
 
   static String daFarmerLivestock(String farmerId) {
     return '${_daFarmer(farmerId)}/livestock';
+  }
+
+  static String daFarmerDocuments(String farmerId) {
+    return '${_daFarmer(farmerId)}/documents';
+  }
+
+  static String daFarmerAttachments(String farmerId) {
+    return '${_daFarmer(farmerId)}/attachments';
+  }
+
+  static String daFarmerAdvisory(String farmerId) {
+    return '${_daFarmer(farmerId)}/advisory';
   }
 
   static String daFarmerCreditApplications(String farmerId) {

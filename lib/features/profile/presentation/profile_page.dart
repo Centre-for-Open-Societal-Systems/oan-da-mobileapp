@@ -158,43 +158,48 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
                   style: AppText.listSubtitle.copyWith(fontSize: 13),
                 ),
                 const SizedBox(height: 16),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Expanded(
-                      child: _StatCard(
-                        label: l10n.profileYears,
-                        value: yearsLabel,
-                        detail: sinceLabel,
-                        color: const Color(0xFF1D4ED8),
-                        fill: const Color(0xFFEFF6FF),
-                        icon: Icons.calendar_month_outlined,
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Expanded(
+                        child: _StatCard(
+                          key: const Key('profile-stat-years'),
+                          label: l10n.profileYears,
+                          value: yearsLabel,
+                          detail: sinceLabel,
+                          color: const Color(0xFF1D4ED8),
+                          fill: const Color(0xFFEFF6FF),
+                          icon: Icons.calendar_month_outlined,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _StatCard(
-                        label: l10n.profileKebeleAssigned,
-                        value: kebeleLabel,
-                        detail: agent?.placeName ?? '',
-                        color: const Color(0xFFC2410C),
-                        fill: const Color(0xFFFFF7ED),
-                        icon: Icons.place_outlined,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _StatCard(
+                          key: const Key('profile-stat-kebele'),
+                          label: l10n.profileKebeleAssigned,
+                          value: kebeleLabel,
+                          detail: agent?.placeName ?? '',
+                          color: const Color(0xFFC2410C),
+                          fill: const Color(0xFFFFF7ED),
+                          icon: Icons.place_outlined,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _StatCard(
-                        label: l10n.profileCertification,
-                        value: agent == null
-                            ? l10n.farmerProfileDash
-                            : '${agent.certificateCount}',
-                        color: const Color(0xFF7C3AED),
-                        fill: const Color(0xFFF5F3FF),
-                        icon: Icons.description_outlined,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _StatCard(
+                          key: const Key('profile-stat-certification'),
+                          label: l10n.profileCertification,
+                          value: agent == null
+                              ? l10n.farmerProfileDash
+                              : '${agent.certificateCount}',
+                          color: const Color(0xFF7C3AED),
+                          fill: const Color(0xFFF5F3FF),
+                          icon: Icons.description_outlined,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 16),
                 _ProfileLink(
@@ -313,6 +318,7 @@ class _PersonMark extends StatelessWidget {
 
 class _StatCard extends StatelessWidget {
   const _StatCard({
+    super.key,
     required this.label,
     required this.value,
     required this.color,
@@ -330,6 +336,13 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TextScaler scaler = MediaQuery.textScalerOf(context);
+    final TextStyle labelStyle = AppText.listTitle.copyWith(fontSize: 13);
+    final TextStyle detailStyle = AppText.listSubtitle.copyWith(fontSize: 11);
+    final double labelHeight =
+        scaler.scale(labelStyle.fontSize!) * (labelStyle.height ?? 1) * 2;
+    final double detailHeight =
+        scaler.scale(detailStyle.fontSize!) * (detailStyle.height ?? 1);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppTone.card,
@@ -338,58 +351,66 @@ class _StatCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: const BorderRadius.all(Radius.circular(16)),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              ColoredBox(color: color, child: const SizedBox(width: 4)),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
-                  child: Column(
-                    children: <Widget>[
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: fill,
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(12),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: Icon(icon, color: color, size: 20),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            ColoredBox(color: color, child: const SizedBox(width: 4)),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
+                child: Column(
+                  children: <Widget>[
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: fill,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(12),
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Icon(icon, color: color, size: 20),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: labelHeight,
+                      width: double.infinity,
+                      child: Text(
                         label,
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.listTitle.copyWith(fontSize: 13),
+                        style: labelStyle,
                       ),
-                      const SizedBox(height: 8),
-                      const Divider(height: 1, color: AppColors.buttonBorder),
-                      const SizedBox(height: 8),
-                      Text(
-                        value,
-                        textAlign: TextAlign.center,
-                        style: AppText.listTitle.copyWith(fontSize: 22),
-                      ),
-                      if (detail.isNotEmpty) ...<Widget>[
-                        const SizedBox(height: 2),
-                        Text(
-                          detail,
-                          textAlign: TextAlign.center,
-                          style: AppText.listSubtitle.copyWith(fontSize: 11),
-                        ),
-                      ],
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Divider(height: 1, color: AppColors.buttonBorder),
+                    const SizedBox(height: 8),
+                    Text(
+                      value,
+                      textAlign: TextAlign.center,
+                      style: AppText.listTitle.copyWith(fontSize: 22),
+                    ),
+                    const SizedBox(height: 2),
+                    SizedBox(
+                      height: detailHeight,
+                      width: double.infinity,
+                      child: detail.isEmpty
+                          ? null
+                          : Text(
+                              detail,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: detailStyle,
+                            ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -29,6 +31,7 @@ import '../../visits/presentation/visit_list_page.dart';
 import '../../visits/presentation/visit_planner_page.dart';
 import 'sync_queue_page.dart';
 import '../../farmers/presentation/beneficiaries_page.dart';
+import '../../farmers/presentation/farmer_visits_page.dart';
 import '../../farmers/presentation/my_farmers_page.dart';
 import '../../teams/presentation/my_team_page.dart';
 import '../../da/application/da_home.dart';
@@ -52,6 +55,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   final FocusNode _searchFocus = FocusNode();
   DateTime? _checkedIn;
   DateTime? _checkedOut;
+  String _hoursLogged = '';
   String? _attendanceDay;
   Map<String, int> _unread = const <String, int>{};
   String _profileName = '';
@@ -167,13 +171,33 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     if (!mounted) {
       return;
     }
-    _applyAttendance(
-      attendanceDayFromRecords(
-        day: DateTime.now(),
-        today: today,
-        punches: punches,
-      ),
+    final AttendanceDay recorded = attendanceDayFromRecords(
+      day: DateTime.now(),
+      today: today,
+      punches: punches,
     );
+    _applyAttendance(recorded);
+    if (recorded.canCheckIn) {
+      await _applySavedAttendance(account);
+      if (!mounted) {
+        return;
+      }
+    }
+    final String todayIso = formatIsoDate(DateTime.now());
+    String hours = '';
+    for (final AttendancePunch punch in punches) {
+      if (!punch.punchedDate.startsWith(todayIso)) {
+        continue;
+      }
+      if (punch.checkOut.trim().isNotEmpty &&
+          punch.hoursLogged.trim().isNotEmpty) {
+        hours = punch.hoursLogged.trim();
+      }
+    }
+    if (!mounted || hours.isEmpty || hours == _hoursLogged) {
+      return;
+    }
+    setState(() => _hoursLogged = hours);
   }
 
   Future<List<AttendancePunch>> _todayPunches(
@@ -185,15 +209,14 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     if (user.isEmpty) {
       return const <AttendancePunch>[];
     }
-    final String kebele = account.kebele.trim();
-    final bool coded = RegExp(r'^ET\d').hasMatch(kebele);
+    final String kebele = await _attendanceKebele(api, account);
     final String today = formatIsoDate(DateTime.now());
     try {
       final ApiResult result = await api.attendancePunches(
         user: user,
         fromDate: today,
         toDate: today,
-        kebele: coded ? kebele : '',
+        kebele: kebele,
       );
       debugPrint(
         'GET /v1/da-services/attendance-punches '
@@ -221,11 +244,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     if (!mounted) {
       _checkedIn = null;
       _checkedOut = null;
+      _hoursLogged = '';
       return;
     }
     setState(() {
       _checkedIn = null;
       _checkedOut = null;
+      _hoursLogged = '';
     });
   }
 
@@ -284,6 +309,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       _checkedOut = null;
       _attendanceDay = formatIsoDate(DateTime.now());
     });
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
+    if (account != null) {
+      await _saveAttendance(account);
+    }
   }
 
   Future<void> _checkOut() async {
@@ -307,21 +336,39 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     if (!await _recordPunch(checkingIn: false) || !mounted) {
       return;
     }
-    final DateTime ended = DateTime.now();
+    final DateTime ended = _checkedOut ?? DateTime.now();
+    final DateTime checkedIn = _checkedIn ?? started;
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            AttendanceRecordedPage(checkedIn: started, checkedOut: ended),
+        builder: (_) => AttendanceRecordedPage(
+          checkedIn: checkedIn,
+          checkedOut: ended,
+          hoursLogged: _todayHours(checkedIn, ended),
+        ),
       ),
     );
     if (!mounted) {
       return;
     }
     setState(() {
-      _checkedIn ??= started;
+      _checkedIn ??= checkedIn;
       _checkedOut = ended;
       _attendanceDay = formatIsoDate(ended);
     });
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
+    if (account != null) {
+      await _saveAttendance(account);
+    }
+  }
+
+  String _todayHours(DateTime? started, DateTime? ended) {
+    if (_hoursLogged.trim().isNotEmpty) {
+      return _hoursLogged.trim();
+    }
+    if (started == null || ended == null) {
+      return '';
+    }
+    return workedHoursLabel(started, ended);
   }
 
   /// Posts the punch when the registry is reachable. Offline keeps the
@@ -372,6 +419,12 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       }
       if (!result.ok) {
         final String message = result.message ?? '';
+        if (await _acceptDuplicate(account, checkingIn, message)) {
+          return true;
+        }
+        if (!mounted) {
+          return false;
+        }
         await showAppErrorAlert(
           context,
           message.isEmpty
@@ -385,43 +438,63 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       return false;
     }
     await _loadAttendance();
+    if (mounted && (_checkedIn != null || _checkedOut != null)) {
+      await _saveAttendance(account);
+    }
     return true;
   }
 
-  Future<AttendancePlace> _punchPlace(LocalAccount account) async {
-    final DaHomeSnapshot? live = ref.read(daHomeProvider).value;
-    String region = account.region;
-    String woreda = account.woreda;
-    String kebele = account.kebele;
-    if (region.isEmpty) {
-      region = live?.region ?? '';
+  Future<bool> _acceptDuplicate(
+    LocalAccount account,
+    bool checkingIn,
+    String message,
+  ) async {
+    final AttendanceDuplicate duplicate = attendanceDuplicate(message);
+    if (duplicate == AttendanceDuplicate.none) {
+      return false;
     }
-    if (woreda.isEmpty) {
-      woreda = live?.woreda ?? '';
+    if (!checkingIn && duplicate == AttendanceDuplicate.punchedIn) {
+      return false;
     }
-    if (kebele.isEmpty) {
-      kebele = live?.kebele ?? '';
+    final DateTime now = DateTime.now();
+    if (!mounted) {
+      return false;
     }
-    String zone = _zoneCode(woreda);
-    try {
-      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .profileMe();
-      if (result.ok) {
-        final AttendancePlace profile = attendancePlaceFromProfile(result.json);
-        if (profile.region.isNotEmpty) {
-          region = profile.region;
-        }
-        if (profile.zone.isNotEmpty) {
-          zone = profile.zone;
-        }
-        if (profile.woreda.isNotEmpty) {
-          woreda = profile.woreda;
-        }
-        if (profile.kebele.isNotEmpty) {
-          kebele = profile.kebele;
-        }
+    setState(() {
+      _checkedIn ??= now;
+      if (duplicate == AttendanceDuplicate.punchedOut) {
+        _checkedOut ??= now;
       }
+      _attendanceDay = formatIsoDate(now);
+    });
+    await _saveAttendance(account);
+    await _loadAttendance();
+    return mounted;
+  }
+
+  Future<AttendancePlace> _punchPlace(LocalAccount account) async {
+    final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+    AttendancePlace place = const AttendancePlace(
+      region: '',
+      zone: '',
+      woreda: '',
+      kebele: '',
+    );
+    try {
+      place = await api.attendancePlace();
     } on Object {
+      place = const AttendancePlace(
+        region: '',
+        zone: '',
+        woreda: '',
+        kebele: '',
+      );
+    }
+    String region = _codeOr(place.region, account.region);
+    String zone = place.zone;
+    String woreda = _codeOr(place.woreda, account.woreda);
+    String kebele = _codeOr(place.kebele, account.kebele);
+    if (zone.isEmpty) {
       zone = _zoneCode(woreda);
     }
     return AttendancePlace(
@@ -430,6 +503,78 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       woreda: woreda,
       kebele: kebele,
     );
+  }
+
+  Future<String> _attendanceKebele(
+    DaServicesApi api,
+    LocalAccount account,
+  ) async {
+    final String saved = account.kebele.trim();
+    if (registryPlaceCode(saved)) {
+      return saved;
+    }
+    try {
+      return await api.signedInKebeleCode();
+    } on Object {
+      return '';
+    }
+  }
+
+  String _attendanceKey(LocalAccount account) =>
+      'attendance_day:${account.email}';
+
+  Future<void> _saveAttendance(LocalAccount account) async {
+    final DateTime? checkedIn = _checkedIn;
+    if (checkedIn == null && _checkedOut == null) {
+      return;
+    }
+    final DateTime day = checkedIn ?? _checkedOut!;
+    await ref
+        .read(appDatabaseProvider)
+        .writeSetting(
+          _attendanceKey(account),
+          jsonEncode(<String, String>{
+            'date': formatIsoDate(day),
+            'checked_in': checkedIn?.toIso8601String() ?? '',
+            'checked_out': _checkedOut?.toIso8601String() ?? '',
+            'hours': _hoursLogged,
+          }),
+        );
+  }
+
+  Future<void> _applySavedAttendance(LocalAccount account) async {
+    final String? raw = await ref
+        .read(appDatabaseProvider)
+        .readSetting(_attendanceKey(account));
+    if (!mounted || raw == null || raw.isEmpty) {
+      return;
+    }
+    final Object? decoded = jsonDecode(raw);
+    if (decoded is! Map) {
+      return;
+    }
+    final String today = formatIsoDate(DateTime.now());
+    if ('${decoded['date'] ?? ''}' != today) {
+      return;
+    }
+    final DateTime? checkedIn = DateTime.tryParse(
+      '${decoded['checked_in'] ?? ''}',
+    );
+    final DateTime? checkedOut = DateTime.tryParse(
+      '${decoded['checked_out'] ?? ''}',
+    );
+    if (checkedIn == null && checkedOut == null) {
+      return;
+    }
+    final String hours = '${decoded['hours'] ?? ''}'.trim();
+    setState(() {
+      _checkedIn = checkedIn ?? checkedOut;
+      _checkedOut = checkedOut;
+      if (hours.isNotEmpty) {
+        _hoursLogged = hours;
+      }
+      _attendanceDay = today;
+    });
   }
 
   void _open(String id) {
@@ -557,6 +702,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                       agenda: agenda,
                       checkedIn: _checkedIn,
                       checkedOut: _checkedOut,
+                      hoursSpent: _todayHours(_checkedIn, _checkedOut),
                       onAgent: () => _open('profile'),
                       onCheckIn: _checkIn,
                       onCheckOut: _checkOut,
@@ -585,6 +731,17 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                             stats: home.stats,
                             summary: live?.summary,
                             signedIn: signedIn,
+                            onTap: (SummaryStat stat) {
+                              if (stat.id == 'grievances') {
+                                _open('grievances');
+                                return;
+                              }
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const FarmerVisitsPage(),
+                                ),
+                              );
+                            },
                           ),
                           const SizedBox(height: 22),
                           _PlanCard(
@@ -594,6 +751,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                             emptyBody: home.planEmptyBody,
                             items: plan,
                             onAction: () => _open('visit'),
+                            onItem: (_) => _open('visit'),
                           ),
                         ],
                         if (services.isNotEmpty) ...<Widget>[
@@ -899,6 +1057,7 @@ class _HomeLowerCard extends StatelessWidget {
     required this.agenda,
     required this.checkedIn,
     required this.checkedOut,
+    required this.hoursSpent,
     required this.onAgent,
     required this.onCheckIn,
     required this.onCheckOut,
@@ -911,6 +1070,7 @@ class _HomeLowerCard extends StatelessWidget {
   final String agenda;
   final DateTime? checkedIn;
   final DateTime? checkedOut;
+  final String hoursSpent;
   final VoidCallback onAgent;
   final VoidCallback onCheckIn;
   final VoidCallback onCheckOut;
@@ -942,9 +1102,13 @@ class _HomeLowerCard extends StatelessWidget {
                         onTap: onAgent,
                       ),
                     ),
-                    if (checkedIn != null && checkedOut == null) ...<Widget>[
+                    if (checkedIn != null) ...<Widget>[
                       const SizedBox(width: 8),
-                      _WorkRing(started: checkedIn!),
+                      _WorkRing(
+                        started: checkedIn!,
+                        checkedOut: checkedOut,
+                        hoursSpent: hoursSpent,
+                      ),
                     ],
                   ],
                 ),
@@ -966,14 +1130,28 @@ class _HomeLowerCard extends StatelessWidget {
 }
 
 class _WorkRing extends StatelessWidget {
-  const _WorkRing({required this.started});
+  const _WorkRing({
+    required this.started,
+    required this.hoursSpent,
+    this.checkedOut,
+  });
 
   final DateTime started;
+  final DateTime? checkedOut;
+  final String hoursSpent;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final DateTime? ended = checkedOut;
+    final bool finished = ended != null;
+    final String hours = hoursSpent.trim().isNotEmpty
+        ? hoursSpent.trim()
+        : ended == null
+        ? ''
+        : workedHoursLabel(started, ended);
     return SizedBox.square(
+      key: const Key('home-work-ring'),
       dimension: 92,
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -988,7 +1166,7 @@ class _WorkRing extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 Text(
-                  l10n.homeWorkStarted,
+                  finished ? l10n.homeWorked : l10n.homeWorkStarted,
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -998,14 +1176,14 @@ class _WorkRing extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  homeClock(started, tight: true),
+                  finished ? hours : homeClock(started, tight: true),
                   style: AppText.listTitle.copyWith(
                     color: AppColors.onFilled,
                     fontSize: 16,
                   ),
                 ),
                 Text(
-                  l10n.homeCheckedIn,
+                  finished ? l10n.homeCheckedOut : l10n.homeCheckedIn,
                   style: AppText.listSubtitle.copyWith(
                     color: AppColors.onFilled,
                     fontSize: 10,
@@ -1128,11 +1306,13 @@ class _SummaryCards extends StatelessWidget {
     required this.stats,
     required this.summary,
     required this.signedIn,
+    required this.onTap,
   });
 
   final List<SummaryStat> stats;
   final DaSummary? summary;
   final bool signedIn;
+  final ValueChanged<SummaryStat> onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1156,6 +1336,7 @@ class _SummaryCards extends StatelessWidget {
                       stat: stats[index],
                       summary: summary,
                       signedIn: signedIn,
+                      onTap: () => onTap(stats[index]),
                     ),
                   ),
                 ],
@@ -1173,11 +1354,13 @@ class _SummaryCard extends StatelessWidget {
     required this.stat,
     required this.summary,
     required this.signedIn,
+    required this.onTap,
   });
 
   final SummaryStat stat;
   final DaSummary? summary;
   final bool signedIn;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1191,64 +1374,68 @@ class _SummaryCard extends StatelessWidget {
     // Two-line slot keeps counts and icons on one line when a label wraps.
     final double labelHeight =
         MediaQuery.textScalerOf(context).scale(13) * 1.25 * 2;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppTone.card,
-        borderRadius: const BorderRadius.all(Radius.circular(18)),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            DecoratedBox(
-              decoration: const BoxDecoration(
-                color: AppColors.greenBackground,
-                borderRadius: BorderRadius.all(Radius.circular(12)),
-              ),
-              child: SizedBox.square(
-                dimension: 40,
-                child: Center(
-                  child: Icon(
-                    _summaryIcon(stat.id),
-                    size: 22,
-                    color: AppColors.homeIcon,
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppTone.card,
+          borderRadius: const BorderRadius.all(Radius.circular(18)),
+          boxShadow: const <BoxShadow>[
+            BoxShadow(
+              color: Color(0x14000000),
+              blurRadius: 10,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: AppColors.greenBackground,
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                ),
+                child: SizedBox.square(
+                  dimension: 40,
+                  child: Center(
+                    child: Icon(
+                      _summaryIcon(stat.id),
+                      size: 22,
+                      color: AppColors.homeIcon,
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              _summaryValue(stat, summary, signedIn),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppText.pageTitle.copyWith(
-                fontSize: 28,
-                height: 1,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 6),
-            SizedBox(
-              height: labelHeight,
-              width: double.infinity,
-              child: ClipRect(
-                child: Text(
-                  stat.label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: labelStyle,
+              const SizedBox(height: 12),
+              Text(
+                _summaryValue(stat, summary, signedIn),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.pageTitle.copyWith(
+                  fontSize: 28,
+                  height: 1,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 6),
+              SizedBox(
+                height: labelHeight,
+                width: double.infinity,
+                child: ClipRect(
+                  child: Text(
+                    stat.label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: labelStyle,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1308,6 +1495,7 @@ class _PlanCard extends StatelessWidget {
     required this.emptyBody,
     required this.items,
     required this.onAction,
+    required this.onItem,
   });
 
   final String title;
@@ -1316,6 +1504,7 @@ class _PlanCard extends StatelessWidget {
   final String emptyBody;
   final List<DaPlanItem> items;
   final VoidCallback onAction;
+  final ValueChanged<DaPlanItem> onItem;
 
   @override
   Widget build(BuildContext context) {
@@ -1330,34 +1519,55 @@ class _PlanCard extends StatelessWidget {
                 style: AppText.pageTitle.copyWith(fontSize: 22),
               ),
             ),
-            Semantics(
-              button: true,
-              label: action,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onAction,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        action,
-                        style: AppText.listSubtitle.copyWith(
+            Flexible(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Semantics(
+                  button: true,
+                  label: action,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onAction,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: DecoratedBox(
+                        decoration: const BoxDecoration(
                           color: AppColors.primary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                          borderRadius: BorderRadius.all(Radius.circular(24)),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              const Icon(
+                                Icons.calendar_month,
+                                size: 18,
+                                color: AppColors.onFilled,
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  action,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.listTitle.copyWith(
+                                    color: AppColors.onFilled,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              const Icon(
+                                Icons.chevron_right,
+                                size: 20,
+                                color: AppColors.onFilled,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      const Icon(
-                        Icons.chevron_right,
-                        size: 18,
-                        color: AppColors.primary,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -1365,14 +1575,22 @@ class _PlanCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: const BorderRadius.all(Radius.circular(18)),
-          child: Image.asset(
-            AppImages.homePlanMap,
-            height: 148,
-            width: double.infinity,
-            fit: BoxFit.cover,
-            excludeFromSemantics: true,
+        Semantics(
+          button: true,
+          label: action,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onAction,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.all(Radius.circular(18)),
+              child: Image.asset(
+                AppImages.homePlanMap,
+                height: 148,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+              ),
+            ),
           ),
         ),
         if (items.isEmpty) ...<Widget>[
@@ -1397,6 +1615,7 @@ class _PlanCard extends StatelessWidget {
               item: items[index],
               first: index == 0,
               last: index == items.length - 1,
+              onTap: () => onItem(items[index]),
             ),
         ],
       ],
@@ -1405,11 +1624,17 @@ class _PlanCard extends StatelessWidget {
 }
 
 class _PlanRow extends StatelessWidget {
-  const _PlanRow({required this.item, required this.first, required this.last});
+  const _PlanRow({
+    required this.item,
+    required this.first,
+    required this.last,
+    required this.onTap,
+  });
 
   final DaPlanItem item;
   final bool first;
   final bool last;
+  final VoidCallback onTap;
 
   static const Color _rail = Color(0xFF388047);
   static const double _dot = 14;
@@ -1419,123 +1644,130 @@ class _PlanRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool done = item.status.toLowerCase() == 'completed';
     final String kind = item.subtitle.trim();
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          SizedBox(
-            width: 46,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 14),
-              child: Text(
-                item.time,
-                style: AppText.listTitle.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppTone.ink,
+    final bool visit = !'${item.id} ${item.title} ${item.subtitle}'
+        .toLowerCase()
+        .contains('gather');
+    return GestureDetector(
+      onTap: visit ? onTap : null,
+      behavior: HitTestBehavior.opaque,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            SizedBox(
+              width: 46,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: Text(
+                  item.time,
+                  style: AppText.listTitle.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppTone.ink,
+                  ),
                 ),
               ),
             ),
-          ),
-          SizedBox(
-            width: 18,
-            child: SizedBox.expand(
-              child: Stack(
-                alignment: Alignment.topCenter,
-                children: <Widget>[
-                  if (!first)
-                    const Positioned(
-                      top: 0,
-                      child: ColoredBox(
-                        color: _rail,
-                        child: SizedBox(width: 2, height: _dotTop + 2),
+            SizedBox(
+              width: 18,
+              child: SizedBox.expand(
+                child: Stack(
+                  alignment: Alignment.topCenter,
+                  children: <Widget>[
+                    if (!first)
+                      const Positioned(
+                        top: 0,
+                        child: ColoredBox(
+                          color: _rail,
+                          child: SizedBox(width: 2, height: _dotTop + 2),
+                        ),
                       ),
-                    ),
-                  if (!last)
-                    const Positioned(
-                      top: _dotTop + _dot - 2,
-                      bottom: 0,
-                      child: ColoredBox(
-                        color: _rail,
-                        child: SizedBox(width: 2),
+                    if (!last)
+                      const Positioned(
+                        top: _dotTop + _dot - 2,
+                        bottom: 0,
+                        child: ColoredBox(
+                          color: _rail,
+                          child: SizedBox(width: 2),
+                        ),
                       ),
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: _dotTop),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: first ? _rail : AppColors.surface,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: _rail, width: 2),
+                    Padding(
+                      padding: const EdgeInsets.only(top: _dotTop),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: first ? _rail : AppColors.surface,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: _rail, width: 2),
+                        ),
+                        child: const SizedBox.square(dimension: _dot),
                       ),
-                      child: const SizedBox.square(dimension: _dot),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(top: 12, bottom: last ? 0 : 12),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppTone.card,
-                  borderRadius: const BorderRadius.all(Radius.circular(18)),
-                  boxShadow: const <BoxShadow>[
-                    BoxShadow(
-                      color: Color(0x14000000),
-                      blurRadius: 10,
-                      offset: Offset(0, 2),
                     ),
                   ],
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        item.title,
-                        style: AppText.listTitle.copyWith(fontSize: 16),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: <Widget>[
-                          if (kind.isNotEmpty)
-                            _PlanChip(
-                              label: kind,
-                              fill: AppColors.surface,
-                              ink: _rail,
-                              outlined: true,
-                            ),
-                          if (item.status.isNotEmpty)
-                            done
-                                ? _PlanChip(
-                                    label: item.status,
-                                    fill: AppColors.greenBackground,
-                                    ink: _rail,
-                                  )
-                                : Text(
-                                    item.status,
-                                    style: AppText.listTitle.copyWith(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                        ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(top: 12, bottom: last ? 0 : 12),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppTone.card,
+                    borderRadius: const BorderRadius.all(Radius.circular(18)),
+                    boxShadow: const <BoxShadow>[
+                      BoxShadow(
+                        color: Color(0x14000000),
+                        blurRadius: 10,
+                        offset: Offset(0, 2),
                       ),
                     ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          item.title,
+                          style: AppText.listTitle.copyWith(fontSize: 16),
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: <Widget>[
+                            if (kind.isNotEmpty)
+                              _PlanChip(
+                                label: kind,
+                                fill: AppColors.surface,
+                                ink: _rail,
+                                outlined: true,
+                              ),
+                            if (item.status.isNotEmpty)
+                              done
+                                  ? _PlanChip(
+                                      label: item.status,
+                                      fill: AppColors.greenBackground,
+                                      ink: _rail,
+                                    )
+                                  : Text(
+                                      item.status,
+                                      style: AppText.listTitle.copyWith(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1875,7 +2107,7 @@ class _ServiceCard extends StatelessWidget {
                       Center(
                         child: Icon(
                           _serviceIcon(item.id),
-                          size: 30,
+                          size: 32,
                           color: AppColors.homeIcon,
                         ),
                       ),
@@ -2068,6 +2300,16 @@ String _shortDay(DateTime day, Locale locale) {
 String _punchClock(DateTime time) {
   String two(int value) => value.toString().padLeft(2, '0');
   return '${two(time.hour)}:${two(time.minute)}:${two(time.second)}';
+}
+
+String _codeOr(String preferred, String fallback) {
+  if (registryPlaceCode(preferred)) {
+    return preferred.trim();
+  }
+  if (registryPlaceCode(fallback)) {
+    return fallback.trim();
+  }
+  return preferred.trim().isNotEmpty ? preferred.trim() : fallback.trim();
 }
 
 String _zoneCode(String woreda) {

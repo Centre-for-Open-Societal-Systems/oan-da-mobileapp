@@ -982,6 +982,58 @@ class AppLocalizationsAm extends AppLocalizations {
       'ለእርስዎ ቀላል፣ ለሌሎች ግን ለመገመት የሚያስቸግር የይለፍ ቃል ይምረጡ።';
 
   @override
+  String get changePasswordLead => 'የአሁኑን የይለፍ ቃል ያስገቡ እና አዲስ ይምረጡ።';
+
+  @override
+  String get changePasswordOtpLead => 'ወደ ስልክዎ የላክነውን ባለ 6 አሃዝ ኮድ ያስገቡ።';
+
+  @override
+  String get newPassword => 'አዲስ የይለፍ ቃል';
+
+  @override
+  String get confirmNewPassword => 'አዲሱን የይለፍ ቃል ያረጋግጡ';
+
+  @override
+  String get passwordTooShort => 'አዲሱ የይለፍ ቃል ቢያንስ 8 ቁምፊ መሆን አለበት።';
+
+  @override
+  String get passwordMustDiffer => 'አዲሱ የይለፍ ቃል ከአሁኑ የተለየ መሆን አለበት።';
+
+  @override
+  String passwordCodeSent(String destination) {
+    return 'ኮድ ወደ $destination፣ ወደ ተመዘገበው ስልክ ቁጥርዎ ተልኳል።';
+  }
+
+  @override
+  String get oneTimeCode => 'የአንድ ጊዜ ኮድ';
+
+  @override
+  String get sixDigitCode => 'ባለ 6 አሃዝ ኮድ';
+
+  @override
+  String get otpSixDigits => 'ባለ 6 አሃዝ ኮዱን ያስገቡ።';
+
+  @override
+  String get resendCodeAction => 'ኮድ እንደገና ላክ';
+
+  @override
+  String resendCodeIn(int seconds) {
+    return 'ኮድ እንደገና ላክ በ $secondsሰ';
+  }
+
+  @override
+  String get passwordChangedTitle => 'የይለፍ ቃል ተቀይሯል';
+
+  @override
+  String get passwordChangedSignOut => 'ለደህንነትዎ ይወጣሉ። በአዲሱ የይለፍ ቃል እንደገና ይግቡ።';
+
+  @override
+  String get signInAgain => 'እንደገና ይግቡ';
+
+  @override
+  String get enterPasswordsAgain => 'አዲስ ኮድ ለማግኘት የይለፍ ቃሎችዎን እንደገና ያስገቡ።';
+
+  @override
   String get currentPassword => 'የአሁኑ የይለፍ ቃል';
 
   @override
@@ -2973,6 +3025,12 @@ class AppLocalizationsAm extends AppLocalizations {
   String get homeCheckedIn => 'ገብተዋል';
 
   @override
+  String get homeCheckedOut => 'ወጥተዋል';
+
+  @override
+  String get homeWorked => 'የሰሩት';
+
+  @override
   String get homeWorkStarted => 'ስራ የተጀመረው';
 
   @override
@@ -3511,6 +3569,20 @@ class AppLocalizationsAm extends AppLocalizations {
   String get profilePhotoHint => 'JPG፣ PNG እስከ 5MB። ዝቅተኛ 200×200px።';
 
   @override
+  String get profileUploadPhoto => 'ፎቶ ይጫኑ';
+
+  @override
+  String get profilePhotoType => 'JPG ወይም PNG ፋይሎች ብቻ ይፈቀዳሉ።';
+
+  @override
+  String get profilePhotoSize => 'ፋይሉ 5MB ወይም ከዚያ ያነሰ መሆን አለበት።';
+
+  @override
+  String profileFieldRequired(String field) {
+    return '$field ባዶ መሆን አይችልም።';
+  }
+
+  @override
   String get profileSalutation => 'ማዕረግ';
 
   @override
@@ -3945,11 +4017,94 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get cropReportIntro =>
-      'ገበሬውን በገበሬ መታወቂያ ያግኙ። የመዝገብ ዝርዝሮች በራስ-ሰር ይሞላሉ፤ እያንዳንዱን የተዘራ ሰብል ደረጃ ይሙሉ እና ያስገቡ።';
+      'ገበሬ ይምረጡ። የመዝገብ ዝርዝሮች በራስ-ሰር ይሞላሉ፤ እያንዳንዱን የተዘራ ሰብል ደረጃ ይሙሉ እና ያስገቡ።';
+
+  @override
+  String get cropFarmerLabel => 'ገበሬ';
+
+  @override
+  String get cropSelectFarmer => 'ገበሬ ይምረጡ';
+
+  @override
+  String get cropSelectForm => 'ቅጽ ይምረጡ';
+
+  @override
+  String get cropFarmerPickTitle => 'ገበሬ ይምረጡ';
+
+  @override
+  String get cropFarmersEmpty => 'ገበሬ አልተገኘም።';
+
+  @override
+  String get cropFormsUnavailable => 'የተዘራ ሰብል ቅጾችን መጫን አልተቻለም።';
+
+  @override
+  String get cropStartOver => 'እንደገና ጀምር';
+
+  @override
+  String get cropFilledByForm => 'በቅጹ ተሞልቷል';
+
+  @override
+  String get cropFieldRequired => 'ይህ መስክ ያስፈልጋል';
+
+  @override
+  String get cropRemove => 'አስወግድ';
+
+  @override
+  String get cropAddCultivation => 'እርሻ ጨምር';
+
+  @override
+  String get cropAddCluster => 'የእርሻ ክላስተር ጨምር';
+
+  @override
+  String get cropConfirmSubmit => 'አረጋግጥ እና አስገባ';
+
+  @override
+  String get cropSubmitBody => 'ለማጽደቅ ይሄዳል እና ከዚህ መቀየር አይቻልም።';
+
+  @override
+  String cropSubmitTitle(String name) {
+    return 'የሰብል ሪፖርት ለ$name ይላክ?';
+  }
+
+  @override
+  String cropRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count መዝገቦች',
+      one: '1 መዝገብ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cropSelectNamed(String label) {
+    return '$label ይምረጡ';
+  }
+
+  @override
+  String cropEnterNamed(String label) {
+    return '$label ያስገቡ';
+  }
 
   @override
   String get livestockReportIntro =>
-      'ገበሬውን በገበሬ መታወቂያ ያግኙ። የመዝገብ ዝርዝሮች በራስ-ሰር ይሞላሉ፤ የመንጋ፣ ጤና፣ መኖ እና ምርት ለዚህ ወቅት ይመዝግቡ እና ያስገቡ።';
+      'ገበሬውን ይምረጡ፣ እንስሳትን፣ ጤናን፣ ክትባትን፣ ማዳቀልን እና ወሳኝ ክስተቶችን ይመዝግቡ፣ ቅጹንም ለማጽደቅ ይላኩ።';
+
+  @override
+  String get livestockFindFarmerHint =>
+      'ከዝርዝርዎ ገበሬ ይምረጡ፣ ወይም ለመፈለግ ስም ወይም የገበሬ መታወቂያ ይተይቡ።';
+
+  @override
+  String get livestockFormsUnavailable => 'የእንስሳት ቅጾችን መጫን አልተቻለም።';
+
+  @override
+  String get livestockNothingToSend => 'የሚላክ የለም';
+
+  @override
+  String livestockSubmitTitle(String name) {
+    return 'የ$name የእንስሳት ዳሰሳ ይገባ?';
+  }
 
   @override
   String get findFarmer => 'ገበሬ ያግኙ';
@@ -4534,11 +4689,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get cropSubmitStart => 'ጀምር';
 
   @override
-  String cropSubmitTitle(String name) {
-    return 'የሰብል ሪፖርት ለ$name ይላክ?';
-  }
-
-  @override
   String get cropSubmitIntro =>
       'ከታች ያለውን ማጠቃለያ ይመልከቱ። በራስ የተሞላ የመዝገብ መረጃ እና ያስገቡት አብረው ይመዘገባሉ።';
 
@@ -4880,14 +5030,22 @@ class AppLocalizationsAm extends AppLocalizations {
   String get visitsUploadEvidence => 'የማስረጃ ስቀላ';
 
   @override
-  String get visitEvidenceSearchHint =>
-      'አቤቱታ ይፈልጉ፣ ዝርዝሩን ይገምግሙ፣ ከዚያ ሰነዶችዎን ይስቀሉ።';
+  String get visitEvidenceSearchHint => 'አቤቱታ ይምረጡ፣ ከዚያ ሰነዶችዎን ይስቀሉ።';
 
   @override
   String get visitEvidenceId => 'የአቤቱታ መታወቂያ';
 
   @override
-  String get visitEvidenceIdHint => 'መታወቂያ ያስገቡ...';
+  String get visitEvidenceIdHint => 'አቤቱታ ይምረጡ';
+
+  @override
+  String get visitEvidencePickerTitle => 'አቤቱታ ይምረጡ';
+
+  @override
+  String get visitEvidenceSearchId => 'የአቤቱታ መታወቂያ ይፈልጉ';
+
+  @override
+  String get visitEvidenceNoGrievances => 'አቤቱታ አልተገኘም';
 
   @override
   String visitEvidenceDocumentsSaved(String ticketId) {
@@ -5011,6 +5169,28 @@ class AppLocalizationsAm extends AppLocalizations {
   String get visitNextDate => 'ቀን';
 
   @override
+  String get visitNextTime => 'ሰዓት';
+
+  @override
+  String get visitObservedRequired => 'የታየውን ይግለጹ፤ ይህ የጉብኝቱ ውጤት ይሆናል።';
+
+  @override
+  String get visitNextWhenRequired => 'የቀጣዩ እርምጃ ቀን እና ሰዓት ይምረጡ።';
+
+  @override
+  String get visitAdvisoryQuestion => 'ጥያቄ';
+
+  @override
+  String get visitAdvisoryAnswer => 'መልስ';
+
+  @override
+  String get visitAdvisoryAdd => 'ጥያቄ ጨምር';
+
+  @override
+  String get visitAdvisoryRequired =>
+      'በዚህ የምክር ጉብኝት ገበሬው የጠየቀውን ቢያንስ አንድ ጥያቄ ያክሉ።';
+
+  @override
   String get visitEvidenceCategory => 'ምድብ';
 
   @override
@@ -5086,6 +5266,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get visitsPlannedWeek => 'በዚህ ሳምንት የታቀደ';
 
   @override
+  String get visitsPlanned => 'የታቀደ';
+
+  @override
   String get visitsMissed => 'ያመለጠ / የተቀየረ';
 
   @override
@@ -5093,6 +5276,12 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get visitsAllDates => 'ሁሉም ቀናት';
+
+  @override
+  String get visitsForToday => 'ለዛሬ';
+
+  @override
+  String get visitsForAllDates => 'ለሁሉም ቀናት';
 
   @override
   String get visitsSearchHint => 'ስም፣ የገበሬ መታወቂያ፣ ስልክ ይፈልጉ...';
@@ -5177,6 +5366,9 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get planTime => 'ሰዓት*';
+
+  @override
+  String get planTimePast => 'ለዛሬ የአሁኑን ሰዓት ወይም ከዚያ በኋላ ይምረጡ።';
 
   @override
   String get planDuration => 'የቆይታ ጊዜ';
@@ -5355,7 +5547,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get planPriorityReasonHint => 'ለምሳሌ በ 4 ቀናት ዘግይቷል';
 
   @override
-  String get planPlotReference => 'የመሬት ማጣቀሻ *';
+  String get planPlotReference => 'የመሬት ማጣቀሻ';
 
   @override
   String get planFromPlots => 'ከገበሬው የተመዘገቡ መሬቶች';
@@ -6015,6 +6207,12 @@ class AppLocalizationsAm extends AppLocalizations {
   String get visitEvidence => 'ማስረጃ';
 
   @override
+  String get visitDetailPurpose => 'ዓላማ';
+
+  @override
+  String get visitLocation => 'አካባቢ (ላት, ሎንግ)';
+
+  @override
   String visitFarmerPlace(String place) {
     return 'ገበሬ : $place ቀበሌ';
   }
@@ -6231,11 +6429,23 @@ class AppLocalizationsAm extends AppLocalizations {
   String get farmerProfileServices => 'አገልግሎቶች';
 
   @override
-  String get farmerProfileServicesBody => 'ብድር እና ገበያ';
+  String get farmerProfileServicesBody => 'የብድር ማመልከቻዎች';
 
   @override
   String get farmerServicesIntro =>
-      'ከአጋር ባንክ ጋር ያሉ የገበሬው የብድር ማመልከቻዎች። ግምገማ እና ክፍያ በአበዳሪው ይቆያል።';
+      'ከአጋር ባንክ ጋር ያሉ የገበሬው የብድር ማመልከቻዎች። ግምገማ እና ፈቃድ በባንኩ ይከናወናሉ፤ ይህ እይታ ሁኔታቸውን ያሳያል።';
+
+  @override
+  String farmerServicesTitle(String name) {
+    return 'አገልግሎቶች - $name';
+  }
+
+  @override
+  String get farmerServicesEmptyTitle => 'ለዚህ ገበሬ እስካሁን የብድር ማመልከቻ የለም';
+
+  @override
+  String get farmerServicesEmptyBody =>
+      'አጋር ባንኩ ለዚህ ገበሬ የሚቀበላቸው ማመልከቻዎች እዚህ ይታያሉ።';
 
   @override
   String get farmerServicesCredit => 'የብድር ማመልከቻዎች';
@@ -6454,6 +6664,12 @@ class AppLocalizationsAm extends AppLocalizations {
   String get farmerProfileNoDocuments => 'ሰነድ የለም';
 
   @override
+  String get farmerProfileNoCrops => 'ለዚህ ገበሬ እስካሁን ሰብል አልተመዘገበም።';
+
+  @override
+  String get farmerProfileLongitude => 'ጂኦ ሎንግቲዩድ';
+
+  @override
   String get farmerProfileNoLivestockTitle => 'የተመዘገበ ከብት የለም';
 
   @override
@@ -6465,7 +6681,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get farmerProfileLivestockRecord => 'የከብት መዝገብ';
 
   @override
-  String get farmerProfileLivestockId => 'የከብት መታወቂያ';
+  String get farmerProfileLivestockId => 'የማመልከቻ ማጣቀሻ';
 
   @override
   String get farmerProfileStatus => 'ሁኔታ';
@@ -6513,7 +6729,29 @@ class AppLocalizationsAm extends AppLocalizations {
   String get farmerProfileTabBreeding => 'መራባት እና ወሳኝ ክስተቶች';
 
   @override
+  String get farmerProfileTabImports => 'ማስመጣት እና ኦዲት';
+
+  @override
+  String get farmerProfileImportsUnavailable => 'የከብት ኤፒአይ ይህን ገና አያቀርብም።';
+
+  @override
   String get farmerProfileVisitHistoryTitle => 'የጉብኝት ታሪክ';
+
+  @override
+  String get farmerProfileNoVisits => 'ከዚህ ገበሬ ጋር እስካሁን ጉብኝት የለም።';
+
+  @override
+  String get farmerProfileDocumentsBody =>
+      'ከዚህ ገበሬ ጉብኝቶች እና ቅሬታዎች ጋር የተያያዙ ሰነዶች';
+
+  @override
+  String get farmerProfileDocumentsAll => 'ሁሉም';
+
+  @override
+  String get farmerProfileVisitDocuments => 'የጉብኝት ሰነዶች';
+
+  @override
+  String get farmerProfileGrievanceDocuments => 'የቅሬታ ሰነዶች';
 
   @override
   String get farmerProfileDash => '—';
@@ -6776,6 +7014,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get raiseFarmerIdRule => 'ያስፈልጋል፣ ለምሳሌ FR-675618129549.';
 
   @override
+  String get raiseFromProfile => 'ከገበሬው መገለጫ።';
+
+  @override
   String get raiseNameHint => 'ሙሉ ስም';
 
   @override
@@ -6844,10 +7085,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get raiseSubjectHint => 'አጭር ርዕስ';
 
   @override
-  String get raiseSubjectRule => 'ቢያንስ 3 ቁምፊዎች።';
+  String get raiseSubjectRule => 'ርዕስ ቢያንስ 20 ቁምፊዎች መያዝ አለበት።';
 
   @override
-  String get raiseDescriptionRule => 'ቢያንስ 20 ቁምፊዎች።';
+  String get raiseDescriptionRule => 'መግለጫ ቢያንስ 20 ቁምፊዎች መያዝ አለበት።';
 
   @override
   String get raiseRecord => 'ቅዳ';
@@ -7126,7 +7367,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get visitsSearchCrop => 'ሰብል ፈልግ...';
 
   @override
-  String get visitsAllStatus => 'ሁሉም ሁኔታ';
+  String get visitsAllStatus => 'ሁሉም';
 
   @override
   String get visitsSearchStatus => 'ሁኔታ ፈልግ...';
@@ -7272,6 +7513,33 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get forgotPasswordSubtitle =>
       'የተጠቃሚ ስምዎን ያስገቡ እና የአንድ ጊዜ ኮድ እንልክልዎታለን።';
+
+  @override
+  String get forgotPasswordOtpLead =>
+      'የላክነውን ባለ 6 አሃዝ ኮድ ያስገቡ እና አዲስ የይለፍ ቃል ይምረጡ።';
+
+  @override
+  String forgotCodeSent(String username) {
+    return 'ለ $username መለያ ካለ፣ ኮድ ወደ ተመዘገበው ስልክ ቁጥር ተልኳል።';
+  }
+
+  @override
+  String get resetPassword => 'የይለፍ ቃል ዳግም አስጀምር';
+
+  @override
+  String get passwordResetMin => 'የይለፍ ቃል ቢያንስ 8 ቁምፊ መሆን አለበት።';
+
+  @override
+  String get passwordChangedDone => 'የይለፍ ቃልዎ ተቀይሯል።';
+
+  @override
+  String get passwordUpdated => 'የይለፍ ቃል ተዘምኗል';
+
+  @override
+  String get signInWithNewPassword => 'በአዲሱ የይለፍ ቃል ይግቡ።';
+
+  @override
+  String get invalidOtp => 'ኮዱ ልክ አይደለም ወይም ጊዜው አልፏል';
 
   @override
   String get username => 'የተጠቃሚ ስም';

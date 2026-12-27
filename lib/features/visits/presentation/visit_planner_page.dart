@@ -111,31 +111,46 @@ class _VisitPlannerPageState extends ConsumerState<VisitPlannerPage> {
       if (!mounted) {
         return;
       }
+      var index = 0;
+      List<DaVisit> monthVisits = _monthVisits;
+      List<DaVisit> dayVisits = _dayVisits;
+      List<DaGathering> gatherings = _gatherings;
+      Map<String, String> names = _names;
+      var namesLoaded = _namesLoaded;
+      if (month) {
+        monthVisits = results[index].ok
+            ? visitsFromResponse(results[index].json)
+            : const <DaVisit>[];
+        index += 1;
+      }
+      if (day) {
+        dayVisits = results[index].ok
+            ? visitsFromResponse(results[index].json)
+            : const <DaVisit>[];
+        index += 1;
+        gatherings = results[index].ok
+            ? gatheringsFromResponse(results[index].json)
+            : const <DaGathering>[];
+        index += 1;
+      }
+      if (needNames) {
+        namesLoaded = true;
+        names = results[index].ok
+            ? _farmerNames(farmersFromResponse(results[index].json))
+            : const <String, String>{};
+      }
+      monthVisits = await api.visitsWithKebeleNames(monthVisits);
+      dayVisits = await api.visitsWithKebeleNames(dayVisits);
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _loading = false;
-        var index = 0;
-        if (month) {
-          _monthVisits = results[index].ok
-              ? visitsFromResponse(results[index].json)
-              : const <DaVisit>[];
-          index += 1;
-        }
-        if (day) {
-          _dayVisits = results[index].ok
-              ? visitsFromResponse(results[index].json)
-              : const <DaVisit>[];
-          index += 1;
-          _gatherings = results[index].ok
-              ? gatheringsFromResponse(results[index].json)
-              : const <DaGathering>[];
-          index += 1;
-        }
-        if (needNames) {
-          _namesLoaded = true;
-          _names = results[index].ok
-              ? _farmerNames(farmersFromResponse(results[index].json))
-              : const <String, String>{};
-        }
+        _monthVisits = monthVisits;
+        _dayVisits = dayVisits;
+        _gatherings = gatherings;
+        _namesLoaded = namesLoaded;
+        _names = names;
       });
     } on Object {
       if (!mounted) {
@@ -171,10 +186,48 @@ class _VisitPlannerPageState extends ConsumerState<VisitPlannerPage> {
     }
   }
 
+  Future<void> _openOutcome(DaVisit? visit) async {
+    if (!_live || visit == null) {
+      await Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const VisitOutcomePage()));
+      return;
+    }
+    await _openOutcomeByName(visit.name);
+  }
+
+  Future<void> _openOutcomeByName(String name) async {
+    if (name.trim().isEmpty) {
+      return;
+    }
+    DaVisitDetail? detail;
+    try {
+      final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+      final ApiResult result = await api.visit(name);
+      if (result.ok) {
+        final DaVisitDetail? parsed = visitFromResponse(result.json);
+        detail = parsed == null ? null : await api.detailWithKebeleName(parsed);
+      }
+    } on Object {
+      detail = null;
+    }
+    if (!mounted || detail == null) {
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => VisitOutcomePage(detail: detail)),
+    );
+    if (mounted && _live) {
+      await _load(month: true, day: true);
+    }
+  }
+
   bool _hasEntry(DateTime day) {
     final bool visit = _monthVisits.any(
       (DaVisit item) =>
-          item.scheduledAt != null && _sameDay(item.scheduledAt!, day),
+          _onPlanner(item.physicalStatus) &&
+          item.scheduledAt != null &&
+          _sameDay(item.scheduledAt!, day),
     );
     if (visit) {
       return true;
@@ -196,6 +249,8 @@ class _VisitPlannerPageState extends ConsumerState<VisitPlannerPage> {
         ? _dayLog(_dayVisits, _gatherings, _names, _earliestFirst)
         : const <DayLogEntry>[];
     final bool showLog = _live && _showLog && log.isNotEmpty;
+    final DaVisit? outcomeVisit = _live ? _inProgressVisit(_dayVisits) : null;
+    final bool showOutcome = !_live || outcomeVisit != null;
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
@@ -242,20 +297,16 @@ class _VisitPlannerPageState extends ConsumerState<VisitPlannerPage> {
                         const SizedBox(height: 14),
                         Row(
                           children: <Widget>[
-                            Expanded(
-                              child: VisitActionButton(
-                                label: l10n.logVisitOutcome,
-                                filled: false,
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => const VisitOutcomePage(),
-                                    ),
-                                  );
-                                },
+                            if (showOutcome) ...<Widget>[
+                              Expanded(
+                                child: VisitActionButton(
+                                  label: l10n.logVisitOutcome,
+                                  filled: false,
+                                  onPressed: () => _openOutcome(outcomeVisit),
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 10),
+                              const SizedBox(width: 10),
+                            ],
                             Expanded(
                               child: VisitActionButton(
                                 label: '+ ${l10n.planVisit}',
@@ -384,7 +435,11 @@ class _VisitPlannerPageState extends ConsumerState<VisitPlannerPage> {
                         else if (showLog)
                           DayVisitLog(
                             entries: log,
-                            onOpenLog: () {
+                            onOpenLog: (DayLogEntry entry) {
+                              if (entry.canLogOutcome && entry.id.isNotEmpty) {
+                                _openOutcomeByName(entry.id);
+                                return;
+                              }
                               Navigator.of(context).push(
                                 MaterialPageRoute<void>(
                                   builder: (_) => const FarmerVisitsPage(),
@@ -631,18 +686,21 @@ List<DayLogEntry> _dayLog(
   final List<DayLogEntry> entries =
       <DayLogEntry>[
         for (final DaVisit visit in visits)
-          DayLogEntry(
-            time: _clock(visit.scheduledAt),
-            title: _displayName(visit, names),
-            place: visit.kebele,
-            kind: DayLogKind.visit,
-            status: _logStatus(
-              ui: visit.uiStatus,
-              physical: visit.physicalStatus,
-              planner: visit.plannerStatus,
+          if (_onPlanner(visit.physicalStatus))
+            DayLogEntry(
+              time: _clock(visit.scheduledAt),
+              title: _displayName(visit, names),
+              place: visit.kebele,
+              kind: DayLogKind.visit,
+              status: _logStatus(
+                ui: visit.uiStatus,
+                physical: visit.physicalStatus,
+                planner: visit.plannerStatus,
+              ),
+              id: visit.name,
+              canLogOutcome:
+                  visit.physicalStatus.trim().toLowerCase() == 'in progress',
             ),
-            id: visit.name,
-          ),
         for (final DaGathering gathering in gatherings)
           DayLogEntry(
             time: _clock(gathering.scheduledAt),
@@ -668,6 +726,24 @@ String _clock(DateTime? at) {
     return '';
   }
   return '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
+}
+
+bool _onPlanner(String physical) {
+  final String status = physical.trim().toLowerCase();
+  return status != 'cancelled' &&
+      status != 'rescheduled' &&
+      status != 'superseded';
+}
+
+DaVisit? _inProgressVisit(List<DaVisit> visits) {
+  for (final DaVisit visit in visits) {
+    if (_onPlanner(visit.physicalStatus) &&
+        visit.physicalStatus.trim().toLowerCase() == 'in progress' &&
+        visit.name.trim().isNotEmpty) {
+      return visit;
+    }
+  }
+  return null;
 }
 
 DayLogStatus _logStatus({

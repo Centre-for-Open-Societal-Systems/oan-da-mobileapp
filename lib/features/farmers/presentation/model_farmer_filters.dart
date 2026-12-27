@@ -317,7 +317,7 @@ class _FilterField extends StatelessWidget {
         const SizedBox(height: 8),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: AppFieldStyle.fill(chosen),
             borderRadius: const BorderRadius.all(Radius.circular(12)),
             border: Border.all(
               color: open ? AppColors.visitGreen : AppColors.buttonBorder,

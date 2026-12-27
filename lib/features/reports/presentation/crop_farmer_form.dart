@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
-import '../../auth/application/auth_providers.dart';
-import '../../auth/data/local_account.dart';
-import '../../da/data/da_services.dart';
 import '../domain/crop_geo.dart';
 import '../domain/crop_plan_options.dart';
 import '../domain/farmer_crops.dart';
@@ -35,6 +30,7 @@ class CropFarmerEditView extends ConsumerStatefulWidget {
     this.plotArea = '',
     this.plotSoil = '',
     this.plotOwnership = '',
+    this.initialTab = 0,
   });
 
   final List<Widget> header;
@@ -47,6 +43,7 @@ class CropFarmerEditView extends ConsumerStatefulWidget {
   final String plotArea;
   final String plotSoil;
   final String plotOwnership;
+  final int initialTab;
 
   @override
   ConsumerState<CropFarmerEditView> createState() => _CropFarmerEditViewState();
@@ -55,7 +52,7 @@ class CropFarmerEditView extends ConsumerStatefulWidget {
 class _CropFarmerEditViewState extends ConsumerState<CropFarmerEditView> {
   static const int _tabs = 5;
 
-  int _tab = 0;
+  late int _tab;
   bool _identityOpen = true;
   bool _sownAddressOpen = true;
   String _openMenu = '';
@@ -64,7 +61,6 @@ class _CropFarmerEditViewState extends ConsumerState<CropFarmerEditView> {
   String _woredaId = '';
   String _kebeleId = '';
   String _seasonId = '';
-  int _placeTicket = 0;
   bool _planningOpen = true;
   bool _planAddressOpen = true;
   bool _cultivationOpen = true;
@@ -82,6 +78,7 @@ class _CropFarmerEditViewState extends ConsumerState<CropFarmerEditView> {
   @override
   void initState() {
     super.initState();
+    _tab = widget.initialTab.clamp(0, _tabs - 1);
     for (final String key in const <String>[
       'landArea',
       'startMonth',
@@ -458,37 +455,8 @@ class _CropFarmerEditViewState extends ConsumerState<CropFarmerEditView> {
         );
   }
 
-  /// Loads the next place list for the id the user just chose.
-  Future<void> _fetchPlaces(String levelId, String parent) async {
-    final int ticket = ++_placeTicket;
-    if (!await ref.read(connectivityPortProvider).isOnline) {
-      return;
-    }
-    final LocalAccount? account = await ref.read(accountStoreProvider).read();
-    if (!mounted ||
-        ticket != _placeTicket ||
-        account == null ||
-        account.token.isEmpty) {
-      return;
-    }
-    try {
-      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .cropGeoLevels(levelId: levelId, parent: parent);
-      if (!mounted || ticket != _placeTicket || !result.ok) {
-        return;
-      }
-      final List<CropGeoValue> values = cropGeoValuesFromResponse(result.json);
-      if (levelId == 'l2') {
-        _writePlaces(zones: values);
-      } else if (levelId == 'l3') {
-        _writePlaces(woredas: values);
-      } else if (levelId == 'l4') {
-        _writePlaces(kebeles: values);
-      }
-    } on Object {
-      return;
-    }
-  }
+  /// Crop sown survey does not load place lists from the registry.
+  Future<void> _fetchPlaces(String levelId, String parent) async {}
 
   Future<void> _choose(String key, List<String> options) async {
     if (options.isEmpty) {

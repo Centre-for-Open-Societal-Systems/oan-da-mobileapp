@@ -1,5 +1,7 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,6 +41,9 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
   String _marital = '';
   String _specialisation = '';
   String _openMenu = '';
+  Uint8List? _photoBytes;
+  String _photoName = '';
+  bool _photoRemoved = false;
 
   @override
   void initState() {
@@ -74,6 +79,9 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
       _editing = true;
       _openMenu = '';
       _error = '';
+      _photoBytes = null;
+      _photoName = '';
+      _photoRemoved = false;
     });
   }
 
@@ -82,6 +90,54 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
     setState(() {
       _editing = false;
       _openMenu = '';
+      _error = '';
+      _photoBytes = null;
+      _photoName = '';
+      _photoRemoved = false;
+    });
+  }
+
+  Future<void> _pickPhoto(AppLocalizations l10n) async {
+    try {
+      final PlatformFile? file = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const <String>['jpg', 'jpeg', 'png'],
+      );
+      if (!mounted || file == null || file.name.trim().isEmpty) {
+        return;
+      }
+      final String name = file.name.trim();
+      final String ext = name.contains('.')
+          ? name.split('.').last.toLowerCase()
+          : '';
+      if (ext != 'jpg' && ext != 'jpeg' && ext != 'png') {
+        setState(() => _error = l10n.profilePhotoType);
+        return;
+      }
+      final Uint8List bytes = await file.readAsBytes();
+      if (!mounted || bytes.isEmpty) {
+        return;
+      }
+      if (bytes.length > 5242880) {
+        setState(() => _error = l10n.profilePhotoSize);
+        return;
+      }
+      setState(() {
+        _photoBytes = bytes;
+        _photoName = name;
+        _photoRemoved = false;
+        _error = '';
+      });
+    } on Object {
+      return;
+    }
+  }
+
+  void _removePhoto() {
+    setState(() {
+      _photoBytes = null;
+      _photoName = '';
+      _photoRemoved = true;
       _error = '';
     });
   }
@@ -133,8 +189,17 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
     final String specialisationOld = profileRegistryCode(
       profile?.specialisation ?? '',
     );
-    if (maritalNew.isEmpty || mobileNew.isEmpty || specialisationNew.isEmpty) {
-      setState(() => _error = l10n.cancelRequired);
+    final String? emptyChange = maritalNew != maritalOld && maritalNew.isEmpty
+        ? l10n.profileFieldRequired(l10n.profileMarital)
+        : mobileNew != mobileOld && mobileNew.isEmpty
+        ? l10n.profileFieldRequired(l10n.phoneNumber)
+        : telegramNew != telegramOld && telegramNew.isEmpty
+        ? l10n.profileFieldRequired(l10n.profileTelegram)
+        : specialisationNew != specialisationOld && specialisationNew.isEmpty
+        ? l10n.profileFieldRequired(l10n.profileSpecialisation)
+        : null;
+    if (emptyChange != null) {
+      setState(() => _error = emptyChange);
       return;
     }
     final Map<String, List<Map<String, Object?>>> grouped =
@@ -162,7 +227,10 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
     addChange('mobile', mobileOld, mobileNew);
     addChange('telegram', telegramOld, telegramNew);
     addChange('specialisation', specialisationOld, specialisationNew);
-    if (grouped.isEmpty) {
+    final bool photoSet = _photoBytes != null && _photoBytes!.isNotEmpty;
+    final bool photoDelete =
+        _photoRemoved && (profile?.photoUrl ?? '').trim().isNotEmpty;
+    if (grouped.isEmpty && !photoSet && !photoDelete) {
       _cancelEdit();
       return;
     }
@@ -170,7 +238,12 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
       _saving = true;
       _error = '';
     });
-    final String? failure = await _submit(l10n, grouped);
+    final String? failure = await _submit(
+      l10n,
+      grouped,
+      photoSet: photoSet,
+      photoDelete: photoDelete,
+    );
     if (!mounted) {
       return;
     }
@@ -190,8 +263,10 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
 
   Future<String?> _submit(
     AppLocalizations l10n,
-    Map<String, List<Map<String, Object?>>> grouped,
-  ) async {
+    Map<String, List<Map<String, Object?>>> grouped, {
+    required bool photoSet,
+    required bool photoDelete,
+  }) async {
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
     if (!mounted) {
       return '';
@@ -207,25 +282,91 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
       return l10n.tryAgainMoment;
     }
     final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
-    String message = 'Change request submitted';
     try {
-      for (final MapEntry<String, List<Map<String, Object?>>> entry
-          in grouped.entries) {
-        final ApiResult result = await api.submitProfileChange(
-          profileUpdateChangeBody(
-            userId: userId,
-            clientOpId: newClientOpId(),
+      final List<Map<String, Object?>> groups = <Map<String, Object?>>[
+        for (final MapEntry<String, List<Map<String, Object?>>> entry
+            in grouped.entries)
+          profileSectionChange(
             section: entry.key,
+            action: 'update',
             changes: entry.value,
           ),
+      ];
+      if (photoSet) {
+        final ApiResult upload = await api.uploadProfileDocument(
+          fileName: _photoName,
+          bytes: _photoBytes!,
         );
         if (!mounted) {
           return '';
         }
-        if (!result.ok) {
-          return result.message ?? l10n.tryAgainMoment;
+        final DaUploadedDocument? document = daUploadedDocumentFromResponse(
+          upload.json,
+        );
+        if (!upload.ok || document == null) {
+          return upload.message ?? l10n.tryAgainMoment;
         }
-        message = profileResponseMessage(result.json);
+        groups.add(
+          profileSectionChange(
+            section: 'Photo',
+            action: 'set',
+            changes: <Map<String, Object?>>[
+              <String, Object?>{
+                'property': 'photo',
+                'old': profilePhotoOld(_profile?.photoUrl ?? ''),
+                'new': profilePhotoNew(document),
+              },
+            ],
+          ),
+        );
+      } else if (photoDelete) {
+        groups.add(
+          profileSectionChange(
+            section: 'Photo',
+            action: 'delete',
+            changes: <Map<String, Object?>>[
+              <String, Object?>{
+                'property': 'photo',
+                'old': profilePhotoOld(_profile?.photoUrl ?? ''),
+                'new': null,
+              },
+            ],
+          ),
+        );
+      }
+      final String clientOpId = newClientOpId();
+      ApiResult result = await api.submitProfileChange(
+        profileGroupedChangeBody(
+          userId: userId,
+          clientOpId: clientOpId,
+          groups: groups,
+        ),
+      );
+      if (!mounted) {
+        return '';
+      }
+      final String failure = result.message ?? '';
+      if (!result.ok &&
+          result.statusCode == 400 &&
+          RegExp(r'^Unknown section: \.').hasMatch(failure) &&
+          groups.length > 1) {
+        for (var i = 0; i < groups.length; i++) {
+          result = await api.submitProfileChange(
+            profileGroupedChangeBody(
+              userId: userId,
+              clientOpId: '$clientOpId:$i',
+              groups: <Map<String, Object?>>[groups[i]],
+            ),
+          );
+          if (!mounted) {
+            return '';
+          }
+          if (!result.ok) {
+            return result.message ?? l10n.tryAgainMoment;
+          }
+        }
+      } else if (!result.ok) {
+        return result.message ?? l10n.tryAgainMoment;
       }
       if (!mounted) {
         return '';
@@ -233,7 +374,7 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
       await Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
           builder: (_) => AppSuccessPage(
-            title: message,
+            title: profileResponseMessage(result.json),
             message: l10n.profileChangeRequestsBody,
           ),
         ),
@@ -318,30 +459,31 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
                                   ],
                                 ),
                               ),
-                              if (!_editing)
-                                GestureDetector(
-                                  onTap: _startEdit,
-                                  behavior: HitTestBehavior.opaque,
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(left: 8),
-                                    child: Text(
-                                      l10n.editAction,
-                                      style: AppText.listTitle.copyWith(
-                                        fontSize: 14,
-                                        color: AppColors.primary,
-                                      ),
-                                    ),
-                                  ),
-                                ),
                             ],
                           ),
+                          if (!_editing) ...<Widget>[
+                            const SizedBox(height: 14),
+                            AppButton(
+                              key: const Key('profile-edit-button'),
+                              label: l10n.editProfile,
+                              leading: Icons.edit_outlined,
+                              onPressed: _startEdit,
+                            ),
+                          ],
                           const SizedBox(height: 16),
                           Text(
                             l10n.profilePhoto,
                             style: AppText.listTitle.copyWith(fontSize: 14),
                           ),
                           const SizedBox(height: 8),
-                          _PhotoDrop(photoUrl: profile?.photoUrl ?? ''),
+                          _PhotoDrop(
+                            photoUrl: profile?.photoUrl ?? '',
+                            bytes: _photoBytes,
+                            removed: _photoRemoved,
+                            editing: _editing,
+                            onUpload: _saving ? null : () => _pickPhoto(l10n),
+                            onRemove: _saving ? null : _removePhoto,
+                          ),
                           const SizedBox(height: 16),
                           _ValueField(
                             label: l10n.profileSalutation,
@@ -501,19 +643,17 @@ class _DaDemographicsPageState extends ConsumerState<DaDemographicsPage> {
                             ),
                             const SizedBox(height: 8),
                           ],
-                          AppButton(
-                            label: l10n.beneficiariesAddAction,
-                            onPressed: _editing && !_saving
-                                ? () => _save(l10n)
-                                : null,
-                          ),
-                          const SizedBox(height: AppButton.gap),
-                          AppButton.secondary(
-                            label: l10n.cancel,
-                            onPressed: _editing && !_saving
-                                ? _cancelEdit
-                                : null,
-                          ),
+                          if (_editing) ...<Widget>[
+                            AppButton(
+                              label: l10n.beneficiariesAddAction,
+                              onPressed: _saving ? null : () => _save(l10n),
+                            ),
+                            const SizedBox(height: AppButton.gap),
+                            AppButton.secondary(
+                              label: l10n.cancel,
+                              onPressed: _saving ? null : _cancelEdit,
+                            ),
+                          ],
                           const SizedBox(height: 8),
                         ],
                       ),
@@ -1078,6 +1218,8 @@ String _fieldLabel(AppLocalizations l10n, String field) {
     'relationship' => l10n.profileRelationship,
     'date_of_birth' => l10n.profileDateOfBirth,
     'issued_on' => l10n.profileIssueDate,
+    'telegram' => l10n.profileTelegram,
+    'photo' => l10n.profilePhoto,
     _ => field.replaceAll('_', ' '),
   };
 }
@@ -1104,16 +1246,29 @@ String _requestTitle(AppLocalizations l10n, DaProfileChange change) {
 }
 
 String _sectionLabel(AppLocalizations l10n, String section) {
+  if (section.contains(',')) {
+    return section
+        .split(',')
+        .map((String part) => _sectionLabel(l10n, part.trim()))
+        .where((String part) => part.isNotEmpty)
+        .join(', ');
+  }
   final String lower = section.toLowerCase();
   if (lower.contains('qualif') ||
       lower.contains('education') ||
       lower.contains('certificate')) {
     return l10n.profileQualification;
   }
+  if (lower == 'photo') {
+    return l10n.profilePhoto;
+  }
   return section;
 }
 
 String _topicLabel(AppLocalizations l10n, DaProfileChange change) {
+  if (change.section.contains(',')) {
+    return '';
+  }
   if (change.section.toLowerCase().contains('family')) {
     return l10n.profileFamilyMember;
   }
@@ -1193,14 +1348,43 @@ String _submittedAt(String raw) {
 }
 
 class _PhotoDrop extends StatelessWidget {
-  const _PhotoDrop({required this.photoUrl});
+  const _PhotoDrop({
+    required this.photoUrl,
+    required this.bytes,
+    required this.removed,
+    required this.editing,
+    required this.onUpload,
+    required this.onRemove,
+  });
 
   final String photoUrl;
+  final Uint8List? bytes;
+  final bool removed;
+  final bool editing;
+  final VoidCallback? onUpload;
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
-    if (photoUrl.isNotEmpty) {
-      return ClipRRect(
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool preview = bytes != null || (!removed && photoUrl.isNotEmpty);
+    final Widget photo;
+    if (bytes != null) {
+      photo = ClipRRect(
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        child: SizedBox(
+          width: double.infinity,
+          height: 180,
+          child: Image.memory(
+            bytes!,
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: 180,
+          ),
+        ),
+      );
+    } else if (!removed && photoUrl.isNotEmpty) {
+      photo = ClipRRect(
         borderRadius: const BorderRadius.all(Radius.circular(12)),
         child: SizedBox(
           width: double.infinity,
@@ -1211,13 +1395,45 @@ class _PhotoDrop extends StatelessWidget {
             width: double.infinity,
             height: 180,
             errorBuilder: (BuildContext context, Object _, StackTrace? _) {
-              return _placeholder(context);
+              return const ColoredBox(
+                color: AppColors.greenBackground,
+                child: Center(
+                  child: Icon(
+                    Icons.person,
+                    color: AppColors.primary,
+                    size: 48,
+                  ),
+                ),
+              );
             },
           ),
         ),
       );
+    } else {
+      photo = _placeholder(context);
     }
-    return _placeholder(context);
+    if (!editing) {
+      return photo;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        photo,
+        const SizedBox(height: 10),
+        AppButton(
+          key: const Key('profile-photo-upload'),
+          label: l10n.profileUploadPhoto,
+          leading: Icons.file_upload_outlined,
+          onPressed: onUpload,
+        ),
+        const SizedBox(height: 8),
+        AppButton.secondary(
+          key: const Key('profile-photo-remove'),
+          label: l10n.removePhoto,
+          onPressed: preview ? onRemove : null,
+        ),
+      ],
+    );
   }
 
   Widget _placeholder(BuildContext context) {
@@ -1288,7 +1504,7 @@ class _DashedBorderPainter extends CustomPainter {
 }
 
 /// White bordered input used by Raise grievance empty fields.
-InputDecoration _editDecoration() {
+InputDecoration _editDecoration(bool filled) {
   final OutlineInputBorder border = OutlineInputBorder(
     borderRadius: const BorderRadius.all(Radius.circular(AppFieldStyle.radius)),
     borderSide: BorderSide(color: AppFieldStyle.edge),
@@ -1296,7 +1512,7 @@ InputDecoration _editDecoration() {
   return InputDecoration(
     isDense: true,
     filled: true,
-    fillColor: AppTone.card,
+    fillColor: AppTone.isDark ? AppTone.card : AppFieldStyle.fill(filled),
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     border: border,
     enabledBorder: border,
@@ -1322,11 +1538,21 @@ class _EditText extends StatelessWidget {
       children: <Widget>[
         Text(label.toUpperCase(), style: AppText.meta),
         const SizedBox(height: 8),
-        TextField(
-          controller: controller,
-          keyboardType: TextInputType.phone,
-          style: AppText.listTitle.copyWith(fontSize: 16, color: AppTone.ink),
-          decoration: _editDecoration(),
+        ListenableBuilder(
+          listenable: controller,
+          builder: (BuildContext context, Widget? _) {
+            return TextField(
+              controller: controller,
+              keyboardType: TextInputType.phone,
+              style: AppText.listTitle.copyWith(
+                fontSize: 16,
+                color: AppTone.ink,
+              ),
+              decoration: _editDecoration(
+                AppFieldStyle.hasText(controller.text),
+              ),
+            );
+          },
         ),
       ],
     );

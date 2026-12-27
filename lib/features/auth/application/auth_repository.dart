@@ -188,10 +188,10 @@ class AuthRepository implements AuthGateway {
         fullName: _named(profile.name, account.fullName),
         phone: profilePhone.isNotEmpty ? profilePhone : account.phone,
         role: _named(profile.roleLabel, account.role),
-        kebele: profile.kebele,
-        woreda: profile.woreda,
-        region: profile.region,
-        daId: profile.daId,
+        kebele: _named(profile.kebele, account.kebele),
+        woreda: _named(profile.woreda, account.woreda),
+        region: _named(profile.region, account.region),
+        daId: _named(profile.daId, account.daId),
       );
       if (!await _save(account)) {
         return const AuthAttempt.stay(AuthBlock.storage);

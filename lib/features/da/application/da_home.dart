@@ -113,9 +113,9 @@ class DaHomeNotifier extends AsyncNotifier<DaHomeSnapshot> {
     final LocalAccount next = account.copyWith(
       fullName: me.name.isNotEmpty ? me.name : account.fullName,
       role: me.roleLabel.isNotEmpty ? me.roleLabel : account.role,
-      kebele: me.kebele,
-      woreda: me.woreda,
-      region: me.region,
+      kebele: me.kebele.isNotEmpty ? me.kebele : account.kebele,
+      woreda: me.woreda.isNotEmpty ? me.woreda : account.woreda,
+      region: me.region.isNotEmpty ? me.region : account.region,
       daId: me.daId.isNotEmpty ? me.daId : account.daId,
     );
     final bool same =
@@ -188,21 +188,20 @@ Future<DaSummary?> _activityCounts(
   String from,
   String to,
 ) async {
-  Future<int> completed(String? visitType) async {
+  Future<ApiResult?> completedVisits() async {
     try {
       final ApiResult result = await api.visitsAll(
         status: 'Completed',
         from: from,
         to: to,
-        visitType: visitType,
         limit: 500,
       );
       if (!result.ok) {
-        return 0;
+        return null;
       }
-      return visitListTotal(result.json);
+      return result;
     } on Object {
-      return 0;
+      return null;
     }
   }
 
@@ -219,14 +218,14 @@ Future<DaSummary?> _activityCounts(
   }
 
   try {
-    final List<int> counts = await Future.wait<int>(<Future<int>>[
-      completed(null),
-      completed('Follow-up'),
-      completed('Advisory'),
+    final List<Object?> results = await Future.wait<Object?>(<Future<Object?>>[
+      completedVisits(),
       raised(),
     ]);
+    final ApiResult? visits = results[0] as ApiResult?;
+    final int grievances = results[1] as int;
     return DaSummary(
-      visitsCompleted: counts[0],
+      visitsCompleted: visits == null ? 0 : visitListTotal(visits.json),
       visitsPlanned: 0,
       tasksOpen: 0,
       tasksDone: 0,
@@ -235,9 +234,13 @@ Future<DaSummary?> _activityCounts(
       syncPending: 0,
       syncFailed: 0,
       syncConflicts: 0,
-      followUpsCompleted: counts[1],
-      advisoriesCompleted: counts[2],
-      grievancesRaised: counts[3],
+      followUpsCompleted: visits == null
+          ? 0
+          : completedVisitTypeCount(visits.json, 'Follow-up'),
+      advisoriesCompleted: visits == null
+          ? 0
+          : completedVisitTypeCount(visits.json, 'Advisory'),
+      grievancesRaised: grievances,
     );
   } on Object {
     return null;

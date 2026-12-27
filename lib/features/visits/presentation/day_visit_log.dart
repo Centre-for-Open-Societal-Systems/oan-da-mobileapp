@@ -20,6 +20,7 @@ class DayLogEntry {
     required this.kind,
     required this.status,
     required this.id,
+    this.canLogOutcome = false,
   });
 
   final String time;
@@ -28,6 +29,7 @@ class DayLogEntry {
   final DayLogKind kind;
   final DayLogStatus status;
   final String id;
+  final bool canLogOutcome;
 }
 
 /// Day list in the earlier time-and-card layout. A tap opens the visit log.
@@ -40,7 +42,7 @@ class DayVisitLog extends StatelessWidget {
   });
 
   final List<DayLogEntry> entries;
-  final VoidCallback onOpenLog;
+  final ValueChanged<DayLogEntry> onOpenLog;
   final VoidCallback onSort;
 
   @override
@@ -83,7 +85,11 @@ class DayVisitLog extends StatelessWidget {
           child: Column(
             children: <Widget>[
               for (final DayLogEntry entry in entries) ...<Widget>[
-                _LogCard(entry: entry, l10n: l10n, onTap: onOpenLog),
+                _LogCard(
+                  entry: entry,
+                  l10n: l10n,
+                  onTap: () => onOpenLog(entry),
+                ),
                 const SizedBox(height: 10),
               ],
             ],

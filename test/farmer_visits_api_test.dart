@@ -14,6 +14,7 @@ import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/farmers/presentation/farmer_visits_page.dart';
 import 'package:open_agri_net/features/visits/presentation/visit_outcome_page.dart';
+import 'package:open_agri_net/features/visits/presentation/visit_widgets.dart';
 import 'package:open_agri_net/features/visits/presentation/visit_upload_evidence_page.dart';
 
 void main() {
@@ -89,29 +90,44 @@ void main() {
     expect(plan.left, greaterThan(upload.right));
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('All dates'), findsOneWidget);
+    expect(find.text('Planned'), findsOneWidget);
+    expect(find.text('Overdue'), findsOneWidget);
+    expect(find.text('For today'), findsNWidgets(4));
+    final List<Size> cardSizes = tester
+        .widgetList<VisitSummaryCard>(find.byType(VisitSummaryCard))
+        .map((VisitSummaryCard card) => tester.getSize(find.byWidget(card)))
+        .toList();
+    expect(cardSizes, hasLength(4));
+    expect(
+      cardSizes.every(
+        (Size size) =>
+            size.width == cardSizes.first.width &&
+            size.height == cardSizes.first.height,
+      ),
+      isTrue,
+    );
     expect(find.text('No visits for this date'), findsOneWidget);
     expect(find.byIcon(Icons.download_outlined), findsNothing);
 
     await tester.tap(find.byIcon(Icons.tune));
     await tester.pumpAndSettle();
     expect(find.text('Advanced Filters'), findsOneWidget);
-    expect(find.text('Kebele'), findsOneWidget);
-    expect(find.text('All kebeles'), findsOneWidget);
-    expect(find.text('Crop'), findsOneWidget);
-    expect(find.text('All crops'), findsOneWidget);
+    expect(find.text('Kebele'), findsNothing);
+    expect(find.text('Crop'), findsNothing);
     expect(find.text('Status'), findsOneWidget);
-    expect(find.text('All status'), findsOneWidget);
+    expect(find.text('All'), findsOneWidget);
     expect(find.text('Date range'), findsOneWidget);
     expect(find.text('Last 30 days'), findsOneWidget);
     expect(find.text('Reset Filters'), findsOneWidget);
     expect(find.text('Apply Filters'), findsOneWidget);
-    await tester.tap(find.text('All status'));
+    await tester.tap(find.text('All'));
     await tester.pumpAndSettle();
     expect(find.text('Search status...'), findsOneWidget);
-    expect(find.text('In progress'), findsOneWidget);
-    expect(find.text('Completed'), findsWidgets);
-    expect(find.text('Missed'), findsOneWidget);
+    expect(find.text('Physical Visit Complete'), findsOneWidget);
+    expect(find.text('Superseded'), findsOneWidget);
     expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.text('In progress'), findsNothing);
+    expect(find.text('Missed'), findsNothing);
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
     expect(find.text('Advanced Filters'), findsNothing);
@@ -128,6 +144,8 @@ void main() {
     expect(all.url.queryParameters['limit'], '500');
     expect(all.url.queryParameters.containsKey('date'), isFalse);
     expect(find.text('FR-906129387150'), findsWidgets);
+    expect(find.text('For all dates'), findsNWidgets(4));
+    expect(find.text('Planned'), findsWidgets);
     expect(find.text('In progress'), findsOneWidget);
     expect(find.text('Missed'), findsOneWidget);
 
@@ -148,9 +166,20 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(Dialog),
-        matching: find.text('DA-VIS-2026-0000353'),
+        matching: find.text('Selamawit Dawit Tadesse'),
       ),
-      findsWidgets,
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: find.byType(Dialog), matching: find.text('SD')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Farmer : Damota kebele'),
+      ),
+      findsOneWidget,
     );
     expect(
       find.descendant(
@@ -159,12 +188,63 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Visit ID'), findsOneWidget);
+    expect(find.text('Farmer ID'), findsOneWidget);
+    expect(find.text('Visit type'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Crop Survey'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Purpose'), findsOneWidget);
+    expect(find.text('Priority'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(Dialog), matching: find.text('Medium')),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Location (lat, lng)'),
+      ),
+      80,
+      scrollable: find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.text('Location (lat, lng)'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(Dialog), matching: find.text('0, 0')),
+      findsOneWidget,
+    );
+    expect(find.text('Visit ID'), findsNothing);
     expect(find.text('45 min'), findsOneWidget);
     expect(find.text('DA-5167618350'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.descendant(of: find.byType(Dialog), matching: find.text('Damota')),
+      80,
+      scrollable: find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(
+      find.descendant(of: find.byType(Dialog), matching: find.text('Damota')),
+      findsWidgets,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('41006888010'),
+      ),
+      findsNothing,
+    );
     expect(find.text('Planned'), findsWidgets);
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
+    expect(find.text('Visit Details'), findsNothing);
 
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
@@ -262,6 +342,10 @@ void main() {
     await tester.tap(find.byKey(const Key('visit-expand-DA-VIS-2026-0000356')));
     await tester.pump();
     expect(find.text('Start'), findsNothing);
+    expect(find.text('Reschedule'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('visit-expand-DA-VIS-2026-0000353')));
+    await tester.pump();
     await tester.tap(find.text('Reschedule'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Select a reason'));
@@ -277,13 +361,15 @@ void main() {
     );
     final Map<String, Object?> movedBody =
         jsonDecode(moved.body) as Map<String, Object?>;
-    expect(moved.url.path, endsWith('/visits/DA-VIS-2026-0000356/reschedule'));
+    expect(moved.url.path, endsWith('/visits/DA-VIS-2026-0000353/reschedule'));
     final DateTime now = DateTime.now();
     final String nowIso =
         '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-    expect(movedBody['date'], nowIso);
-    expect(movedBody['time'], '09:00');
+    expect(movedBody['scheduled_date'], nowIso);
+    expect(movedBody['scheduled_time'], '09:00');
     expect(movedBody['reason'], 'Agent schedule conflict');
+    expect(movedBody.containsKey('date'), isFalse);
+    expect(movedBody.containsKey('time'), isFalse);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -308,6 +394,19 @@ class _VisitScript extends http.BaseClient {
     final String path = sent.url.path;
     final Object body = sent.method == 'POST'
         ? <String, Object?>{'status': 'success', 'message': 'Visit updated'}
+        : path.endsWith('/get_master_data')
+        ? <String, Object?>{
+            'status': 'success',
+            'data': <Object>[
+              <String, Object?>{
+                'code': '41006888010',
+                'id': '41006888010',
+                'name': 'Damota',
+                'parent': 'ET041006',
+                'field_name': 'kebele',
+              },
+            ],
+          }
         : path.endsWith('/DA-VIS-2026-0000353') ||
               path.endsWith('/DA-VIS-2026-0000385')
         ? _detail
@@ -369,7 +468,8 @@ const Map<String, Object?> _detail = <String, Object?>{
   'data': <String, Object?>{
     'name': 'DA-VIS-2026-0000353',
     'farmer_id': 'FR-906129387150',
-    'kebele': 'ET01010805',
+    'kebele': '41006888010',
+    'woreda': 'ET041006',
     'da_id': 'DA-5167618350',
     'purpose':
         'Planning-round crop survey — record plot boundary and crop split',
@@ -380,6 +480,7 @@ const Map<String, Object?> _detail = <String, Object?>{
     'duration_min': 45,
     'farmer_name': 'Selamawit Dawit Tadesse',
     'visit_type': 'Crop Survey',
+    'priority': 'Medium',
     'plot_ref': null,
     'location_lat': 0.0,
     'location_lng': 0.0,

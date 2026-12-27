@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:open_agri_net/app/providers.dart';
 import 'package:open_agri_net/core/database/app_database.dart';
 import 'package:open_agri_net/core/l10n/app_localizations.dart';
+import 'package:open_agri_net/core/widgets/app_back_button.dart';
 import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
@@ -407,13 +408,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Confirm and add'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('0 farmer beneficiaries created, 1 already in the segment.'),
-      findsOneWidget,
-    );
     expect(find.byType(SnackBar), findsNothing);
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
     expect(find.text('Model farmer added'), findsOneWidget);
     expect(find.text('Done'), findsOneWidget);
     await tester.tap(find.text('Done'));
@@ -493,6 +488,80 @@ void main() {
     expect(find.text('Shire Endaslasie town'), findsOneWidget);
     expect(find.text('Just now'), findsOneWidget);
     expect(find.text('ADDED BY'), findsOneWidget);
+  });
+
+  testWidgets('already added model farmer shows only the error', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'Selamawit Tesfaye Girma',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+      ),
+    );
+
+    final _FarmersScript script = _FarmersScript(alreadyAdded: true);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: script,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BeneficiariesPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add Model farmer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select farmers'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Genet Bekele Mulugeta'));
+    await tester.pump();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm and add'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('0 farmer beneficiaries created, 1 already in the segment.'),
+      findsOneWidget,
+    );
+    expect(find.text('Model farmer added'), findsNothing);
+    expect(find.byType(SnackBar), findsNothing);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Model farmer added'), findsNothing);
+    expect(find.byType(AddBeneficiaryPage), findsOneWidget);
+
+    await tester.tap(find.byType(AppBackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(BeneficiariesPage), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('Just now'), findsNothing);
   });
 
   testWidgets('model farmer loads packages, beneficiaries, and farmers', (
@@ -1015,6 +1084,9 @@ Map<String, Object?> _liveMaster(http.BaseRequest request) {
 }
 
 class _FarmersScript extends http.BaseClient {
+  _FarmersScript({this.alreadyAdded = false});
+
+  final bool alreadyAdded;
   Map<String, String> query = const <String, String>{};
   final List<http.BaseRequest> requests = <http.BaseRequest>[];
 
@@ -1028,15 +1100,23 @@ class _FarmersScript extends http.BaseClient {
         ? _packageSegments
         : request.method == 'POST' &&
               request.url.path.endsWith('/farmer-beneficiaries')
-        ? <String, Object?>{
-            'status': 'success',
-            'message':
-                '0 farmer beneficiaries created, 1 already in the segment.',
-            'data': <String, Object?>{
-              'created': <Object>[],
-              'skipped': <Object>['FR-763298575803'],
-            },
-          }
+        ? alreadyAdded
+              ? <String, Object?>{
+                  'status': 'success',
+                  'message': '0 farmer beneficiaries created, 1 already in the segment.',
+                  'data': <String, Object?>{
+                    'created': <Object>[],
+                    'skipped': <Object>['FR-763298575803'],
+                  },
+                }
+              : <String, Object?>{
+                  'status': 'success',
+                  'message': '1 farmer beneficiaries created, 0 already in the segment.',
+                  'data': <String, Object?>{
+                    'created': <Object>['FR-763298575803'],
+                    'skipped': <Object>[],
+                  },
+                }
         : request.method == 'POST' && request.url.path.endsWith('/da-agents')
         ? <String, Object?>{'status': 'success', 'data': <Object>[]}
         : request.url.path.endsWith('/profile')

@@ -208,7 +208,7 @@ class _FilterSelectState extends State<_FilterSelect> {
         const SizedBox(height: 8),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: AppFieldStyle.fill(!all),
             borderRadius: const BorderRadius.all(Radius.circular(12)),
             border: Border.all(
               color: widget.open

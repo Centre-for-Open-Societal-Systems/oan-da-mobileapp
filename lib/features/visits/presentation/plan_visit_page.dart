@@ -29,6 +29,8 @@ class PlanVisitPage extends ConsumerStatefulWidget {
     this.loadFarmers = false,
     this.selectedFarmers = const <RegistryFarmer>[],
     this.allowGathering = false,
+    this.lockFarmer = false,
+    this.kebeleCode = '',
   });
 
   final bool loadFarmers;
@@ -38,6 +40,12 @@ class PlanVisitPage extends ConsumerStatefulWidget {
 
   /// Gathering is offered only when plan visit opens from My farmers.
   final bool allowGathering;
+
+  /// Farmer profile opens this farmer only, with no search or remove.
+  final bool lockFarmer;
+
+  /// Kebele used for the farmer-profile plan visit registry search.
+  final String kebeleCode;
 
   @override
   ConsumerState<PlanVisitPage> createState() => _PlanVisitPageState();
@@ -54,7 +62,7 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
   final TextEditingController _priorityReason = TextEditingController();
   final Map<String, _FarmerSlot> _slots = <String, _FarmerSlot>{};
   DateTime _date = _calendarToday();
-  String _time = '09:00 AM';
+  String _time = _clockNow();
   final String _duration = '45 min';
   String _priority = '';
   String _type = '';
@@ -101,8 +109,21 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
       return;
     }
     try {
-      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
-          .farmersAll();
+      final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+      if (widget.lockFarmer) {
+        String kebeleCode = widget.kebeleCode.trim();
+        if (kebeleCode.isEmpty) {
+          kebeleCode = await api.signedInKebeleCode();
+        }
+        await api.farmers(
+          searchText: '',
+          page: 1,
+          pageSize: 50,
+          kebeleCode: kebeleCode,
+        );
+        return;
+      }
+      final ApiResult result = await api.farmersAll();
       if (!mounted || !result.ok) {
         return;
       }
@@ -282,29 +303,47 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
         final DateTime day = DateTime(picked.year, picked.month, picked.day);
         if (slot != null) {
           slot.date = day;
+          if (planVisitTimeIsPast(day, slot.time)) {
+            slot.time = _clockNow();
+          }
         } else {
           _date = day;
+          if (planVisitTimeIsPast(day, _time)) {
+            _time = _clockNow();
+          }
         }
       });
     }
   }
 
   Future<void> _pickTime({_FarmerSlot? slot}) async {
-    final TimeOfDay initial = _parseClock(slot?.time ?? _time);
+    final DateTime day = slot?.date ?? _date;
+    final String current = slot?.time ?? _time;
+    final TimeOfDay initial = planVisitTimeIsPast(day, current)
+        ? TimeOfDay.now()
+        : _parseClock(current);
     final TimeOfDay? picked = await showTimePicker(
       context: context,
       initialTime: initial,
     );
-    if (picked != null && mounted) {
-      setState(() {
-        final String clock = _formatClock(picked);
-        if (slot != null) {
-          slot.time = clock;
-        } else {
-          _time = clock;
-        }
-      });
+    if (picked == null || !mounted) {
+      return;
     }
+    final String clock = _formatClock(picked);
+    if (planVisitTimeIsPast(day, clock)) {
+      await showAppErrorAlert(
+        context,
+        AppLocalizations.of(context).planTimePast,
+      );
+      return;
+    }
+    setState(() {
+      if (slot != null) {
+        slot.time = clock;
+      } else {
+        _time = clock;
+      }
+    });
   }
 
   void _toggleMenu(String id) {
@@ -322,7 +361,7 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
         return false;
       }
       final FarmerLandDetails? land = slot.land;
-      if (land == null || !land.hasPlot || slot.plotRef.isEmpty) {
+      if (land == null) {
         return false;
       }
       if (slot.purpose.text.trim().isEmpty) {
@@ -344,8 +383,11 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
     }).toList();
     for (final RegistryFarmer farmer in targets) {
       final _FarmerSlot slot = _slotFor(farmer);
-      if (slot.land == null || !slot.land!.hasPlot) {
-        await showAppErrorAlert(context, l10n.planNoPlotBlocked);
+      if (slot.land == null) {
+        return;
+      }
+      if (planVisitTimeIsPast(slot.date, slot.time)) {
+        await showAppErrorAlert(context, l10n.planTimePast);
         return;
       }
     }
@@ -383,10 +425,12 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
         await showAppErrorAlert(context, l10n.planLocationCodesMissing);
         return;
       }
-      final LandPlot plot = land.plots.firstWhere(
-        (LandPlot item) => item.plotRef == slot.plotRef,
-        orElse: () => land.plots.first,
-      );
+      final LandPlot? plot = land.plots.isEmpty
+          ? null
+          : land.plots.firstWhere(
+              (LandPlot item) => item.plotRef == slot.plotRef,
+              orElse: () => land.plots.first,
+            );
       final String farmerId = farmer.regId.isNotEmpty
           ? farmer.regId
           : land.regId;
@@ -402,8 +446,8 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
           'duration_min': _durationMin(slot.duration),
           'priority': _priorityValue(l10n, _priority),
           'priority_reason': _priorityReason.text.trim(),
-          'plot_ref': plot.plotRef,
-          'plot_name': plot.name,
+          'plot_ref': plot?.plotRef ?? '',
+          'plot_name': plot?.name ?? '',
           'region_code': land.regionCode,
           'zone_code': land.zoneCode,
           'woreda_code': land.woredaCode,
@@ -490,6 +534,10 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
       return;
     }
     final AppLocalizations l10n = AppLocalizations.of(context);
+    if (planVisitTimeIsPast(_date, _time)) {
+      await showAppErrorAlert(context, l10n.planTimePast);
+      return;
+    }
     final List<RegistryFarmer> targets = _targets.where((
       RegistryFarmer farmer,
     ) {
@@ -656,14 +704,18 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
     final List<RegistryFarmer> selected = _visitTargets;
     final bool batch = selected.length > 1;
     return <Widget>[
-      _searchRow(l10n),
-      const SizedBox(height: 14),
+      if (!widget.lockFarmer) ...<Widget>[
+        _searchRow(l10n),
+        const SizedBox(height: 14),
+      ],
       Text(l10n.planFarmers, style: AppText.listTitle.copyWith(fontSize: 15)),
-      const SizedBox(height: 4),
-      Text(
-        l10n.planSelectedCount(selected.length, 5),
-        style: AppText.listSubtitle.copyWith(fontSize: 12),
-      ),
+      if (!widget.lockFarmer) ...<Widget>[
+        const SizedBox(height: 4),
+        Text(
+          l10n.planSelectedCount(selected.length, 5),
+          style: AppText.listSubtitle.copyWith(fontSize: 12),
+        ),
+      ],
       const SizedBox(height: 8),
       if (selected.isEmpty)
         Padding(
@@ -705,15 +757,17 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
                   farmer: farmer,
                   meta: _farmerMeta(l10n, farmer),
                   removeLabel: l10n.planRemove,
-                  onRemove: () => _uninvite(farmer),
+                  onRemove: widget.lockFarmer ? null : () => _uninvite(farmer),
                 ),
         ),
-      Text(
-        l10n.planTickFarmers,
-        style: AppText.listSubtitle.copyWith(fontSize: 13),
-      ),
-      const SizedBox(height: 8),
-      ..._tickList(l10n, limit: 5),
+      if (!widget.lockFarmer) ...<Widget>[
+        Text(
+          l10n.planTickFarmers,
+          style: AppText.listSubtitle.copyWith(fontSize: 13),
+        ),
+        const SizedBox(height: 8),
+        ..._tickList(l10n, limit: 5),
+      ],
       if (batch) ...<Widget>[
         const SizedBox(height: 8),
         Text(
@@ -1308,6 +1362,22 @@ String _clockNow() {
   return _formatClock(TimeOfDay.now());
 }
 
+/// True when [day] is today and [clock] is earlier than the current minute.
+/// A later date may use any time. The current minute is allowed.
+bool planVisitTimeIsPast(DateTime day, String clock, {DateTime? now}) {
+  final DateTime at = now ?? DateTime.now();
+  final DateTime today = DateTime(at.year, at.month, at.day);
+  final DateTime date = DateTime(day.year, day.month, day.day);
+  if (date.isAfter(today)) {
+    return false;
+  }
+  if (date.isBefore(today)) {
+    return true;
+  }
+  final TimeOfDay picked = _parseClock(clock);
+  return picked.hour * 60 + picked.minute < at.hour * 60 + at.minute;
+}
+
 String _formatClock(TimeOfDay time) {
   final int hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
   final String suffix = time.period == DayPeriod.am ? 'AM' : 'PM';
@@ -1685,7 +1755,7 @@ class _SelectedFarmerCard extends StatelessWidget {
   final RegistryFarmer farmer;
   final String meta;
   final String removeLabel;
-  final VoidCallback onRemove;
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -1716,7 +1786,8 @@ class _SelectedFarmerCard extends StatelessWidget {
                 ],
               ),
             ),
-            _OutlinePill(label: removeLabel, onTap: onRemove),
+            if (onRemove != null)
+              _OutlinePill(label: removeLabel, onTap: onRemove!),
           ],
         ),
       ),
@@ -1965,10 +2036,10 @@ class _LocationCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              missing ? l10n.planNoPlotBlocked : l10n.planFromPlots,
+              missing ? l10n.planNoPlots : l10n.planFromPlots,
               style: AppText.listSubtitle.copyWith(
                 fontSize: 12,
-                color: missing ? AppColors.priceDown : AppColors.body,
+                color: AppColors.body,
               ),
             ),
             if (!missing && (plot == null || !plot!.hasGps)) ...<Widget>[

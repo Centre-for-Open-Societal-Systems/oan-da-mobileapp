@@ -197,6 +197,7 @@ void main() {
         pending: false,
       ),
     );
+    final _Script script = _Script();
 
     await tester.pumpWidget(
       ProviderScope(
@@ -205,7 +206,7 @@ void main() {
           connectivityPortProvider.overrideWithValue(_Online()),
           apiClientProvider.overrideWithValue(
             ApiClient(
-              client: _Script(),
+              client: script,
               baseUrl: 'https://example.test',
               credentials: AccountStore(database),
             ),
@@ -230,6 +231,16 @@ void main() {
     expect(find.text('2-004-0004-0'), findsOneWidget);
     expect(find.text('IVR Caller'), findsOneWidget);
     expect(find.text('sanat Farmer  Testest'), findsOneWidget);
+    expect(
+      script.queries.where(
+        (Map<String, String> query) => query.containsKey('page'),
+      ),
+      everyElement(
+        predicate<Map<String, String>>(
+          (Map<String, String> query) => !query.containsKey('status'),
+        ),
+      ),
+    );
 
     await tester.tap(find.byKey(const Key('farmer-search-filter')));
     await tester.pumpAndSettle();
@@ -262,6 +273,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Advanced Filters'), findsNothing);
+    expect(
+      script.queries.lastWhere(
+        (Map<String, String> query) => query.containsKey('page'),
+      )['status'],
+      'Assigned',
+    );
     expect(find.text('2-004-0004-0'), findsOneWidget);
     expect(find.text('Z-006-0001-0'), findsNothing);
     expect(find.byKey(const Key('grievance-summary-cards')), findsOneWidget);
@@ -286,6 +303,88 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Z-006-0001-0'), findsOneWidget);
     expect(find.text('2-004-0004-0'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
+  testWidgets('in progress filter shows the ticket the registry returns', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'DA Agent',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+      ),
+    );
+    final _Script script = _Script();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: script,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: DaGrievanceQueuePage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('In Progress'), findsWidgets);
+    expect(find.text('Z-006-0001-0'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('farmer-search-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All Statuses'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('In Progress'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply Filters'));
+    await tester.pumpAndSettle();
+
+    expect(
+      script.queries.lastWhere(
+        (Map<String, String> query) => query.containsKey('page'),
+      )['status'],
+      'In Progress',
+    );
+    expect(find.text('Z-006-0001-0'), findsOneWidget);
+    expect(find.text('Escalated'), findsWidgets);
+    expect(find.text('2-004-0004-0'), findsNothing);
+    expect(find.text('No grievances yet'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -317,7 +416,7 @@ class _Script extends http.BaseClient {
         ? _timeline
         : path.contains('/grievances/')
         ? _detail
-        : _list;
+        : _filteredList(request.url.queryParameters);
     return http.StreamedResponse(
       Stream<List<int>>.value(utf8.encode(jsonEncode(body))),
       200,
@@ -397,6 +496,24 @@ const Map<String, Object?> _options = <String, Object?>{
     ],
   },
 };
+
+/// The live registry groups some escalated tickets under a summary status.
+/// `In Progress` returns the escalated ticket even though its row status stays
+/// `Escalated`. Other status filters keep rows whose status matches.
+Map<String, Object?> _filteredList(Map<String, String> query) {
+  final String status = query['status'] ?? '';
+  final String category = query['category'] ?? '';
+  final List<Object?> rows = <Object?>[
+    for (final Object? row in _list['data']! as List<Object?>)
+      if (row is Map<String, Object?> &&
+          (status.isEmpty ||
+              row['status'] == status ||
+              (status == 'In Progress' && row['ticket_id'] == 'Z-006-0001-0')) &&
+          (category.isEmpty || row['category'] == category))
+        row,
+  ];
+  return <String, Object?>{'status': 'success', 'data': rows};
+}
 
 const Map<String, Object?> _list = <String, Object?>{
   'status': 'success',

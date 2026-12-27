@@ -1014,7 +1014,7 @@ class _FilterMenuState extends State<_FilterMenu> {
         ),
         const SizedBox(height: 8),
         DecoratedBox(
-          decoration: AppFieldStyle.box(AppFieldStyle.hasText(shown)).copyWith(
+          decoration: AppFieldStyle.box(widget.selected.isNotEmpty).copyWith(
             border: Border.all(
               color: widget.open ? AppColors.visitGreen : AppFieldStyle.edge,
               width: widget.open ? 1.5 : 1,
@@ -1358,7 +1358,6 @@ class _AdvisorRow extends StatelessWidget {
                           l10n.teamMark,
                           advisor.placeholder,
                         ),
-                        fillRemaining: true,
                       ),
                       _Line(
                         label: l10n.teamStatus,
@@ -1421,15 +1420,10 @@ String _advisorValue(String value, String mark, bool placeholder) {
 }
 
 class _Line extends StatelessWidget {
-  const _Line({
-    required this.label,
-    required this.value,
-    this.fillRemaining = false,
-  });
+  const _Line({required this.label, required this.value});
 
   final String label;
   final String value;
-  final bool fillRemaining;
 
   @override
   Widget build(BuildContext context) {
@@ -1447,12 +1441,9 @@ class _Line extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          if (fillRemaining) labelText else Expanded(child: labelText),
+          labelText,
           const SizedBox(width: 12),
-          if (fillRemaining)
-            Expanded(child: valueText)
-          else
-            Flexible(child: valueText),
+          Expanded(child: valueText),
         ],
       ),
     );

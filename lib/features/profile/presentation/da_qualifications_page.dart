@@ -35,20 +35,58 @@ class _SavedCertificate {
 }
 
 /// Qualifications and certificates from the signed-in profile.
-class DaQualificationsPage extends StatefulWidget {
+class DaQualificationsPage extends ConsumerStatefulWidget {
   const DaQualificationsPage({super.key, this.profile});
 
   final DaOwnProfile? profile;
 
   @override
-  State<DaQualificationsPage> createState() => _DaQualificationsPageState();
+  ConsumerState<DaQualificationsPage> createState() =>
+      _DaQualificationsPageState();
 }
 
-class _DaQualificationsPageState extends State<DaQualificationsPage> {
+class _DaQualificationsPageState extends ConsumerState<DaQualificationsPage> {
   final List<_ListedCertificate> _added = <_ListedCertificate>[];
+  final List<DaProfileCertificate> _remote = <DaProfileCertificate>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCertificates();
+  }
+
+  Future<void> _loadCertificates() async {
+    final String daId = widget.profile?.daId.trim() ?? '';
+    if (daId.isEmpty) {
+      return;
+    }
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
+    if (!mounted || account == null || account.token.isEmpty) {
+      return;
+    }
+    if (!await ref.read(connectivityPortProvider).isOnline) {
+      return;
+    }
+    try {
+      final ApiResult result = await DaServicesApi(
+        ref.read(apiClientProvider),
+      ).profileCertificates(daId);
+      if (!mounted || !result.ok) {
+        return;
+      }
+      setState(() {
+        _remote
+          ..clear()
+          ..addAll(profileCertificatesFromResponse(result.json));
+      });
+    } on Object {
+      return;
+    }
+  }
 
   List<_ListedCertificate> _records(AppLocalizations l10n) {
     final List<_ListedCertificate> records = <_ListedCertificate>[];
+    final Set<String> seen = <String>{};
     for (final DaQualification item
         in widget.profile?.qualifications ?? const <DaQualification>[]) {
       final String level = profileLabel(item.educationLevel);
@@ -64,6 +102,11 @@ class _DaQualificationsPageState extends State<DaQualificationsPage> {
         continue;
       }
       for (final DaProfileCertificate certificate in item.certificates) {
+        seen.add(
+          certificate.documentId.isEmpty
+              ? certificate.name
+              : certificate.documentId,
+        );
         records.add(
           _ListedCertificate(
             title: certificate.name,
@@ -71,6 +114,20 @@ class _DaQualificationsPageState extends State<DaQualificationsPage> {
           ),
         );
       }
+    }
+    for (final DaProfileCertificate certificate in _remote) {
+      final String key = certificate.documentId.isEmpty
+          ? certificate.name
+          : certificate.documentId;
+      if (!seen.add(key)) {
+        continue;
+      }
+      records.add(
+        _ListedCertificate(
+          title: certificate.name,
+          meta: l10n.profileCertificateName,
+        ),
+      );
     }
     records.addAll(_added);
     return records;

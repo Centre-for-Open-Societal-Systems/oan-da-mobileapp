@@ -394,13 +394,13 @@ class _AddBeneficiaryPageState extends ConsumerState<AddBeneficiaryPage> {
           await showAppErrorAlert(context, result.message ?? '');
           return;
         }
-        final String? message = farmerBeneficiaryMessage(result.json);
-        final List<String> skipped = skippedBeneficiaryIds(result.json);
-        if (message != null && skipped.isNotEmpty) {
-          await showAppErrorAlert(context, message);
-          if (!mounted) {
-            return;
-          }
+        if (modelFarmerAlreadyAdded(result.json)) {
+          setState(() => _saving = false);
+          await showAppErrorAlert(
+            context,
+            farmerBeneficiaryMessage(result.json) ?? result.message ?? '',
+          );
+          return;
         }
       } on Object {
         if (!mounted) {

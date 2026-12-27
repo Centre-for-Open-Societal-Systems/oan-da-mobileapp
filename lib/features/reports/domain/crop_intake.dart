@@ -53,6 +53,84 @@ class IntakeSection {
   final List<IntakeField> fields;
 }
 
+/// One crop sown intake form from `get_all_intake_forms`.
+class CropSownForm {
+  const CropSownForm({
+    required this.formId,
+    required this.mnemonic,
+    required this.description,
+    required this.registerId,
+    required this.registerMnemonic,
+  });
+
+  final String formId;
+  final String mnemonic;
+  final String description;
+  final String registerId;
+  final String registerMnemonic;
+
+  /// Label shown in the crop survey form menu.
+  String get label => description.isNotEmpty ? description : mnemonic;
+
+  /// `planning`, `cultivation`, `sowing`, or `harvesting`.
+  String get stage {
+    final String haystack = '$mnemonic $description'.toLowerCase();
+    if (haystack.contains('planning')) {
+      return 'planning';
+    }
+    if (haystack.contains('cultivation')) {
+      return 'cultivation';
+    }
+    if (haystack.contains('harvest')) {
+      return 'harvesting';
+    }
+    if (haystack.contains('sow')) {
+      return 'sowing';
+    }
+    return '';
+  }
+
+  /// Crop edit tab for this form. Planning is 1, cultivation 2, sowing 3,
+  /// harvesting 4. Unknown forms stay on Crop Sown.
+  int get cropTab {
+    return switch (stage) {
+      'planning' => 1,
+      'cultivation' => 2,
+      'sowing' => 3,
+      'harvesting' => 4,
+      _ => 0,
+    };
+  }
+}
+
+List<CropSownForm> cropSownFormsFromResponse(Map<String, Object?>? json) {
+  final Object? data = json?['data'];
+  if (data is! List) {
+    return const <CropSownForm>[];
+  }
+  final List<CropSownForm> forms = <CropSownForm>[];
+  for (final Object? item in data) {
+    if (item is! Map) {
+      continue;
+    }
+    final Map<String, Object?> row = Map<String, Object?>.from(item);
+    final String formId = _text(row['form_id']);
+    if (formId.isEmpty) {
+      continue;
+    }
+    forms.add(
+      CropSownForm(
+        formId: formId,
+        mnemonic: _text(row['form_mnemonic']),
+        description: _text(row['form_description']),
+        registerId: _text(row['register_id']),
+        registerMnemonic: _text(row['register_mnemonic']),
+      ),
+    );
+  }
+  return forms;
+}
+
 /// Planning (or another) crop-sown intake returned by the registry.
 class CropIntakeForm {
   const CropIntakeForm({

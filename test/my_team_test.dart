@@ -338,6 +338,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('MOA UNIT'), findsOneWidget);
     expect(find.text('Crop MoA'), findsOneWidget);
+    expect(
+      tester.getTopRight(find.text('Crop MoA')).dx,
+      greaterThan(tester.getTopRight(find.text('MOA UNIT')).dx + 40),
+    );
     expect(find.text('et-11232'), findsOneWidget);
     expect(find.text('+251 91 234 5678'), findsOneWidget);
     expect(find.text('20 Nov 2026, 12:36'), findsOneWidget);
