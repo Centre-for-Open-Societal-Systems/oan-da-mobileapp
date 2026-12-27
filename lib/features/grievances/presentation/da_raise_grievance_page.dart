@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
@@ -140,7 +140,7 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       return false;
     }
     if ((_category ?? '').trim().isEmpty ||
-        (_type ?? '').trim().isEmpty ||
+        _selectedType.isEmpty ||
         _areaId.isEmpty) {
       return false;
     }
@@ -446,12 +446,17 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     if (ids.isEmpty || !mounted) {
       return;
     }
+    final Set<String> seenLabels = <String>{};
+    final List<String> uniqueIds = <String>[
+      for (final String id in ids)
+        if (seenLabels.add(grievanceOptionKey(label(id)))) id,
+    ];
     final String? id = await Navigator.of(context).push<String>(
       MaterialPageRoute<String>(
         builder: (BuildContext pageContext) {
           return _ChoicePage(
             title: title,
-            ids: ids,
+            ids: uniqueIds,
             label: label,
             selected: selected,
           );
@@ -475,7 +480,9 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     return grievanceSubmitterTypes;
   }
 
-  List<String> _categoryIds() {
+  List<String> _categoryIds() => uniqueGrievanceOptions(_allCategoryIds());
+
+  List<String> _allCategoryIds() {
     final DaGrievanceOptions? options = _options;
     if (options != null && options.categories.isNotEmpty) {
       return <String>[
@@ -486,7 +493,33 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     return grievanceServiceCategories;
   }
 
+  String get _selectedType {
+    final List<String> types = _typeIds();
+    final String type = _type?.trim() ?? '';
+    if (type.isNotEmpty && types.contains(type)) {
+      return type;
+    }
+    return types.isEmpty ? '' : types.first;
+  }
+
+  String _submittedCategory() {
+    final String category = _category ?? '';
+    for (final DaGrievanceCategoryOption item
+        in _options?.categories ?? const <DaGrievanceCategoryOption>[]) {
+      if (item.label == category) {
+        return item.categoryForType(_selectedType);
+      }
+    }
+    return category;
+  }
+
   List<String> _typeIds() {
+    return uniqueGrievanceOptions(
+      _categoryTypeIds().where((String type) => type.trim().isNotEmpty),
+    );
+  }
+
+  List<String> _categoryTypeIds() {
     final String category = _category?.trim() ?? '';
     if (category.isEmpty) {
       return const <String>[];
@@ -854,7 +887,8 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
           ),
           onPicked: (String id) {
             _category = id;
-            _type = null;
+            final List<String> types = _typeIds();
+            _type = types.isEmpty ? null : types.first;
           },
         ),
       ),
@@ -863,15 +897,15 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
         label: l10n.raiseGrievanceType,
         value: _choiceLabel(
           l10n,
-          _type,
+          _selectedType.isEmpty ? null : _selectedType,
           _options == null ? l10n.raiseMark : l10n.raiseSelect,
           catalog: (String id) => grievanceTypeName(l10n, id),
         ),
-        chosen: _type != null,
+        chosen: _selectedType.isNotEmpty,
         onTap: () => _choose(
           title: l10n.raiseGrievanceType,
           ids: _typeIds(),
-          selected: _type,
+          selected: _selectedType,
           label: (String id) => _choiceLabel(
             l10n,
             id,
@@ -950,6 +984,13 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
         if (bytes.length > _attachmentMaxBytes) {
           tooLarge = true;
           debugPrint('Grievance attachment skipped (size): $uploadName');
+          continue;
+        }
+        final bool duplicate = <_RaisedFile>[..._attachments, ...next].any(
+          (_RaisedFile file) =>
+              file.name == uploadName && listEquals(file.bytes, bytes),
+        );
+        if (duplicate) {
           continue;
         }
         debugPrint(
@@ -1089,8 +1130,8 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       if (!_forFarmer) 'contact_email': _email,
       'administrative_area': area,
       'administrative_unit': _registryCode(_kebeleName) ? '' : _kebeleName,
-      'service_category': _category ?? '',
-      'grievance_type': _type ?? '',
+      'service_category': _submittedCategory(),
+      'grievance_type': _selectedType,
       'desired_outcome': _outcome.text.trim(),
       'consent_given': _consent ? 1 : 0,
       'is_anonymous': _anonymous ? 1 : 0,
@@ -1342,8 +1383,14 @@ class _FarmerPickPageState extends ConsumerState<_FarmerPickPage> {
         return;
       }
       setState(() {
+        final Set<String> seenFarmers = <String>{};
         _farmers = listed.ok
-            ? farmersFromResponse(listed.json)
+            ? <RegistryFarmer>[
+                for (final RegistryFarmer farmer in farmersFromResponse(
+                  listed.json,
+                ))
+                  if (_uniqueFarmer(farmer, seenFarmers)) farmer,
+              ]
             : const <RegistryFarmer>[];
         _loading = false;
       });
@@ -1352,6 +1399,13 @@ class _FarmerPickPageState extends ConsumerState<_FarmerPickPage> {
         setState(() => _loading = false);
       }
     }
+  }
+
+  bool _uniqueFarmer(RegistryFarmer farmer, Set<String> seen) {
+    final String id = farmer.farmerId.trim().isNotEmpty
+        ? farmer.farmerId.trim()
+        : farmer.regId.trim();
+    return id.isEmpty || seen.add(id);
   }
 
   bool _matches(RegistryFarmer farmer, String query) {

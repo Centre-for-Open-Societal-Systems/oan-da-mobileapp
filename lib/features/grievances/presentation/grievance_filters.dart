@@ -74,10 +74,13 @@ bool grievancePassesFilters(
   DaGrievanceTicket ticket,
   GrievanceFilters filters,
 ) {
-  if (filters.category.isNotEmpty && ticket.category != filters.category) {
+  if (filters.category.isNotEmpty &&
+      grievanceOptionKey(ticket.category) !=
+          grievanceOptionKey(filters.category)) {
     return false;
   }
-  if (filters.status.isNotEmpty && ticket.status != filters.status) {
+  if (filters.status.isNotEmpty &&
+      grievanceOptionKey(ticket.status) != grievanceOptionKey(filters.status)) {
     return false;
   }
   if (filters.from != null || filters.to != null) {

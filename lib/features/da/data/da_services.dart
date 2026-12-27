@@ -1550,7 +1550,8 @@ class DaServicesApi {
           'category': category.trim(),
         if (fromDate != null && fromDate.trim().isNotEmpty)
           'from_date': fromDate.trim(),
-        if (toDate != null && toDate.trim().isNotEmpty) 'to_date': toDate.trim(),
+        if (toDate != null && toDate.trim().isNotEmpty)
+          'to_date': toDate.trim(),
       },
       baseUrl: ApiEndpoints.daAppBaseUrl,
     );
@@ -2156,6 +2157,33 @@ class DaServicesApi {
       ApiEndpoints.daFarmerCrops(farmerId),
       query: query.isEmpty ? null : query,
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Supplemental crop data for autofill. A failure leaves the form usable.
+  Future<ApiResult> farmerCropAutofill(
+    String farmerId,
+    Map<String, String> query,
+  ) {
+    return client.get(
+      ApiEndpoints.daFarmerCrops(farmerId),
+      query: query,
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+      optional: true,
+    );
+  }
+
+  /// Supplemental farmer or land data for autofill.
+  Future<ApiResult> farmerDetailsAutofill(
+    String farmerId, {
+    bool land = false,
+  }) {
+    return client.get(
+      land
+          ? ApiEndpoints.daFarmerLandDetails(farmerId)
+          : ApiEndpoints.daFarmerDetails(farmerId),
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+      optional: true,
     );
   }
 
@@ -4056,18 +4084,50 @@ class DaGrievanceChoice {
   final String label;
 }
 
+String grievanceOptionKey(String value) =>
+    value.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+
+List<String> uniqueGrievanceOptions(Iterable<String> values) {
+  final Set<String> seen = <String>{};
+  return <String>[
+    for (final String value in values)
+      if (seen.add(grievanceOptionKey(value))) value,
+  ];
+}
+
+List<T> _uniqueGrievanceItems<T>(
+  Iterable<T> items,
+  Object Function(T item) key,
+) {
+  final Set<Object> seen = <Object>{};
+  return <T>[
+    for (final T item in items)
+      if (seen.add(key(item))) item,
+  ];
+}
+
 class DaGrievanceCategoryOption {
   const DaGrievanceCategoryOption({
     required this.code,
     required this.label,
     required this.subcategories,
     this.preferred = false,
+    this.aliases = const <String>[],
+    this.typeCategories = const <String, String>{},
   });
 
   final String code;
   final String label;
   final List<String> subcategories;
   final bool preferred;
+
+  /// Other spellings of this category returned by the registry.
+  final List<String> aliases;
+
+  /// The registry category to which each merged type belongs.
+  final Map<String, String> typeCategories;
+
+  String categoryForType(String type) => typeCategories[type] ?? label;
 }
 
 class DaGrievanceOptions {
@@ -4157,6 +4217,15 @@ class DaGrievanceAttachment {
 
 /// Attachment list. The registry returns `data` as a list, which may be empty.
 List<DaGrievanceAttachment> grievanceAttachmentsFromResponse(
+  Map<String, Object?>? json,
+) {
+  return _uniqueGrievanceItems(
+    _grievanceAttachmentsFromResponse(json),
+    (DaGrievanceAttachment file) => file.id.trim(),
+  );
+}
+
+List<DaGrievanceAttachment> _grievanceAttachmentsFromResponse(
   Map<String, Object?>? json,
 ) {
   final Object? data = json?['data'];
@@ -4255,6 +4324,13 @@ class DaGrievanceCard {
 /// Ticket page. Older bodies put the list on `data`. The current registry
 /// puts it on `data.items`.
 List<DaGrievanceTicket> grievancesFromResponse(Map<String, Object?>? json) {
+  return _uniqueGrievanceItems(
+    _grievancesFromResponse(json),
+    (DaGrievanceTicket ticket) => ticket.ticketId.trim(),
+  );
+}
+
+List<DaGrievanceTicket> _grievancesFromResponse(Map<String, Object?>? json) {
   final Object? data = json?['data'];
   final Object? rows = data is List ? data : _map(data)?['items'];
   if (rows is! List) {
@@ -4316,7 +4392,10 @@ List<DaGrievanceCard> grievanceCardsFromResponse(Map<String, Object?>? json) {
             order: _int(card['order']),
           ),
   ]..sort((DaGrievanceCard a, DaGrievanceCard b) => a.order.compareTo(b.order));
-  return cards;
+  return _uniqueGrievanceItems(
+    cards,
+    (DaGrievanceCard card) => grievanceOptionKey(card.status),
+  );
 }
 
 /// `data` is one ticket. Null strings are omitted. [created_at] falls back
@@ -4394,6 +4473,14 @@ List<DaGrievanceEvent> grievanceTimelineFromResponse(
 }
 
 List<DaGrievanceEvent> grievanceEvents(Object? rows) {
+  return _uniqueGrievanceItems(
+    _grievanceEvents(rows),
+    (DaGrievanceEvent event) =>
+        (event.action, event.actor, event.detail, event.timestamp),
+  );
+}
+
+List<DaGrievanceEvent> _grievanceEvents(Object? rows) {
   if (rows is! List) {
     return const <DaGrievanceEvent>[];
   }
@@ -4460,7 +4547,49 @@ DaGrievanceOptions? grievanceOptionsFromResponse(Map<String, Object?>? json) {
   if (submitters.isEmpty && categories.isEmpty) {
     return null;
   }
-  return DaGrievanceOptions(submitterTypes: submitters, categories: categories);
+  final Map<String, DaGrievanceCategoryOption> merged =
+      <String, DaGrievanceCategoryOption>{};
+  for (final DaGrievanceCategoryOption category in categories) {
+    final String key = grievanceOptionKey(category.label);
+    final DaGrievanceCategoryOption? existing = merged[key];
+    if (existing == null) {
+      merged[key] = DaGrievanceCategoryOption(
+        code: category.code,
+        label: category.label,
+        subcategories: uniqueGrievanceOptions(category.subcategories),
+        preferred: category.preferred,
+      );
+      continue;
+    }
+    final List<String> types = <String>[...existing.subcategories];
+    final Map<String, String> typeCategories = <String, String>{
+      ...existing.typeCategories,
+    };
+    final Set<String> seen = <String>{
+      for (final String type in types) grievanceOptionKey(type),
+    };
+    for (final String type in category.subcategories) {
+      if (seen.add(grievanceOptionKey(type))) {
+        types.add(type);
+        typeCategories[type] = category.label;
+      }
+    }
+    merged[key] = DaGrievanceCategoryOption(
+      code: existing.code,
+      label: existing.label,
+      subcategories: types,
+      preferred: existing.preferred || category.preferred,
+      aliases: <String>{...existing.aliases, category.label}.toList(),
+      typeCategories: typeCategories,
+    );
+  }
+  return DaGrievanceOptions(
+    submitterTypes: _uniqueGrievanceItems(
+      submitters,
+      (DaGrievanceChoice choice) => grievanceOptionKey(choice.label),
+    ),
+    categories: merged.values.toList(),
+  );
 }
 
 String? _categoryLabel(Map<String, Object?> category) {
@@ -7297,6 +7426,16 @@ List<FarmerPlot> farmerPlotsFromResponse(Map<String, Object?>? json) {
   ];
 }
 
+/// Raw plot records from the holdings shown on the farmer detail page.
+List<Map<String, Object?>> farmerLandRecordsFromResponse(
+  Map<String, Object?>? json,
+) {
+  return <Map<String, Object?>>[
+    for (final Map<String, Object?> section in _landSections(json))
+      if (section['is_list'] == true) ..._landRecords(section),
+  ];
+}
+
 /// Plot rows from the list section of `GET /farmers/{id}/land_details`.
 List<FarmerPlot> farmerPlotsFromLandDetails(Map<String, Object?>? json) {
   final List<FarmerPlot> plots = <FarmerPlot>[];
@@ -8515,7 +8654,8 @@ List<DaProfileChange> _profileChanges(Object? raw) {
       if (_map(row) case final Map<String, Object?> change)
         DaProfileChange(
           name: _text(change['name']) ?? '',
-          section: _text(change['section']) ?? _groupSections(change['changes']),
+          section:
+              _text(change['section']) ?? _groupSections(change['changes']),
           status: _text(change['status']) ?? '',
           statusLabel: _text(change['status_label']) ?? '',
           reason: _text(change['reason']) ?? '',

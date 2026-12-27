@@ -41,6 +41,22 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
   List<DaGrievanceCard>? _cards;
   List<DaGrievanceTicket>? _tickets;
   List<String> _optionCategories = const <String>[];
+  final Map<String, List<String>> _categoryVariants = <String, List<String>>{};
+
+  void _rememberCategory(String category) {
+    final String value = category.trim();
+    if (value.isEmpty) {
+      return;
+    }
+    final List<String> variants = _categoryVariants.putIfAbsent(
+      grievanceOptionKey(value),
+      () => <String>[],
+    );
+    if (!variants.contains(value)) {
+      variants.add(value);
+    }
+  }
+
   GrievanceFilters _filters = const GrievanceFilters();
   bool _loading = true;
 
@@ -102,6 +118,11 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
         final DaGrievanceOptions? parsed = grievanceOptionsFromResponse(
           options.json,
         );
+        for (final DaGrievanceCategoryOption category
+            in parsed?.categories ?? const <DaGrievanceCategoryOption>[]) {
+          _rememberCategory(category.label);
+          category.aliases.forEach(_rememberCategory);
+        }
         setState(() {
           _optionCategories = <String>[
             for (final DaGrievanceCategoryOption category
@@ -127,21 +148,45 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
     final bool serverStatus =
         status.isNotEmpty && _summaryStatuses().contains(status);
     try {
-      final ApiResult list = await api.grievancesAll(
-        status: serverStatus ? status : null,
-        category: _filters.category,
-        fromDate: _filterDay(_filters.from),
-        toDate: _filterDay(_filters.to),
-      );
+      final String category = _filters.category;
+      final List<String> variants = <String>[
+        category,
+        if (category.isNotEmpty)
+          for (final String variant
+              in _categoryVariants[grievanceOptionKey(category)] ??
+                  const <String>[])
+            if (variant != category) variant,
+      ];
+      final String? fromDate = _filterDay(_filters.from);
+      final String? toDate = _filterDay(_filters.to);
+      final List<ApiResult> lists = await Future.wait(<Future<ApiResult>>[
+        for (final String variant in variants)
+          api.grievancesAll(
+            status: serverStatus ? status : null,
+            category: variant,
+            fromDate: fromDate,
+            toDate: toDate,
+          ),
+      ]);
       if (!mounted || load != _listLoad) {
         return;
+      }
+      final Set<String> seen = <String>{};
+      final List<DaGrievanceTicket> tickets = <DaGrievanceTicket>[
+        for (final ApiResult list in lists)
+          if (list.ok)
+            for (final DaGrievanceTicket ticket in grievancesFromResponse(
+              list.json,
+            ))
+              if (seen.add(ticket.ticketId.trim())) ticket,
+      ];
+      for (final DaGrievanceTicket ticket in tickets) {
+        _rememberCategory(ticket.category);
       }
       setState(() {
         _loading = false;
         _statusFromServer = serverStatus;
-        _tickets = list.ok
-            ? grievancesFromResponse(list.json)
-            : const <DaGrievanceTicket>[];
+        _tickets = tickets;
       });
     } on Object {
       if (mounted && load == _listLoad) {
@@ -194,20 +239,11 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
   }
 
   List<String> _categoryChoices() {
-    final List<String> values = <String>[];
-    for (final String category in _optionCategories) {
-      if (category.isNotEmpty && !values.contains(category)) {
-        values.add(category);
-      }
-    }
-    for (final String category in _choices(
-      (DaGrievanceTicket ticket) => ticket.category,
-    )) {
-      if (!values.contains(category)) {
-        values.add(category);
-      }
-    }
-    return values;
+    return uniqueGrievanceOptions(<String>[
+      for (final String category in _optionCategories)
+        if (category.isNotEmpty) category,
+      ..._choices((DaGrievanceTicket ticket) => ticket.category),
+    ]);
   }
 
   List<String> _statusChoices() {
@@ -226,7 +262,7 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
         values.add(status);
       }
     }
-    return values;
+    return uniqueGrievanceOptions(values);
   }
 
   Future<void> _openFilters() async {

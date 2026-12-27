@@ -323,13 +323,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Services - Genet Bekele Mulugeta'), findsOneWidget);
     expect(
-      script.uris.any(
-        (Uri uri) =>
-            uri.path.endsWith('/farmers/FR-763298575803/credit-applications') &&
-            uri.queryParameters['page'] == '1' &&
-            uri.queryParameters['page_size'] == '20',
-      ),
-      isTrue,
+      script.uris.any((Uri uri) => uri.path.contains('/credit-applications')),
+      isFalse,
+    );
+    expect(
+      find.text('No credit applications for this farmer yet'),
+      findsOneWidget,
     );
     await tester.tap(find.byType(AppBackButton));
     await tester.pumpAndSettle();

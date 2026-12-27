@@ -1358,7 +1358,7 @@ void main() {
     );
     expect(
       catalog?.categories.map((DaGrievanceCategoryOption item) => item.label),
-      <String>['Credit', 'Land and tenure', 'Land and Tenure'],
+      <String>['Credit', 'Land and tenure'],
     );
     expect(
       catalog?.categories
@@ -1366,8 +1366,13 @@ void main() {
             (DaGrievanceCategoryOption item) => item.label == 'Land and tenure',
           )
           .subcategories,
-      <String>['Boundary'],
+      <String>['Boundary', 'Boundary Dispute'],
     );
+    final DaGrievanceCategoryOption land = catalog!.categories.firstWhere(
+      (DaGrievanceCategoryOption item) => item.label == 'Land and tenure',
+    );
+    expect(land.categoryForType('Boundary'), 'Land and tenure');
+    expect(land.categoryForType('Boundary Dispute'), 'Land and Tenure');
     expect(
       catalog?.categories
           .firstWhere(

@@ -47,8 +47,12 @@ class FarmerServicesPage extends ConsumerStatefulWidget {
 }
 
 class _FarmerServicesPageState extends ConsumerState<FarmerServicesPage> {
+  // Temporarily paused: this endpoint returns a 401 for A2C authentication,
+  // which would otherwise prompt the user to sign in again.
+  static const bool _loadCreditApplications = false;
+
   List<_CreditApplication> _applications = const <_CreditApplication>[];
-  bool _loading = true;
+  bool _loading = _loadCreditApplications;
   String? _notice;
 
   @override
@@ -58,6 +62,9 @@ class _FarmerServicesPageState extends ConsumerState<FarmerServicesPage> {
   }
 
   Future<void> _load() async {
+    if (!_loadCreditApplications) {
+      return;
+    }
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
     if (!mounted || account == null || account.token.isEmpty) {
       if (mounted) {

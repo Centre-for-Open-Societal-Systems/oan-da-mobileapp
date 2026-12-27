@@ -49,6 +49,7 @@ class ApiClient {
     bool authenticated = true,
     String? baseUrl,
     bool binary = false,
+    bool optional = false,
   }) {
     return send(
       method: 'GET',
@@ -57,6 +58,7 @@ class ApiClient {
       authenticated: authenticated,
       baseUrl: baseUrl,
       binary: binary,
+      optional: optional,
     );
   }
 
@@ -171,6 +173,7 @@ class ApiClient {
     bool authenticated = true,
     String? baseUrl,
     bool binary = false,
+    bool optional = false,
   }) async {
     final Uri? uri = _uri(path, query, baseUrl);
     if (uri == null) {
@@ -196,6 +199,7 @@ class ApiClient {
       authenticated: authenticated,
       path: path,
       binary: binary,
+      optional: optional,
     );
   }
 
@@ -205,6 +209,7 @@ class ApiClient {
     required bool authenticated,
     required String path,
     bool binary = false,
+    bool optional = false,
   }) async {
     _logApi(_requestLine(request));
     try {
@@ -245,7 +250,9 @@ class ApiClient {
       final bool hadSession =
           (headers['authorization']?.isNotEmpty ?? false) ||
           (headers['cookie']?.isNotEmpty ?? false);
-      if (hadSession && _sessionRejected(authenticated, path, result)) {
+      if (hadSession &&
+          !optional &&
+          _sessionRejected(authenticated, path, result)) {
         onUnauthorized?.call();
       }
       return result;

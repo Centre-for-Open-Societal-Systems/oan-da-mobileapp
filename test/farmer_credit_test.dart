@@ -11,6 +11,7 @@ import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
+import 'package:open_agri_net/features/auth/presentation/session_expired_dialog.dart';
 import 'package:open_agri_net/features/da/data/da_services.dart';
 import 'package:open_agri_net/features/farmers/presentation/farmer_services_page.dart';
 
@@ -45,6 +46,7 @@ void main() {
     );
   });
 
+  // Restore this test when credit applications are loaded again.
   testWidgets('services loads applications then profile and lead credit', (
     WidgetTester tester,
   ) async {
@@ -128,7 +130,69 @@ void main() {
       '/v1/da-services/farmers/FR-459940330417/credit-applications/APP-2026-00349/full-profile',
       '/v1/da-services/farmers/FR-459940330417/leads/LD-0345/credit-info',
     ]);
-  });
+  }, skip: true);
+  testWidgets(
+    'services opens without requesting credit applications and keeps the session',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(400, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final AppDatabase database = AppDatabase.memory();
+      addTearDown(database.close);
+      await AccountStore(database).save(
+        const LocalAccount(
+          email: 'da@example.com',
+          fullName: 'Suresh Saheb',
+          phone: '',
+          passwordHash: 'hash',
+          token: 'token',
+          pending: false,
+        ),
+      );
+      final _Script script = _Script()..unauthorized = true;
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(database),
+            connectivityPortProvider.overrideWithValue(_Online()),
+            apiClientProvider.overrideWithValue(
+              ApiClient(
+                client: script,
+                baseUrl: 'https://example.test',
+                credentials: AccountStore(database),
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            navigatorKey: SessionPrompt.navigatorKey,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const FarmerServicesPage(
+              name: 'Abdi Tolera',
+              farmerId: 'FR-459940330417',
+              place: "Dhankaka, Ada'a",
+              phone: '',
+              email: '',
+              woreda: '',
+              kebele: '',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(script.paths, isEmpty);
+      expect(
+        find.text('No credit applications for this farmer yet'),
+        findsOneWidget,
+      );
+      expect(find.byType(SessionExpiredDialog), findsNothing);
+      expect((await AccountStore(database).read())?.token, 'token');
+    },
+  );
 }
 
 const Map<String, Object?> _listBody = <String, Object?>{
@@ -200,11 +264,26 @@ class _Online implements ConnectivityPort {
 
 class _Script extends http.BaseClient {
   final List<String> paths = <String>[];
+  bool unauthorized = false;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final String path = request.url.path;
     paths.add(path);
+    if (unauthorized) {
+      return http.StreamedResponse(
+        Stream<List<int>>.value(
+          utf8.encode(
+            jsonEncode(<String, Object?>{
+              'code': 'AUTHENTICATION_ERROR',
+              'message': 'A2C authentication failed. Sign in again.',
+            }),
+          ),
+        ),
+        401,
+        headers: <String, String>{'content-type': 'application/json'},
+      );
+    }
     final Object body = path.endsWith('/credit-info')
         ? _leadBody
         : path.endsWith('/full-profile')

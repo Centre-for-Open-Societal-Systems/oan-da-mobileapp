@@ -96,7 +96,7 @@ void main() {
     expect(find.text('FR-...'), findsNothing);
     expect(find.text('Development Agent'), findsOneWidget);
     expect(find.text('Credit'), findsOneWidget);
-    expect(find.text('Select...'), findsWidgets);
+    expect(find.text('Interest Rate Discrepancy'), findsOneWidget);
 
     await tester.tap(find.text('On behalf of a farmer'));
     await tester.pumpAndSettle();
