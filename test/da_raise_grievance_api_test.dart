@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -12,6 +13,7 @@ import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
+import 'package:open_agri_net/features/grievances/data/grievance_files.dart';
 import 'package:open_agri_net/features/grievances/presentation/da_raise_grievance_page.dart';
 import 'package:open_agri_net/features/visits/presentation/visit_widgets.dart';
 
@@ -96,7 +98,7 @@ void main() {
     expect(find.text('FR-...'), findsNothing);
     expect(find.text('Development Agent'), findsOneWidget);
     expect(find.text('Credit'), findsOneWidget);
-    expect(find.text('Interest Rate Discrepancy'), findsOneWidget);
+    expect(find.text('Interest Rate Discrepancy'), findsNothing);
 
     await tester.tap(find.text('On behalf of a farmer'));
     await tester.pumpAndSettle();
@@ -390,6 +392,7 @@ void main() {
     expect(posted['desired_outcome'], 'grievence testing reult');
     expect(posted['consent_given'], 1);
     expect(posted['is_anonymous'], 1);
+    expect(posted.containsKey('skip_duplicate_check'), isFalse);
     expect(
       posted['client_op_id'],
       matches(
@@ -398,6 +401,101 @@ void main() {
         ),
       ),
     );
+  });
+
+  testWidgets('a voice grievance skips the duplicate check', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'Selamawit Tesfaye Girm',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+        kebele: 'ET01010805',
+        region: 'Tigray',
+      ),
+    );
+    final _Script script = _Script(withProfile: true);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: script,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DaRaiseGrievancePage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(hintField('Short title'), 'testing raise grievence');
+    await tester.pump();
+
+    bool canSubmit() => tester
+        .widget<VisitActionButton>(
+          find.widgetWithText(VisitActionButton, 'Submit'),
+        )
+        .enabled;
+    expect(canSubmit(), isFalse);
+
+    final dynamic recorder = tester.widget(
+      find.byWidgetPredicate(
+        (Widget widget) => widget.runtimeType.toString() == '_VoiceNote',
+      ),
+    );
+    final ValueChanged<Uint8List?> record =
+        recorder.onChanged as ValueChanged<Uint8List?>;
+    final Uint8List clip = grievanceWavFromPcm(
+      Uint8List(3200),
+      sampleRate: 16000,
+      channels: 1,
+    );
+    record(clip);
+    await tester.pump();
+    expect(
+      find.text('Optional: a voice recording is attached.'),
+      findsOneWidget,
+    );
+    expect(canSubmit(), isTrue);
+
+    record(null);
+    await tester.pump();
+    expect(canSubmit(), isFalse);
+
+    record(clip);
+    await tester.pump();
+    await tester.ensureVisible(find.text('Submit'));
+    await tester.tap(find.text('Submit'));
+    await tester.pumpAndSettle();
+
+    final Map<String, Object?> posted =
+        jsonDecode(script.posted.single) as Map<String, Object?>;
+    expect(posted['skip_duplicate_check'], '1');
+    expect(posted['description'], grievanceVoiceDescription);
+    expect(posted['subject'], 'testing raise grievence');
+    expect(posted['submitter_type'], 'Development Agent');
+    expect(script.files.single.field, 'files');
+    expect(script.files.single.contentType.mimeType, 'audio/wav');
+    expect(find.text('Submitted to the Grievance Service'), findsOneWidget);
   });
 
   testWidgets('raise grievance fills place from the agent farmers', (
@@ -585,6 +683,7 @@ class _Script extends http.BaseClient {
   final List<String> paths = <String>[];
   final List<String> methods = <String>[];
   final List<String> posted = <String>[];
+  final List<http.MultipartFile> files = <http.MultipartFile>[];
   final List<Map<String, String>> queries = <Map<String, String>>[];
 
   @override
@@ -594,6 +693,7 @@ class _Script extends http.BaseClient {
     queries.add(request.url.queryParameters);
     if (request is http.MultipartRequest) {
       posted.add(jsonEncode(request.fields));
+      files.addAll(request.files);
     } else if (request is http.Request && request.method == 'POST') {
       posted.add(request.body);
     }

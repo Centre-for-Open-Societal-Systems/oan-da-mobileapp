@@ -254,10 +254,14 @@ class ReportStepFooter extends StatelessWidget {
     super.key,
     required this.onPrevious,
     required this.onNext,
+    this.onSaveDraft,
+    this.nextLabel,
   });
 
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
+  final VoidCallback? onSaveDraft;
+  final String? nextLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -281,7 +285,7 @@ class ReportStepFooter extends StatelessWidget {
                     _StepButton(
                       label: l10n.cropSaveDraft,
                       foreground: AppTone.ink,
-                      onPressed: () {},
+                      onPressed: onSaveDraft ?? () {},
                     ),
                     const SizedBox(width: 16),
                     Icon(Icons.check, size: 18, color: AppTone.muted),
@@ -316,7 +320,7 @@ class ReportStepFooter extends StatelessWidget {
                     Expanded(
                       flex: 6,
                       child: _StepButton(
-                        label: l10n.cropSaveNext,
+                        label: nextLabel ?? l10n.cropSaveNext,
                         foreground: AppColors.onFilled,
                         background: AppColors.primary,
                         trailing: Icons.arrow_forward,

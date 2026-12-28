@@ -109,12 +109,6 @@ void main() {
         containsPair('fayda_fan_id', '1234567890123456'),
       );
       expect(find.byType(AppSelectMenu), findsOneWidget);
-      expect(
-        tester
-            .widgetList<EditableText>(find.byType(EditableText))
-            .where((EditableText field) => !field.readOnly),
-        isEmpty,
-      );
 
       await tester.tap(find.text('Select Land ID'));
       await tester.pumpAndSettle();

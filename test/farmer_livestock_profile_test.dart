@@ -43,6 +43,96 @@ void main() {
     );
   });
 
+  test('livestock records and drafts read like the web profile', () {
+    final List<FarmerLivestockEntry> rows = farmerLivestockFromResponse(
+      <String, Object?>{
+        'data': <String, Object?>{
+          'livestock': <Object>[
+            <String, Object?>{
+              'kind': 'submission',
+              'application_reference': 'OLD',
+              'approval_status': 'APPROVED',
+              'last_updated_at': '2026-12-01T00:00:00',
+            },
+            <String, Object?>{
+              'kind': 'submission',
+              'application_reference': 'DRAFT-1',
+              'approval_status': 'PENDING',
+              'draft_status': 'DRAFT',
+              'last_updated_at': '2026-12-02T00:00:00',
+            },
+            <String, Object?>{
+              'kind': 'record',
+              'internal_record_id': 'h1',
+              'functional_record_id': 'LS-9',
+              'farmer_id': 'FR-1',
+              'last_approved_at': '2026-12-03T00:00:00',
+              'geo_code_hierarchy_json': <String, Object?>{
+                'hierarchy': <Object>[
+                  <String, Object?>{
+                    'level': 'zone',
+                    'level_value_mnemonic': 'Misrak Hararge',
+                  },
+                ],
+              },
+            },
+            <String, Object?>{
+              'kind': 'record',
+              'register_id': '041a9f79-2142-548a-a15b-a4c76fc9f6f7',
+              'link_internal_record_id': 'h1',
+              'ear_tag_id': 'ET1',
+              'health_status': 'HEALTHY',
+            },
+            <String, Object?>{
+              'kind': 'record',
+              'register_id': '041a9f79-2142-548a-a15b-a4c76fc9f6f7',
+              'link_internal_record_id': 'h1',
+              'ear_tag_id': 'ET2',
+              'health_status': 'DECEASED',
+            },
+          ],
+        },
+      },
+    );
+
+    expect(rows.map((FarmerLivestockEntry row) => row.id), <String>[
+      'LS-9',
+      'DRAFT-1',
+    ]);
+    expect(rows.first.status, 'Approved');
+    expect(rows.first.zone, 'Misrak Hararge');
+    expect(rows.first.animals, hasLength(2));
+    expect(rows.first.headCount, 1);
+    expect(rows.last.status, 'Draft');
+  });
+
+  test('ear tag replacements are read from livestock records', () {
+    final FarmerLivestockEntry entry = farmerLivestockFromResponse(
+      <String, Object?>{
+        'data': <String, Object?>{
+          'livestock': <Object>[
+            <String, Object?>{
+              'kind': 'record',
+              'internal_record_id': 'h1',
+              'farmer_id': 'FR-1',
+            },
+            <String, Object?>{
+              'kind': 'record',
+              'link_internal_record_id': 'h1',
+              'ear_tag_id': 'ET1',
+              'new_ear_tag_id': 'ET2',
+            },
+          ],
+        },
+      },
+    ).single;
+    expect(entry.retagging.single.title, 'Ear Tag Replacement · ET1 (1 of 1)');
+    expect(
+      entry.retagging.single.fields,
+      contains((label: 'New Ear Tag', value: 'ET2')),
+    );
+  });
+
   test('legacy livestock rows still parse id, status, and head count', () {
     final List<FarmerLivestockEntry> rows = farmerLivestockFromResponse(
       <String, Object?>{

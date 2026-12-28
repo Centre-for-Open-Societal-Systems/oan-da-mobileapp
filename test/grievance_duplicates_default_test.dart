@@ -65,12 +65,42 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows and submits the first type when no type is chosen', (
+  Future<Map<String, Object?>> submit(
+    WidgetTester tester,
+    _Script script,
+  ) async {
+    await tester.ensureVisible(hintField('Short title'));
+    await tester.enterText(
+      hintField('Short title'),
+      'A sufficiently long grievance subject',
+    );
+    await tester.enterText(
+      hintField('What happened, where, and when'),
+      'A sufficiently long grievance description',
+    );
+    await tester.pump();
+    await tester.ensureVisible(find.text('Submit'));
+    await tester.tap(find.text('Submit'));
+    await tester.pumpAndSettle();
+    return jsonDecode(script.posted.single) as Map<String, Object?>;
+  }
+
+  Future<void> choose(WidgetTester tester, String field, String option) async {
+    await tester.ensureVisible(find.textContaining(field));
+    await tester.tap(find.textContaining(field));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(option));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('leaves the type unchosen and submits the first type', (
     WidgetTester tester,
   ) async {
     final _Script script = _Script(withProfile: true);
     await open(tester, script);
-    expect(find.text('Interest Rate Discrepancy'), findsOneWidget);
+    expect(find.text('GRIEVANCE TYPE'), findsOneWidget);
+    expect(find.text('Select...'), findsOneWidget);
+    expect(find.text('Interest Rate Discrepancy'), findsNothing);
     expect(find.text('Other'), findsNothing);
 
     await tester.ensureVisible(find.textContaining('GRIEVANCE TYPE'));
@@ -89,25 +119,38 @@ void main() {
     expect(find.text('Land and Tenure'), findsNothing);
     await tester.tap(find.text('Land and tenure'));
     await tester.pumpAndSettle();
-    expect(find.text('Boundary'), findsOneWidget);
+    expect(find.text('Select...'), findsOneWidget);
+    expect(find.text('Boundary'), findsNothing);
 
-    await tester.ensureVisible(hintField('Short title'));
-    await tester.enterText(
-      hintField('Short title'),
-      'A sufficiently long grievance subject',
-    );
-    await tester.enterText(
-      hintField('What happened, where, and when'),
-      'A sufficiently long grievance description',
-    );
-    await tester.pump();
-    await tester.ensureVisible(find.text('Submit'));
-    await tester.tap(find.text('Submit'));
-    await tester.pumpAndSettle();
-    final Map<String, Object?> posted =
-        jsonDecode(script.posted.single) as Map<String, Object?>;
+    final Map<String, Object?> posted = await submit(tester, script);
     expect(posted['service_category'], 'Land and tenure');
     expect(posted['grievance_type'], 'Boundary');
+  });
+
+  testWidgets('submits Other when the category offers it', (
+    WidgetTester tester,
+  ) async {
+    final _Script script = _Script(withProfile: true);
+    await open(tester, script);
+    await choose(tester, 'SERVICE CATEGORY', 'Other');
+    expect(find.text('Select...'), findsOneWidget);
+
+    final Map<String, Object?> posted = await submit(tester, script);
+    expect(posted['service_category'], 'Other');
+    expect(posted['grievance_type'], 'Other');
+  });
+
+  testWidgets('keeps a chosen type when the same category is picked', (
+    WidgetTester tester,
+  ) async {
+    final _Script script = _Script(withProfile: true);
+    await open(tester, script);
+    await choose(tester, 'GRIEVANCE TYPE', 'Loan Disbursement Delay');
+    await choose(tester, 'SERVICE CATEGORY', 'Credit');
+    expect(find.text('Loan Disbursement Delay'), findsOneWidget);
+
+    final Map<String, Object?> posted = await submit(tester, script);
+    expect(posted['grievance_type'], 'Loan Disbursement Delay');
   });
 
   testWidgets(
@@ -252,6 +295,7 @@ const Map<String, Object?> _options = <String, Object?>{
       <String, Object?>{'category_name': 'Credit', 'sort_order': 1},
       <String, Object?>{'category_name': 'Land and tenure', 'sort_order': 2},
       <String, Object?>{'category_name': 'Land and Tenure', 'sort_order': 3},
+      <String, Object?>{'category_name': 'Other', 'sort_order': 4},
     ],
     'grievance_types': <Object>[
       <String, Object?>{
@@ -274,6 +318,8 @@ const Map<String, Object?> _options = <String, Object?>{
         'service_category': 'Land and Tenure',
         'type_name': 'Boundary Dispute',
       },
+      <String, Object?>{'service_category': 'Other', 'type_name': 'General'},
+      <String, Object?>{'service_category': 'Other', 'type_name': 'Other'},
     ],
     'submitter_types': <Object>[
       <String, Object?>{'code': 'DA', 'type_name': 'Development Agent'},

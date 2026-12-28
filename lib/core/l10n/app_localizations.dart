@@ -7610,6 +7610,12 @@ abstract class AppLocalizations {
   /// **'Response submitted'**
   String get surveySubmitted;
 
+  /// No description provided for @surveyFarmerAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'answered'**
+  String get surveyFarmerAnswered;
+
   /// No description provided for @training.
   ///
   /// In en, this message translates to:
@@ -13510,8 +13516,20 @@ abstract class AppLocalizations {
   /// No description provided for @raiseVoiceHint.
   ///
   /// In en, this message translates to:
-  /// **'Stays on this device for now; it is not sent with the grievance yet.'**
+  /// **'Speak in your own words instead of typing. Officers will listen to the recording and route it to the right department.'**
   String get raiseVoiceHint;
+
+  /// No description provided for @raiseDescriptionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: a voice recording is attached.'**
+  String get raiseDescriptionOptional;
+
+  /// No description provided for @grievanceDuplicateOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate of'**
+  String get grievanceDuplicateOf;
 
   /// No description provided for @raiseAttachments.
   ///

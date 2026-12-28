@@ -547,10 +547,7 @@ class _FarmerProfileSectionPageState
     final FarmerLivestockEntry? livestock = _livestock.isEmpty
         ? null
         : _livestock.first;
-    final int heads = _livestock.fold<int>(
-      0,
-      (int sum, FarmerLivestockEntry entry) => sum + entry.headCount,
-    );
+    final int heads = livestock?.headCount ?? 0;
     final String livestockStatus = _livestock.isEmpty
         ? l10n.farmerProfileNoRecords
         : (livestock?.status.isNotEmpty == true
@@ -835,9 +832,29 @@ class _FarmerProfileSectionPageState
           onTap: (int index) => setState(() => _livestockTab = index),
         ),
         const SizedBox(height: 12),
-        if (_livestockTab == 4)
-          _emptyNote(l10n.farmerProfileImportsUnavailable)
-        else if (_livestockTab != 0)
+        if (_livestockTab == 4) ...<Widget>[
+          _livestockPlaceholder(
+            l10n,
+            'Import Batch Details',
+            _livestockImportFields,
+          ),
+          const SizedBox(height: 12),
+          _livestockPlaceholder(
+            l10n,
+            'Audit Log Details',
+            _livestockAuditFields,
+          ),
+        ] else if (_livestockTab == 1) ...<Widget>[
+          _livestockRecords(l10n, entry),
+          if (entry?.animals.isEmpty ?? true) const SizedBox(height: 12),
+          if (entry?.retagging.isNotEmpty ?? false)
+            _livestockRecordCards(entry!.retagging)
+          else
+            _livestockPlaceholder(l10n, 'Ear Tag Replacement', <String>[
+              for (final (String _, String label) in livestockRetaggingFields)
+                label,
+            ]),
+        ] else if (_livestockTab != 0)
           _livestockRecords(l10n, entry)
         else ...<Widget>[
           _Card(
@@ -939,6 +956,33 @@ class _FarmerProfileSectionPageState
     if (rows.isEmpty) {
       return _emptyNote(l10n.farmerProfileNoRecords);
     }
+    return _livestockRecordCards(rows);
+  }
+
+  Widget _livestockPlaceholder(
+    AppLocalizations l10n,
+    String title,
+    List<String> labels,
+  ) {
+    return _Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(title, style: AppText.section),
+          const SizedBox(height: 4),
+          Text(
+            l10n.farmerProfileImportsUnavailable,
+            style: AppText.listSubtitle.copyWith(fontSize: 13),
+          ),
+          const SizedBox(height: 12),
+          for (final String label in labels)
+            _line(label, l10n.farmerProfileDash),
+        ],
+      ),
+    );
+  }
+
+  Widget _livestockRecordCards(List<FarmerLivestockRecord> rows) {
     return Column(
       children: <Widget>[
         for (final FarmerLivestockRecord row in rows) ...<Widget>[
@@ -1672,3 +1716,30 @@ String _areaLabel(AppLocalizations l10n, String raw) {
   }
   return l10n.farmerProfileLandValue(formatHectares(value));
 }
+
+const List<String> _livestockImportFields = <String>[
+  'Batch ID',
+  'Source System',
+  'Status',
+  'File Name',
+  'File Document',
+  'Total Rows',
+  'Succeeded',
+  'Failed',
+  'Conflicts',
+  'Error / Conflict Log',
+  'Processed By',
+  'Processed On',
+];
+
+const List<String> _livestockAuditFields = <String>[
+  'Related Model',
+  'Related Record',
+  'Action',
+  'User',
+  'User Role',
+  'Changes',
+  'Timestamp',
+  'IP Address',
+  'Session ID',
+];

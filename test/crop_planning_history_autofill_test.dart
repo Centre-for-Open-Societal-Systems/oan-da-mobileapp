@@ -96,7 +96,6 @@ void main() {
     await open(tester, script);
     expect(script.paths.where((String p) => p.endsWith('/crops')), isEmpty);
     await next(tester);
-    await next(tester);
   }
 
   Future<void> choose(WidgetTester tester, String current, String value) async {

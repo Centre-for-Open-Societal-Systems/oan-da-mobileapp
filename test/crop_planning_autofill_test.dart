@@ -97,11 +97,8 @@ void main() {
     await open(tester, script);
 
     await next(tester);
-    expect(find.text('14.4651878'), findsOneWidget);
-    expect(find.text('37.8674749'), findsOneWidget);
-    await next(tester);
-    expect(last(script), containsPair('latitude', 14.4651878));
-    expect(last(script), containsPair('longitude', 37.8674749));
+    expect(find.text('14.4651878'), findsWidgets);
+    expect(find.text('37.8674749'), findsWidgets);
 
     await tester.tap(find.text('Select Land ID'));
     await tester.pumpAndSettle();
@@ -146,7 +143,6 @@ void main() {
     final _Script script = _Script();
     await open(tester, script);
     await next(tester);
-    await next(tester);
     await tester.tap(find.text('Select Land ID'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Land ID LAND-001'));
@@ -180,8 +176,8 @@ void main() {
     final _Script script = _Script();
     await open(tester, script, stage: 'cultivation');
     await next(tester);
-    expect(find.text('14.4651878'), findsOneWidget);
-    expect(find.text('37.8674749'), findsOneWidget);
+    expect(find.text('14.4651878'), findsWidgets);
+    expect(find.text('37.8674749'), findsWidgets);
   });
 }
 

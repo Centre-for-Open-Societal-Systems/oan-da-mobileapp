@@ -65,7 +65,7 @@ void main() {
     );
     expect(
       find.text(
-        'Stays on this device for now; it is not sent with the grievance yet.',
+        'Speak in your own words instead of typing. Officers will listen to the recording and route it to the right department.',
       ),
       findsOneWidget,
     );

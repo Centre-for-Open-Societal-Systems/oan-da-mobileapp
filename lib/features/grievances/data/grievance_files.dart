@@ -23,6 +23,31 @@ bool grievanceAttachmentAllowed(String name) {
   return grievanceAttachmentExtensions.contains(grievanceFileExtension(name));
 }
 
+/// Whether a grievance attachment is sent as audio.
+bool grievanceIsAudioFile(String name) {
+  final String extension = grievanceFileExtension(name);
+  return extension == 'mp3' || extension == 'wav';
+}
+
+const String grievanceVoiceDescription =
+    'Voice grievance - please listen to the attached audio recording.';
+
+/// Description to submit. A voice filing with a short or empty description
+/// gets the standard voice note text, as on the web.
+String grievanceSubmissionDescription(
+  String description, {
+  required bool voice,
+  int minLength = 20,
+}) {
+  final String text = description.trim();
+  if (!voice || text.length >= minLength) {
+    return text;
+  }
+  return text.isEmpty
+      ? grievanceVoiceDescription
+      : '$text. $grievanceVoiceDescription';
+}
+
 /// Name used for a recorded clip, such as `voice-note-20261209-092728.mp3`.
 String grievanceVoiceFileName(Uint8List bytes, {DateTime? recordedAt}) {
   final DateTime time = recordedAt ?? DateTime.now();

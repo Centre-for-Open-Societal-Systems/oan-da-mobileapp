@@ -118,9 +118,13 @@ void main() {
 
       expectVisibleTab(tester, 'Farmer identification');
       await next(tester);
-      expectVisibleTab(tester, 'Crop location');
-      await next(tester);
-      expectVisibleTab(tester, 'Crop Planning Details');
+      if (formName == 'cropsown') {
+        expectVisibleTab(tester, 'Crop Planning Details');
+      } else {
+        expectVisibleTab(tester, 'Crop location');
+        await next(tester);
+        expectVisibleTab(tester, 'Crop Planning Details');
+      }
 
       final Finder tabs = find.byWidgetPredicate(
         (Widget widget) =>

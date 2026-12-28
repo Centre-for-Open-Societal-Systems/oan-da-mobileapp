@@ -17,6 +17,7 @@ import '../domain/crop_geo.dart';
 import '../domain/crop_intake.dart';
 import '../domain/farmer_crops.dart';
 import '../domain/livestock_search.dart';
+import '../domain/registry_intake_error.dart';
 import '../domain/report_farmer.dart';
 import 'crop_farmer_pick_page.dart';
 import 'crop_registry_intake_page.dart';
@@ -117,7 +118,9 @@ class _ReportPageState extends ConsumerState<ReportPage> {
     setState(() {
       _cropForms = forms;
       _cropFormsReady = true;
-      if (listed == null || !listed.ok || forms.isEmpty) {
+      if (listed != null && !listed.ok && listed.statusCode != 0) {
+        _error = describeRegistryIntakeError(listed);
+      } else if (listed == null || !listed.ok || forms.isEmpty) {
         _error = widget.kind == ReportKind.crop
             ? l10n.cropFormsUnavailable
             : l10n.livestockFormsUnavailable;

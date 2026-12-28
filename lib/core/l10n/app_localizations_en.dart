@@ -4073,6 +4073,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get surveySubmitted => 'Response submitted';
 
   @override
+  String get surveyFarmerAnswered => 'answered';
+
+  @override
   String get training => 'Training';
 
   @override
@@ -7246,7 +7249,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get raiseVoiceHint =>
-      'Stays on this device for now; it is not sent with the grievance yet.';
+      'Speak in your own words instead of typing. Officers will listen to the recording and route it to the right department.';
+
+  @override
+  String get raiseDescriptionOptional =>
+      'Optional: a voice recording is attached.';
+
+  @override
+  String get grievanceDuplicateOf => 'Duplicate of';
 
   @override
   String get raiseAttachments => 'Attachments';

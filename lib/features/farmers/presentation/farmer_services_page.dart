@@ -15,6 +15,9 @@ import '../../auth/data/local_account.dart';
 import '../../credit/presentation/application_page.dart';
 import '../../da/data/da_services.dart';
 
+/// Set to true to re-enable the "+ New Credit Application" button.
+const bool _newCreditApplicationEnabled = false;
+
 /// Credit applications opened from a farmer profile.
 class FarmerServicesPage extends ConsumerStatefulWidget {
   const FarmerServicesPage({
@@ -224,13 +227,16 @@ class _FarmerServicesPageState extends ConsumerState<FarmerServicesPage> {
                       ),
                       const SizedBox(height: 14),
                       FilledButton(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const ApplicationPage(),
-                            ),
-                          );
-                        },
+                        key: const Key('farmer-services-new-credit'),
+                        onPressed: _newCreditApplicationEnabled
+                            ? () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const ApplicationPage(),
+                                  ),
+                                );
+                              }
+                            : null,
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.confirmFill,
                           foregroundColor: AppColors.onFilled,

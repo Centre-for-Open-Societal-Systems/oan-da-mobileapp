@@ -573,17 +573,31 @@ void main() {
       script.uris.any((Uri uri) => uri.path.endsWith('/profile/my_profile')),
       isTrue,
     );
-    expect(find.text('0'), findsOneWidget);
     expect(find.text('Selamawit Tesfaye Girma'), findsOneWidget);
     expect(find.text('Active'), findsOneWidget);
     expect(find.textContaining('DA-5167618350'), findsOneWidget);
-    expect(find.textContaining('Kutaber'), findsWidgets);
-    final ServiceTenure? tenure = serviceTenure('2019-10-01', DateTime.now());
-    expect(find.text(tenure!.years), findsOneWidget);
-    expect(find.text('Since ${tenure.since}'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
-    final Size yearsCard = tester.getSize(
-      find.byKey(const Key('profile-stat-years')),
+    expect(find.text('Kutaber woreda, Amhara'), findsOneWidget);
+    expect(find.text('+251 91 123 4411'), findsOneWidget);
+    expect(
+      find.text('svctest.selamawit.0913110402@example.org'),
+      findsOneWidget,
+    );
+    expect(find.text('Years of service'), findsNothing);
+    expect(find.text('Kebele assigned'), findsOneWidget);
+    expect(find.text('Certification'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('profile-stat-kebele')),
+        matching: find.text('1'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('profile-stat-certification')),
+        matching: find.text('0'),
+      ),
+      findsOneWidget,
     );
     final Size kebeleCard = tester.getSize(
       find.byKey(const Key('profile-stat-kebele')),
@@ -591,8 +605,7 @@ void main() {
     final Size certificationCard = tester.getSize(
       find.byKey(const Key('profile-stat-certification')),
     );
-    expect(kebeleCard, yearsCard);
-    expect(certificationCard, yearsCard);
+    expect(certificationCard, kebeleCard);
     expect(
       tester
           .getTopLeft(
@@ -836,10 +849,7 @@ void main() {
       'c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal',
     );
     expect(script.posts.single.containsKey('section'), isFalse);
-    expect(
-      (script.posts.single['client_op_id'] as String).isNotEmpty,
-      isTrue,
-    );
+    expect((script.posts.single['client_op_id'] as String).isNotEmpty, isTrue);
     expect(script.posts.single['changes'], <Map<String, Object?>>[
       <String, Object?>{
         'section': 'Identity',
@@ -915,12 +925,11 @@ void main() {
         passwordHash: 'hash',
         token: 'token',
         pending: false,
-        serverBody:
-            '{"data":{"user":{"user":"c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal"}}}',
+        serverBody: '{"data":{"user":{"user":"c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal"}}}',
       ),
     );
-    final Map<String, Object?> profile = jsonDecode(jsonEncode(_profile))
-        as Map<String, Object?>;
+    final Map<String, Object?> profile =
+        jsonDecode(jsonEncode(_profile)) as Map<String, Object?>;
     final Map<String, Object?> data = profile['data']! as Map<String, Object?>;
     final Map<String, Object?> row = data['profile']! as Map<String, Object?>;
     row['marital_status'] = null;
@@ -984,8 +993,7 @@ void main() {
         passwordHash: 'hash',
         token: 'token',
         pending: false,
-        serverBody:
-            '{"data":{"user":{"user":"c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal"}}}',
+        serverBody: '{"data":{"user":{"user":"c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal"}}}',
       ),
     );
     final Map<String, Object?> profile = <String, Object?>{

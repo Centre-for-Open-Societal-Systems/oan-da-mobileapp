@@ -124,6 +124,8 @@ class RegistryIntakeField {
     this.dateConstraint = '',
     this.notBeforeField = '',
     this.notBeforeMessage = '',
+    this.integer = false,
+    this.minDate = '',
   });
 
   final String key;
@@ -166,6 +168,8 @@ class RegistryIntakeField {
   final String dateConstraint;
   final String notBeforeField;
   final String notBeforeMessage;
+  final bool integer;
+  final String minDate;
 
   bool get chooses =>
       widget == 'select' ||
@@ -247,7 +251,9 @@ class RegistryIntakeField {
         }
         continue;
       }
-      if (_blank(values[rule.field]) && rule.operator != 'notEquals') {
+      if (!hideUntilShown &&
+          _blank(values[rule.field]) &&
+          rule.operator != 'notEquals') {
         return true;
       }
       if (conditionMet(values, rule)) {
@@ -277,7 +283,10 @@ class RegistryIntakeOptionFilter {
   final Object? whenValue;
 }
 
-RegistryIntakeForm? registryIntakeFromResponse(Map<String, Object?>? json) {
+RegistryIntakeForm? registryIntakeFromResponse(
+  Map<String, Object?>? json, {
+  String clientFormName = '',
+}) {
   final Map<String, Object?>? data = _map(json?['data']);
   final Map<String, Object?> intake =
       _map(data?['intake_form']) ?? data ?? const <String, Object?>{};
@@ -314,20 +323,128 @@ RegistryIntakeForm? registryIntakeFromResponse(Map<String, Object?>? json) {
       ({int order, RegistryIntakeSection section}) b,
     ) => a.order.compareTo(b.order),
   );
+  final String formName = _text(data?['form_name']).isEmpty
+      ? 'cropsown'
+      : _text(data?['form_name']);
+  final List<RegistryIntakeSection> sections = <RegistryIntakeSection>[
+    for (final ({int order, RegistryIntakeSection section}) row in ordered)
+      row.section,
+  ];
   return RegistryIntakeForm(
     formId: formId,
-    formName: _text(data?['form_name']).isEmpty
-        ? 'cropsown'
-        : _text(data?['form_name']),
+    formName: formName,
     description: _text(intake['form_description']),
     registerId: _text(data?['register_id']).isNotEmpty
         ? _text(data?['register_id'])
         : _text(intake['register_id']),
-    sections: <RegistryIntakeSection>[
-      for (final ({int order, RegistryIntakeSection section}) row in ordered)
-        row.section,
-    ],
+    sections: registryIntakeSectionsWithoutHidden(
+      sections,
+      intake,
+      formName: clientFormName.isNotEmpty ? clientFormName : formName,
+    ),
   );
+}
+
+const Set<String> _defaultHiddenCropSectionTitles = <String>{'Crop location'};
+
+/// Section titles the intake metadata asks the client to skip.
+Set<String> registryIntakeHiddenSectionTitles(
+  Map<String, Object?> intake, {
+  String formName = '',
+}) {
+  final Set<String> hidden = <String>{};
+  for (final String key in <String>['hiddenSections', 'withoutSections']) {
+    for (final Object? item in _list(intake[key])) {
+      final String title = _text(item);
+      if (title.isNotEmpty) {
+        hidden.add(title);
+      }
+    }
+  }
+  if (formName == 'cropsown') {
+    hidden.addAll(_defaultHiddenCropSectionTitles);
+  }
+  return hidden;
+}
+
+/// Drops hidden sections but keeps at least one step visible.
+List<RegistryIntakeSection> registryIntakeSectionsWithoutHidden(
+  List<RegistryIntakeSection> sections,
+  Map<String, Object?> intake, {
+  String formName = '',
+}) {
+  final Set<String> hidden = registryIntakeHiddenSectionTitles(
+    intake,
+    formName: formName,
+  );
+  if (hidden.isEmpty) {
+    return sections;
+  }
+  final List<RegistryIntakeSection> kept = <RegistryIntakeSection>[
+    for (final RegistryIntakeSection section in sections)
+      if (!hidden.contains(section.title)) section,
+  ];
+  return kept.isEmpty ? sections : kept;
+}
+
+const Map<String, String> _knownNotBeforePairs = <String, String>{
+  'end_gc': 'start_gc',
+};
+
+/// Earlier date field key for [field], using schema metadata or form defaults.
+String registryEffectiveNotBeforeField(
+  RegistryIntakeField field,
+  Iterable<RegistryIntakeField> peers,
+) {
+  if (field.notBeforeField.isNotEmpty) {
+    return field.notBeforeField;
+  }
+  final Set<String> keys = <String>{for (final RegistryIntakeField f in peers) f.key};
+  final String? known = _knownNotBeforePairs[field.key];
+  if (known != null && keys.contains(known)) {
+    return known;
+  }
+  if (field.key.endsWith('_end_date')) {
+    final String start = field.key.replaceFirst(
+      RegExp(r'_end_date$'),
+      '_start_date',
+    );
+    if (keys.contains(start)) {
+      return start;
+    }
+  }
+  if (field.key.startsWith('end_')) {
+    final String start = field.key.replaceFirst('end_', 'start_');
+    if (keys.contains(start)) {
+      return start;
+    }
+  }
+  if (field.key.contains('_end')) {
+    final String start = field.key.replaceAll('_end', '_start');
+    if (keys.contains(start)) {
+      return start;
+    }
+  }
+  return '';
+}
+
+/// Validation message when a numeric value is below zero.
+String? registryNegativeNumberMessage(RegistryIntakeField field, String value) {
+  if (!field.numeric) {
+    return null;
+  }
+  final String trimmed = value.trim();
+  if (trimmed.isEmpty) {
+    return null;
+  }
+  final num? number = num.tryParse(trimmed.replaceAll(',', ''));
+  if (number == null || !number.isFinite) {
+    return null;
+  }
+  if (number < 0) {
+    return '${field.label} cannot be negative.';
+  }
+  return null;
 }
 
 class RegistryIntakeSave {
@@ -781,6 +898,8 @@ RegistryIntakeField? _field(
     dateConstraint: _text(format['dateConstraint']),
     notBeforeField: _text(validation['notBeforeField']),
     notBeforeMessage: _text(validation['notBeforeFieldMessage']),
+    integer: _text(format['numericType']) == 'integer',
+    minDate: _text(optionsMap?['minDate']),
   );
 }
 
@@ -894,6 +1013,38 @@ String registryAgeFromDate(String isoDate, [DateTime? now]) {
   final int years = months ~/ 12;
   final int rest = months % 12;
   return '$years years, $rest months';
+}
+
+/// Age shown on the livestock form, such as `27 days` or `1 year 2 months`.
+String registryAgeLabel(String isoDate, [DateTime? now]) {
+  final DateTime? born = DateTime.tryParse(isoDate);
+  if (born == null) {
+    return '';
+  }
+  final DateTime today = now ?? DateTime.now();
+  int months = (today.year - born.year) * 12 + today.month - born.month;
+  if (today.day < born.day) {
+    months -= 1;
+  }
+  if (months < 0) {
+    return '';
+  }
+  String count(int value, String unit) =>
+      '$value $unit${value == 1 ? '' : 's'}';
+  if (months == 0) {
+    final int days = DateTime.utc(
+      today.year,
+      today.month,
+      today.day,
+    ).difference(DateTime.utc(born.year, born.month, born.day)).inDays;
+    return days < 0 ? '' : count(days, 'day');
+  }
+  final int years = months ~/ 12;
+  final int rest = months % 12;
+  return <String>[
+    if (years > 0) count(years, 'year'),
+    if (rest > 0) count(rest, 'month'),
+  ].join(' ');
 }
 
 /// ISO date [days] after [isoDate].

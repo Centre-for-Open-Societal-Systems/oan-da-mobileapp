@@ -130,6 +130,7 @@ void main() {
 
     expect(find.text(_AccountAuth.firstName), findsOneWidget);
     expect(find.text(_AccountAuth.secondName), findsNothing);
+    expect(find.byKey(const Key('home-arti-logo')), findsOneWidget);
     expect(
       container.read(daHomeProvider).value?.agentName,
       _AccountAuth.firstName,

@@ -3998,6 +3998,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get surveySubmitted => 'ምላሽ ገብቷል';
 
   @override
+  String get surveyFarmerAnswered => 'መልሷል';
+
+  @override
   String get training => 'ስልጠና';
 
   @override
@@ -7121,7 +7124,14 @@ class AppLocalizationsAm extends AppLocalizations {
   String get raiseVoiceNote => 'የድምጽ ማስታወሻ';
 
   @override
-  String get raiseVoiceHint => 'ለጊዜው በዚህ መሣሪያ ላይ ይቆያል፤ ከቅሬታው ጋር እስካሁን አይላክም።';
+  String get raiseVoiceHint =>
+      'ከመጻፍ ይልቅ በራስዎ ቃላት ይናገሩ። ኃላፊዎች ቅጂውን ያዳምጣሉ እና ወደ ተገቢው ክፍል ይመራሉ።';
+
+  @override
+  String get raiseDescriptionOptional => 'አማራጭ፦ የድምፅ ቅጂ ተያይዟል።';
+
+  @override
+  String get grievanceDuplicateOf => 'የተደገመበት ቅሬታ';
 
   @override
   String get raiseAttachments => 'አባሪዎች';

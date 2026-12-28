@@ -1498,6 +1498,13 @@ class DaServicesApi {
         if (entry.value != null) entry.key: entry.value,
     };
     files = _grievanceFiles(files);
+    // Only a filing with an audio attachment may skip the duplicate check.
+    if (!files.any(
+      (({String name, List<int> bytes}) file) =>
+          grievanceIsAudioFile(file.name),
+    )) {
+      payload.remove('skip_duplicate_check');
+    }
     final String fileLog = files.isEmpty
         ? 'json'
         : 'form-data files: ${files.map((({String name, List<int> bytes}) file) => '${file.name} (${file.bytes.length} bytes)').join(', ')}';
@@ -3516,6 +3523,7 @@ class FarmerLivestockEntry {
     this.vaccinations = const <FarmerLivestockRecord>[],
     this.breeding = const <FarmerLivestockRecord>[],
     this.vital = const <FarmerLivestockRecord>[],
+    this.retagging = const <FarmerLivestockRecord>[],
   });
 
   final String id;
@@ -3537,7 +3545,23 @@ class FarmerLivestockEntry {
   final List<FarmerLivestockRecord> vaccinations;
   final List<FarmerLivestockRecord> breeding;
   final List<FarmerLivestockRecord> vital;
+  final List<FarmerLivestockRecord> retagging;
 }
+
+/// Fields of the Ear Tag Replacement card on the farmer profile.
+const List<(String, String)> livestockRetaggingFields = <(String, String)>[
+  ('ear_tag_id', 'Old Ear Tag'),
+  ('species', 'Species'),
+  ('new_ear_tag_id', 'New Ear Tag'),
+  ('reason', 'Reason for Replacement'),
+  ('retag_date', 'Date of Retagging'),
+  ('approving_officer', 'Approving Officer'),
+  ('justification', 'Justification Notes'),
+  ('created_at', 'Applied On'),
+];
+
+const String _livestockRetaggingSection =
+    'livestock_retagging_details_section_01';
 
 /// One livestock, health, vaccination, breeding, or vital row.
 class FarmerLivestockRecord {
@@ -4058,8 +4082,11 @@ class DaGrievanceDetail {
     required this.slaDue,
     required this.timeline,
     this.attachments = const <DaGrievanceAttachment>[],
+    this.duplicateOf = '',
   });
 
+  /// Original ticket number when an officer confirmed this as a duplicate.
+  final String duplicateOf;
   final String ticketId;
   final String subject;
   final String category;
@@ -4442,6 +4469,7 @@ DaGrievanceDetail? grievanceDetailFromResponse(Map<String, Object?>? json) {
         '',
     location: _grievancePlace(data),
     status: _text(data['status']) ?? '',
+    duplicateOf: _text(data['duplicate_of']) ?? '',
     submittedAt: submittedAt,
     slaDue: _text(data['sla_due_date']) ?? _text(sla?['sla_due_date']) ?? '',
     timeline: timeline,
@@ -5228,6 +5256,7 @@ class SurveyForm {
     required this.targetFarmers,
     required this.estMinutes,
     required this.parameters,
+    this.answered = const <String>{},
   });
 
   final String id;
@@ -5242,6 +5271,13 @@ class SurveyForm {
   final int targetFarmers;
   final int estMinutes;
   final List<SurveyParameter> parameters;
+
+  /// Farmers who already responded, by Farmer ID or internal record id.
+  final Set<String> answered;
+
+  bool hasAnswered(RegistryFarmer farmer) =>
+      (farmer.regId.isNotEmpty && answered.contains(farmer.regId)) ||
+      (farmer.farmerId.isNotEmpty && answered.contains(farmer.farmerId));
 
   SurveyParameter? get consent {
     for (final SurveyParameter parameter in parameters) {
@@ -5303,6 +5339,10 @@ SurveyForm? surveyFormFromResponse(Map<String, Object?>? json) {
     targetFarmers: _int(data['targetFarmers']),
     estMinutes: _int(data['estMinutes']),
     parameters: parameters,
+    answered: <String>{
+      for (final Object? item in _list(data['answered']))
+        if (_text(item) case final String id) id,
+    },
   );
 }
 
@@ -8809,11 +8849,118 @@ List<FarmerLivestockEntry> farmerLivestockFromResponse(
   if (rows is! List) {
     return const <FarmerLivestockEntry>[];
   }
-  return <FarmerLivestockEntry>[
+  final List<Map<String, Object?>> entries = <Map<String, Object?>>[
     for (final Object? row in rows)
-      if (_map(row) case final Map<String, Object?> entry)
-        _livestockEntry(entry),
+      if (_map(row) case final Map<String, Object?> entry) entry,
   ];
+  final List<Map<String, Object?>> records = <Map<String, Object?>>[
+    for (final Map<String, Object?> entry in entries)
+      if (_text(entry['kind']) == 'record') entry,
+  ];
+  final List<Map<String, Object?>> holdings = <Map<String, Object?>>[
+    for (final Map<String, Object?> record in records)
+      if (_text(record['farmer_id']) != null) record,
+  ];
+  final List<(String, int, FarmerLivestockEntry)> shown =
+      <(String, int, FarmerLivestockEntry)>[];
+  for (final Map<String, Object?> entry in entries) {
+    final String? kind = _text(entry['kind']);
+    if (kind == 'record') {
+      if (_text(entry['farmer_id']) == null) {
+        continue;
+      }
+      shown.add((
+        _text(entry['last_approved_at']) ?? _text(entry['created_at']) ?? '',
+        shown.length,
+        _livestockEntry(_livestockRecordSubmission(entry, records)),
+      ));
+      continue;
+    }
+    if (kind == 'submission' &&
+        holdings.isNotEmpty &&
+        _text(entry['approval_status']) == 'APPROVED') {
+      continue;
+    }
+    shown.add((
+      _text(entry['last_updated_at']) ?? _text(entry['first_created_at']) ?? '',
+      shown.length,
+      _livestockEntry(entry),
+    ));
+  }
+  shown.sort((a, b) {
+    final int byDate = b.$1.compareTo(a.$1);
+    return byDate != 0 ? byDate : a.$2.compareTo(b.$2);
+  });
+  return <FarmerLivestockEntry>[
+    for (final (String, int, FarmerLivestockEntry) row in shown) row.$3,
+  ];
+}
+
+/// Shapes an approved livestock record like a submission for the profile.
+Map<String, Object?> _livestockRecordSubmission(
+  Map<String, Object?> holding,
+  List<Map<String, Object?>> records,
+) {
+  const Map<String, String> sectionIds = <String, String>{
+    '041a9f79-2142-548a-a15b-a4c76fc9f6f7':
+        'livestock_animal_details_section_01',
+    'a40e4a02-1b82-5b31-89df-71624bd96545':
+        'livestock_health_event_details_section_01',
+    '51c1f6d6-856a-5e2f-84e9-ff5abdc4fb75':
+        'livestock_vaccination_details_section_01',
+    '76811bf6-07df-5ed4-9466-13b782f627fe':
+        'livestock_vital_event_details_section_01',
+    '192c08b0-5403-5167-968a-2676d4af2879':
+        'livestock_breeding_details_section_01',
+  };
+  final String? internal = _text(holding['internal_record_id']);
+  final Map<String, List<Object?>> children = <String, List<Object?>>{};
+  if (internal != null) {
+    for (final Map<String, Object?> record in records) {
+      if (_text(record['link_internal_record_id']) != internal) {
+        continue;
+      }
+      final String? id =
+          sectionIds[_text(record['register_id']) ??
+              _text(record['section_register_id'])] ??
+          _text(record['section_id']) ??
+          (record.containsKey('new_ear_tag_id')
+              ? _livestockRetaggingSection
+              : null);
+      if (id != null) {
+        children.putIfAbsent(id, () => <Object?>[]).add(record);
+      }
+    }
+  }
+  return <String, Object?>{
+    'livestock_id': _text(holding['functional_record_id']) ?? internal,
+    'status': _text(holding['state']) ?? 'APPROVED',
+    'sections': <Object?>[
+      <String, Object?>{
+        'section_id': 'livestock_farmer_lookup',
+        'records': <Object?>[holding],
+      },
+      for (final MapEntry<String, List<Object?>> child in children.entries)
+        <String, Object?>{'section_id': child.key, 'records': child.value},
+    ],
+  };
+}
+
+String _livestockPlace(Map<String, Object?> holding, String level) {
+  final String? direct = _livestockText(holding[level]);
+  if (direct != null) {
+    return direct;
+  }
+  for (final Object? item in _list(
+    _map(holding['geo_code_hierarchy_json'])?['hierarchy'],
+  )) {
+    final Map<String, Object?>? entry = _map(item);
+    if (_text(entry?['level']) == level ||
+        _text(entry?['level_mnemonic']) == level) {
+      return _text(entry?['level_value_mnemonic']) ?? '';
+    }
+  }
+  return '';
 }
 
 FarmerLivestockEntry _livestockEntry(Map<String, Object?> entry) {
@@ -8837,10 +8984,13 @@ FarmerLivestockEntry _livestockEntry(Map<String, Object?> entry) {
   );
   int heads = 0;
   for (final Map<String, Object?> animal in animals) {
+    if (_text(animal['health_status']) == 'DECEASED') {
+      continue;
+    }
     final int quantity = _int(animal['quantity']);
     heads += quantity > 0 ? quantity : 1;
   }
-  if (heads == 0) {
+  if (animals.isEmpty) {
     heads = _int(entry['head_count'] ?? holding['total_animals']);
   }
   return FarmerLivestockEntry(
@@ -8850,13 +9000,18 @@ FarmerLivestockEntry _livestockEntry(Map<String, Object?> entry) {
         _text(entry['submission_id']) ??
         _text(entry['id']) ??
         '',
-    status: _livestockStatus(
-      _text(entry['approval_status']) ?? _text(entry['status']) ?? '',
-    ),
+    status: _text(entry['draft_status']) == 'DRAFT'
+        ? 'Draft'
+        : _livestockStatus(
+            _text(entry['approval_status']) ??
+                _text(entry['status']) ??
+                (_text(entry['kind']) == 'submission' ? 'PENDING' : ''),
+          ),
     headCount: heads,
     fayda:
         _livestockText(holding['fayda_fan_id']) ??
         _livestockText(holding['fayda_id']) ??
+        _livestockText(holding['fayda_fin']) ??
         '',
     daName:
         _livestockText(holding['surveyor_name']) ??
@@ -8865,10 +9020,10 @@ FarmerLivestockEntry _livestockEntry(Map<String, Object?> entry) {
     daMobile: _livestockText(holding['surveyor_mobile_number']) ?? '',
     supervisor: _livestockText(holding['supervisor_name']) ?? '',
     supervisorMobile: _livestockText(holding['supervisor_mobile_number']) ?? '',
-    region: _livestockText(holding['region']) ?? '',
-    zone: _livestockText(holding['zone']) ?? '',
-    woreda: _livestockText(holding['woreda']) ?? '',
-    kebele: _livestockText(holding['kebele']) ?? '',
+    region: _livestockPlace(holding, 'region'),
+    zone: _livestockPlace(holding, 'zone'),
+    woreda: _livestockPlace(holding, 'woreda'),
+    kebele: _livestockPlace(holding, 'kebele'),
     latitude: _livestockText(holding['latitude']) ?? '',
     longitude: _livestockText(holding['longitude']) ?? '',
     animals: <FarmerLivestockRecord>[
@@ -8891,6 +9046,9 @@ FarmerLivestockEntry _livestockEntry(Map<String, Object?> entry) {
     ],
     breeding: _livestockNamedRecords(sections, 'breeding'),
     vital: _livestockNamedRecords(sections, 'vital'),
+    retagging: _livestockRetagging(
+      _livestockRecords(sections, _livestockRetaggingSection),
+    ),
   );
 }
 
@@ -8968,6 +9126,34 @@ List<FarmerLivestockRecord> _livestockNamedRecords(
   return rows;
 }
 
+List<FarmerLivestockRecord> _livestockRetagging(
+  List<Map<String, Object?>> rows,
+) {
+  return <FarmerLivestockRecord>[
+    for (int index = 0; index < rows.length; index++)
+      FarmerLivestockRecord(
+        title: () {
+          final String tag =
+              _livestockText(rows[index]['ear_tag_id']) ??
+              _livestockText(rows[index]['secondary_identifier']) ??
+              _livestockText(rows[index]['record_name']) ??
+              '';
+          return 'Ear Tag Replacement${tag.isEmpty ? '' : ' · $tag'} '
+              '(${index + 1} of ${rows.length})';
+        }(),
+        fields: <({String label, String value})>[
+          for (final (String key, String label) in livestockRetaggingFields)
+            (
+              label: label,
+              value: key == 'retag_date' || key == 'created_at'
+                  ? _livestockDate(rows[index][key])
+                  : _livestockPretty(rows[index][key]),
+            ),
+        ],
+      ),
+  ];
+}
+
 FarmerLivestockRecord _livestockAnimal(Map<String, Object?> row) {
   final String tag =
       _livestockText(row['ear_tag_id']) ??
@@ -9028,6 +9214,11 @@ FarmerLivestockRecord _livestockHealth(Map<String, Object?> row) {
         label: 'Veterinarian / officer',
         value: _livestockPretty(row['veterinarian_name']),
       ),
+      (label: 'Location', value: _livestockPretty(row['location'])),
+      (
+        label: 'Location details',
+        value: _livestockPretty(row['location_details']),
+      ),
       (label: 'Notes', value: _livestockPretty(row['notes'])),
     ],
   );
@@ -9043,6 +9234,7 @@ FarmerLivestockRecord _livestockVaccination(Map<String, Object?> row) {
     fields: <({String label, String value})>[
       (label: 'Ear tag / secondary identifier', value: tag.isEmpty ? '—' : tag),
       (label: 'Species', value: _livestockPretty(row['species'])),
+      (label: 'Age', value: _livestockPretty(row['age'])),
       (label: 'Vaccine', value: _livestockPretty(row['vaccine_type'])),
       (
         label: 'Vaccination date',
@@ -9172,6 +9364,9 @@ bool _livestockShown(String key) {
     'last_approved_at',
     'last_approved_by',
     'application_reference',
+    'record_status',
+    'record_status_reason',
+    'link_foundational_id',
   };
   return !hidden.contains(key);
 }
