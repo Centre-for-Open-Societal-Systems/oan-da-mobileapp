@@ -6,10 +6,19 @@ import '../theme/app_text.dart';
 
 /// One choice in [AppSelectMenu].
 class AppSelectOption {
-  const AppSelectOption({required this.id, required this.label});
+  const AppSelectOption({
+    required this.id,
+    required this.label,
+    this.subtitle = '',
+    this.badge = '',
+    this.enabled = true,
+  });
 
   final String id;
   final String label;
+  final String subtitle;
+  final String badge;
+  final bool enabled;
 }
 
 /// Bordered field with a separate option panel. The selected row is
@@ -122,9 +131,9 @@ class AppSelectMenu extends StatelessWidget {
           ),
         for (final AppSelectOption option in options)
           _AppSelectRow(
-            label: option.label,
+            option: option,
             selected: option.id == selectedId,
-            onTap: () => onSelect(option.id),
+            onTap: option.enabled ? () => onSelect(option.id) : null,
           ),
       ],
     );
@@ -140,18 +149,25 @@ class AppSelectMenu extends StatelessWidget {
 
 class _AppSelectRow extends StatelessWidget {
   const _AppSelectRow({
-    required this.label,
+    required this.option,
     required this.selected,
     required this.onTap,
   });
 
-  final String label;
+  final AppSelectOption option;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final Widget title = Text(
+      option.label,
+      style: AppText.listTitle.copyWith(
+        fontSize: 15,
+        color: selected ? AppColors.primary : AppColors.textSecondary,
+      ),
+    );
+    final Widget row = GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: ColoredBox(
@@ -161,16 +177,46 @@ class _AppSelectRow extends StatelessWidget {
           child: Row(
             children: <Widget>[
               Expanded(
-                child: Text(
-                  label,
-                  style: AppText.listTitle.copyWith(
-                    fontSize: 15,
-                    color: selected
-                        ? AppColors.primary
-                        : AppColors.textSecondary,
+                child: option.subtitle.isEmpty
+                    ? title
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          title,
+                          const SizedBox(height: 2),
+                          Text(
+                            option.subtitle,
+                            style: AppText.listSubtitle.copyWith(fontSize: 13),
+                          ),
+                        ],
+                      ),
+              ),
+              if (option.badge.isNotEmpty) ...<Widget>[
+                const SizedBox(width: 8),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.statusFill,
+                    borderRadius: const BorderRadius.all(Radius.circular(20)),
+                    border: Border.all(color: AppColors.buttonBorder),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    child: Text(
+                      option.badge,
+                      style: AppText.listSubtitle.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: selected
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+              ],
               if (selected)
                 const Icon(Icons.check, color: AppColors.primary, size: 18),
             ],
@@ -178,5 +224,9 @@ class _AppSelectRow extends StatelessWidget {
         ),
       ),
     );
+    if (option.enabled) {
+      return row;
+    }
+    return Semantics(enabled: false, child: row);
   }
 }

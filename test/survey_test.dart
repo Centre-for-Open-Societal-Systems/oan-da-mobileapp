@@ -157,9 +157,8 @@ void main() {
 
     await tester.tap(find.text('Select farmer...'));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.text('Selamawit Dawitn Tadesse (FR-906129387150) — Lekatit'),
-    );
+    expect(find.text('FR-906129387150 · Lekatit'), findsOneWidget);
+    await tester.tap(find.text('Selamawit Dawitn Tadesse'));
     await tester.pumpAndSettle();
     expect(find.text('FR-906129387150'), findsWidgets);
     expect(find.text('Lekatit'), findsWidgets);
@@ -210,20 +209,217 @@ void main() {
     );
     final Map<String, dynamic> body =
         jsonDecode(posted.body) as Map<String, dynamic>;
-    expect(body['farmer_id'], '9a2ddcb2-1d06-451c-9c09-5151f8107b14');
+    expect(body['farmer_id'], 'FR-906129387150');
+    expect(body['kebele'], 'Lekatit');
+    final RegExp stamp = RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$');
+    expect(body['started_at'], matches(stamp));
+    expect(body['completed_at'], matches(stamp));
+    expect(
+      (body['started_at'] as String).compareTo(body['completed_at'] as String),
+      lessThanOrEqualTo(0),
+    );
     expect(body['consent'], 'granted');
     expect(body['sync_state'], 'Synced');
     expect(body['client_op_id'], startsWith('rsp-'));
     expect(posted.body.contains('DA-5167618350'), isFalse);
     final Map<String, dynamic> answers =
         body['answers'] as Map<String, dynamic>;
-    expect(answers['p2'], 'FR-906129387150');
-    expect(answers['p3'], 'Lekatit');
+    expect(answers.keys, unorderedEquals(<String>['p4', 'p5', 'p6']));
     expect(answers['p4'], '5');
     expect(answers['p5'], <String>['one', 'two', 'three']);
     expect(answers['p6'], 'Test survey feature.');
     expect(find.textContaining('outside DA'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('survey-next')));
+    await tester.pumpAndSettle();
+    final http.Request retried = script.requests.lastWhere(
+      (http.BaseRequest item) => item.method == 'POST',
+    ) as http.Request;
+    final Map<String, dynamic> again =
+        jsonDecode(retried.body) as Map<String, dynamic>;
+    expect(again['client_op_id'], body['client_op_id']);
+    expect(again['completed_at'], body['completed_at']);
   });
+
+  testWidgets('answered farmers are marked and cannot be chosen', (
+    WidgetTester tester,
+  ) async {
+    final _AnsweredScript script = _AnsweredScript();
+    await _openCollect(tester, script);
+
+    await tester.tap(find.text('Select farmer...'));
+    await tester.pumpAndSettle();
+    expect(find.text('answered'), findsNWidgets(2));
+    expect(find.text('FR-7969454897 · Damota'), findsOneWidget);
+
+    await tester.tap(find.text('Juli Sachin Shreya'));
+    await tester.tap(find.text('Megha Shankar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Select a farmer to begin'), findsOneWidget);
+
+    await tester.tap(find.text('Vedant Vasant'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('survey-text-p1')), 'Hoe');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('survey-next')));
+    await tester.pumpAndSettle();
+
+    expect(script.posted.single['farmer_id'], 'FR-5816325618');
+    expect(script.posted.single['answers'], <String, Object?>{'p1': 'Hoe'});
+    expect(find.text('Response submitted'), findsOneWidget);
+    expect(script.detailLoads, 2);
+    expect(script.listLoads, 2);
+    expect(find.text('3 of 3 farmers'), findsOneWidget);
+
+    await tester.tap(find.text('Vedant Vasant (FR-5816325618) — Damota'));
+    await tester.pumpAndSettle();
+    expect(find.text('answered'), findsNWidgets(3));
+    await tester.tap(find.text('Vedant Vasant'));
+    await tester.pumpAndSettle();
+    expect(find.text('Response submitted'), findsOneWidget);
+  });
+
+  testWidgets('a saved response stays answered if the refresh fails', (
+    WidgetTester tester,
+  ) async {
+    final _AnsweredScript script = _AnsweredScript()..failRefresh = true;
+    await _openCollect(tester, script);
+    await tester.tap(find.text('Select farmer...'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vedant Vasant'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('survey-text-p1')), 'Hoe');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('survey-next')));
+    await tester.pumpAndSettle();
+    expect(find.text('Response submitted'), findsOneWidget);
+
+    await tester.tap(find.text('Vedant Vasant (FR-5816325618) — Damota'));
+    await tester.pumpAndSettle();
+    expect(find.text('answered'), findsNWidgets(3));
+  });
+}
+
+Future<void> _openCollect(WidgetTester tester, http.BaseClient script) async {
+  tester.view.physicalSize = const Size(400, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  final AppDatabase database = AppDatabase.memory();
+  addTearDown(database.close);
+  await AccountStore(database).save(
+    const LocalAccount(
+      email: 'da@example.com',
+      fullName: 'DA Agent',
+      phone: '',
+      passwordHash: 'hash',
+      token: 'token',
+      pending: false,
+    ),
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(database),
+        connectivityPortProvider.overrideWithValue(_Online()),
+        apiClientProvider.overrideWithValue(
+          ApiClient(
+            client: script,
+            baseUrl: 'https://example.test',
+            credentials: AccountStore(database),
+          ),
+        ),
+      ],
+      child: const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: SurveyPage(),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Megha Mishra'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Collect response'));
+  await tester.pumpAndSettle();
+}
+
+class _AnsweredScript extends http.BaseClient {
+  final List<String> answered = <String>['FR-7969454897', 'internal-3'];
+  final List<Map<String, dynamic>> posted = <Map<String, dynamic>>[];
+  bool failRefresh = false;
+  int detailLoads = 0;
+  int listLoads = 0;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final String path = request.url.path;
+    int status = 200;
+    Object body = _surveys;
+    if (path.endsWith('/responses')) {
+      final Map<String, dynamic> sent =
+          jsonDecode((request as http.Request).body) as Map<String, dynamic>;
+      posted.add(sent);
+      answered.add(sent['farmer_id'] as String);
+      body = <String, Object?>{
+        'data': null,
+        'message': 'Survey response saved',
+        'status': 'success',
+      };
+    } else if (path.endsWith('/farmers')) {
+      body = <String, Object?>{
+        'status': 'success',
+        'data': <Map<String, Object?>>[
+          for (final (String id, String reg, String name)
+              in <(String, String, String)>[
+                ('internal-1', 'FR-7969454897', 'Juli Sachin Shreya'),
+                ('internal-2', 'FR-5816325618', 'Vedant Vasant'),
+                ('internal-3', 'FR-9258172320', 'Megha Shankar'),
+              ])
+            <String, Object?>{
+              'internal_record_id': id,
+              'functional_record_id': reg,
+              'record_name': name,
+              'kebele_name': 'Damota',
+            },
+        ],
+        'meta': <String, Object?>{'total': 3},
+      };
+    } else if (path.contains('/surveys/')) {
+      detailLoads++;
+      if (failRefresh && detailLoads > 1) {
+        status = 500;
+        body = <String, Object?>{'message': 'Unavailable'};
+      } else {
+        body = <String, Object?>{
+          'status': 'success',
+          'data': <String, Object?>{
+            'id': 'DA-SRV-2026-0000337',
+            'name': 'Agricultural Inputs Service',
+            'status': 'Open',
+            'answered': answered,
+            'collected': answered.length,
+            'parameters': <Map<String, Object?>>[
+              <String, Object?>{
+                'id': 'p1',
+                'order': 1,
+                'prompt': 'What equipments you get',
+                'required': true,
+                'type': 'text',
+              },
+            ],
+          },
+        };
+      }
+    } else if (path.endsWith('/surveys')) {
+      listLoads++;
+    }
+    return http.StreamedResponse(
+      Stream<List<int>>.value(utf8.encode(jsonEncode(body))),
+      status,
+      headers: const <String, String>{'content-type': 'application/json'},
+    );
+  }
 }
 
 class _Online implements ConnectivityPort {

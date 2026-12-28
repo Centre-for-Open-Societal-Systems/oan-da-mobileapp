@@ -72,22 +72,15 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
     final String role = agent != null && agent.position.isNotEmpty
         ? profileLabel(agent.position)
         : l10n.profileDevelopmentAgent;
-    final ServiceTenure? tenure = agent == null
-        ? null
-        : serviceTenure(agent.joinedAt, DateTime.now());
-    final String yearsLabel = tenure == null
-        ? l10n.farmerProfileDash
-        : tenure.years;
-    final String sinceLabel = tenure == null
-        ? ''
-        : l10n.profileSince(tenure.since);
+    final String daId = agent?.daId ?? '';
+    final String roleLine = daId.isEmpty ? role : '$role · $daId';
+    final String place = agent == null ? '' : profilePlaceLine(agent);
+    final String phone = agent == null ? '' : profileDisplayPhone(agent.mobile);
+    final String email = agent?.email ?? '';
     final String kebeleLabel = agent == null ? '0' : '${agent.kebeleCount}';
-    final String meta = <String>[
-      role,
-      if (agent != null && agent.daId.isNotEmpty) agent.daId,
-      if (agent != null) l10n.profileOwnRecord,
-      if (agent != null && agent.placeName.isNotEmpty) agent.placeName,
-    ].join(' · ');
+    final String certificationLabel = agent == null
+        ? l10n.farmerProfileDash
+        : '${agent.certificateCount}';
 
     return Scaffold(
       backgroundColor: pageBackground(context),
@@ -95,107 +88,48 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
         children: <Widget>[
           ColoredBox(
             color: AppTone.card,
-            child: Column(
-              children: <Widget>[
-                ScreenAppBar(
-                  title: l10n.profileMine,
-                  backgroundColor: AppTone.card,
-                  foregroundColor: AppTone.ink,
-                  showReadScreen: false,
-                ),
-              ],
+            child: ScreenAppBar(
+              title: l10n.profileMine,
+              backgroundColor: AppTone.card,
+              foregroundColor: AppTone.ink,
+              showReadScreen: false,
             ),
           ),
           Expanded(
             child: ListView(
               key: const Key('my-profile-list'),
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               children: <Widget>[
-                Center(child: _PersonMark(photoUrl: agent?.photoUrl ?? '')),
+                _IdentityCard(
+                  name: name,
+                  roleLine: roleLine,
+                  active: agent?.active ?? false,
+                  activeLabel: l10n.farmerProfileActive,
+                  photoUrl: agent?.photoUrl ?? '',
+                  place: place,
+                  phone: phone,
+                  email: email,
+                ),
                 const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Flexible(
-                      child: Text(
-                        name,
-                        textAlign: TextAlign.center,
-                        style: AppText.welcome.copyWith(fontSize: 20),
-                      ),
-                    ),
-                    if (agent?.active ?? false) ...<Widget>[
-                      const SizedBox(width: 8),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: AppColors.greenBackground,
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(20),
-                          ),
-                          border: Border.all(color: AppColors.primary),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 3,
-                          ),
-                          child: Text(
-                            l10n.farmerProfileActive,
-                            style: AppText.listSubtitle.copyWith(
-                              fontSize: 12,
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  meta,
-                  textAlign: TextAlign.center,
-                  style: AppText.listSubtitle.copyWith(fontSize: 13),
-                ),
-                const SizedBox(height: 16),
                 IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       Expanded(
                         child: _StatCard(
-                          key: const Key('profile-stat-years'),
-                          label: l10n.profileYears,
-                          value: yearsLabel,
-                          detail: sinceLabel,
-                          color: const Color(0xFF1D4ED8),
-                          fill: const Color(0xFFEFF6FF),
-                          icon: Icons.calendar_month_outlined,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _StatCard(
                           key: const Key('profile-stat-kebele'),
-                          label: l10n.profileKebeleAssigned,
+                          icon: Icons.location_on,
                           value: kebeleLabel,
-                          detail: agent?.placeName ?? '',
-                          color: const Color(0xFFC2410C),
-                          fill: const Color(0xFFFFF7ED),
-                          icon: Icons.place_outlined,
+                          label: l10n.profileKebeleAssigned,
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: _StatCard(
                           key: const Key('profile-stat-certification'),
+                          icon: Icons.assignment_outlined,
+                          value: certificationLabel,
                           label: l10n.profileCertification,
-                          value: agent == null
-                              ? l10n.farmerProfileDash
-                              : '${agent.certificateCount}',
-                          color: const Color(0xFF7C3AED),
-                          fill: const Color(0xFFF5F3FF),
-                          icon: Icons.description_outlined,
                         ),
                       ),
                     ],
@@ -277,40 +211,205 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
   }
 }
 
-class _PersonMark extends StatelessWidget {
-  const _PersonMark({required this.photoUrl});
+/// `Adama woreda, Oromia` from the registry place names.
+String profilePlaceLine(DaOwnProfile agent) {
+  final String woreda = agent.woredaName.trim();
+  final String region = agent.regionName.trim();
+  final String kebele = agent.kebeleName.trim();
+  final List<String> parts = <String>[];
+  if (woreda.isNotEmpty) {
+    parts.add(
+      woreda.toLowerCase().contains('woreda') ? woreda : '$woreda woreda',
+    );
+  } else if (kebele.isNotEmpty) {
+    parts.add(kebele);
+  }
+  if (region.isNotEmpty) {
+    parts.add(region);
+  }
+  return parts.join(', ');
+}
 
+/// `+251 91 123 4411` for a stored Ethiopian mobile number.
+String profileDisplayPhone(String raw) {
+  final String compact = displayFarmerPhone(raw)
+      .replaceAll(RegExp(r'[\s-]'), '');
+  if (compact.startsWith('+251') && compact.length == 13) {
+    final String national = compact.substring(4);
+    return '+251 ${national.substring(0, 2)} ${national.substring(2, 5)} ${national.substring(5)}';
+  }
+  return displayFarmerPhone(raw);
+}
+
+class _IdentityCard extends StatelessWidget {
+  const _IdentityCard({
+    required this.name,
+    required this.roleLine,
+    required this.active,
+    required this.activeLabel,
+    required this.photoUrl,
+    required this.place,
+    required this.phone,
+    required this.email,
+  });
+
+  final String name;
+  final String roleLine;
+  final bool active;
+  final String activeLabel;
   final String photoUrl;
+  final String place;
+  final String phone;
+  final String email;
 
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.primary, width: 2),
+        color: AppTone.card,
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x14000000),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
+        ],
       ),
-      child: ClipOval(
-        child: SizedBox.square(
-          dimension: 72,
-          child: photoUrl.isEmpty
-              ? const Icon(
-                  Icons.person_outline,
-                  color: AppColors.primary,
-                  size: 36,
-                )
-              : Image.network(
-                  photoUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder:
-                      (BuildContext context, Object _, StackTrace? _) {
-                        return const Icon(
-                          Icons.person_outline,
-                          color: AppColors.primary,
-                          size: 36,
-                        );
-                      },
-                ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            _ProfileMark(photoUrl: photoUrl),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          name,
+                          style: AppText.welcome.copyWith(fontSize: 20),
+                        ),
+                      ),
+                      if (active) ...<Widget>[
+                        const SizedBox(width: 8),
+                        DecoratedBox(
+                          decoration: const BoxDecoration(
+                            color: AppColors.greenBackground,
+                            borderRadius: BorderRadius.all(Radius.circular(20)),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 3,
+                            ),
+                            child: Text(
+                              activeLabel,
+                              style: AppText.listSubtitle.copyWith(
+                                fontSize: 12,
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    roleLine,
+                    style: AppText.listTitle.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (place.isNotEmpty ||
+                      phone.isNotEmpty ||
+                      email.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 10),
+                    if (place.isNotEmpty)
+                      _ContactRow(
+                        icon: Icons.location_on_outlined,
+                        label: place,
+                      ),
+                    if (phone.isNotEmpty)
+                      _ContactRow(icon: Icons.phone_outlined, label: phone),
+                    if (email.isNotEmpty)
+                      _ContactRow(icon: Icons.mail_outline, label: email),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+class _ContactRow extends StatelessWidget {
+  const _ContactRow({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: <Widget>[
+          Icon(icon, size: 16, color: AppTone.muted),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.listSubtitle.copyWith(fontSize: 13),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProfileMark extends StatelessWidget {
+  const _ProfileMark({required this.photoUrl});
+
+  final String photoUrl;
+
+  static const double size = 92;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget fallback = ColoredBox(
+      color: AppColors.greenBackground,
+      child: const Center(
+        child: Icon(Icons.person_outline, color: AppColors.primary, size: 36),
+      ),
+    );
+    final String source = photoUrl.trim();
+    return ClipRRect(
+      borderRadius: const BorderRadius.all(Radius.circular(14)),
+      child: SizedBox.square(
+        dimension: size,
+        child: source.isEmpty
+            ? fallback
+            : Image.network(
+                source,
+                fit: BoxFit.cover,
+                errorBuilder: (BuildContext context, Object _, StackTrace? _) {
+                  return fallback;
+                },
+              ),
       ),
     );
   }
@@ -319,95 +418,53 @@ class _PersonMark extends StatelessWidget {
 class _StatCard extends StatelessWidget {
   const _StatCard({
     super.key,
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.fill,
     required this.icon,
-    this.detail = '',
+    required this.value,
+    required this.label,
   });
 
-  final String label;
-  final String value;
-  final String detail;
-  final Color color;
-  final Color fill;
   final IconData icon;
+  final String value;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    final TextScaler scaler = MediaQuery.textScalerOf(context);
-    final TextStyle labelStyle = AppText.listTitle.copyWith(fontSize: 13);
-    final TextStyle detailStyle = AppText.listSubtitle.copyWith(fontSize: 11);
-    final double labelHeight =
-        scaler.scale(labelStyle.fontSize!) * (labelStyle.height ?? 1) * 2;
-    final double detailHeight =
-        scaler.scale(detailStyle.fontSize!) * (detailStyle.height ?? 1);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppTone.card,
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-        border: Border.all(color: AppColors.buttonBorder),
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x14000000),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
+        ],
       ),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            ColoredBox(color: color, child: const SizedBox(width: 4)),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
-                child: Column(
-                  children: <Widget>[
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: fill,
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(12),
-                        ),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: Icon(icon, color: color, size: 20),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      height: labelHeight,
-                      width: double.infinity,
-                      child: Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: labelStyle,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Divider(height: 1, color: AppColors.buttonBorder),
-                    const SizedBox(height: 8),
-                    Text(
-                      value,
-                      textAlign: TextAlign.center,
-                      style: AppText.listTitle.copyWith(fontSize: 22),
-                    ),
-                    const SizedBox(height: 2),
-                    SizedBox(
-                      height: detailHeight,
-                      width: double.infinity,
-                      child: detail.isEmpty
-                          ? null
-                          : Text(
-                              detail,
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: detailStyle,
-                            ),
-                    ),
-                  ],
+            Row(
+              children: <Widget>[
+                Icon(icon, color: AppColors.primary, size: 28),
+                const Spacer(),
+                Text(
+                  value,
+                  style: AppText.listTitle.copyWith(fontSize: 28, height: 1),
                 ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.listTitle.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: AppColors.primary,
               ),
             ),
           ],

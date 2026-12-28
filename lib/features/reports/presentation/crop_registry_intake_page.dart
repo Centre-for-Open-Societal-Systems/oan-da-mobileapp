@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../../core/constants/api_endpoints.dart';
+import '../../../core/database/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
@@ -18,9 +20,12 @@ import '../../da/data/da_services.dart';
 import '../domain/crop_intake.dart';
 import '../domain/farmer_crops.dart';
 import '../domain/registry_intake.dart';
+import '../domain/registry_intake_error.dart';
 import 'crop_farmer_pick_page.dart';
 import 'report_fields.dart';
 import 'report_widgets.dart';
+
+part 'livestock_intake_support.dart';
 
 /// Crop sown intake form rendered from `registry_intake_form`.
 class CropRegistryIntakePage extends ConsumerStatefulWidget {
@@ -57,6 +62,10 @@ class _CropRegistryIntakePageState
   int _step = 0;
   String? _openMenu;
   String? _error;
+  String? _submitError;
+  final Map<String, String> _cropFieldErrors = <String, String>{};
+  final Map<String, String> _savedSteps = <String, String>{};
+  String _applicationReference = '';
   bool _loading = true;
   bool _busy = false;
   String _submissionId = '';
@@ -85,6 +94,16 @@ class _CropRegistryIntakePageState
   final Expando<Set<String>> _stageFilled = Expando<Set<String>>();
   Future<void> _stageFillQueue = Future<void>.value();
 
+  final _LivestockState _livestock = _LivestockState();
+
+  bool get _isLivestock => widget.formName == 'livestock';
+
+  void _update(VoidCallback change) {
+    if (mounted) {
+      setState(change);
+    }
+  }
+
   bool get _isLaterCropStage =>
       widget.formName == 'cropsown' &&
       const <String>{
@@ -98,8 +117,11 @@ class _CropRegistryIntakePageState
     Map<String, Object?> row,
     String key,
   ) {
-    if (!_isCropPlanning && !_isLaterCropStage) {
+    if (!_isCropPlanning && !_isLaterCropStage && !_isLivestock) {
       return;
+    }
+    if (_isLivestock) {
+      _livestock.touched = true;
     }
     _stageFilled[row]?.remove(key);
     final Set<String> edits = _manualPlanningEdits[row] ?? <String>{};
@@ -143,6 +165,9 @@ class _CropRegistryIntakePageState
 
   @override
   void dispose() {
+    if (_isLivestock) {
+      _persistLivestockDraft();
+    }
     for (final TextEditingController controller in _controllers.values) {
       controller.dispose();
     }
@@ -175,12 +200,16 @@ class _CropRegistryIntakePageState
       SessionPrompt.show();
       return;
     }
+    _livestock.owner = account?.email ?? '';
     _daName = account?.fullName ?? '';
     _daMobile = account?.phone ?? '';
     try {
       final ApiResult signedIn = await _api.me();
       if (signedIn.ok) {
         final Map<String, Object?> data = _asMap(signedIn.json?['data']);
+        if (_isLivestock) {
+          _livestock.agent = data;
+        }
         final Map<String, Object?> user = _asMap(data['user']);
         final String name = _first(<String>[
           _text(user['full_name']),
@@ -217,14 +246,17 @@ class _CropRegistryIntakePageState
         return;
       }
       final RegistryIntakeForm? schema = result.ok
-          ? registryIntakeFromResponse(result.json)
+          ? registryIntakeFromResponse(
+              result.json,
+              clientFormName: widget.formName,
+            )
           : null;
       if (schema == null || schema.sections.isEmpty) {
         setState(() {
           _loading = false;
-          _error = (result.message ?? '').isEmpty
+          _error = result.ok
               ? l10n.cropFormsUnavailable
-              : result.message;
+              : describeRegistryIntakeError(result);
         });
         return;
       }
@@ -239,7 +271,13 @@ class _CropRegistryIntakePageState
       if (_isLaterCropStage) {
         unawaited(_loadStageCropData());
       }
-      await _loadSectionOptions(schema.sections.first);
+      if (_isLivestock) {
+        await _openLivestockDraft(schema);
+        if (!mounted) {
+          return;
+        }
+      }
+      await _loadSectionOptions(schema.sections[_step]);
       if (!mounted) {
         return;
       }
@@ -451,7 +489,7 @@ class _CropRegistryIntakePageState
       final String day = now.day.toString().padLeft(2, '0');
       return '${now.year.toString().padLeft(4, '0')}-$month-$day';
     }
-    return field.defaultValue;
+    return _isLivestock ? '' : field.defaultValue;
   }
 
   String _chosenSeason() {
@@ -582,6 +620,13 @@ class _CropRegistryIntakePageState
     Map<String, Object?> row,
     int index,
   ) {
+    if (_isLivestock) {
+      _autofilled['${section.id}:$index'] = <String>{};
+      if (!section.isList) {
+        _applyLivestockKnown(section, row);
+      }
+      return;
+    }
     final Map<String, String> values = <String, String>{
       'farmer_id': _farmer.regId.isNotEmpty ? _farmer.regId : _farmer.farmerId,
       'fayda_id': _isCropPlanning && _planningFayda.isNotEmpty
@@ -646,6 +691,9 @@ class _CropRegistryIntakePageState
     if (mounted && _isLaterCropStage) {
       await _fillStageSection(section)
           .timeout(const Duration(seconds: 8), onTimeout: () {});
+    }
+    if (mounted && _isLivestock) {
+      _deriveLivestock(section);
     }
   }
 
@@ -843,7 +891,11 @@ class _CropRegistryIntakePageState
     if (field.hideValues.contains(option.id)) {
       return false;
     }
-    if (field.filterField.isNotEmpty) {
+    if (_isLivestock && field.filterField.isNotEmpty) {
+      if (!_livestockFilterAllows(field, row, option)) {
+        return false;
+      }
+    } else if (field.filterField.isNotEmpty) {
       final String wanted = _text(row[field.filterField]);
       if (wanted.isEmpty) {
         return false;
@@ -895,21 +947,28 @@ class _CropRegistryIntakePageState
     RegistryIntakeField field,
     Map<String, Object?> row,
   ) {
+    final RegistryIntakeSection? source = _animalSection(field);
     final List<Map<String, Object?>> animals =
-        _records[field.pickerSectionId] ?? const <Map<String, Object?>>[];
+        _records[source?.id ?? field.pickerSectionId] ??
+        const <Map<String, Object?>>[];
     final List<RegistryIntakeOption> options = <RegistryIntakeOption>[];
+    final Set<String> seen = <String>{};
     for (final Map<String, Object?> animal in animals) {
       if (!_animalAllowed(field, row, animal)) {
         continue;
       }
-      final String id = _animalId(animal, field.pickerMatchField);
-      if (id.isEmpty) {
+      final String id = _isLivestock && source != null
+          ? _visibleAnimalId(source, animal, field.pickerMatchField)
+          : _animalId(animal, field.pickerMatchField);
+      if (id.isEmpty || !seen.add(id)) {
         continue;
       }
       options.add(
         RegistryIntakeOption(
           id: id,
-          label: id,
+          label: _isLivestock && source != null
+              ? _animalLabel(source, field, animal, id)
+              : id,
           attributes: <String, Object?>{
             for (final MapEntry<String, Object?> entry in animal.entries)
               entry.key: entry.value,
@@ -1048,6 +1107,9 @@ class _CropRegistryIntakePageState
   }
 
   Future<void> _changeFarmer() async {
+    if (_isLivestock && _busy) {
+      return;
+    }
     final RegistryFarmer? chosen = await Navigator.of(context)
         .push<RegistryFarmer>(
           MaterialPageRoute<RegistryFarmer>(
@@ -1075,6 +1137,10 @@ class _CropRegistryIntakePageState
       _stageCropData = null;
       _stageInitializedSections.clear();
     }
+    if (_isLivestock) {
+      _persistLivestockDraft();
+      _livestock.reset();
+    }
     setState(() {
       _farmer = chosen;
       if (_isCropPlanning) {
@@ -1083,6 +1149,8 @@ class _CropRegistryIntakePageState
       _submissionId = '';
       _internalRecordId = '';
       _savedLeading = false;
+      _savedSteps.clear();
+      _applicationReference = '';
       _step = 0;
       _error = null;
       for (final TextEditingController controller in _controllers.values) {
@@ -1093,6 +1161,18 @@ class _CropRegistryIntakePageState
       _seedRecords();
     });
     final RegistryIntakeForm? schema = _schema;
+    if (schema != null && _isLivestock) {
+      setState(() => _loading = true);
+      await _openLivestockDraft(schema);
+      if (!mounted) {
+        return;
+      }
+      await _loadSectionOptions(schema.sections[_step]);
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+      return;
+    }
     if (schema != null) {
       await _loadSectionOptions(schema.sections.first);
       if (mounted) {
@@ -1102,6 +1182,12 @@ class _CropRegistryIntakePageState
   }
 
   void _startOver() {
+    if (_isLivestock && _busy) {
+      return;
+    }
+    if (_isLivestock) {
+      _clearLivestockDraft();
+    }
     Navigator.of(context).pop('startOver');
   }
 
@@ -1123,9 +1209,29 @@ class _CropRegistryIntakePageState
     }
     final AppLocalizations l10n = AppLocalizations.of(context);
     final RegistryIntakeSection section = schema.sections[_step];
-    final String? problem = _validate(section, l10n);
+    if (_isLivestock) {
+      await _nextLivestock(schema);
+      return;
+    }
+    final Map<String, String> cropProblems = _cropProblems(section);
+    final String? problem =
+        cropProblems.isEmpty ? _validate(section, l10n) : cropProblems.values.first;
     if (problem != null) {
-      setState(() => _error = problem);
+      setState(() {
+        _error = problem;
+        _cropFieldErrors
+          ..clear()
+          ..addAll(cropProblems);
+        if (section.isList) {
+          for (int index = 0; index < (_records[section.id]?.length ?? 0); index++) {
+            if (cropProblems.keys.any(
+              (String key) => key.startsWith('${section.id}:$index:'),
+            )) {
+              _expanded.add('${section.id}:$index');
+            }
+          }
+        }
+      });
       return;
     }
     final bool last = _step == schema.sections.length - 1;
@@ -1135,11 +1241,11 @@ class _CropRegistryIntakePageState
       _busy = true;
       _error = null;
       _openMenu = null;
+      _cropFieldErrors.clear();
     });
     try {
-      if (widget.formName == 'livestock' || !nextLeading) {
-        final bool saved =
-            widget.formName != 'livestock' && leading && !_savedLeading
+      if (!nextLeading) {
+        final bool saved = leading && !_savedLeading
             ? await _saveLeading(schema)
             : await _saveSection(section);
         if (!saved) {
@@ -1219,6 +1325,10 @@ class _CropRegistryIntakePageState
               if (_internalRecordId.isNotEmpty)
                 'internal_record_id': _internalRecordId,
             };
+      // A retry after a later failure keeps the steps already saved.
+      if (_savedSteps[section.id] == jsonEncode(<Object?>[row])) {
+        continue;
+      }
       final bool saved = await _post(section, <Map<String, Object?>>[row]);
       if (!saved) {
         return false;
@@ -1270,24 +1380,79 @@ class _CropRegistryIntakePageState
       return false;
     }
     if (!result.ok) {
-      setState(() {
-        _busy = false;
-        _error = (result.message ?? '').isEmpty
-            ? AppLocalizations.of(context).cropFormsUnavailable
-            : result.message;
-      });
+      final int index = schema.sections.indexWhere(
+        (RegistryIntakeSection item) => item.id == section.id,
+      );
+      final int before = _isLivestock
+          ? _savedSteps.length
+          : schema.sections
+                .take(index < 0 ? 0 : index)
+                .where(
+                  (RegistryIntakeSection item) =>
+                      _savedSteps.containsKey(item.id),
+                )
+                .length;
+      _showSubmitError(
+        IntakeSubmitError(result, step: section.title, saved: before),
+        step: _isLivestock && index >= 0 ? index : null,
+      );
       return false;
     }
+    _savedSteps[section.id] = jsonEncode(payload);
+    _rememberReference(result);
     final RegistryIntakeSave saved = registryIntakeSaveFromResponse(
       result.json,
     );
     if (saved.submissionId.isNotEmpty) {
       _submissionId = saved.submissionId;
     }
+    if (_isLivestock) {
+      final Object? payloads = _asMap(result.json?['data'])['section_payloads'];
+      final String main = _livestockRegister(schema);
+      for (final Object? item in payloads is List ? payloads : <Object?>[]) {
+        final Map<String, Object?> entry = _asMap(item);
+        final Object? records = entry['records'];
+        if (_text(entry['section_register_id']) != main || records is! List) {
+          continue;
+        }
+        for (final Object? record in records) {
+          final String id = _text(_asMap(record)['internal_record_id']);
+          if (id.isNotEmpty) {
+            _internalRecordId = id;
+            break;
+          }
+        }
+      }
+    }
     if (saved.internalRecordId.isNotEmpty && _internalRecordId.isEmpty) {
       _internalRecordId = saved.internalRecordId;
     }
+    if (_isLivestock) {
+      _persistLivestockDraft();
+    }
     return true;
+  }
+
+  void _showSubmitError(IntakeSubmitError error, {int? step}) {
+    final String text = describeIntakeSubmitError(error);
+    setState(() {
+      _busy = false;
+      _openMenu = null;
+      _error = text;
+      _submitError = text;
+      if (step != null) {
+        _step = step;
+      }
+    });
+  }
+
+  void _rememberReference(ApiResult result) {
+    final String reference = _text(
+      _asMap(result.json?['data'])['application_reference'],
+    );
+    if (reference.isNotEmpty) {
+      _applicationReference = reference;
+    }
   }
 
   Map<String, Object?> _payloadRow(
@@ -1296,6 +1461,9 @@ class _CropRegistryIntakePageState
   ) {
     final Map<String, Object?> payload = <String, Object?>{};
     for (final RegistryIntakeField field in section.fields) {
+      if (_isLivestock && !_livestockSends(section, field)) {
+        continue;
+      }
       if (!_fieldVisible(section, field, row) ||
           (field.readOnly && _text(row[field.key]).isEmpty)) {
         continue;
@@ -1306,7 +1474,9 @@ class _CropRegistryIntakePageState
       }
       payload[field.key] = encoded;
     }
-    if (_geoLocationSection(section)) {
+    if (_isLivestock && _geoLocationSection(section)) {
+      _livestockGeoPayload(section, row, payload);
+    } else if (_geoLocationSection(section)) {
       final Map<String, Object?>? hierarchy = _geoHierarchy(section, row);
       payload.remove('region');
       payload.remove('zone');
@@ -1404,55 +1574,213 @@ class _CropRegistryIntakePageState
     return text.isEmpty ? null : text;
   }
 
-  String? _validate(RegistryIntakeSection section, AppLocalizations l10n) {
+  String _cropErrorKey(RegistryIntakeSection section, int index, String key) {
+    return '${section.id}:$index:$key';
+  }
+
+  void _clearCropFieldError(
+    RegistryIntakeSection section,
+    int index,
+    String key,
+  ) {
+    _cropFieldErrors.remove(_cropErrorKey(section, index, key));
+  }
+
+  String? _cropDateOrderProblem(
+    RegistryIntakeSection section,
+    RegistryIntakeField field,
+    Map<String, Object?> row,
+  ) {
+    if (!field.picksDate) {
+      return null;
+    }
+    final String value = _text(row[field.key]);
+    if (value.isEmpty) {
+      return null;
+    }
+    final String earlierKey = registryEffectiveNotBeforeField(
+      field,
+      section.fields,
+    );
+    if (earlierKey.isEmpty) {
+      return null;
+    }
+    final String earlier = _text(row[earlierKey]);
+    if (earlier.isEmpty || value.compareTo(earlier) >= 0) {
+      return null;
+    }
+    return field.notBeforeMessage.isEmpty
+        ? '${field.label} cannot be before the earlier date.'
+        : field.notBeforeMessage;
+  }
+
+  void _refreshCropDateOrderErrors(
+    RegistryIntakeSection section,
+    int index,
+    Map<String, Object?> row,
+  ) {
+    for (final RegistryIntakeField field in section.fields) {
+      if (!field.picksDate) {
+        continue;
+      }
+      final String key = _cropErrorKey(section, index, field.key);
+      final String? issue = _cropDateOrderProblem(section, field, row);
+      if (issue == null) {
+        if (_cropFieldErrors.remove(key) != null) {
+          setState(() {});
+        }
+        continue;
+      }
+      if (_cropFieldErrors[key] != issue) {
+        setState(() => _cropFieldErrors[key] = issue);
+      }
+    }
+  }
+
+  String? _cropFieldProblem(
+    RegistryIntakeSection section,
+    int index,
+    RegistryIntakeField field,
+    Map<String, Object?> row,
+    AppLocalizations l10n,
+  ) {
+    if (_cultivationFieldLocked(section, index, field, row)) {
+      return null;
+    }
+    final String value = field.picksMany
+        ? _strings(row[field.key]).join(',')
+        : _text(row[field.key]);
+    if (field.requiredIn(
+          row,
+          hideUntilShown: widget.formName == 'livestock',
+        ) &&
+        value.isEmpty) {
+      return '${field.label}: ${l10n.cropFieldRequired}';
+    }
+    if (value.isEmpty) {
+      return null;
+    }
+    final String? negative = registryNegativeNumberMessage(field, value);
+    if (negative != null) {
+      return negative;
+    }
+    final String? dateOrder = _cropDateOrderProblem(section, field, row);
+    if (dateOrder != null) {
+      return dateOrder;
+    }
+    if (field.equalsPath.isNotEmpty) {
+      final String expected = _priorLandId(equalsPath: field.equalsPath);
+      if (expected.isNotEmpty && value != expected) {
+        return field.equalsMessage.isEmpty ? field.label : field.equalsMessage;
+      }
+    }
+    if (field.pattern.isEmpty) {
+      return null;
+    }
+    final RegExp? pattern = _pattern(field.pattern);
+    if (pattern != null && !pattern.hasMatch(value)) {
+      return field.patternMessage.isEmpty ? field.label : field.patternMessage;
+    }
+    return null;
+  }
+
+  Map<String, String> _cropProblems(RegistryIntakeSection section) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final Map<String, String> problems = <String, String>{};
     final List<Map<String, Object?>> rows =
         _records[section.id] ?? const <Map<String, Object?>>[];
     if (section.isList && section.needsRecord && rows.isEmpty) {
-      return l10n.cropFieldRequired;
+      problems[section.id] = l10n.cropFieldRequired;
+      return problems;
     }
-    for (final Map<String, Object?> row in rows) {
+    for (int index = 0; index < rows.length; index++) {
+      final Map<String, Object?> row = rows[index];
       for (final RegistryIntakeField field in section.fields) {
         if (!_fieldVisible(section, field, row)) {
           continue;
         }
-        final String value = field.picksMany
-            ? _strings(row[field.key]).join(',')
-            : _text(row[field.key]);
-        if (field.requiredIn(
-              row,
-              hideUntilShown: widget.formName == 'livestock',
-            ) &&
-            value.isEmpty) {
-          return '${field.label}: ${l10n.cropFieldRequired}';
-        }
-        if (field.notBeforeField.isNotEmpty && value.isNotEmpty) {
-          final String earlier = _text(row[field.notBeforeField]);
-          if (earlier.isNotEmpty && value.compareTo(earlier) < 0) {
-            return field.notBeforeMessage.isEmpty
-                ? field.label
-                : field.notBeforeMessage;
-          }
-        }
-        if (field.equalsPath.isNotEmpty && value.isNotEmpty) {
-          final String expected = _priorLandId(equalsPath: field.equalsPath);
-          if (expected.isNotEmpty && value != expected) {
-            return field.equalsMessage.isEmpty
-                ? field.label
-                : field.equalsMessage;
-          }
-        }
-        if (value.isEmpty || field.pattern.isEmpty) {
-          continue;
-        }
-        final RegExp? pattern = _pattern(field.pattern);
-        if (pattern != null && !pattern.hasMatch(value)) {
-          return field.patternMessage.isEmpty
-              ? field.label
-              : field.patternMessage;
+        final String? issue = _cropFieldProblem(section, index, field, row, l10n);
+        if (issue != null) {
+          problems[_cropErrorKey(section, index, field.key)] = issue;
         }
       }
     }
-    return null;
+    return problems;
+  }
+
+  String? _validate(RegistryIntakeSection section, AppLocalizations l10n) {
+    final Map<String, String> problems = _cropProblems(section);
+    if (problems.isEmpty) {
+      return null;
+    }
+    return problems.values.first;
+  }
+
+  bool _approvedCropPlanSelected(
+    RegistryIntakeSection section,
+    Map<String, Object?> row,
+  ) {
+    for (final RegistryIntakeField field in section.fields) {
+      if (!field.label.toLowerCase().contains('approved plan')) {
+        continue;
+      }
+      final String value = _text(row[field.key]).toLowerCase();
+      final String shown = _labelFor(field, row).toLowerCase();
+      if (value == 'yes' ||
+          value == 'true' ||
+          value.endsWith('_yes') ||
+          shown == 'yes' ||
+          shown.startsWith('yes')) {
+        return true;
+      }
+    }
+    for (final MapEntry<String, Object?> entry in row.entries) {
+      final String key = entry.key.toLowerCase();
+      if (!key.contains('approved') || !key.contains('plan')) {
+        continue;
+      }
+      final String value = _text(entry.value).toLowerCase();
+      if (value == 'yes' ||
+          value == 'true' ||
+          value.endsWith('_yes') ||
+          value == 'y') {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool _cultivationFieldLocked(
+    RegistryIntakeSection section,
+    int index,
+    RegistryIntakeField field,
+    Map<String, Object?> row,
+  ) {
+    if (widget.form.stage != 'cultivation') {
+      return false;
+    }
+    if (!_approvedCropPlanSelected(section, row)) {
+      return false;
+    }
+    if (_text(row['land_id']).isEmpty) {
+      return false;
+    }
+    const Set<String> editable = <String>{
+      'land_id',
+      'commodity',
+      'crop_local_name',
+      'local_name',
+      'cropping_system',
+    };
+    if (editable.contains(field.key)) {
+      return false;
+    }
+    if (field.label.toLowerCase().contains('local name') &&
+        !field.label.toLowerCase().contains('scientific')) {
+      return false;
+    }
+    return (_stageFilled[row]?.contains(field.key) ?? false) ||
+        _isAutofilled(section, index, field.key);
   }
 
   RegExp? _pattern(String source) {
@@ -1560,12 +1888,18 @@ class _CropRegistryIntakePageState
       _busy = true;
       _error = null;
     });
-    final ApiResult result = await _api.finalizeRegistryIntake(
+    if (_isLivestock && !await _sendLivestock(schema)) {
+      return;
+    }
+    final Future<ApiResult> finalizing = _api.finalizeRegistryIntake(
       <String, Object?>{
         'form_name': _schema?.formName ?? widget.formName,
         'form_id': widget.form.formId,
         'submission_id': _submissionId,
       },
+    );
+    final ApiResult result = await finalizing.catchError(
+      (Object _) => const ApiResult.offline(),
     );
     if (!mounted) {
       return;
@@ -1576,15 +1910,19 @@ class _CropRegistryIntakePageState
       return;
     }
     if (!result.ok) {
-      setState(() {
-        _busy = false;
-        _error = (result.message ?? '').isEmpty
-            ? (widget.formName == 'livestock'
-                  ? l10n.livestockFormsUnavailable
-                  : l10n.cropFormsUnavailable)
-            : result.message;
-      });
+      _showSubmitError(
+        IntakeSubmitError(result, step: null, saved: _savedSteps.length),
+      );
       return;
+    }
+    if (_isLivestock) {
+      _clearLivestockDraft();
+      _rememberReference(result);
+      setState(() => _busy = false);
+      await _showLivestockSubmitted();
+      if (!mounted) {
+        return;
+      }
     }
     Navigator.of(context).pop();
   }
@@ -1622,8 +1960,9 @@ class _CropRegistryIntakePageState
     RegistryIntakeSection section,
     AppLocalizations l10n,
   ) {
-    final int count =
-        (_records[section.id] ?? const <Map<String, Object?>>[]).length;
+    final int count = _isLivestock
+        ? _livestockPayload(section).length
+        : (_records[section.id] ?? const <Map<String, Object?>>[]).length;
     if (count == 0 && widget.finalizeOnConfirm) {
       return l10n.livestockNothingToSend;
     }
@@ -1640,10 +1979,29 @@ class _CropRegistryIntakePageState
     final DateTime last = field.dateConstraint == 'past-only'
         ? now
         : DateTime(now.year + 5);
+    DateTime? minimum = _isLivestock
+        ? DateTime.tryParse(field.minDate)
+        : null;
+    final String earlierKey = registryEffectiveNotBeforeField(
+      field,
+      section.fields,
+    );
+    if (earlierKey.isNotEmpty) {
+      final String earlier = _text(row[earlierKey]);
+      final DateTime? parsed = DateTime.tryParse(earlier);
+      if (parsed != null) {
+        minimum = minimum == null || parsed.isAfter(minimum) ? parsed : minimum;
+      }
+    }
+    final DateTime first = minimum != null && !minimum.isAfter(last)
+        ? minimum
+        : DateTime(1900);
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: now.isAfter(last) ? last : now,
-      firstDate: DateTime(1900),
+      initialDate: now.isAfter(last)
+          ? last
+          : (now.isBefore(first) ? first : now),
+      firstDate: first,
       lastDate: last,
     );
     if (picked == null || !mounted) {
@@ -1654,6 +2012,13 @@ class _CropRegistryIntakePageState
     setState(() {
       row[field.key] = value;
       _markManualPlanningEdit(section, row, field.key);
+      if (_isLivestock) {
+        _clearLivestockError(section, index, field.key);
+        _refreshLivestockDateOrder(section, index, row);
+      } else {
+        _clearCropFieldError(section, index, field.key);
+        _refreshCropDateOrderErrors(section, index, row);
+      }
       _autofilled['${section.id}:$index']?.remove(field.key);
       _controller(section, index, field, row).text = value;
       _applyFieldEffects(section, index, field, row);
@@ -1694,6 +2059,15 @@ class _CropRegistryIntakePageState
               .putIfAbsent('${section.id}:$index', () => <String>{})
               .add(entry.key);
         }
+        if (_isLivestock && target != null) {
+          _dropIncompatibleLivestock(section, index, row);
+          for (final RegistryIntakeField other in section.fields) {
+            if (other.dueOptionsField == target.key &&
+                _text(row[other.key]).isEmpty) {
+              _fillDueDate(section, index, other, row);
+            }
+          }
+        }
       }
     }
     for (final RegistryIntakeField other in section.fields) {
@@ -1704,6 +2078,9 @@ class _CropRegistryIntakePageState
       }
       if (other.dueBaseField == field.key ||
           other.dueOptionsField == field.key) {
+        if (_isLivestock && _text(row[other.key]).isNotEmpty) {
+          continue;
+        }
         _fillDueDate(section, index, other, row);
       }
     }
@@ -1732,7 +2109,7 @@ class _CropRegistryIntakePageState
     final int? days = int.tryParse(
       match?.attributes[field.dueDaysKey]?.toString() ?? '',
     );
-    if (days == null) {
+    if (days == null || (_isLivestock && days <= 0)) {
       return;
     }
     final String due = registryDateAfter(base, days);
@@ -1806,6 +2183,9 @@ class _CropRegistryIntakePageState
         _openMenu = null;
       }
       _markManualPlanningEdit(section, row, field.key);
+      if (_isLivestock) {
+        _clearLivestockError(section, index, field.key);
+      }
       _autofilled['${section.id}:$index']?.remove(field.key);
       _clearDependents(section, index, field, row);
       _applyFieldEffects(section, index, field, row);
@@ -1823,6 +2203,9 @@ class _CropRegistryIntakePageState
     }
     if (_isLaterCropStage) {
       await _changeStageSelection(section, field, row);
+    }
+    if (_isLivestock && mounted) {
+      _changeLivestockSelection(section, row);
     }
     if (mounted) {
       setState(() {});
@@ -2241,6 +2624,21 @@ class _CropRegistryIntakePageState
           }
         }
       } else if (_isPlanningDetails(section)) {
+        final (String, String)? coordinates = _initialPlanningCoordinates();
+        if (coordinates != null) {
+          for (final String key in <String>['latitude', 'longitude']) {
+            final RegistryIntakeField? geo = _fieldByKey(section, key);
+            if (geo != null && _text(row[key]).isEmpty) {
+              _setPlanningValue(
+                section,
+                index,
+                row,
+                key,
+                key == 'latitude' ? coordinates.$1 : coordinates.$2,
+              );
+            }
+          }
+        }
         Map<String, Object?> plot = const <String, Object?>{};
         final String landId = _text(row['land_id']);
         for (final RegistryIntakeOption option in _landOptions) {
@@ -5175,12 +5573,22 @@ class _CropRegistryIntakePageState
       unawaited(_fillAdditionalClusterValues(section));
     } else if (_isLaterCropStage) {
       unawaited(_fillStageSection(section));
+    } else if (_isLivestock) {
+      _livestock.touched = true;
+      _livestock.errors.remove(section.id);
+      _deriveLivestock(section);
     }
   }
 
   void _removeRecord(RegistryIntakeSection section, int index) {
     final List<Map<String, Object?>> rows = _records[section.id]!;
     if (rows.length <= 1 && section.needsRecord) {
+      return;
+    }
+    if (_isLivestock) {
+      if (!_livestockSaved(section)) {
+        _removeLivestockRecord(section, index);
+      }
       return;
     }
     setState(() {
@@ -5222,11 +5630,89 @@ class _CropRegistryIntakePageState
                           ),
                         ),
                       Expanded(child: _body(schema, l10n)),
+                      if (_error != null && _error == _submitError)
+                        _submitErrorBanner()
+                      else if (_isLivestock && _error != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              _error!,
+                              key: const Key('livestock-intake-error'),
+                              style: AppText.listSubtitle.copyWith(
+                                color: AppColors.priceDown,
+                              ),
+                            ),
+                          ),
+                        ),
                       _footer(l10n),
                     ],
                   ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _submitErrorBanner() {
+    final String survey = _isLivestock
+        ? 'Livestock Survey'
+        : 'Crop Sown Survey';
+    return Padding(
+      key: const Key('registry-intake-submit-error'),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          border: Border.all(color: AppColors.priceDown),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.3,
+                  ),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          '$survey not submitted',
+                          style: AppText.listTitle.copyWith(
+                            fontSize: 14,
+                            color: AppColors.priceDown,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _error!,
+                          key: _isLivestock
+                              ? const Key('livestock-intake-error')
+                              : null,
+                          style: AppText.listSubtitle.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                visualDensity: VisualDensity.compact,
+                onPressed: () => setState(() => _error = null),
+                icon: const Icon(Icons.close, size: 18),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -5239,6 +5725,10 @@ class _CropRegistryIntakePageState
       children: <Widget>[
         _farmerCard(l10n),
         const SizedBox(height: 12),
+        if (_isLivestock && _livestock.restored) ...<Widget>[
+          _livestockDraftNotice(),
+          const SizedBox(height: 12),
+        ],
         _tabs(schema),
         const SizedBox(height: 12),
         DecoratedBox(
@@ -5252,12 +5742,23 @@ class _CropRegistryIntakePageState
                   '${_step + 1}. ${section.title}',
                   style: AppText.listTitle.copyWith(fontSize: 16),
                 ),
+                if (_livestockSaved(section)) ...<Widget>[
+                  const SizedBox(height: 4),
+                  Text(
+                    'Already saved on the draft: it cannot change now. '
+                    'Use Start over to begin again.',
+                    key: const Key('livestock-saved-step'),
+                    style: AppText.listSubtitle.copyWith(fontSize: 13),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 if (section.isList)
                   ..._listSection(section, l10n)
                 else
                   ..._fields(section, 0, sectionFields: section.fields),
-                if (_error != null) ...<Widget>[
+                if (_error != null &&
+                    !_isLivestock &&
+                    _error != _submitError) ...<Widget>[
                   const SizedBox(height: 12),
                   Text(
                     _error!,
@@ -5358,10 +5859,11 @@ class _CropRegistryIntakePageState
 
   Widget _tab(RegistryIntakeSection section, int index) {
     final bool active = index == _step;
-    final int count =
-        (_records[section.id] ?? const <Map<String, Object?>>[]).length;
+    final int count = _isLivestock
+        ? _livestockCount(section)
+        : (_records[section.id] ?? const <Map<String, Object?>>[]).length;
     return GestureDetector(
-      onTap: index < _step
+      onTap: index < _step && !(_isLivestock && _busy)
           ? () => setState(() {
               _step = index;
               _openMenu = null;
@@ -5424,14 +5926,25 @@ class _CropRegistryIntakePageState
     final List<Map<String, Object?>> rows =
         _records[section.id] ?? <Map<String, Object?>>[];
     return <Widget>[
+      if (_isLivestock && rows.isEmpty) _livestockEmptyList(),
       for (int index = 0; index < rows.length; index++) ...<Widget>[
         _recordCard(section, index, rows[index], l10n),
         const SizedBox(height: 12),
       ],
+      if (_isLivestock && _livestock.errors[section.id] != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _livestockErrorText(
+            section.id,
+            _livestock.errors[section.id]!,
+          ),
+        ),
       Align(
         alignment: Alignment.centerLeft,
         child: OutlinedButton.icon(
-          onPressed: () => _addRecord(section),
+          onPressed: _livestockSaved(section)
+              ? null
+              : () => _addRecord(section),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.primary,
             backgroundColor: AppColors.surface,
@@ -5482,22 +5995,23 @@ class _CropRegistryIntakePageState
                     style: AppText.listTitle.copyWith(fontSize: 15),
                   ),
                 ),
-                GestureDetector(
-                  onTap: () => _removeRecord(section, index),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 8,
-                    ),
-                    child: Text(
-                      l10n.cropRemove,
-                      style: AppText.listTitle.copyWith(
-                        color: AppColors.priceDown,
-                        fontSize: 14,
+                if (!_livestockSaved(section))
+                  GestureDetector(
+                    onTap: () => _removeRecord(section, index),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 8,
+                      ),
+                      child: Text(
+                        l10n.cropRemove,
+                        style: AppText.listTitle.copyWith(
+                          color: AppColors.priceDown,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                   ),
-                ),
                 IconButton(
                   onPressed: () {
                     setState(() {
@@ -5532,12 +6046,23 @@ class _CropRegistryIntakePageState
       for (final RegistryIntakeField field in sectionFields)
         if (_fieldVisible(section, field, row)) field,
     ];
+    if (_isLivestock) {
+      return _livestockFields(section, index, row, visible);
+    }
     final List<Widget> children = <Widget>[];
     for (final RegistryIntakeField field in visible) {
+      final String errorKey = _cropErrorKey(section, index, field.key);
       children.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: _field(section, index, field, row),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              _field(section, index, field, row),
+              if (_cropFieldErrors[errorKey] != null)
+                _livestockErrorText(errorKey, _cropFieldErrors[errorKey]!),
+            ],
+          ),
         ),
       );
     }
@@ -5555,7 +6080,29 @@ class _CropRegistryIntakePageState
       row,
       hideUntilShown: widget.formName == 'livestock',
     );
+    final bool cultivationLocked =
+        _cultivationFieldLocked(section, index, field, row);
+    final bool readOnlyField = field.readOnly || cultivationLocked;
     final bool planningLand = _isPlanningLand(section, field);
+    if (_isLivestock &&
+        (field.readOnly ||
+            field.computesAge ||
+            _livestockSaved(section) ||
+            (!section.isList &&
+                field.key != 'farmer_id' &&
+                _livestock.locked.contains(field.key)))) {
+      final String shown = _livestockShownValue(section, field, row);
+      return ReportFieldLabel(
+        label: field.label,
+        required: !field.readOnly && !field.computesAge && required,
+        child: ReportFieldBox(
+          text: shown,
+          hint: AppLocalizations.of(context).cropFilledByForm,
+          autofilled: shown.isNotEmpty,
+          readOnly: true,
+        ),
+      );
+    }
     if (planningLand || field.chooses || field.options.isNotEmpty) {
       final String menuId = '${section.id}:$index:${field.key}';
       final List<RegistryIntakeOption> options = planningLand
@@ -5583,6 +6130,9 @@ class _CropRegistryIntakePageState
               ),
           ],
           selectedId: field.picksMany ? '' : _text(row[field.key]),
+          panelHint: _isLivestock && field.picksAnimal && options.isEmpty
+              ? _livestockAnimalHint(field)
+              : null,
           onOpen: () => _toggleMenu(section, index, field, row),
           onSelect: (String id) => _select(section, index, field, row, id),
         ),
@@ -5594,14 +6144,14 @@ class _CropRegistryIntakePageState
         label: field.label,
         required: required,
         child: ReportFieldBox(
-          text: value,
+          text: _isLivestock ? _livestockDateLabel(value) : value,
           hint: field.placeholder.isEmpty
               ? AppLocalizations.of(context).cropSelectNamed(field.label)
               : field.placeholder,
           autofilled: auto,
           icon: Icons.calendar_today_outlined,
           menu: true,
-          onTap: field.readOnly
+          onTap: readOnlyField
               ? null
               : () => _pickDate(section, index, field, row),
         ),
@@ -5618,14 +6168,17 @@ class _CropRegistryIntakePageState
       required: required,
       child: ReportFieldBox(
         controller: controller,
-        hint: field.readOnly && controller.text.isEmpty
+        hint: readOnlyField && controller.text.isEmpty
             ? AppLocalizations.of(context).cropFilledByForm
             : (field.placeholder.isEmpty
                   ? AppLocalizations.of(context).cropEnterNamed(field.label)
                   : field.placeholder),
-        autofilled: auto || (field.readOnly && controller.text.isNotEmpty),
+        autofilled: auto || (readOnlyField && controller.text.isNotEmpty),
         readOnly:
-            field.readOnly ||
+            readOnlyField ||
+            (_isLivestock &&
+                field.key == 'farmer_id' &&
+                _text(row[field.key]).isNotEmpty) ||
             (_isCropPlanning &&
                 field.key == 'land_id' &&
                 (section.id == 'cropsown_cluster_details_section_01' ||
@@ -5634,7 +6187,17 @@ class _CropRegistryIntakePageState
             ? const TextInputType.numberWithOptions(decimal: true)
             : TextInputType.text,
         onChanged: (String value) {
-          row[field.key] = value;
+          String next = value;
+          if (field.numeric && next.contains('-')) {
+            next = next.replaceAll('-', '');
+            if (controller.text != next) {
+              controller.value = TextEditingValue(
+                text: next,
+                selection: TextSelection.collapsed(offset: next.length),
+              );
+            }
+          }
+          row[field.key] = next;
           _markManualPlanningEdit(section, row, field.key);
           _autofilled['${section.id}:$index']?.remove(field.key);
           if (_isLaterCropStage &&
@@ -5642,7 +6205,34 @@ class _CropRegistryIntakePageState
             unawaited(_changeStageSelection(section, field, row));
           }
           if (field.key == 'cluster_area_timad') {
-            _syncClusterHectares(section, index, row, value);
+            _syncClusterHectares(section, index, row, next);
+          }
+          if (_isLivestock) {
+            if (_livestock.errors.containsKey(
+              _livestockErrorKey(section, index, field.key),
+            )) {
+              setState(() => _clearLivestockError(section, index, field.key));
+            }
+            if (field.numeric) {
+              final String? negative = registryNegativeNumberMessage(field, next);
+              if (negative != null) {
+                _livestock.errors[_livestockErrorKey(section, index, field.key)] =
+                    negative;
+              }
+            }
+            if (section.isList) {
+              _refreshLivestockCount(section);
+            }
+          } else if (field.numeric) {
+            final String id = _cropErrorKey(section, index, field.key);
+            final String? negative = registryNegativeNumberMessage(field, next);
+            setState(() {
+              if (negative == null) {
+                _cropFieldErrors.remove(id);
+              } else {
+                _cropFieldErrors[id] = negative;
+              }
+            });
           }
         },
       ),
@@ -5675,9 +6265,14 @@ class _CropRegistryIntakePageState
   }
 
   Widget _footer(AppLocalizations l10n) {
+    final int sections = _schema?.sections.length ?? 0;
     return ReportStepFooter(
       onPrevious: _step == 0 || _busy ? null : _previous,
       onNext: _busy ? null : _saveNext,
+      onSaveDraft: _isLivestock ? () => _saveLivestockDraft(l10n) : null,
+      nextLabel: _isLivestock && _step == sections - 1
+          ? l10n.cropSubmitAction
+          : null,
     );
   }
 }

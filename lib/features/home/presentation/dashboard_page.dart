@@ -21,6 +21,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/accessible_tap_target.dart';
 import '../../../core/widgets/app_error_alert.dart';
+import '../../../core/widgets/profile_photo.dart';
 import '../../../core/widgets/search_clear_button.dart';
 import '../../grievances/presentation/da_grievance_queue_page.dart';
 import '../../broadcast/presentation/broadcast_page.dart';
@@ -59,6 +60,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   String? _attendanceDay;
   Map<String, int> _unread = const <String, int>{};
   String _profileName = '';
+  String _profilePhoto = '';
   String _identityKey = '';
 
   @override
@@ -92,10 +94,14 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       setState(() {
         _identityKey = key;
         _profileName = '';
+        _profilePhoto = '';
       });
       return;
     }
     setState(() {
+      if (_identityKey != key) {
+        _profilePhoto = '';
+      }
       _identityKey = key;
       _profileName = account.fullName.trim();
     });
@@ -110,10 +116,12 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       }
       final DaOwnProfile? profile = daOwnProfileFromResponse(result.json);
       final String name = profile?.fullName.trim() ?? '';
-      if (name.isEmpty) {
-        return;
-      }
-      setState(() => _profileName = name);
+      setState(() {
+        _profilePhoto = profile?.photoUrl.trim() ?? '';
+        if (name.isNotEmpty) {
+          _profileName = name;
+        }
+      });
     } on Object {
       return;
     }
@@ -632,6 +640,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       accountKey == _identityKey ? _profileName : '',
       live?.agentName ?? '',
     );
+    final String photo = signedIn && accountKey == _identityKey
+        ? _profilePhoto
+        : '';
     final String savedPlace = _savedPlace(ref);
     final String woreda = live?.woreda.trim() ?? '';
     final String kebele = live?.kebele.trim() ?? '';
@@ -697,6 +708,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                   if (!searching)
                     _HomeLowerCard(
                       initials: _initials(name),
+                      photo: photo,
                       name: name,
                       role: roleLine,
                       agenda: agenda,
@@ -830,8 +842,17 @@ bool _hits(String query, List<String> fields) {
   return false;
 }
 
+const double _homeLogoRowHeight = 60;
+const double _homeLogoPadding = 6;
+
 double _homeTopBarExtent(BuildContext context) {
-  return MediaQuery.paddingOf(context).top + 8 + 28 + 12 + 48 + 12;
+  return MediaQuery.paddingOf(context).top +
+      8 +
+      _homeLogoRowHeight +
+      _homeLogoPadding * 2 +
+      12 +
+      48 +
+      12;
 }
 
 class _HomeGreenBg extends StatelessWidget {
@@ -900,17 +921,36 @@ class _HomeTopBar extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Semantics(
-                    image: true,
-                    label: AppLocalizations.of(context).navHome,
-                    child: Image.asset(
-                      AppImages.logo,
-                      height: 28,
-                      fit: BoxFit.contain,
-                      filterQuality: FilterQuality.medium,
-                      excludeFromSemantics: true,
+                SizedBox(
+                  height: _homeLogoRowHeight + _homeLogoPadding * 2,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Semantics(
+                      image: true,
+                      label: AppLocalizations.of(context).navHome,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: AppColors.surface.withValues(alpha: 0.75),
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(12),
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: _homeLogoPadding,
+                          ),
+                          child: Image.asset(
+                            AppImages.artiLogo,
+                            key: const Key('home-arti-logo'),
+                            height: _homeLogoRowHeight,
+                            fit: BoxFit.contain,
+                            // cacheHeight: 216,
+                            filterQuality: FilterQuality.medium,
+                            excludeFromSemantics: true,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -1052,6 +1092,7 @@ class _HomeTopBar extends StatelessWidget {
 class _HomeLowerCard extends StatelessWidget {
   const _HomeLowerCard({
     required this.initials,
+    required this.photo,
     required this.name,
     required this.role,
     required this.agenda,
@@ -1065,6 +1106,7 @@ class _HomeLowerCard extends StatelessWidget {
   });
 
   final String initials;
+  final String photo;
   final String name;
   final String role;
   final String agenda;
@@ -1096,6 +1138,7 @@ class _HomeLowerCard extends StatelessWidget {
                     Expanded(
                       child: _AgentCard(
                         initials: initials,
+                        photo: photo,
                         name: name,
                         role: role,
                         agenda: agenda,
@@ -1201,6 +1244,7 @@ class _WorkRing extends StatelessWidget {
 class _AgentCard extends StatelessWidget {
   const _AgentCard({
     required this.initials,
+    required this.photo,
     required this.name,
     required this.role,
     required this.agenda,
@@ -1208,6 +1252,7 @@ class _AgentCard extends StatelessWidget {
   });
 
   final String initials;
+  final String photo;
   final String name;
   final String role;
   final String agenda;
@@ -1231,15 +1276,15 @@ class _AgentCard extends StatelessWidget {
                     color: AppColors.surface,
                     shape: BoxShape.circle,
                   ),
-                  child: SizedBox.square(
-                    dimension: 42,
-                    child: Center(
-                      child: Text(
-                        initials,
-                        style: AppText.listTitle.copyWith(
-                          color: AppColors.primary,
-                          fontSize: 14,
-                        ),
+                  child: ProfilePhoto(
+                    url: photo,
+                    size: 42,
+                    imageKey: const Key('home-agent-photo'),
+                    fallback: Text(
+                      initials,
+                      style: AppText.listTitle.copyWith(
+                        color: AppColors.primary,
+                        fontSize: 14,
                       ),
                     ),
                   ),

@@ -116,9 +116,6 @@ void main() {
       await open(tester, script, stage: stage);
       expect(find.text('1234567890123456'), findsOneWidget);
       await next(tester);
-      expect(find.text('9.25'), findsOneWidget);
-      expect(find.text('38.75'), findsOneWidget);
-      await next(tester);
       expect(find.text('Xaafii'), findsWidgets);
 
       await next(tester);
@@ -168,7 +165,6 @@ void main() {
     await open(tester, script, stage: 'cultivation');
     await next(tester);
     await next(tester);
-    await next(tester);
     final List<Map<String, dynamic>> rows = payload(
       script,
       'cropsown_cultivation_details_section_01',
@@ -181,7 +177,6 @@ void main() {
   ) async {
     final _Script script = _Script();
     await open(tester, script, stage: 'cultivation');
-    await next(tester);
     await next(tester);
     await choose(tester, 'Teff', 'Maize');
     await next(tester);
@@ -201,7 +196,6 @@ void main() {
     final _Script script = _Script();
     await open(tester, script, stage: 'cultivation');
     await next(tester);
-    await next(tester);
     await tester.enterText(_fieldInput('Local Name').first, 'Edited name');
     await tester.enterText(_fieldInput('Water source').first, '');
     await tester.pumpAndSettle();
@@ -220,7 +214,6 @@ void main() {
     final _Script script = _Script()..failHistory = true;
     await open(tester, script, stage: 'sowing');
     await next(tester);
-    await next(tester);
     expect(find.text('Enter Land ID'), findsOneWidget);
     await tester.enterText(_fieldInput('Land ID').first, 'LAND-001');
     await tester.pumpAndSettle();
@@ -234,7 +227,7 @@ void main() {
   ) async {
     final _Script script = _Script();
     await open(tester, script, stage: 'cultivation', formName: 'livestock');
-    expect(script.paths.where((String p) => p.contains('/farmers/')), isEmpty);
+    expect(script.paths.where((String p) => p.endsWith('/crops')), isEmpty);
   });
 }
 

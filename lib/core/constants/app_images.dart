@@ -3,7 +3,7 @@
 /// Home service icons are the files in [assets/png]. Loading that path lets
 /// Flutter choose the matching file in `2.0x` or `3.0x` for the device.
 abstract final class AppImages {
-  static const String logo = 'assets/images/app_logo.png';
+  static const String artiLogo = 'assets/images/arti_app_logo.png';
   static const String btnBack = 'assets/icons/btn_back.svg';
   static const String readScreen = 'assets/images/read_screen.png';
   static const String signinHighland = 'assets/images/signin_highland.jpg';

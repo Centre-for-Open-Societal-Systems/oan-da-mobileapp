@@ -9,11 +9,11 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_select_menu.dart';
 import '../../../core/widgets/screen_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
-import '../../reports/domain/crop_geo.dart';
 import '../../reports/presentation/report_fields.dart';
 
 /// Collects one farmer's answers for a survey.
@@ -22,10 +22,14 @@ class SurveyCollectPage extends ConsumerStatefulWidget {
     super.key,
     required this.surveyId,
     this.farmerTotal = 0,
+    this.onSubmitted,
   });
 
   final String surveyId;
   final int farmerTotal;
+
+  /// Called after a response is saved.
+  final VoidCallback? onSubmitted;
 
   @override
   ConsumerState<SurveyCollectPage> createState() => _SurveyCollectPageState();
@@ -44,6 +48,10 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
   bool _submitting = false;
   bool _done = false;
   String? _error;
+  String _startedAt = '';
+  String? _completedAt;
+  String? _opId;
+  final Set<String> _submitted = <String>{};
   final Map<String, String> _ratings = <String, String>{};
   final Map<String, List<String>> _multi = <String, List<String>>{};
   final Map<String, TextEditingController> _texts =
@@ -107,6 +115,31 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
     }
   }
 
+  /// Reloads the survey so progress and answered farmers are current.
+  Future<void> _refresh() async {
+    try {
+      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
+          .survey(widget.surveyId);
+      final SurveyForm? form = result.ok
+          ? surveyFormFromResponse(result.json)
+          : null;
+      if (!mounted || form == null) {
+        return;
+      }
+      for (final SurveyParameter parameter in form.parameters) {
+        if (parameter.type == 'text') {
+          _texts.putIfAbsent(parameter.id, TextEditingController.new);
+        }
+      }
+      setState(() => _form = form);
+    } on Object {
+      // The response is saved; the farmer stays marked as answered.
+    }
+  }
+
+  bool _answered(SurveyForm form, RegistryFarmer farmer) =>
+      form.hasAnswered(farmer) || _submitted.contains(_surveyFarmerId(farmer));
+
   RegistryFarmer? get _farmer {
     for (final RegistryFarmer farmer in _farmers) {
       if (farmer.farmerId == _farmerId) {
@@ -157,7 +190,19 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
   }
 
   Future<void> _selectFarmer(String id) async {
+    final SurveyForm? form = _form;
+    if (_submitting ||
+        (form != null &&
+            _farmers.any(
+              (RegistryFarmer farmer) =>
+                  farmer.farmerId == id && _answered(form, farmer),
+            ))) {
+      return;
+    }
     setState(() {
+      _startedAt = _localDateTime(DateTime.now());
+      _completedAt = null;
+      _opId = null;
       _farmerId = id;
       _menuOpen = false;
       _step = 0;
@@ -174,6 +219,9 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
   }
 
   Future<void> _submit(SurveyForm form, RegistryFarmer farmer) async {
+    if (_submitting || _done || _answered(form, farmer)) {
+      return;
+    }
     final bool declined = _consent == 'declined';
     if (!declined && _missing(form) > 0) {
       setState(() {
@@ -194,9 +242,6 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
       _error = null;
     });
     final Map<String, Object?> answers = <String, Object?>{};
-    for (final SurveyParameter parameter in form.autos) {
-      answers[parameter.id] = _autoValue(parameter, farmer);
-    }
     if (!declined) {
       for (final SurveyParameter parameter in form.asked) {
         switch (parameter.type) {
@@ -224,24 +269,43 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
         }
       }
     }
+    final String farmerId = _surveyFarmerId(farmer);
+    final String opId = _opId ??= _clientOpId();
+    final String completedAt = _completedAt ??= _localDateTime(DateTime.now());
+    final String startedAt =
+        _startedAt.isNotEmpty && _startedAt.compareTo(completedAt) <= 0
+        ? _startedAt
+        : completedAt;
     try {
       final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
           .submitSurveyResponse(widget.surveyId, <String, Object?>{
-            'farmer_id': farmer.farmerId,
+            'farmer_id': farmerId,
             'consent': declined ? 'declined' : 'granted',
             'answers': answers,
-            'sync_state': 'Synced',
-            'client_op_id': _clientOpId(),
+            if (farmer.kebele.isNotEmpty) 'kebele': farmer.kebele,
+            'sync_state': declined ? 'Declined' : 'Synced',
+            'client_op_id': opId,
+            'started_at': startedAt,
+            'completed_at': completedAt,
           });
+      final String? failure = _failureMessage(result);
+      if (failure == null) {
+        widget.onSubmitted?.call();
+      }
       if (!mounted) {
         return;
       }
-      final String? failure = _failureMessage(result);
       setState(() {
         _submitting = false;
         _error = failure;
         _done = failure == null;
+        if (_done) {
+          _submitted.add(farmerId);
+        }
       });
+      if (_done) {
+        await _refresh();
+      }
     } on Object {
       if (mounted) {
         setState(() => _submitting = false);
@@ -353,19 +417,24 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
             l10n.surveyProgressFarmers(form.collected, total),
           ),
           const SizedBox(height: 8),
-          ReportMenuField(
+          ReportFieldLabel(
             label: l10n.visitsFarmer,
-            hint: l10n.surveySelectFarmer,
-            value: farmer == null ? '' : _farmerLabel(farmer),
-            open: _menuOpen,
-            highlight: true,
-            options: <CropGeoValue>[
-              for (final RegistryFarmer item in _farmers)
-                CropGeoValue(id: item.farmerId, name: _farmerLabel(item)),
-            ],
-            selectedId: _farmerId,
-            onOpen: () => setState(() => _menuOpen = !_menuOpen),
-            onSelect: _selectFarmer,
+            child: AppSelectMenu(
+              key: const Key('survey-farmer-menu'),
+              label: '',
+              hint: l10n.surveySelectFarmer,
+              panelHint: l10n.surveySelectFarmer,
+              value: farmer == null ? '' : _farmerLabel(farmer),
+              open: _menuOpen,
+              emphasized: true,
+              options: <AppSelectOption>[
+                for (final RegistryFarmer item in _farmers)
+                  _farmerOption(l10n, form, item),
+              ],
+              selectedId: _farmerId,
+              onOpen: () => setState(() => _menuOpen = !_menuOpen),
+              onSelect: _selectFarmer,
+            ),
           ),
           if (farmer != null) ...<Widget>[
             const SizedBox(height: 12),
@@ -373,6 +442,24 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
           ],
         ],
       ),
+    );
+  }
+
+  AppSelectOption _farmerOption(
+    AppLocalizations l10n,
+    SurveyForm form,
+    RegistryFarmer farmer,
+  ) {
+    final bool answered = _answered(form, farmer);
+    return AppSelectOption(
+      id: farmer.farmerId,
+      label: farmer.name.isEmpty ? _surveyFarmerId(farmer) : farmer.name,
+      subtitle: <String>[
+        if (farmer.regId.isNotEmpty) farmer.regId,
+        if (farmer.kebele.isNotEmpty) farmer.kebele,
+      ].join(' · '),
+      badge: answered ? l10n.surveyFarmerAnswered : '',
+      enabled: !answered,
     );
   }
 
@@ -1113,6 +1200,16 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
       child: Padding(padding: const EdgeInsets.all(16), child: child),
     );
   }
+}
+
+String _surveyFarmerId(RegistryFarmer farmer) =>
+    farmer.regId.isNotEmpty ? farmer.regId : farmer.farmerId;
+
+String _localDateTime(DateTime time) {
+  String two(int value) => value.toString().padLeft(2, '0');
+  return '${time.year.toString().padLeft(4, '0')}-${two(time.month)}-'
+      '${two(time.day)} ${two(time.hour)}:${two(time.minute)}:'
+      '${two(time.second)}';
 }
 
 String _farmerLabel(RegistryFarmer farmer) {

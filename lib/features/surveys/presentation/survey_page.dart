@@ -74,6 +74,21 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
     }
   }
 
+  Future<void> _refresh() async {
+    if (!mounted) {
+      return;
+    }
+    try {
+      final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
+          .surveysAll();
+      if (mounted && result.ok) {
+        setState(() => _surveys = surveysFromResponse(result.json));
+      }
+    } on Object {
+      // Keep the list already shown.
+    }
+  }
+
   @override
   void dispose() {
     _search.dispose();
@@ -136,6 +151,7 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                             open: _open == index,
                             divider: index > 0,
                             farmerTotal: _farmerTotal,
+                            onSubmitted: _refresh,
                             onToggle: () => setState(() {
                               _open = _open == index ? null : index;
                             }),
@@ -226,7 +242,10 @@ class _SurveyRow extends StatelessWidget {
     required this.divider,
     required this.farmerTotal,
     required this.onToggle,
+    required this.onSubmitted,
   });
+
+  final VoidCallback onSubmitted;
 
   final DaSurvey survey;
   final bool open;
@@ -349,6 +368,7 @@ class _SurveyRow extends StatelessWidget {
                             builder: (_) => SurveyCollectPage(
                               surveyId: survey.id,
                               farmerTotal: farmerTotal,
+                              onSubmitted: onSubmitted,
                             ),
                           ),
                         );

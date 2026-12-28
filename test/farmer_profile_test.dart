@@ -191,6 +191,22 @@ void main() {
     expect(find.text('No records'), findsOneWidget);
     expect(find.text('Tigray'), findsOneWidget);
     expect(find.text('Lekatit'), findsOneWidget);
+    await tester.ensureVisible(find.text('Livestock').last);
+    await tester.tap(find.text('Livestock').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Ear Tag Replacement'), findsOneWidget);
+    expect(find.text('Old Ear Tag: —'), findsOneWidget);
+    expect(
+      find.text('The Livestock API does not provide this yet.'),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.text('Imports & Audit'));
+    await tester.tap(find.text('Imports & Audit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Import Batch Details'), findsOneWidget);
+    expect(find.text('Audit Log Details'), findsOneWidget);
+    expect(find.text('Batch ID: —'), findsOneWidget);
+    expect(find.text('Session ID: —'), findsOneWidget);
     expect(
       script.uris.any(
         (Uri uri) => uri.path.endsWith('/farmers/FR-763298575803/livestock'),

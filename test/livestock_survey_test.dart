@@ -123,34 +123,22 @@ void main() {
 
     await tester.tap(find.text('Save & Next'));
     await tester.pumpAndSettle();
-    expect(script.savedSections, <String>['livestock_farmer_lookup']);
+    expect(script.savedSections, isEmpty);
     expect(find.text('DA name'), findsOneWidget);
     expect(find.text('Lami Kuma'), findsWidgets);
 
     await tester.tap(find.text('Save & Next'));
     await tester.pumpAndSettle();
-    expect(script.savedSections, <String>[
-      'livestock_farmer_lookup',
-      'livestock_survey_personnel_section_02',
-    ]);
-    expect(find.text('Region'), findsOneWidget);
+    expect(script.savedSections, isEmpty);
+    expect(
+      find.text('Your area: Oromiya › Misrak Hararge › Haremaya › Damota'),
+      findsOneWidget,
+    );
+    expect(find.text('Region'), findsNothing);
 
     await tester.tap(find.text('Save & Next'));
     await tester.pumpAndSettle();
-    expect(script.savedSections, <String>[
-      'livestock_farmer_lookup',
-      'livestock_survey_personnel_section_02',
-      'livestock_livestock_location_section_03',
-    ]);
-    expect(script.savedBodies.last['submission_id'], isNotNull);
-    expect(
-      (script.savedBodies.last['section_payload'] as List<Object?>).first,
-      containsPair('geo_lowest_level_value_id', '41006888015'),
-    );
-    expect(
-      (script.savedBodies.last['section_payload'] as List<Object?>).first,
-      isNot(contains('region')),
-    );
+    expect(script.savedSections, isEmpty);
     expect(find.text('Species'), findsOneWidget);
     expect(find.text('Ear tag'), findsOneWidget);
     expect(find.text('Number of animals (head count)'), findsNothing);
@@ -169,6 +157,37 @@ void main() {
     expect(
       find.text('Secondary identifier', skipOffstage: false),
       findsOneWidget,
+    );
+
+    await tester.tap(find.text('Submit'));
+    await tester.pumpAndSettle();
+    expect(script.savedSections, isEmpty);
+    await tester.tap(find.text('Confirm & submit →'));
+    await tester.pumpAndSettle();
+    expect(script.savedSections, <String>[
+      'livestock_farmer_lookup',
+      'livestock_survey_personnel_section_02',
+      'livestock_livestock_location_section_03',
+      'livestock_animal_details_section_01',
+    ]);
+    final Map<String, Object?> location = script.savedBodies[2];
+    expect(location['submission_id'], isNotNull);
+    final Object? row = (location['section_payload'] as List<Object?>).first;
+    expect(row, containsPair('geo_lowest_level_value_id', '41006888010'));
+    expect(
+      row,
+      containsPair(
+        'internal_record_id',
+        '709ba501-c623-46ca-a352-688091b4307e',
+      ),
+    );
+    expect(row, isNot(contains('region')));
+    expect(
+      (script.savedBodies.last['section_payload'] as List<Object?>).first,
+      containsPair(
+        'link_internal_record_id',
+        '709ba501-c623-46ca-a352-688091b4307e',
+      ),
     );
   });
 }
@@ -354,6 +373,10 @@ const Map<String, Object?> _livestockMe = <String, Object?>{
       'name': 'Lami Kuma',
       'mobile_number': '+251922034620',
     },
+    'region': <String, Object?>{'id': 'ET04', 'name': 'Oromiya'},
+    'zone': <String, Object?>{'id': 'ET0410', 'name': 'Misrak Hararge'},
+    'woreda': <String, Object?>{'id': 'ET041006', 'name': 'Haremaya'},
+    'kebele': <String, Object?>{'id': '41006888010', 'name': 'Damota'},
   },
 };
 

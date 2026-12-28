@@ -194,6 +194,7 @@ class _DaGrievanceDetailPageState extends ConsumerState<DaGrievanceDetailPage> {
             label: l10n.grievanceStatusLabel,
             value: _first(<String>[detail?.status ?? '', ticket?.status ?? '']),
           ),
+          (label: l10n.grievanceDuplicateOf, value: detail?.duplicateOf ?? ''),
         ].where((({String label, String value}) field) {
           return field.value.isNotEmpty;
         }).toList();

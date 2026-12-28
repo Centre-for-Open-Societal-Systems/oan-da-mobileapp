@@ -183,6 +183,153 @@ void main() {
     expect(saved.internalRecordId, 'c2645851-19ef-49ad-8f50-54ede7458880');
   });
 
+  test('crop forms hide the crop location tab when other steps remain', () {
+    final RegistryIntakeForm? form = registryIntakeFromResponse(
+      <String, Object?>{
+        'data': <String, Object?>{
+          'form_id': 'form-1',
+          'form_name': 'cropsown',
+          'intake_form': <String, Object?>{
+            'tabs': <Object?>[
+              <String, Object?>{
+                'sections': <Object?>[
+                  <String, Object?>{
+                    'section_id': 'crop_farmer_lookup',
+                    'section_order': 1,
+                    'section_register_id': 'register-1',
+                    'is_list': false,
+                    'section_ui_schema': <String, Object?>{
+                      'section-title': 'Farmer lookup',
+                      'panels': <Object?>[
+                        <String, Object?>{
+                          'widgets': <Object?>[
+                            <String, Object?>{
+                              'widget': 'text',
+                              'widget-id': 'farmer_id',
+                              'widget-label': 'Farmer ID',
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  },
+                  <String, Object?>{
+                    'section_id': 'cropsown_cropsown_location_section_03',
+                    'section_order': 2,
+                    'section_register_id': 'register-1',
+                    'is_list': false,
+                    'section_ui_schema': <String, Object?>{
+                      'section-title': 'Crop location',
+                      'panels': <Object?>[
+                        <String, Object?>{
+                          'widgets': <Object?>[
+                            <String, Object?>{
+                              'widget': 'oan-geo-point',
+                              'widget-id': 'point',
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  },
+                  <String, Object?>{
+                    'section_id': 'planning',
+                    'section_order': 3,
+                    'section_register_id': 'register-1',
+                    'is_list': false,
+                    'section_ui_schema': <String, Object?>{
+                      'section-title': 'Planning details',
+                      'panels': <Object?>[
+                        <String, Object?>{
+                          'widgets': <Object?>[
+                            <String, Object?>{
+                              'widget': 'text',
+                              'widget-id': 'land_id',
+                              'widget-label': 'Land ID',
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    );
+    expect(form, isNotNull);
+    expect(
+      form!.sections.map((RegistryIntakeSection section) => section.title),
+      <String>['Farmer lookup', 'Planning details'],
+    );
+  });
+
+  test('registry infers end date ordering after start date', () {
+    const RegistryIntakeField end = RegistryIntakeField(
+      key: 'end_gc',
+      label: 'End date',
+      widget: 'date',
+      required: false,
+      readOnly: false,
+      placeholder: '',
+      options: <RegistryIntakeOption>[],
+      source: null,
+      condition: null,
+      parentKey: '',
+      pattern: '',
+      patternMessage: '',
+      maxLength: 0,
+      equalsPath: '',
+      equalsMessage: '',
+    );
+    const RegistryIntakeField start = RegistryIntakeField(
+      key: 'start_gc',
+      label: 'Start date',
+      widget: 'date',
+      required: false,
+      readOnly: false,
+      placeholder: '',
+      options: <RegistryIntakeOption>[],
+      source: null,
+      condition: null,
+      parentKey: '',
+      pattern: '',
+      patternMessage: '',
+      maxLength: 0,
+      equalsPath: '',
+      equalsMessage: '',
+    );
+    expect(
+      registryEffectiveNotBeforeField(end, <RegistryIntakeField>[start, end]),
+      'start_gc',
+    );
+    expect(
+      registryNegativeNumberMessage(
+        const RegistryIntakeField(
+          key: 'qty',
+          label: 'Quantity',
+          widget: 'number',
+          required: false,
+          readOnly: false,
+          placeholder: '',
+          options: <RegistryIntakeOption>[],
+          source: null,
+          condition: null,
+          parentKey: '',
+          pattern: '',
+          patternMessage: '',
+          maxLength: 0,
+          equalsPath: '',
+          equalsMessage: '',
+        ),
+        '-3',
+      ),
+      'Quantity cannot be negative.',
+    );
+  });
+
   test('planning location expands geo hierarchy and map coordinates', () {
     final RegistryIntakeForm? form = registryIntakeFromResponse(
       <String, Object?>{

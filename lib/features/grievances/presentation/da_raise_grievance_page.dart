@@ -123,6 +123,10 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     }
   }
 
+  bool get _isVoice =>
+      _voiceBytes != null ||
+      _attachments.any((_RaisedFile file) => grievanceIsAudioFile(file.name));
+
   bool get _fieldsValid {
     if (_forFarmer && _farmerId.text.trim().length < 3) {
       return false;
@@ -140,12 +144,12 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       return false;
     }
     if ((_category ?? '').trim().isEmpty ||
-        _selectedType.isEmpty ||
+        _submittedType.isEmpty ||
         _areaId.isEmpty) {
       return false;
     }
     return _subject.text.trim().length >= 20 &&
-        _description.text.trim().length >= 20;
+        (_isVoice || _description.text.trim().length >= 20);
   }
 
   bool get _canSubmit {
@@ -499,6 +503,22 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     if (type.isNotEmpty && types.contains(type)) {
       return type;
     }
+    return '';
+  }
+
+  /// The API requires a type that belongs to the category. Without a choice,
+  /// use the category's own Other type, else its first type.
+  String get _submittedType {
+    final String type = _selectedType;
+    if (type.isNotEmpty) {
+      return type;
+    }
+    final List<String> types = _typeIds();
+    for (final String item in types) {
+      if (item.trim().toLowerCase() == 'other') {
+        return item;
+      }
+    }
     return types.isEmpty ? '' : types.first;
   }
 
@@ -507,7 +527,7 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     for (final DaGrievanceCategoryOption item
         in _options?.categories ?? const <DaGrievanceCategoryOption>[]) {
       if (item.label == category) {
-        return item.categoryForType(_selectedType);
+        return item.categoryForType(_submittedType);
       }
     }
     return category;
@@ -777,9 +797,11 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
         label: l10n.grievanceDescriptionHeading,
         controller: _description,
         hint: l10n.raiseIssueHint,
-        required: true,
-        caption: l10n.raiseDescriptionRule,
-        captionError: _description.text.trim().length < 20,
+        required: !_isVoice,
+        caption: _isVoice
+            ? l10n.raiseDescriptionOptional
+            : l10n.raiseDescriptionRule,
+        captionError: !_isVoice && _description.text.trim().length < 20,
       ),
       const SizedBox(height: 12),
       _Label(l10n.raiseVoiceNote, required: false),
@@ -886,15 +908,17 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
             catalog: (String item) => grievanceCategoryName(l10n, item),
           ),
           onPicked: (String id) {
+            if (_category != id) {
+              _type = null;
+            }
             _category = id;
-            final List<String> types = _typeIds();
-            _type = types.isEmpty ? null : types.first;
           },
         ),
       ),
       const SizedBox(height: 12),
       _Menu(
         label: l10n.raiseGrievanceType,
+        required: false,
         value: _choiceLabel(
           l10n,
           _selectedType.isEmpty ? null : _selectedType,
@@ -1120,7 +1144,11 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
         : _fallbackPhone;
     return <String, Object?>{
       'subject': _subject.text.trim(),
-      'description': _description.text.trim(),
+      'description': grievanceSubmissionDescription(
+        _description.text,
+        voice: _isVoice,
+      ),
+      if (_isVoice) 'skip_duplicate_check': 1,
       if (_forFarmer) 'priority': _priorityValue(),
       'raised_for': _forFarmer ? 'Farmer' : 'Self',
       if (_forFarmer) 'farmer_id': _farmerId.text.trim(),
@@ -1131,7 +1159,7 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       'administrative_area': area,
       'administrative_unit': _registryCode(_kebeleName) ? '' : _kebeleName,
       'service_category': _submittedCategory(),
-      'grievance_type': _selectedType,
+      'grievance_type': _submittedType,
       'desired_outcome': _outcome.text.trim(),
       'consent_given': _consent ? 1 : 0,
       'is_anonymous': _anonymous ? 1 : 0,
@@ -1579,12 +1607,14 @@ class _Menu extends StatelessWidget {
     required this.value,
     required this.chosen,
     required this.onTap,
+    this.required = true,
   });
 
   final String label;
   final String value;
   final bool chosen;
   final VoidCallback onTap;
+  final bool required;
 
   @override
   Widget build(BuildContext context) {
@@ -1594,7 +1624,7 @@ class _Menu extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          _Label(label),
+          _Label(label, required: required),
           const SizedBox(height: 8),
           DecoratedBox(
             decoration: AppFieldStyle.box(chosen),
