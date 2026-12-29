@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
+import '../../../core/network/client_header.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/light_app_bar.dart';
@@ -1660,6 +1661,7 @@ class _Avatar extends StatelessWidget {
     return ClipOval(
       child: Image.network(
         photoUrl,
+        headers: ClientHeader.forUrl(photoUrl),
         width: 52,
         height: 52,
         fit: BoxFit.cover,

@@ -9644,12 +9644,6 @@ abstract class AppLocalizations {
   /// **'No grievances found'**
   String get visitEvidenceNoGrievances;
 
-  /// No description provided for @visitEvidenceDocumentsSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Supporting documents for grievance {ticketId} are saved.'**
-  String visitEvidenceDocumentsSaved(String ticketId);
-
   /// No description provided for @visitEvidenceVerified.
   ///
   /// In en, this message translates to:
@@ -13081,18 +13075,6 @@ abstract class AppLocalizations {
   /// **'Could not open this file.'**
   String get grievanceOpenFailed;
 
-  /// No description provided for @grievanceUploadFile.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload a file JPG, PNG, PDF, MP3, or WAV'**
-  String get grievanceUploadFile;
-
-  /// No description provided for @grievanceUploadRoom.
-  ///
-  /// In en, this message translates to:
-  /// **'You can add {count} more documents. Each document must be 10 MB or smaller.'**
-  String grievanceUploadRoom(int count);
-
   /// No description provided for @grievanceUploadAttach.
   ///
   /// In en, this message translates to:
@@ -13104,30 +13086,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove'**
   String get grievanceRemove;
-
-  /// No description provided for @grievanceUploadResult.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload evidence result'**
-  String get grievanceUploadResult;
-
-  /// No description provided for @grievanceUploadSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} documents successfully submitted'**
-  String grievanceUploadSaved(int count);
-
-  /// No description provided for @grievanceUploadFailedLine.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} document failed to submit. You can retry the failed document.'**
-  String grievanceUploadFailedLine(int count);
-
-  /// No description provided for @grievanceSubmissionResults.
-  ///
-  /// In en, this message translates to:
-  /// **'Submission results ({count} documents)'**
-  String grievanceSubmissionResults(int count);
 
   /// No description provided for @grievanceSubmittedOk.
   ///
@@ -13141,29 +13099,11 @@ abstract class AppLocalizations {
   /// **'Failed'**
   String get grievanceStatusFailed;
 
-  /// No description provided for @grievanceRetryNote.
-  ///
-  /// In en, this message translates to:
-  /// **'The {count} submitted documents are saved. Retrying will only resubmit the failed document; successful submissions will not be duplicated.'**
-  String grievanceRetryNote(int count);
-
   /// No description provided for @grievanceRetryFailed.
   ///
   /// In en, this message translates to:
-  /// **'Retry failed({count})'**
+  /// **'Retry failed ({count})'**
   String grievanceRetryFailed(int count);
-
-  /// No description provided for @grievanceDocumentsUploaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Documents uploaded'**
-  String get grievanceDocumentsUploaded;
-
-  /// No description provided for @grievanceDocumentsUploadedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Supporting documents for grievance {ticketId} are saved. The farmer is notified by SMS.'**
-  String grievanceDocumentsUploadedBody(String ticketId);
 
   /// No description provided for @grievanceViewDetails.
   ///
@@ -13330,7 +13270,7 @@ abstract class AppLocalizations {
   /// No description provided for @raiseMobileRule.
   ///
   /// In en, this message translates to:
-  /// **'At least 6 characters.'**
+  /// **'Ethiopian mobile, e.g. 0911234567.'**
   String get raiseMobileRule;
 
   /// No description provided for @raiseSelectRegion.
@@ -13380,12 +13320,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Submitter name'**
   String get raiseSubmitterName;
-
-  /// No description provided for @raiseMark.
-  ///
-  /// In en, this message translates to:
-  /// **'XXXXX'**
-  String get raiseMark;
 
   /// No description provided for @raiseMobile.
   ///
@@ -13446,12 +13380,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Subject must contain at least 20 characters.'**
   String get raiseSubjectRule;
-
-  /// No description provided for @raiseDescriptionRule.
-  ///
-  /// In en, this message translates to:
-  /// **'Description must contain at least 20 characters.'**
-  String get raiseDescriptionRule;
 
   /// No description provided for @raiseRecord.
   ///
@@ -13531,6 +13459,24 @@ abstract class AppLocalizations {
   /// **'Duplicate of'**
   String get grievanceDuplicateOf;
 
+  /// No description provided for @grievanceOutsideArea.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t view this ticket: it is outside your area.'**
+  String get grievanceOutsideArea;
+
+  /// No description provided for @grievanceNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket was not found.'**
+  String get grievanceNotFound;
+
+  /// No description provided for @grievanceLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this grievance.'**
+  String get grievanceLoadFailed;
+
   /// No description provided for @raiseAttachments.
   ///
   /// In en, this message translates to:
@@ -13578,12 +13524,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Submit anonymously (hide the submitter\'s identity in reports).'**
   String get raiseAnonymous;
-
-  /// No description provided for @raiseSaveDraft.
-  ///
-  /// In en, this message translates to:
-  /// **'Save draft'**
-  String get raiseSaveDraft;
 
   /// No description provided for @rescheduleVisit.
   ///
@@ -14488,7 +14428,7 @@ abstract class AppLocalizations {
   /// No description provided for @grievanceQueueEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Tickets assigned to you will appear here.'**
+  /// **'Grievances you raise show up here.'**
   String get grievanceQueueEmptyMessage;
 
   /// No description provided for @planFarmerEmpty.
@@ -14578,7 +14518,7 @@ abstract class AppLocalizations {
   /// No description provided for @grievanceSubmitSuccessBody.
   ///
   /// In en, this message translates to:
-  /// **'External case ID {ticket}. Status is sourced from the Grievance Service; the submitter is notified on every change.\nReference: {ticket}'**
+  /// **'External case ID {ticket}. Status is sourced from the Grievance Service; the submitter is notified on every change.'**
   String grievanceSubmitSuccessBody(String ticket);
 
   /// No description provided for @beneficiariesAddedTitle.
@@ -14628,6 +14568,534 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search name, Farmer-ID or phone'**
   String get raiseFarmerSearchHint;
+
+  /// No description provided for @cropChooseLand.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a land'**
+  String get cropChooseLand;
+
+  /// No description provided for @cropUseLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my current location'**
+  String get cropUseLocation;
+
+  /// No description provided for @cropUpdateLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Update to my location'**
+  String get cropUpdateLocation;
+
+  /// No description provided for @cropClearLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get cropClearLocation;
+
+  /// No description provided for @cropLocationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand at the crop and use the device\'s location.'**
+  String get cropLocationHint;
+
+  /// No description provided for @cropSurveySubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Crop Sown Survey'**
+  String get cropSurveySubmit;
+
+  /// No description provided for @grievanceNotSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Grievance not submitted'**
+  String get grievanceNotSubmitted;
+
+  /// No description provided for @grievanceNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check your connection and try again.'**
+  String get grievanceNetworkError;
+
+  /// No description provided for @grievanceSessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Please sign in again.'**
+  String get grievanceSessionEnded;
+
+  /// No description provided for @grievanceSubmitTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not submit the grievance. Please try again.'**
+  String get grievanceSubmitTryAgain;
+
+  /// No description provided for @grievanceSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting…'**
+  String get grievanceSubmitting;
+
+  /// No description provided for @grievanceCategoriesUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories unavailable'**
+  String get grievanceCategoriesUnavailable;
+
+  /// No description provided for @grievanceCategoriesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the grievance categories.'**
+  String get grievanceCategoriesFailed;
+
+  /// No description provided for @grievanceQueuedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued for the Grievance Service'**
+  String get grievanceQueuedTitle;
+
+  /// No description provided for @grievanceQueuedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'The Grievance Service is temporarily unavailable.'**
+  String get grievanceQueuedReason;
+
+  /// No description provided for @grievanceQueuedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason} It is forwarded automatically; the external case ID is assigned then.'**
+  String grievanceQueuedBody(String reason);
+
+  /// No description provided for @grievanceQueuedReference.
+  ///
+  /// In en, this message translates to:
+  /// **'queued'**
+  String get grievanceQueuedReference;
+
+  /// No description provided for @grievanceReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference: {reference}'**
+  String grievanceReference(String reference);
+
+  /// No description provided for @grievancePinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your status PIN'**
+  String get grievancePinTitle;
+
+  /// No description provided for @grievancePinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this PIN private. You’ll get a link by SMS or email; open it and enter this PIN to view your grievance.'**
+  String get grievancePinHint;
+
+  /// No description provided for @grievancePinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status PIN {digits}'**
+  String grievancePinLabel(String digits);
+
+  /// No description provided for @raiseDescriptionMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Description must contain at least {count} characters.'**
+  String raiseDescriptionMin(int count);
+
+  /// No description provided for @raiseNameFromRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, from your DA record.'**
+  String get raiseNameFromRecord;
+
+  /// No description provided for @raiseEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get raiseEmail;
+
+  /// No description provided for @raiseEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'name@example.org'**
+  String get raiseEmailHint;
+
+  /// No description provided for @raiseEmailRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional.'**
+  String get raiseEmailRule;
+
+  /// No description provided for @raiseEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address, e.g. name@example.org.'**
+  String get raiseEmailInvalid;
+
+  /// No description provided for @raiseRegionFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the region first'**
+  String get raiseRegionFirst;
+
+  /// No description provided for @raiseZoneFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the zone first'**
+  String get raiseZoneFirst;
+
+  /// No description provided for @raiseWoredaFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the woreda first'**
+  String get raiseWoredaFirst;
+
+  /// No description provided for @raiseNoRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'No region found'**
+  String get raiseNoRegion;
+
+  /// No description provided for @raiseNoZone.
+  ///
+  /// In en, this message translates to:
+  /// **'No zone found'**
+  String get raiseNoZone;
+
+  /// No description provided for @raiseNoWoreda.
+  ///
+  /// In en, this message translates to:
+  /// **'No woreda found'**
+  String get raiseNoWoreda;
+
+  /// No description provided for @raiseNoKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'No kebele found'**
+  String get raiseNoKebele;
+
+  /// No description provided for @raiseAreasFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the areas. Please try again.'**
+  String get raiseAreasFailed;
+
+  /// No description provided for @grievanceListFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load grievances'**
+  String get grievanceListFailed;
+
+  /// No description provided for @grievanceServiceSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'The Grievance Service did not answer. Try again shortly.'**
+  String get grievanceServiceSilent;
+
+  /// No description provided for @grievanceNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No grievances match the selected filters'**
+  String get grievanceNoMatchTitle;
+
+  /// No description provided for @grievanceNoMatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear a filter or try a different search.'**
+  String get grievanceNoMatchMessage;
+
+  /// No description provided for @grievanceSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Ticket ID, Subject, Submitter, Farmer-ID…'**
+  String get grievanceSearchHint;
+
+  /// No description provided for @grievanceServiceUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Grievance Service is Up. Raise a Grievance'**
+  String get grievanceServiceUp;
+
+  /// No description provided for @grievanceServiceDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently, Grievance Service is down'**
+  String get grievanceServiceDown;
+
+  /// No description provided for @grievanceApiSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'API: Synced · {time}'**
+  String grievanceApiSynced(String time);
+
+  /// No description provided for @grievanceSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get grievanceSyncing;
+
+  /// No description provided for @grievanceAllLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'All Locations'**
+  String get grievanceAllLocations;
+
+  /// No description provided for @grievanceFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer'**
+  String get grievanceFarmer;
+
+  /// No description provided for @grievanceScanBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get grievanceScanBlocked;
+
+  /// No description provided for @grievanceScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning'**
+  String get grievanceScanning;
+
+  /// No description provided for @grievanceFileInfected.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed the virus scan and cannot be opened.'**
+  String get grievanceFileInfected;
+
+  /// No description provided for @grievanceFileScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Being scanned for viruses. Refresh in a moment.'**
+  String get grievanceFileScanning;
+
+  /// No description provided for @grievanceVoiceInfected.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed the virus scan and cannot be played.'**
+  String get grievanceVoiceInfected;
+
+  /// No description provided for @grievanceVoiceScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Being scanned for viruses. Open the grievance again in a moment.'**
+  String get grievanceVoiceScanning;
+
+  /// No description provided for @grievanceNoEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'No evidence documents on this grievance.'**
+  String get grievanceNoEvidence;
+
+  /// No description provided for @grievanceEvidenceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the evidence documents.'**
+  String get grievanceEvidenceFailed;
+
+  /// No description provided for @grievanceServiceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Grievance Service'**
+  String get grievanceServiceName;
+
+  /// No description provided for @grievanceResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution'**
+  String get grievanceResolution;
+
+  /// No description provided for @grievanceInternalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal note'**
+  String get grievanceInternalNote;
+
+  /// No description provided for @grievanceRemark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remark: “{text}”'**
+  String grievanceRemark(String text);
+
+  /// No description provided for @grievanceUploadPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to choose documents'**
+  String get grievanceUploadPick;
+
+  /// No description provided for @grievanceUploadPickFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a grievance to upload documents'**
+  String get grievanceUploadPickFirst;
+
+  /// No description provided for @grievanceUploadLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Document limit reached'**
+  String get grievanceUploadLimitReached;
+
+  /// No description provided for @grievanceUploadRule.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF, PNG, JPG, MP3 Audio · Up to 10 documents a grievance · 10 MB per document'**
+  String get grievanceUploadRule;
+
+  /// No description provided for @grievanceUploadHas.
+  ///
+  /// In en, this message translates to:
+  /// **'This grievance already has {count, plural, =1{1 document} other{{count} documents}}.'**
+  String grievanceUploadHas(int count);
+
+  /// No description provided for @grievanceUploadCanAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add {count, plural, =1{1 more document} other{{count} more documents}}.'**
+  String grievanceUploadCanAdd(int count);
+
+  /// No description provided for @grievanceUploadAtLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the limit of 10 documents.'**
+  String get grievanceUploadAtLimit;
+
+  /// No description provided for @grievanceUploadMaxSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Each document must be 10 MB or smaller.'**
+  String get grievanceUploadMaxSize;
+
+  /// No description provided for @grievanceUploadAttachLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents will be attached to the grievance when you submit.'**
+  String get grievanceUploadAttachLater;
+
+  /// No description provided for @grievanceSkipEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: the file is empty'**
+  String grievanceSkipEmpty(String name);
+
+  /// No description provided for @grievanceSkipLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: larger than 10 MB'**
+  String grievanceSkipLarge(String name);
+
+  /// No description provided for @grievanceSkipSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: already selected'**
+  String grievanceSkipSelected(String name);
+
+  /// No description provided for @grievanceSkipLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: limit of 10 documents reached'**
+  String grievanceSkipLimit(String name);
+
+  /// No description provided for @grievanceSkipType.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: file type not allowed (PDF, PNG, JPG, MP3 Audio only)'**
+  String grievanceSkipType(String name);
+
+  /// No description provided for @grievanceSelectedDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected documents ({count}/{limit})'**
+  String grievanceSelectedDocuments(int count, int limit);
+
+  /// No description provided for @grievanceReadyToSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} · Ready to submit'**
+  String grievanceReadyToSubmit(String size);
+
+  /// No description provided for @grievanceSelectOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one document to submit.'**
+  String get grievanceSelectOne;
+
+  /// No description provided for @grievanceSavedDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents on this grievance'**
+  String get grievanceSavedDocuments;
+
+  /// No description provided for @grievanceNotAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'The document was not attached. Try again.'**
+  String get grievanceNotAttached;
+
+  /// No description provided for @grievanceFailedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document} other{{count} documents}} failed to upload. See the reason on each, then retry.'**
+  String grievanceFailedCount(int count);
+
+  /// No description provided for @grievanceEachScanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Each is scanned for viruses and can be opened from the grievance once the scan is complete.'**
+  String get grievanceEachScanned;
+
+  /// No description provided for @grievanceRetrySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The 1 document uploaded is saved.} other{The {count} documents uploaded are saved.}}'**
+  String grievanceRetrySaved(int count);
+
+  /// No description provided for @grievanceRetryOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Retrying will only resend the failed document; uploaded documents will not be duplicated.} other{Retrying will only resend the failed documents; uploaded documents will not be duplicated.}}'**
+  String grievanceRetryOnly(int count);
+
+  /// No description provided for @visitEvidenceNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No grievance found with ID {id}.'**
+  String visitEvidenceNotFound(String id);
+
+  /// No description provided for @visitEvidenceSearchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not search the grievance. Please try again.'**
+  String get visitEvidenceSearchFailed;
+
+  /// No description provided for @visitEvidencePickFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a valid Grievance ID before submitting.'**
+  String get visitEvidencePickFirst;
+
+  /// No description provided for @grievanceOneLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'One location at a time.'**
+  String get grievanceOneLocation;
+
+  /// No description provided for @grievanceSubmitter.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitter'**
+  String get grievanceSubmitter;
+
+  /// No description provided for @grievanceEvidenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence documents'**
+  String get grievanceEvidenceTitle;
+
+  /// No description provided for @cropSurveySubmitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Crop Sown Survey for {name}?'**
+  String cropSurveySubmitTitle(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../constants/app_config.dart';
 import '../database/app_database.dart';
 import '../database/sync_state.dart';
+import '../network/client_header.dart';
 
 class SyncItemResult {
   const SyncItemResult({
@@ -49,6 +50,7 @@ class HttpRemoteSyncClient implements RemoteSyncClient {
             uri,
             headers: const <String, String>{
               'content-type': 'application/json; charset=utf-8',
+              ...ClientHeader.headers,
             },
             body: jsonEncode(<String, Object>{
               'operations': <Map<String, Object>>[

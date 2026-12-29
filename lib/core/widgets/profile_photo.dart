@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../network/client_header.dart';
+
 /// Round profile photo. Shows [fallback] when there is no photo, while it
 /// loads, and when it cannot be loaded.
 class ProfilePhoto extends StatelessWidget {
@@ -27,6 +29,7 @@ class ProfilePhoto extends StatelessWidget {
       dimension: size,
       child: Image.network(
         source,
+        headers: ClientHeader.forUrl(source),
         key: imageKey,
         width: size,
         height: size,

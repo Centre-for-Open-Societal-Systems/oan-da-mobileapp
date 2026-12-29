@@ -158,6 +158,7 @@ void main() {
   for (final String form in <String>['livestock', 'cropsown']) {
     final bool livestock = form == 'livestock';
     final String survey = livestock ? 'Livestock Survey' : 'Crop Sown Survey';
+    final String submit = livestock ? 'Submit' : 'Submit Crop Sown Survey';
 
     testWidgets('$form explains a form that could not be loaded', (
       WidgetTester tester,
@@ -174,15 +175,11 @@ void main() {
       await _tap(tester, 'Save & Next');
       await _tap(tester, 'Save & Next');
       await _tap(tester, 'Add details');
-      if (livestock) {
-        await tester.enterText(find.byType(TextField).last, 'Note');
-        await tester.pumpAndSettle();
-        expect(script.saved, isEmpty);
-      }
-      await _tap(tester, livestock ? 'Submit' : 'Save & Next');
-      if (livestock) {
-        await _tap(tester, 'Confirm & submit →');
-      }
+      await tester.enterText(find.byType(TextField).last, 'Note');
+      await tester.pumpAndSettle();
+      expect(script.saved, isEmpty);
+      await _tap(tester, submit);
+      await _tap(tester, 'Confirm & submit →');
 
       expect(find.text('$survey not submitted'), findsOneWidget);
       expect(
@@ -195,13 +192,11 @@ void main() {
       expect(script.finalized, 0);
 
       script.refuse = '';
-      await _tap(tester, livestock ? 'Submit' : 'Save & Next');
+      await _tap(tester, submit);
       expect(find.text('$survey not submitted'), findsNothing);
-      if (livestock) {
-        await _tap(tester, 'Confirm & submit →');
-        expect(script.saved, <String>['lookup', 'personnel', 'details']);
-        expect(script.finalized, 1);
-      }
+      await _tap(tester, 'Confirm & submit →');
+      expect(script.saved, <String>['lookup', 'personnel', 'details']);
+      expect(script.finalized, 1);
       expect(script.saved.where((String id) => id == 'lookup'), hasLength(1));
     });
 
@@ -212,8 +207,8 @@ void main() {
       await _open(tester, script);
       await _tap(tester, 'Save & Next');
       await _tap(tester, 'Save & Next');
-      await _tap(tester, livestock ? 'Submit' : 'Save & Next');
-      await _tap(tester, livestock ? 'Confirm & submit →' : 'Confirm & submit');
+      await _tap(tester, submit);
+      await _tap(tester, 'Confirm & submit →');
 
       expect(script.finalized, 1);
       expect(find.text('$survey not submitted'), findsOneWidget);
@@ -234,6 +229,8 @@ void main() {
     await _open(tester, script);
     await _tap(tester, 'Save & Next');
     await _tap(tester, 'Save & Next');
+    await _tap(tester, 'Submit Crop Sown Survey');
+    await _tap(tester, 'Confirm & submit →');
     expect(
       find.text(
         '"Personnel" was not saved. $_refused '
@@ -241,10 +238,13 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.text('2. Personnel'), findsOneWidget);
     script.refuse = '';
     await _tap(tester, 'Save & Next');
+    await _tap(tester, 'Submit Crop Sown Survey');
+    await _tap(tester, 'Confirm & submit →');
     expect(script.saved, <String>['lookup', 'personnel']);
-    expect(find.text('3. Details'), findsOneWidget);
+    expect(script.finalized, 1);
   });
 }
 
@@ -304,7 +304,6 @@ Future<void> _open(WidgetTester tester, _Script script) async {
             phone: '',
           ),
           formName: script.form,
-          finalizeOnConfirm: script.form == 'livestock',
         ),
       ),
     ),

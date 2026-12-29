@@ -2126,14 +2126,6 @@
   "visitEvidencePickerTitle": "Select grievance",
   "visitEvidenceSearchId": "Search grievance ID",
   "visitEvidenceNoGrievances": "No grievances found",
-  "visitEvidenceDocumentsSaved": "Supporting documents for grievance {ticketId} are saved.",
-  "@visitEvidenceDocumentsSaved": {
-    "placeholders": {
-      "ticketId": {
-        "type": "String"
-      }
-    }
-  },
   "visitEvidenceVerified": "Grievance verified. You can now upload documents.",
   "visitEvidenceFound": "Grievance found · {id}",
   "@visitEvidenceFound": {
@@ -2964,15 +2956,6 @@
   },
   "grievanceSaveFailed": "Could not save this file.",
   "grievanceOpenFailed": "Could not open this file.",
-  "grievanceUploadFile": "Upload a file JPG, PNG, PDF, MP3, or WAV",
-  "grievanceUploadRoom": "You can add {count} more documents. Each document must be 10 MB or smaller.",
-  "@grievanceUploadRoom": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "grievanceUploadAttach": "Selected documents will be attached to {ticketId} on submission.",
   "@grievanceUploadAttach": {
     "placeholders": {
@@ -2982,58 +2965,14 @@
     }
   },
   "grievanceRemove": "Remove",
-  "grievanceUploadResult": "Upload evidence result",
-  "grievanceUploadSaved": "{count} documents successfully submitted",
-  "@grievanceUploadSaved": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "grievanceUploadFailedLine": "{count} document failed to submit. You can retry the failed document.",
-  "@grievanceUploadFailedLine": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "grievanceSubmissionResults": "Submission results ({count} documents)",
-  "@grievanceSubmissionResults": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "grievanceSubmittedOk": "Successfully submitted",
   "grievanceSubmitFailed": "Failed to submit",
   "grievanceStatusSubmitted": "Submitted",
   "grievanceStatusFailed": "Failed",
-  "grievanceRetryNote": "The {count} submitted documents are saved. Retrying will only resubmit the failed document; successful submissions will not be duplicated.",
-  "@grievanceRetryNote": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "grievanceRetryFailed": "Retry failed({count})",
+  "grievanceRetryFailed": "Retry failed ({count})",
   "@grievanceRetryFailed": {
     "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "grievanceDocumentsUploaded": "Documents uploaded",
-  "grievanceDocumentsUploadedBody": "Supporting documents for grievance {ticketId} are saved. The farmer is notified by SMS.",
-  "@grievanceDocumentsUploadedBody": {
-    "placeholders": {
-      "ticketId": {
-        "type": "String"
-      }
+      "count": {"type": "int"}
     }
   },
   "grievanceViewDetails": "View details",
@@ -3063,7 +3002,7 @@
   "raiseNameHint": "Full name",
   "raiseNameRule": "At least 2 characters.",
   "raiseMobileHint": "09xxxxxxxxx",
-  "raiseMobileRule": "At least 6 characters.",
+  "raiseMobileRule": "Ethiopian mobile, e.g. 0911234567.",
   "raiseSelectRegion": "Select region",
   "raiseSelectZone": "Select zone",
   "raiseSelectWoreda": "Select woreda",
@@ -3072,7 +3011,6 @@
   "raiseRequiredNote": "Complete every field marked * to enable Submit.",
   "raiseSubmitterHint": "09:00AM",
   "raiseSubmitterName": "Submitter name",
-  "raiseMark": "XXXXX",
   "raiseMobile": "Contact mobile",
   "raiseServiceCategory": "Service category",
   "raiseGrievanceType": "Grievance type",
@@ -3088,7 +3026,6 @@
   "raiseSubject": "Subject",
   "raiseSubjectHint": "Short title",
   "raiseSubjectRule": "Subject must contain at least 20 characters.",
-  "raiseDescriptionRule": "Description must contain at least 20 characters.",
   "raiseRecord": "Record",
   "raiseRecording": "Recording",
   "raiseStop": "Stop",
@@ -3102,6 +3039,9 @@
   "raiseVoiceHint": "Speak in your own words instead of typing. Officers will listen to the recording and route it to the right department.",
   "raiseDescriptionOptional": "Optional: a voice recording is attached.",
   "grievanceDuplicateOf": "Duplicate of",
+  "grievanceOutsideArea": "You can't view this ticket: it is outside your area.",
+  "grievanceNotFound": "This ticket was not found.",
+  "grievanceLoadFailed": "Could not load this grievance.",
   "raiseAttachments": "Attachments",
   "raiseAttachTitle": "Attach photos, voice recordings, or documents",
   "raiseAttachRule": "Max 10 MB · JPG, PNG, PDF, MP3, WAV · Up to 10 files",
@@ -3110,7 +3050,6 @@
   "raiseAttachTooLarge": "Each file must be 10 MB or smaller.",
   "raiseConsentShare": "The submitter consents to sharing this grievance with the Grievance Service.",
   "raiseAnonymous": "Submit anonymously (hide the submitter's identity in reports).",
-  "raiseSaveDraft": "Save draft",
   "rescheduleVisit": "Reschedule visit",
   "rescheduleDate": "Date",
   "rescheduleTime": "Time",
@@ -3292,7 +3231,7 @@
   "libraryEmptyTitle": "No resources yet",
   "libraryEmptyMessage": "Knowledge articles and videos will appear here.",
   "grievanceQueueEmptyTitle": "No grievances yet",
-  "grievanceQueueEmptyMessage": "Tickets assigned to you will appear here.",
+  "grievanceQueueEmptyMessage": "Grievances you raise show up here.",
   "planFarmerEmpty": "Select a farmer to plan this visit.",
   "grievanceAllKebele": "All Kebele",
   "grievanceAllCrop": "All Crop",
@@ -3312,7 +3251,7 @@
     }
   },
   "grievanceSubmitSuccessTitle": "Submitted to the Grievance Service",
-  "grievanceSubmitSuccessBody": "External case ID {ticket}. Status is sourced from the Grievance Service; the submitter is notified on every change.\nReference: {ticket}",
+  "grievanceSubmitSuccessBody": "External case ID {ticket}. Status is sourced from the Grievance Service; the submitter is notified on every change.",
   "@grievanceSubmitSuccessBody": {
     "placeholders": {
       "ticket": {"type": "String"}
@@ -3330,5 +3269,194 @@
   "certificateAddedTitle": "Certificate added",
   "certificateAddedBody": "The certificate was added and sent for approval.",
   "raiseFarmerName": "Farmer name",
-  "raiseFarmerSearchHint": "Search name, Farmer-ID or phone"
+  "raiseFarmerSearchHint": "Search name, Farmer-ID or phone",
+  "cropChooseLand": "Choose a land",
+  "cropUseLocation": "Use my current location",
+  "cropUpdateLocation": "Update to my location",
+  "cropClearLocation": "Clear",
+  "cropLocationHint": "Stand at the crop and use the device's location.",
+  "cropSurveySubmit": "Submit Crop Sown Survey",
+  "grievanceNotSubmitted": "Grievance not submitted",
+  "grievanceNetworkError": "Could not reach the server. Check your connection and try again.",
+  "grievanceSessionEnded": "Your session has ended. Please sign in again.",
+  "grievanceSubmitTryAgain": "Could not submit the grievance. Please try again.",
+  "grievanceSubmitting": "Submitting…",
+  "grievanceCategoriesUnavailable": "Categories unavailable",
+  "grievanceCategoriesFailed": "Could not load the grievance categories.",
+  "grievanceQueuedTitle": "Queued for the Grievance Service",
+  "grievanceQueuedReason": "The Grievance Service is temporarily unavailable.",
+  "grievanceQueuedBody": "{reason} It is forwarded automatically; the external case ID is assigned then.",
+  "@grievanceQueuedBody": {
+    "placeholders": {
+      "reason": {"type": "String"}
+    }
+  },
+  "grievanceQueuedReference": "queued",
+  "grievanceReference": "Reference: {reference}",
+  "@grievanceReference": {
+    "placeholders": {
+      "reference": {"type": "String"}
+    }
+  },
+  "grievancePinTitle": "Your status PIN",
+  "grievancePinHint": "Keep this PIN private. You’ll get a link by SMS or email; open it and enter this PIN to view your grievance.",
+  "grievancePinLabel": "Status PIN {digits}",
+  "@grievancePinLabel": {
+    "placeholders": {
+      "digits": {"type": "String"}
+    }
+  },
+  "raiseDescriptionMin": "Description must contain at least {count} characters.",
+  "@raiseDescriptionMin": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "raiseNameFromRecord": "Your name, from your DA record.",
+  "raiseEmail": "Email",
+  "raiseEmailHint": "name@example.org",
+  "raiseEmailRule": "Optional.",
+  "raiseEmailInvalid": "Enter a valid email address, e.g. name@example.org.",
+  "raiseRegionFirst": "Select the region first",
+  "raiseZoneFirst": "Select the zone first",
+  "raiseWoredaFirst": "Select the woreda first",
+  "raiseNoRegion": "No region found",
+  "raiseNoZone": "No zone found",
+  "raiseNoWoreda": "No woreda found",
+  "raiseNoKebele": "No kebele found",
+  "raiseAreasFailed": "Could not load the areas. Please try again.",
+  "grievanceListFailed": "Could not load grievances",
+  "grievanceServiceSilent": "The Grievance Service did not answer. Try again shortly.",
+  "grievanceNoMatchTitle": "No grievances match the selected filters",
+  "grievanceNoMatchMessage": "Clear a filter or try a different search.",
+  "grievanceSearchHint": "Search Ticket ID, Subject, Submitter, Farmer-ID…",
+  "grievanceServiceUp": "Grievance Service is Up. Raise a Grievance",
+  "grievanceServiceDown": "Currently, Grievance Service is down",
+  "grievanceApiSynced": "API: Synced · {time}",
+  "@grievanceApiSynced": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "grievanceSyncing": "Syncing…",
+  "grievanceAllLocations": "All Locations",
+  "grievanceFarmer": "Farmer",
+  "grievanceScanBlocked": "Blocked",
+  "grievanceScanning": "Scanning",
+  "grievanceFileInfected": "Failed the virus scan and cannot be opened.",
+  "grievanceFileScanning": "Being scanned for viruses. Refresh in a moment.",
+  "grievanceVoiceInfected": "Failed the virus scan and cannot be played.",
+  "grievanceVoiceScanning": "Being scanned for viruses. Open the grievance again in a moment.",
+  "grievanceNoEvidence": "No evidence documents on this grievance.",
+  "grievanceEvidenceFailed": "Could not load the evidence documents.",
+  "grievanceServiceName": "Grievance Service",
+  "grievanceResolution": "Resolution",
+  "grievanceInternalNote": "Internal note",
+  "grievanceRemark": "Remark: “{text}”",
+  "@grievanceRemark": {
+    "placeholders": {
+      "text": {"type": "String"}
+    }
+  },
+  "grievanceUploadPick": "Tap to choose documents",
+  "grievanceUploadPickFirst": "Find a grievance to upload documents",
+  "grievanceUploadLimitReached": "Document limit reached",
+  "grievanceUploadRule": "PDF, PNG, JPG, MP3 Audio · Up to 10 documents a grievance · 10 MB per document",
+  "grievanceUploadHas": "This grievance already has {count, plural, =1{1 document} other{{count} documents}}.",
+  "@grievanceUploadHas": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "grievanceUploadCanAdd": "You can add {count, plural, =1{1 more document} other{{count} more documents}}.",
+  "@grievanceUploadCanAdd": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "grievanceUploadAtLimit": "You have reached the limit of 10 documents.",
+  "grievanceUploadMaxSize": "Each document must be 10 MB or smaller.",
+  "grievanceUploadAttachLater": "Documents will be attached to the grievance when you submit.",
+  "grievanceSkipEmpty": "{name}: the file is empty",
+  "@grievanceSkipEmpty": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "grievanceSkipLarge": "{name}: larger than 10 MB",
+  "@grievanceSkipLarge": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "grievanceSkipSelected": "{name}: already selected",
+  "@grievanceSkipSelected": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "grievanceSkipLimit": "{name}: limit of 10 documents reached",
+  "@grievanceSkipLimit": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "grievanceSkipType": "{name}: file type not allowed (PDF, PNG, JPG, MP3 Audio only)",
+  "@grievanceSkipType": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "grievanceSelectedDocuments": "Selected documents ({count}/{limit})",
+  "@grievanceSelectedDocuments": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "limit": {"type": "int"}
+    }
+  },
+  "grievanceReadyToSubmit": "{size} · Ready to submit",
+  "@grievanceReadyToSubmit": {
+    "placeholders": {
+      "size": {"type": "String"}
+    }
+  },
+  "grievanceSelectOne": "Select at least one document to submit.",
+  "grievanceSavedDocuments": "Documents on this grievance",
+  "grievanceNotAttached": "The document was not attached. Try again.",
+  "grievanceFailedCount": "{count, plural, =1{1 document} other{{count} documents}} failed to upload. See the reason on each, then retry.",
+  "@grievanceFailedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "grievanceEachScanned": "Each is scanned for viruses and can be opened from the grievance once the scan is complete.",
+  "grievanceRetrySaved": "{count, plural, =1{The 1 document uploaded is saved.} other{The {count} documents uploaded are saved.}}",
+  "@grievanceRetrySaved": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "grievanceRetryOnly": "{count, plural, =1{Retrying will only resend the failed document; uploaded documents will not be duplicated.} other{Retrying will only resend the failed documents; uploaded documents will not be duplicated.}}",
+  "@grievanceRetryOnly": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "visitEvidenceNotFound": "No grievance found with ID {id}.",
+  "@visitEvidenceNotFound": {
+    "placeholders": {
+      "id": {"type": "String"}
+    }
+  },
+  "visitEvidenceSearchFailed": "Could not search the grievance. Please try again.",
+  "visitEvidencePickFirst": "Search a valid Grievance ID before submitting.",
+  "grievanceOneLocation": "One location at a time.",
+  "grievanceSubmitter": "Submitter",
+  "grievanceEvidenceTitle": "Evidence documents",
+  "cropSurveySubmitTitle": "Submit Crop Sown Survey for {name}?",
+  "@cropSurveySubmitTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  }
 }

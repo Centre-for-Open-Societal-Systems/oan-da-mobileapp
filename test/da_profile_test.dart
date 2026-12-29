@@ -606,6 +606,31 @@ void main() {
       find.byKey(const Key('profile-stat-certification')),
     );
     expect(certificationCard, kebeleCard);
+    final Rect photo = tester.getRect(
+      find.byKey(const Key('profile-photo-mark')),
+    );
+    final Rect nameText = tester.getRect(find.text('Selamawit Tesfaye Girma'));
+    expect(photo.right, lessThan(nameText.left));
+    expect(
+      photo.bottom,
+      lessThan(
+        tester.getTopLeft(find.byKey(const Key('profile-stat-kebele'))).dy,
+      ),
+    );
+    for (final (String key, String label) in <(String, String)>[
+      ('profile-stat-kebele', 'Kebele assigned'),
+      ('profile-stat-certification', 'Certification'),
+    ]) {
+      final Finder card = find.byKey(Key(key));
+      final Rect icon = tester.getRect(
+        find.descendant(of: card, matching: find.byType(Icon)),
+      );
+      final Rect text = tester.getRect(
+        find.descendant(of: card, matching: find.text(label)),
+      );
+      expect(icon.center.dx, lessThan(tester.getCenter(card).dx));
+      expect(text.right, closeTo(tester.getRect(card).right - 14, 1));
+    }
     expect(
       tester
           .getTopLeft(

@@ -25,6 +25,7 @@ class RegistryIntakeSection {
     required this.tableRequired,
     required this.fields,
     required this.addLabel,
+    this.sowingRegister = '',
   });
 
   final String id;
@@ -35,6 +36,9 @@ class RegistryIntakeSection {
   final bool tableRequired;
   final List<RegistryIntakeField> fields;
   final String addLabel;
+
+  /// Register of the sowing rows an infestation table picks its land from.
+  final String sowingRegister;
 
   /// List sections that the schema does not require can stay empty.
   bool get needsRecord => !isList || requiredForSubmit || tableRequired;
@@ -126,6 +130,24 @@ class RegistryIntakeField {
     this.notBeforeMessage = '',
     this.integer = false,
     this.minDate = '',
+    this.hidden = false,
+    this.hideWhenEmpty = false,
+    this.fill = '',
+    this.filterAlternatives = const <String>[],
+    this.filterLenient = false,
+    this.landPicker = false,
+    this.clusterPlan = false,
+    this.planFill = const <String>[],
+    this.earlierStages = const <String>[],
+    this.seasonStart = '',
+    this.seasonEnd = '',
+    this.cropFill = const <String, String>{},
+    this.cropFillIfDefined = const <String, String>{},
+    this.maxColumn = '',
+    this.maxMessage = '',
+    this.sowing = '',
+    this.latitudeKey = '',
+    this.longitudeKey = '',
   });
 
   final String key;
@@ -171,6 +193,34 @@ class RegistryIntakeField {
   final bool integer;
   final String minDate;
 
+  /// Columns the web keeps out of the form.
+  final bool hidden;
+  final bool hideWhenEmpty;
+
+  /// Where the form fills the value from: `land`, `registered`, `season`,
+  /// `earlier` or `point`.
+  final String fill;
+  final List<String> filterAlternatives;
+
+  /// A lenient filter keeps the whole list when no option has the attribute.
+  final bool filterLenient;
+  final bool landPicker;
+  final bool clusterPlan;
+  final List<String> planFill;
+  final List<String> earlierStages;
+  final String seasonStart;
+  final String seasonEnd;
+  final Map<String, String> cropFill;
+  final Map<String, String> cropFillIfDefined;
+  final String maxColumn;
+  final String maxMessage;
+  final String sowing;
+  final String latitudeKey;
+  final String longitudeKey;
+
+  /// Button that writes the device location to two other columns.
+  bool get picksLocation => widget == 'oan-geo-point';
+
   bool get chooses =>
       widget == 'select' ||
       widget == 'radio' ||
@@ -196,6 +246,42 @@ class RegistryIntakeField {
       if (condition != null) condition!,
       if (requireWhen != null) requireWhen!,
     ];
+  }
+
+  /// Web visibility: every `show` rule has to match and a blank parent hides.
+  bool shownIn(
+    Map<String, Object?> values, {
+    RegistryIntakeSpellings? spellings,
+  }) {
+    if (hidden || (hideWhenEmpty && _blank(values[key]))) {
+      return false;
+    }
+    for (final RegistryIntakeCondition rule in rules) {
+      if (rule.action != 'show' && rule.action != 'hide') {
+        continue;
+      }
+      final bool? met = registryRuleMatches(values, rule, spellings: spellings);
+      if (met != null && met == (rule.action == 'hide')) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /// Web required state of a field that is shown and can be edited.
+  bool neededIn(
+    Map<String, Object?> values, {
+    RegistryIntakeSpellings? spellings,
+  }) {
+    if (readOnly || !shownIn(values, spellings: spellings)) {
+      return false;
+    }
+    return required ||
+        rules.any(
+          (RegistryIntakeCondition rule) =>
+              rule.action == 'require' &&
+              registryRuleMatches(values, rule, spellings: spellings) == true,
+        );
   }
 
   bool visibleIn(Map<String, Object?> values, {bool hideUntilShown = false}) {
@@ -262,6 +348,61 @@ class RegistryIntakeField {
     }
     return false;
   }
+}
+
+/// Other texts that stand for a stored value, such as its option label.
+typedef RegistryIntakeSpellings =
+    List<String> Function(String field, String value);
+
+/// Whether [rule] matches the way the web reads it. Null for an unknown
+/// operator, which the web ignores.
+bool? registryRuleMatches(
+  Map<String, Object?> values,
+  RegistryIntakeCondition rule, {
+  RegistryIntakeSpellings? spellings,
+}) {
+  final Object? raw = values[rule.field];
+  final List<String> actual = raw is List
+      ? <String>[
+          for (final Object? item in raw)
+            if (!_blank(item)) item.toString(),
+        ]
+      : <String>[if (!_blank(raw)) raw.toString()];
+  final Set<String> known = <String>{
+    for (final String value in actual) ...<String>[
+      value,
+      _alias(value),
+      ...?spellings?.call(rule.field, value),
+    ],
+  };
+  bool same(Object? expected) {
+    final String wanted = expected?.toString().trim().toLowerCase() ?? '';
+    final String alias = _alias(expected?.toString() ?? '').toLowerCase();
+    if (known.isEmpty) {
+      return wanted.isEmpty;
+    }
+    return known.any((String value) {
+      final String text = value.trim().toLowerCase();
+      return text == wanted || text == alias;
+    });
+  }
+
+  final Object? expected = rule.value;
+  final List<Object?> list = expected is List ? expected : <Object?>[expected];
+  return switch (rule.operator) {
+    'empty' => actual.isEmpty,
+    'notEmpty' => actual.isNotEmpty,
+    'equals' => same(expected),
+    'notEquals' => !same(expected),
+    'contains' => known.any(
+      (String value) =>
+          value.contains(expected?.toString() ?? '') ||
+          value.contains(_alias(expected?.toString() ?? '')),
+    ),
+    'in' => list.any(same),
+    'notIn' => !list.any(same),
+    _ => null,
+  };
 }
 
 /// Filter applied to an animal picker option.
@@ -507,9 +648,11 @@ RegistryIntakeSection? _section(Map<String, Object?>? section) {
   final List<RegistryIntakeField> fields = <RegistryIntakeField>[];
   String addLabel = '';
   bool tableRequired = false;
+  String sowingRegister = '';
   _collectFields(
     schema['panels'],
     fields,
+    onSowingRegister: (String id) => sowingRegister = id,
     onAddLabel: (String label) {
       if (addLabel.isEmpty) {
         addLabel = label;
@@ -533,6 +676,7 @@ RegistryIntakeSection? _section(Map<String, Object?>? section) {
     tableRequired: tableRequired,
     fields: fields,
     addLabel: addLabel,
+    sowingRegister: sowingRegister,
   );
 }
 
@@ -541,6 +685,7 @@ void _collectFields(
   List<RegistryIntakeField> fields, {
   required void Function(String label) onAddLabel,
   required void Function(bool required) onTableRequired,
+  required void Function(String id) onSowingRegister,
 }) {
   for (final Object? panel in _list(panels)) {
     final Map<String, Object?>? panelMap = _map(panel);
@@ -552,6 +697,7 @@ void _collectFields(
       fields,
       onAddLabel: onAddLabel,
       onTableRequired: onTableRequired,
+      onSowingRegister: onSowingRegister,
     );
     for (final Object? widget in _list(panelMap['widgets'])) {
       final Map<String, Object?>? widgetMap = _map(widget);
@@ -568,10 +714,24 @@ void _collectFields(
         if (add.isNotEmpty) {
           onAddLabel(add);
         }
-        for (final Object? column in _list(widgetMap['widget-data-columns'])) {
+        final String sowing = _text(widgetMap['oan-sowing-register']);
+        if (sowing.isNotEmpty) {
+          onSowingRegister(sowing);
+        }
+        final List<Object?> columns = _list(widgetMap['widget-data-columns']);
+        final Set<String> pointKeys = <String>{
+          for (final Object? column in columns)
+            if (_text(_map(column)?['widget']) == 'oan-geo-point')
+              for (final Object? path
+                  in _map(_map(column)?['oan-row-paths'])?.values ??
+                      const <Object?>[])
+                _leaf(path),
+        };
+        for (final Object? column in columns) {
           final RegistryIntakeField? field = _field(
             _map(column),
             fromColumn: true,
+            pointKeys: pointKeys,
           );
           if (field != null) {
             fields.add(field);
@@ -723,14 +883,22 @@ RegistryIntakeField _plainField({
 RegistryIntakeField? _field(
   Map<String, Object?>? raw, {
   required bool fromColumn,
+  Set<String> pointKeys = const <String>{},
 }) {
   if (raw == null) {
     return null;
   }
   final String widget = _text(raw['widget']);
-  if (widget == 'oan-geo-point' ||
+  final Map<String, Object?> rowPaths =
+      _map(raw['oan-row-paths']) ?? const <String, Object?>{};
+  final String latitudeKey = _leaf(rowPaths['latitude']);
+  final String longitudeKey = _leaf(rowPaths['longitude']);
+  final bool point = widget == 'oan-geo-point';
+  if ((point &&
+          (!fromColumn || latitudeKey.isEmpty || longitudeKey.isEmpty)) ||
       widget == 'dialog-table' ||
-      widget == 'geo-hierarchy') {
+      widget == 'geo-hierarchy' ||
+      widget == 'oan-ethiopian-twin') {
     return null;
   }
   final String key = fromColumn
@@ -793,8 +961,21 @@ RegistryIntakeField? _field(
     }
   }
   condition ??= rules.isEmpty ? null : rules.first;
-  final Map<String, Object?> validation =
-      _map(raw['widget-data-validation']) ?? const <String, Object?>{};
+  final Map<String, Object?> rowValidation =
+      _map(raw['oan-row-validation']) ?? const <String, Object?>{};
+  final Map<String, Object?> validation = <String, Object?>{
+    ...?_map(raw['widget-data-validation']),
+    ...rowValidation,
+  };
+  final Map<String, Object?> cropFilter =
+      _map(raw['oan-crop-filter']) ?? const <String, Object?>{};
+  final String cropCategory = _text(cropFilter['category']);
+  final String varietyOf = _text(raw['oan-variety-of']);
+  final String webFilter = varietyOf.isNotEmpty ? varietyOf : cropCategory;
+  final Map<String, Object?> planPick =
+      _map(raw['oan-plan-pick']) ?? const <String, Object?>{};
+  final Map<String, Object?> seasonDates =
+      _map(raw['oan-season-dates']) ?? const <String, Object?>{};
   final Map<String, Object?> equals =
       _map(validation['equals']) ?? const <String, Object?>{};
   final Map<String, Object?> equalsValue =
@@ -847,7 +1028,10 @@ RegistryIntakeField? _field(
         ? key
         : _text(raw['widget-label']),
     widget: widget.isEmpty ? 'text' : widget,
-    required: raw['widget-required'] == true,
+    required:
+        raw['widget-required'] == true ||
+        raw['oan-required'] == true ||
+        rowValidation['required'] == true,
     readOnly: raw['widget-readonly'] == true,
     placeholder: _firstText(<Object?>[
       raw['widget-data-placeholder'],
@@ -868,9 +1052,26 @@ RegistryIntakeField? _field(
       for (final Object? item in _list(raw['widget-hide-values']))
         if (_text(item).isNotEmpty) _text(item),
     ],
-    filterField: parentFromFilter,
-    filterAttribute: _text(filterBy['attribute']),
-    filterFallback: _text(filterBy['fallback']),
+    filterField: webFilter.isNotEmpty ? webFilter : parentFromFilter,
+    filterAttribute: webFilter.isNotEmpty
+        ? webFilter
+        : _text(filterBy['attribute']),
+    filterFallback: varietyOf.isNotEmpty
+        ? ''
+        : cropCategory.isNotEmpty
+        ? 'all'
+        : _text(filterBy['fallback']),
+    filterAlternatives: <String>[
+      if (varietyOf.isNotEmpty) ...<String>[
+        '${varietyOf}_id',
+        'crop',
+        'crop_commodity',
+      ] else if (cropCategory.isNotEmpty) ...<String>[
+        'category',
+        '${cropCategory}_id',
+      ],
+    ],
+    filterLenient: webFilter.isNotEmpty,
     copyColumn: _text(copy['column']),
     copyAttributes: <String>[
       for (final Object? item in _list(copy['attributes']))
@@ -900,8 +1101,39 @@ RegistryIntakeField? _field(
     notBeforeMessage: _text(validation['notBeforeFieldMessage']),
     integer: _text(format['numericType']) == 'integer',
     minDate: _text(optionsMap?['minDate']),
+    // The web shows the location button even when its column is hidden.
+    hidden: !point && raw['column-visible-in-table'] == false,
+    hideWhenEmpty: raw['oan-hide-when-empty'] == true,
+    fill: _text(raw['oan-fill']).isEmpty && pointKeys.contains(key)
+        ? 'point'
+        : _text(raw['oan-fill']),
+    landPicker: raw['oan-land-picker'] == true,
+    clusterPlan: raw['oan-cluster-plan'] == true,
+    planFill: <String>[
+      for (final Object? item in _list(planPick['fill']))
+        if (_leaf(item).isNotEmpty) _leaf(item),
+    ],
+    earlierStages: <String>[
+      for (final Object? item in _list(raw['oan-earlier-stages']))
+        if (_text(item).isNotEmpty) _text(item),
+    ],
+    seasonStart: _leaf(seasonDates['start']),
+    seasonEnd: _leaf(seasonDates['end']),
+    cropFill: _textMap(cropFilter['fill']),
+    cropFillIfDefined: _textMap(cropFilter['fill_if_defined']),
+    maxColumn: _text(raw['oan-max-column']),
+    maxMessage: _text(raw['oan-max-message']),
+    sowing: _text(raw['oan-sowing']),
+    latitudeKey: latitudeKey,
+    longitudeKey: longitudeKey,
   );
 }
+
+Map<String, String> _textMap(Object? raw) => <String, String>{
+  for (final MapEntry<String, Object?> entry
+      in (_map(raw) ?? const <String, Object?>{}).entries)
+    if (_text(entry.value).isNotEmpty) entry.key: _text(entry.value),
+};
 
 List<RegistryIntakeOptionFilter> _optionFilters(Object? raw) {
   final List<RegistryIntakeOptionFilter> filters =
@@ -959,7 +1191,7 @@ RegistryIntakeCondition? _condition(
   if (conditionMap == null) {
     return null;
   }
-  final String field = _text(conditionMap['field']);
+  final String field = _leaf(conditionMap['field']);
   if (field.isEmpty) {
     return null;
   }

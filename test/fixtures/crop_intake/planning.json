@@ -1,0 +1,1864 @@
+{
+ "data": {
+  "form_id": "5bf0068c-ce19-46f8-874c-7147997f793b",
+  "form_name": "cropsown",
+  "intake_form": {
+   "form_description": "Planning intake form",
+   "form_id": "5bf0068c-ce19-46f8-874c-7147997f793b",
+   "form_mnemonic": "Crop 1 planning intake",
+   "number_of_verifications": 0,
+   "register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c",
+   "tabs": [
+    {
+     "form_id": "5bf0068c-ce19-46f8-874c-7147997f793b",
+     "sections": [
+      {
+       "cr_auto_approve_for_agent_portal": false,
+       "cr_auto_approve_for_bene_portal": false,
+       "cr_auto_approve_for_partner": false,
+       "cr_auto_approve_for_staff_portal": false,
+       "documents_required": false,
+       "is_core_section": false,
+       "is_list": false,
+       "no_of_verifications_required": 0,
+       "register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c",
+       "register_purpose": "REGISTER",
+       "register_relation": "SELF",
+       "section_description": "Farmer lookup",
+       "section_id": "crop_farmer_lookup",
+       "section_mnemonic": "crop_farmer_lookup",
+       "section_order": 1,
+       "section_register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c",
+       "section_ui_schema": {
+        "panels": [
+         {
+          "panel-id": "crop_farmer_lookup_fields",
+          "panel-orientation": "horizontal",
+          "panels": [
+           {
+            "panel-id": "crop_farmer_lookup_farmer_id",
+            "panel-orientation": "vertical",
+            "widgets": [
+             {
+              "oan-farmer-lookup": {
+               "kind": "farmer_id",
+               "other": "fayda_fan_id"
+              },
+              "widget": "text",
+              "widget-data-options": {
+               "actions": [
+                {
+                 "action": "require",
+                 "condition": {
+                  "field": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.fayda_fan_id",
+                  "operator": "empty"
+                 }
+                }
+               ]
+              },
+              "widget-data-path": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.farmer_id",
+              "widget-data-placeholder": "FR- followed by 10 digits",
+              "widget-data-validation": {
+               "pattern": "^\\s*FR-[0-9]{10}\\s*$",
+               "patternMessage": "validation_farmer_id"
+              },
+              "widget-id": "farmer_id",
+              "widget-label": "Farmer ID",
+              "widget-readonly": false,
+              "widget-required": false,
+              "widget-type": "input"
+             }
+            ]
+           },
+           {
+            "panel-id": "crop_farmer_lookup_fan_id",
+            "panel-orientation": "vertical",
+            "widgets": [
+             {
+              "oan-farmer-lookup": {
+               "kind": "fayda_fan_id",
+               "other": "farmer_id"
+              },
+              "widget": "text",
+              "widget-data-options": {
+               "actions": [
+                {
+                 "action": "require",
+                 "condition": {
+                  "field": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.farmer_id",
+                  "operator": "empty"
+                 }
+                }
+               ]
+              },
+              "widget-data-path": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.fayda_fan_id",
+              "widget-data-placeholder": "16-digit FAN",
+              "widget-data-validation": {
+               "pattern": "^\\s*[0-9](?:\\s*[0-9]){15}\\s*$",
+               "patternMessage": "validation_fayda_fan_id"
+              },
+              "widget-id": "fayda_fan_id",
+              "widget-label": "Fayda Alias Number (FAN)",
+              "widget-readonly": false,
+              "widget-required": false,
+              "widget-type": "input"
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "section-editable": true,
+        "section-id": "crop_farmer_lookup",
+        "section-required-for-submit": true,
+        "section-title": "Enter either Farmer ID or FAN"
+       },
+       "section_weightage": 10.0,
+       "tab_section_id": "8bd9fe3b-bb8c-4d5d-9f57-f7b5542050b8__crop_farmer_lookup"
+      },
+      {
+       "cr_auto_approve_for_agent_portal": false,
+       "cr_auto_approve_for_bene_portal": false,
+       "cr_auto_approve_for_partner": false,
+       "cr_auto_approve_for_staff_portal": false,
+       "documents_required": false,
+       "is_core_section": false,
+       "is_list": false,
+       "no_of_verifications_required": 0,
+       "register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c",
+       "register_purpose": "REGISTER",
+       "register_relation": "SELF",
+       "section_description": "Production season",
+       "section_id": "cropsown_intake_season_section_01",
+       "section_mnemonic": "cs_intake_season",
+       "section_order": 2,
+       "section_register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c",
+       "section_ui_schema": {
+        "panels": [
+         {
+          "panel-id": "vertical_panel_cs_intake_season",
+          "panel-orientation": "vertical",
+          "widgets": [
+           {
+            "widget": "select",
+            "widget-data-path": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.crop_year",
+            "widget-data-source": {
+             "endpoint": "values",
+             "labelKey": "value_display",
+             "method": "POST",
+             "params": {
+              "attribute_id": "CROP_YEAR",
+              "data_type": "attribute",
+              "page_size": 50
+             },
+             "service": "get_master_data",
+             "type": "api",
+             "valueKey": "value_id"
+            },
+            "widget-id": "crop_year",
+            "widget-label": "Crop year",
+            "widget-readonly": false,
+            "widget-required": true,
+            "widget-type": "input"
+           },
+           {
+            "widget": "select",
+            "widget-data-path": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.production_season",
+            "widget-data-source": {
+             "endpoint": "values",
+             "labelKey": "value_display",
+             "method": "POST",
+             "params": {
+              "attribute_id": "CROP_SEASON",
+              "data_type": "attribute",
+              "page_size": 50
+             },
+             "service": "get_master_data",
+             "type": "api",
+             "valueKey": "value_id"
+            },
+            "widget-id": "production_season",
+            "widget-label": "Production season",
+            "widget-readonly": false,
+            "widget-required": true,
+            "widget-type": "input"
+           }
+          ]
+         }
+        ],
+        "section-editable": true,
+        "section-id": "cropsown_intake_season_section_01",
+        "section-required-for-submit": true,
+        "section-title": "Production season"
+       },
+       "section_weightage": 10.0,
+       "tab_section_id": "dc71368b-ef86-1a8d-861a-40e8d00843e6"
+      },
+      {
+       "cr_auto_approve_for_agent_portal": false,
+       "cr_auto_approve_for_bene_portal": false,
+       "cr_auto_approve_for_partner": false,
+       "cr_auto_approve_for_staff_portal": false,
+       "documents_required": false,
+       "is_core_section": false,
+       "is_list": false,
+       "no_of_verifications_required": 0,
+       "register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c",
+       "register_purpose": "REGISTER",
+       "register_relation": "SELF",
+       "section_description": "Crop location",
+       "section_id": "cropsown_cropsown_location_section_03",
+       "section_mnemonic": "cs_cropsown_location",
+       "section_order": 3,
+       "section_register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c",
+       "section_ui_schema": {
+        "oan-from-land": [
+         "cropsown_planning_details_section_01",
+         "cropsown_cluster_details_section_01"
+        ],
+        "panels": [
+         {
+          "panel-id": "horizontal_panel_cs_cropsown_location",
+          "panel-orientation": "horizontal",
+          "panels": [
+           {
+            "panel-id": "vertical_panel_cs_address_1",
+            "panel-orientation": "vertical",
+            "widgets": [
+             {
+              "widget": "geo-hierarchy",
+              "widget-data-path": {
+               "hierarchy": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.geo_code_hierarchy_json",
+               "value": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.geo_lowest_level_value_id"
+              },
+              "widget-data-source": {
+               "levelsEndpoint": "get-all-g2p-geo-levels",
+               "method": "POST",
+               "service": "master-data",
+               "type": "api",
+               "valuesEndpoint": "geo-level-values"
+              },
+              "widget-geo-layout": {
+               "columnSpan": 1
+              },
+              "widget-id": "cropsown_geo_hierarchy",
+              "widget-label": "Location",
+              "widget-required": false,
+              "widget-type": "input"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "panel-id": "location_widgets",
+          "panel-orientation": "vertical",
+          "widgets": [
+           {
+            "widget": "oan-geo-point",
+            "widget-data-format": {
+             "boundaries": {
+              "geoSource": {
+               "levelsEndpoint": "get-all-g2p-geo-levels",
+               "method": "POST",
+               "service": "master-data",
+               "valuesEndpoint": "geo-level-values"
+              },
+              "url": "/api/master-data/geo-boundary?level=woreda"
+             },
+             "bounds": [
+              [
+               -90,
+               -180
+              ],
+              [
+               90,
+               180
+              ]
+             ],
+             "height": 420,
+             "minZoom": 5
+            },
+            "widget-data-path": {
+             "hierarchy": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.geo_code_hierarchy_json",
+             "latitude": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.latitude",
+             "location": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.geo_lowest_level_value_id",
+             "longitude": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.longitude"
+            },
+            "widget-id": "cropsown_geo_point",
+            "widget-label": "Map location",
+            "widget-readonly": false,
+            "widget-required": false,
+            "widget-type": "input"
+           }
+          ]
+         }
+        ],
+        "section-editable": true,
+        "section-id": "cropsown_cropsown_location_section_03",
+        "section-title": "Crop location"
+       },
+       "section_weightage": 10.0,
+       "tab_section_id": "29b7c313-8c83-48e5-831c-2128265a6f1a"
+      },
+      {
+       "cr_auto_approve_for_agent_portal": false,
+       "cr_auto_approve_for_bene_portal": false,
+       "cr_auto_approve_for_partner": false,
+       "cr_auto_approve_for_staff_portal": false,
+       "documents_required": false,
+       "is_core_section": false,
+       "is_list": true,
+       "no_of_verifications_required": 0,
+       "register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c",
+       "register_purpose": "TABLE",
+       "register_relation": "DESCENDANT",
+       "section_description": "Crop planning details",
+       "section_id": "cropsown_planning_details_section_01",
+       "section_mnemonic": "cs_planning_details",
+       "section_order": 4,
+       "section_register_id": "0c0343ca-bac1-5c41-ae5d-72476fa21033",
+       "section_ui_schema": {
+        "panels": [
+         {
+          "panel-id": "horizontal_panel_cs_planning_details",
+          "panel-orientation": "horizontal",
+          "panels": [
+           {
+            "panel-id": "vertical_panel_cs_planning_details_1",
+            "panel-orientation": "vertical",
+            "widgets": [
+             {
+              "widget": "dialog-table",
+              "widget-data-add-label": "add_planning_line",
+              "widget-data-columns": [
+               {
+                "column-group": "Land details",
+                "column-key": "land_id",
+                "oan-land-picker": true,
+                "widget": "text",
+                "widget-data-path": "land_id",
+                "widget-data-validation": {
+                 "maxLength": 50,
+                 "pattern": "\\S",
+                 "patternMessage": "validation_land_id"
+                },
+                "widget-label": "Land ID",
+                "widget-readonly": false,
+                "widget-required": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "is_plot_not_registered",
+                "oan-fill": "registered",
+                "widget": "select",
+                "widget-data-path": "is_plot_not_registered",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Yes",
+                   "value": false
+                  },
+                  {
+                   "label": "No",
+                   "value": true
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Is plot registered?",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "land_area",
+                "oan-fill": "land",
+                "widget": "number",
+                "widget-data-format": {
+                 "decimalPlaces": 2,
+                 "numericType": "decimal",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-path": "land_area",
+                "widget-label": "Total land area (hectares)",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "ownership_type",
+                "oan-fill": "land",
+                "widget": "select",
+                "widget-data-path": "ownership_type",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "LAND_OWNERSHIP_TYPE",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Ownership Type",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "soil_fertility_type",
+                "oan-fill": "land",
+                "widget": "select",
+                "widget-data-path": "soil_fertility_type",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "SOIL_FERTILITY",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Soil Fertility",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "region",
+                "oan-fill": "land",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "region",
+                  "operator": "notEmpty"
+                 }
+                },
+                "widget-data-path": "region",
+                "widget-data-source": {
+                 "endpoint": "geo-level-values",
+                 "labelKey": "name",
+                 "method": "POST",
+                 "params": {
+                  "data_type": "geo",
+                  "field_name": "region",
+                  "parent": "ET"
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "id"
+                },
+                "widget-label": "Region",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "zone",
+                "oan-fill": "land",
+                "oan-parent-column": "region",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "zone",
+                  "operator": "notEmpty"
+                 }
+                },
+                "widget-data-path": "zone",
+                "widget-data-source": {
+                 "dependsOn": "oan-parent-cell",
+                 "endpoint": "geo-level-values",
+                 "labelKey": "name",
+                 "method": "POST",
+                 "params": {
+                  "data_type": "geo",
+                  "field_name": "zone",
+                  "parent": "region"
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "id"
+                },
+                "widget-label": "Zone",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "woreda",
+                "oan-fill": "land",
+                "oan-parent-column": "zone",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "woreda",
+                  "operator": "notEmpty"
+                 }
+                },
+                "widget-data-path": "woreda",
+                "widget-data-source": {
+                 "dependsOn": "oan-parent-cell",
+                 "endpoint": "geo-level-values",
+                 "labelKey": "name",
+                 "method": "POST",
+                 "params": {
+                  "data_type": "geo",
+                  "field_name": "woreda",
+                  "parent": "zone"
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "id"
+                },
+                "widget-label": "Woreda",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "kebele",
+                "oan-fill": "land",
+                "oan-parent-column": "woreda",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "kebele",
+                  "operator": "notEmpty"
+                 }
+                },
+                "widget-data-path": "kebele",
+                "widget-data-source": {
+                 "dependsOn": "oan-parent-cell",
+                 "endpoint": "geo-level-values",
+                 "labelKey": "name",
+                 "method": "POST",
+                 "params": {
+                  "data_type": "geo",
+                  "field_name": "kebele",
+                  "parent": "woreda"
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "id"
+                },
+                "widget-label": "Kebele",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "other_kebele",
+                "oan-fill": "land",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "other_kebele",
+                  "operator": "notEmpty"
+                 }
+                },
+                "widget-data-path": "other_kebele",
+                "widget-label": "Kebele (other)",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "latitude",
+                "oan-fill": "land",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "latitude",
+                  "operator": "notEmpty"
+                 }
+                },
+                "widget-data-path": "latitude",
+                "widget-label": "Latitude",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "longitude",
+                "oan-fill": "land",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "longitude",
+                  "operator": "notEmpty"
+                 }
+                },
+                "widget-data-path": "longitude",
+                "widget-label": "Longitude",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Season details",
+                "column-key": "season",
+                "oan-fill": "season",
+                "oan-season-dates": {
+                 "end": "end_gc",
+                 "start": "start_gc",
+                 "year": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.crop_year"
+                },
+                "widget": "select",
+                "widget-data-path": "season",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "CROP_SEASON",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Season",
+                "widget-readonly": false,
+                "widget-required": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Start date",
+                "column-key": "start_gc",
+                "oan-fill": "earlier",
+                "widget": "date",
+                "widget-data-format": {
+                 "calendar": "gregory",
+                 "dateFormat": "DD/MM/YYYY",
+                 "inputMethod": "picker"
+                },
+                "widget-data-options": {
+                 "minDate": "1900-01-01",
+                 "minDateMessage": "validation_start_gc_min"
+                },
+                "widget-data-path": "start_gc",
+                "widget-label": "Start date",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Start date",
+                "column-key": "start_gc_ec",
+                "column-visible-in-table": false,
+                "widget": "oan-ethiopian-twin",
+                "widget-data-path": "start_gc_ec",
+                "widget-gregorian-field": "start_gc",
+                "widget-label": "start_gc_ec",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "End date",
+                "column-key": "end_gc",
+                "oan-fill": "earlier",
+                "widget": "date",
+                "widget-data-format": {
+                 "calendar": "gregory",
+                 "dateFormat": "DD/MM/YYYY",
+                 "inputMethod": "picker"
+                },
+                "widget-data-options": {
+                 "minDate": "1900-01-01",
+                 "minDateMessage": "validation_end_gc_min"
+                },
+                "widget-data-path": "end_gc",
+                "widget-label": "End date",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "End date",
+                "column-key": "end_gc_ec",
+                "column-visible-in-table": false,
+                "widget": "oan-ethiopian-twin",
+                "widget-data-path": "end_gc_ec",
+                "widget-gregorian-field": "end_gc",
+                "widget-label": "end_gc_ec",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Crop details",
+                "column-key": "crop_category",
+                "oan-required": true,
+                "widget": "select",
+                "widget-data-path": "crop_category",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "CROP_CATEGORY",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Crop Category",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Crop details",
+                "column-key": "plot_category",
+                "oan-fill": "earlier",
+                "widget": "select",
+                "widget-data-path": "plot_category",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "PLOT_CATEGORY",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Crop life cycle",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Crop details",
+                "column-key": "commodity",
+                "oan-crop-filter": {
+                 "category": "crop_category",
+                 "fill": {
+                  "growth_duration_days": "growth_duration_days",
+                  "local_name": "local_name",
+                  "scientific_name": "scientific_name"
+                 },
+                 "fill_if_defined": {
+                  "cropping_system": "cropping_system"
+                 }
+                },
+                "widget": "select",
+                "widget-data-path": "commodity",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "CROP_COMMODITY",
+                  "data_type": "attribute",
+                  "page_size": 300
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Crop",
+                "widget-readonly": false,
+                "widget-required": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Crop details",
+                "column-key": "seed_variety",
+                "oan-variety-of": "commodity",
+                "widget": "select",
+                "widget-data-path": "seed_variety",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "SEED_VARIETY",
+                  "data_type": "attribute",
+                  "page_size": 1000
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Variety",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Crop details",
+                "column-key": "local_name",
+                "widget": "text",
+                "widget-data-path": "local_name",
+                "widget-label": "Local Name",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Crop details",
+                "column-key": "scientific_name",
+                "widget": "text",
+                "widget-data-path": "scientific_name",
+                "widget-label": "Scientific Name",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Crop details",
+                "column-key": "cropping_system",
+                "widget": "select",
+                "widget-data-path": "cropping_system",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "CROPPING_SYSTEM",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Cropping System",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Crop planned inputs",
+                "column-key": "planned_date",
+                "widget": "date",
+                "widget-data-format": {
+                 "calendar": "gregory",
+                 "dateFormat": "DD/MM/YYYY",
+                 "inputMethod": "picker"
+                },
+                "widget-data-options": {
+                 "minDate": "1900-01-01",
+                 "minDateMessage": "validation_planned_date_min"
+                },
+                "widget-data-path": "planned_date",
+                "widget-data-placeholder": "Day/month/year",
+                "widget-label": "Planned date",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Crop planned inputs",
+                "column-key": "planned_date_ec",
+                "column-visible-in-table": false,
+                "widget": "oan-ethiopian-twin",
+                "widget-data-path": "planned_date_ec",
+                "widget-gregorian-field": "planned_date",
+                "widget-label": "planned_date_ec",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Crop planned inputs",
+                "column-key": "growth_duration_days",
+                "widget": "number",
+                "widget-data-format": {
+                 "numericType": "integer",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-path": "growth_duration_days",
+                "widget-label": "Average growth duration (days)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Crop planned inputs",
+                "column-key": "planned_area",
+                "oan-max-column": "land_area",
+                "oan-max-message": "Planned crop area ({value} hectares) cannot be greater than Total land area ({max} hectares).",
+                "widget": "number",
+                "widget-data-format": {
+                 "decimalPlaces": 2,
+                 "numericType": "decimal",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-path": "planned_area",
+                "widget-label": "Planned crop area (hectares)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Crop planned inputs",
+                "column-key": "expected_yield",
+                "widget": "number",
+                "widget-data-format": {
+                 "decimalPlaces": 2,
+                 "numericType": "decimal",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-path": "expected_yield",
+                "widget-label": "Expected yield (quintals)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Crop planned inputs",
+                "column-key": "crop_map_location",
+                "column-visible-in-table": false,
+                "oan-row-paths": {
+                 "latitude": "crop_latitude",
+                 "longitude": "crop_longitude"
+                },
+                "widget": "oan-geo-point",
+                "widget-data-format": {
+                 "bounds": [
+                  [
+                   -90,
+                   -180
+                  ],
+                  [
+                   90,
+                   180
+                  ]
+                 ],
+                 "height": 320,
+                 "minZoom": 5
+                },
+                "widget-label": "Crop location",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Crop planned inputs",
+                "column-key": "crop_latitude",
+                "widget": "text",
+                "widget-data-path": "crop_latitude",
+                "widget-label": "Crop latitude",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Crop planned inputs",
+                "column-key": "crop_longitude",
+                "widget": "text",
+                "widget-data-path": "crop_longitude",
+                "widget-label": "Crop longitude",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Crop planned inputs",
+                "column-key": "planned_labor",
+                "widget": "number",
+                "widget-data-format": {
+                 "numericType": "integer",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-path": "planned_labor",
+                "widget-label": "Planned Labour",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Seed planned inputs",
+                "column-key": "seed_class",
+                "widget": "select",
+                "widget-data-path": "seed_class",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "SEED_TYPE",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Seed Type",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Seed planned inputs",
+                "column-key": "seed_source",
+                "widget": "select",
+                "widget-data-path": "seed_source",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "SEED_SOURCE",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Seed Source",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Seed planned inputs",
+                "column-key": "planned_seed_qty",
+                "widget": "number",
+                "widget-data-format": {
+                 "decimalPlaces": 2,
+                 "numericType": "decimal",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-path": "planned_seed_qty",
+                "widget-label": "Planned Seed Quantity (kg)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Seed planned inputs",
+                "column-key": "planned_fertilizer_type",
+                "widget": "select",
+                "widget-data-path": "planned_fertilizer_type",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "FERTILIZER_TYPE",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Planned Fertilizer Type",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Seed planned inputs",
+                "column-key": "planned_fertilizer_qty",
+                "widget": "number",
+                "widget-data-format": {
+                 "decimalPlaces": 2,
+                 "numericType": "decimal",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-path": "planned_fertilizer_qty",
+                "widget-label": "Planned Fertilizer Quantity (kg)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Water source details",
+                "column-key": "water_source",
+                "widget": "select",
+                "widget-data-path": "water_source",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "WATER_SOURCE",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Water Source",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Water source details",
+                "column-key": "water_source_method",
+                "widget": "select",
+                "widget-data-path": "water_source_method",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "WATER_SOURCE_METHOD",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Water application method",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Water source details",
+                "column-key": "water_source_frequency",
+                "widget": "select",
+                "widget-data-path": "water_source_frequency",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "WATER_SOURCE_FREQUENCY",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Watering frequency",
+                "widget-readonly": false,
+                "widget-type": "input"
+               }
+              ],
+              "widget-data-dialog-title-add": "Add Crop Planning",
+              "widget-data-dialog-title-edit": "Edit Crop Planning",
+              "widget-data-operations": {
+               "add": true,
+               "edit": true,
+               "remove": true
+              },
+              "widget-data-path": "0c0343ca-bac1-5c41-ae5d-72476fa21033.records",
+              "widget-data-visible-columns": [
+               "land_id",
+               "season",
+               "commodity",
+               "planned_area"
+              ],
+              "widget-id": "cs_planning_details_table",
+              "widget-label": "Crop Planning",
+              "widget-readonly": false,
+              "widget-required": true,
+              "widget-type": "dialog-table"
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "section-editable": true,
+        "section-id": "cropsown_planning_details_section_01",
+        "section-title": "Crop Planning Details"
+       },
+       "section_weightage": 10.0,
+       "tab_section_id": "c3ec085a-57b3-4598-b60f-1aa5364108c6"
+      },
+      {
+       "cr_auto_approve_for_agent_portal": false,
+       "cr_auto_approve_for_bene_portal": false,
+       "cr_auto_approve_for_partner": false,
+       "cr_auto_approve_for_staff_portal": false,
+       "documents_required": false,
+       "is_core_section": false,
+       "is_list": true,
+       "no_of_verifications_required": 0,
+       "register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c",
+       "register_purpose": "TABLE",
+       "register_relation": "DESCENDANT",
+       "section_description": "Cluster information details",
+       "section_id": "cropsown_cluster_details_section_01",
+       "section_mnemonic": "cs_cluster_details",
+       "section_order": 5,
+       "section_register_id": "62098187-a3f7-517a-be6d-b25da981153e",
+       "section_ui_schema": {
+        "panels": [
+         {
+          "panel-id": "horizontal_panel_cs_cluster_details",
+          "panel-orientation": "horizontal",
+          "panels": [
+           {
+            "panel-id": "vertical_panel_cs_cluster_details_1",
+            "panel-orientation": "vertical",
+            "widgets": [
+             {
+              "widget": "dialog-table",
+              "widget-data-add-label": "add_cluster_line",
+              "widget-data-columns": [
+               {
+                "column-key": "land_id",
+                "oan-land-picker": true,
+                "widget": "text",
+                "widget-data-path": "land_id",
+                "widget-data-validation": {
+                 "maxLength": 50,
+                 "pattern": "\\S",
+                 "patternMessage": "validation_land_id"
+                },
+                "widget-label": "Land ID",
+                "widget-readonly": false,
+                "widget-required": true,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "cluster_id",
+                "widget": "text",
+                "widget-data-path": "cluster_id",
+                "widget-label": "Cluster ID",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "cluster_name",
+                "widget": "text",
+                "widget-data-path": "cluster_name",
+                "widget-label": "Farmer production cluster name",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Season details",
+                "column-key": "season",
+                "oan-fill": "season",
+                "oan-season-dates": {
+                 "end": "end_gc",
+                 "start": "start_gc",
+                 "year": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.crop_year"
+                },
+                "widget": "select",
+                "widget-data-path": "season",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "CROP_SEASON",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Season",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Start date",
+                "column-key": "start_gc",
+                "oan-fill": "earlier",
+                "widget": "date",
+                "widget-data-format": {
+                 "calendar": "gregory",
+                 "dateFormat": "DD/MM/YYYY",
+                 "inputMethod": "picker"
+                },
+                "widget-data-options": {
+                 "minDate": "1900-01-01",
+                 "minDateMessage": "validation_start_gc_min"
+                },
+                "widget-data-path": "start_gc",
+                "widget-label": "Start date",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Start date",
+                "column-key": "start_gc_ec",
+                "column-visible-in-table": false,
+                "widget": "oan-ethiopian-twin",
+                "widget-data-path": "start_gc_ec",
+                "widget-gregorian-field": "start_gc",
+                "widget-label": "start_gc_ec",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "End date",
+                "column-key": "end_gc",
+                "oan-fill": "earlier",
+                "widget": "date",
+                "widget-data-format": {
+                 "calendar": "gregory",
+                 "dateFormat": "DD/MM/YYYY",
+                 "inputMethod": "picker"
+                },
+                "widget-data-options": {
+                 "minDate": "1900-01-01",
+                 "minDateMessage": "validation_end_gc_min"
+                },
+                "widget-data-path": "end_gc",
+                "widget-label": "End date",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "End date",
+                "column-key": "end_gc_ec",
+                "column-visible-in-table": false,
+                "widget": "oan-ethiopian-twin",
+                "widget-data-path": "end_gc_ec",
+                "widget-gregorian-field": "end_gc",
+                "widget-label": "end_gc_ec",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Establishing date",
+                "column-key": "establishing_date",
+                "widget": "date",
+                "widget-data-format": {
+                 "calendar": "gregory",
+                 "dateFormat": "DD/MM/YYYY",
+                 "inputMethod": "picker"
+                },
+                "widget-data-options": {
+                 "minDate": "1900-01-01",
+                 "minDateMessage": "validation_establishing_date_min"
+                },
+                "widget-data-path": "establishing_date",
+                "widget-data-placeholder": "Day/month/year",
+                "widget-label": "Establishing date",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Establishing date",
+                "column-key": "establishing_date_ec",
+                "column-visible-in-table": false,
+                "widget": "oan-ethiopian-twin",
+                "widget-data-path": "establishing_date_ec",
+                "widget-gregorian-field": "establishing_date",
+                "widget-label": "establishing_date_ec",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Location details",
+                "column-key": "region",
+                "oan-fill": "land",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "region",
+                  "operator": "notEmpty"
+                 }
+                },
+                "widget-data-path": "region",
+                "widget-data-source": {
+                 "endpoint": "geo-level-values",
+                 "labelKey": "name",
+                 "method": "POST",
+                 "params": {
+                  "data_type": "geo",
+                  "field_name": "region",
+                  "parent": "ET"
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "id"
+                },
+                "widget-label": "Region",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Location details",
+                "column-key": "zone",
+                "oan-fill": "land",
+                "oan-parent-column": "region",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "zone",
+                  "operator": "notEmpty"
+                 }
+                },
+                "widget-data-path": "zone",
+                "widget-data-source": {
+                 "dependsOn": "oan-parent-cell",
+                 "endpoint": "geo-level-values",
+                 "labelKey": "name",
+                 "method": "POST",
+                 "params": {
+                  "data_type": "geo",
+                  "field_name": "zone",
+                  "parent": "region"
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "id"
+                },
+                "widget-label": "Zone",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Location details",
+                "column-key": "woreda",
+                "oan-fill": "land",
+                "oan-parent-column": "zone",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "woreda",
+                  "operator": "notEmpty"
+                 }
+                },
+                "widget-data-path": "woreda",
+                "widget-data-source": {
+                 "dependsOn": "oan-parent-cell",
+                 "endpoint": "geo-level-values",
+                 "labelKey": "name",
+                 "method": "POST",
+                 "params": {
+                  "data_type": "geo",
+                  "field_name": "woreda",
+                  "parent": "zone"
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "id"
+                },
+                "widget-label": "Woreda",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Location details",
+                "column-key": "kebele",
+                "oan-fill": "land",
+                "oan-parent-column": "woreda",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "kebele",
+                  "operator": "notEmpty"
+                 }
+                },
+                "widget-data-path": "kebele",
+                "widget-data-source": {
+                 "dependsOn": "oan-parent-cell",
+                 "endpoint": "geo-level-values",
+                 "labelKey": "name",
+                 "method": "POST",
+                 "params": {
+                  "data_type": "geo",
+                  "field_name": "kebele",
+                  "parent": "woreda"
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "id"
+                },
+                "widget-label": "Kebele",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Location details",
+                "column-key": "sub_kebele",
+                "widget": "text",
+                "widget-data-path": "sub_kebele",
+                "widget-label": "Sub-kebele",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Location details",
+                "column-key": "agro_ecological_zone",
+                "widget": "select",
+                "widget-data-path": "agro_ecological_zone",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "AGRO_ECOLOGICAL_ZONE",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Agro-ecological Zone",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Location details",
+                "column-key": "latitude",
+                "oan-fill": "land",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "latitude",
+                  "operator": "notEmpty"
+                 }
+                },
+                "widget-data-path": "latitude",
+                "widget-label": "Plot latitude",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Location details",
+                "column-key": "longitude",
+                "oan-fill": "land",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "longitude",
+                  "operator": "notEmpty"
+                 }
+                },
+                "widget-data-path": "longitude",
+                "widget-label": "Plot longitude",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "reference",
+                "widget": "text",
+                "widget-data-path": "reference",
+                "widget-label": "Cluster reference",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Commodity",
+                "column-key": "primary_commodity",
+                "widget": "select",
+                "widget-data-path": "primary_commodity",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "CROP_COMMODITY",
+                  "data_type": "attribute",
+                  "page_size": 300
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Primary commodity",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Commodity",
+                "column-key": "secondary_commodity",
+                "widget": "select",
+                "widget-data-path": "secondary_commodity",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "CROP_COMMODITY",
+                  "data_type": "attribute",
+                  "page_size": 300
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Secondary commodity",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "fpc_type",
+                "widget": "select",
+                "widget-data-path": "fpc_type",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Green",
+                   "value": "GREEN"
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Farmer production cluster type",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Leadership",
+                "column-key": "leader",
+                "widget": "text",
+                "widget-data-path": "leader",
+                "widget-label": "Leader",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Leadership",
+                "column-key": "co_leader",
+                "widget": "text",
+                "widget-data-path": "co_leader",
+                "widget-label": "Co-leader",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Leadership",
+                "column-key": "coordinator",
+                "widget": "text",
+                "widget-data-path": "coordinator",
+                "widget-label": "Coordinator",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Leadership",
+                "column-key": "secretary",
+                "widget": "text",
+                "widget-data-path": "secretary",
+                "widget-label": "Secretary",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Cultivation details",
+                "column-key": "cluster_area_timad",
+                "widget": "number",
+                "widget-data-format": {
+                 "decimalPlaces": 2,
+                 "numericType": "decimal",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-path": "cluster_area_timad",
+                "widget-label": "Total cultivated area (timad, a local unit of 0.25 hectares)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Cultivation details",
+                "column-key": "cluster_area_hectare",
+                "widget": "number",
+                "widget-data-format": {
+                 "decimalPlaces": 2,
+                 "numericType": "decimal",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-path": "cluster_area_hectare",
+                "widget-label": "Total cultivated area (hectares)",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Cultivation details",
+                "column-key": "cluster_plan",
+                "widget": "number",
+                "widget-data-format": {
+                 "decimalPlaces": 2,
+                 "numericType": "decimal",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-path": "cluster_plan",
+                "widget-label": "Planned area (hectares)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Cultivation details",
+                "column-key": "collected_land",
+                "widget": "number",
+                "widget-data-format": {
+                 "decimalPlaces": 2,
+                 "numericType": "decimal",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-path": "collected_land",
+                "widget-label": "Collected land (hectares)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Cultivation details",
+                "column-key": "collected_quintal",
+                "widget": "number",
+                "widget-data-format": {
+                 "decimalPlaces": 2,
+                 "numericType": "decimal",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-path": "collected_quintal",
+                "widget-label": "Quantity collected (quintal)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Cultivation details",
+                "column-key": "collected_by_combiner",
+                "widget": "number",
+                "widget-data-format": {
+                 "decimalPlaces": 2,
+                 "numericType": "decimal",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-path": "collected_by_combiner",
+                "widget-label": "Area collected by combine harvester (hectares)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Water details",
+                "column-key": "water_source",
+                "widget": "select",
+                "widget-data-path": "water_source",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "WATER_SOURCE",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Water Source",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Water details",
+                "column-key": "water_source_method",
+                "widget": "select",
+                "widget-data-path": "water_source_method",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "WATER_SOURCE_METHOD",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Water application method",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Water details",
+                "column-key": "water_source_frequency",
+                "widget": "select",
+                "widget-data-path": "water_source_frequency",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "WATER_SOURCE_FREQUENCY",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Watering frequency",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "number_of_smallholders",
+                "widget": "number",
+                "widget-data-format": {
+                 "numericType": "integer",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-path": "number_of_smallholders",
+                "widget-label": "Number of Smallholders",
+                "widget-readonly": false,
+                "widget-type": "input"
+               }
+              ],
+              "widget-data-dialog-title-add": "Add Cluster",
+              "widget-data-dialog-title-edit": "Edit Cluster",
+              "widget-data-operations": {
+               "add": true,
+               "edit": true,
+               "remove": true
+              },
+              "widget-data-path": "62098187-a3f7-517a-be6d-b25da981153e.records",
+              "widget-data-visible-columns": [
+               "land_id",
+               "cluster_name",
+               "cluster_id",
+               "cluster_status",
+               "cluster_area_hectare"
+              ],
+              "widget-id": "cs_cluster_details_table",
+              "widget-label": "Cluster Information",
+              "widget-readonly": false,
+              "widget-required": false,
+              "widget-type": "dialog-table"
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "section-editable": true,
+        "section-id": "cropsown_cluster_details_section_01",
+        "section-title": "Cluster Information Details"
+       },
+       "section_weightage": 10.0,
+       "tab_section_id": "6798d81c-5319-4137-892e-b00d7e1e6f38"
+      }
+     ],
+     "tab_id": "8bd9fe3b-bb8c-4d5d-9f57-f7b5542050b8",
+     "tab_label": "cropsown_planning_intake_tab",
+     "tab_order": 10
+    }
+   ],
+   "used_only_in_ingestion_pipeline": false
+  },
+  "register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c"
+ }
+}

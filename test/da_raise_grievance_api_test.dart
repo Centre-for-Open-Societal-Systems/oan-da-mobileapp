@@ -84,10 +84,11 @@ void main() {
       ),
       isTrue,
     );
+    // The account's region is in the list. Its zone is not, so it is asked for.
     expect(find.text('Select region'), findsNothing);
-    expect(find.text('Select zone'), findsNothing);
-    expect(find.text('Select woreda'), findsNothing);
-    expect(find.text('Select kebele'), findsNothing);
+    expect(find.text('Select zone'), findsOneWidget);
+    expect(find.text('Select the zone first'), findsOneWidget);
+    expect(find.text('Select the woreda first'), findsOneWidget);
     expect(find.text('Medium'), findsNothing);
     expect(
       find.textContaining('Your area (from your account):'),
@@ -102,11 +103,10 @@ void main() {
 
     await tester.tap(find.text('On behalf of a farmer'));
     await tester.pumpAndSettle();
-    expect(_regionCalls(script), 2);
+    expect(_regionCalls(script), 1);
     expect(find.text('Individual Farmer'), findsOneWidget);
     expect(find.text('FR-...'), findsNothing);
     expect(find.text('Select region'), findsNothing);
-    expect(find.text('Select kebele'), findsNothing);
     expect(find.text('Medium'), findsNothing);
     expect(
       find.textContaining('Your area (from your account):'),
@@ -132,7 +132,6 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('For myself'));
     await tester.pumpAndSettle();
-    expect(_regionCalls(script), greaterThanOrEqualTo(2));
     expect(find.text('FR-...'), findsNothing);
     expect(find.text('Development Agent'), findsOneWidget);
     expect(find.text('Select region'), findsNothing);
@@ -383,8 +382,8 @@ void main() {
     expect(posted.containsKey('farmer_id'), isFalse);
     expect(posted['submitter_type'], 'Development Agent');
     expect(posted['submitter_name'], 'Selamawit Tesfaye Girm');
-    expect(posted['contact_mobile'], '0911234432');
-    expect(posted['contact_email'], 'da@example.com');
+    expect(posted['contact_mobile'], '+251911234432');
+    expect(posted.containsKey('contact_email'), isFalse);
     expect(posted['administrative_area'], 'ET01010805');
     expect(posted['administrative_unit'], 'Lekatit');
     expect(posted['service_category'], 'Credit');
@@ -498,7 +497,7 @@ void main() {
     expect(find.text('Submitted to the Grievance Service'), findsOneWidget);
   });
 
-  testWidgets('raise grievance fills place from the agent farmers', (
+  testWidgets('an account without a place asks for the area', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(390, 1400);
@@ -518,7 +517,7 @@ void main() {
         pending: false,
       ),
     );
-    final _Script script = _Script(withFarmers: true);
+    final _Script script = _Script(withPlace: false);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -548,22 +547,34 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Tigray'), findsWidgets);
-    expect(find.textContaining('North Western'), findsWidgets);
-    expect(find.textContaining('Shire Endaslasie town'), findsWidgets);
-    expect(find.textContaining('Lekatit'), findsWidgets);
-    expect(find.text('Select region'), findsNothing);
-    expect(find.text('Select kebele'), findsNothing);
+    expect(find.textContaining('Your area (from your account):'), findsNothing);
+    expect(find.text('Select region'), findsOneWidget);
+    expect(find.text('Select the region first'), findsOneWidget);
+    expect(find.text('Select the zone first'), findsOneWidget);
+    expect(find.text('Select the woreda first'), findsOneWidget);
+
+    Future<void> pick(String level, String name) async {
+      await tester.tap(find.byKey(Key('raise-area-$level')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
+    }
+
+    await pick('region', 'Tigray');
+    await pick('zone', 'North Western');
+    await pick('woreda', 'Shire Endaslasie town');
+    await pick('kebele', 'Lekatit');
+    expect(find.text('Lekatit'), findsOneWidget);
+
+    await pick('region', 'Oromia');
+    expect(find.text('Lekatit'), findsNothing);
+    expect(find.text('Select zone'), findsOneWidget);
+    expect(find.text('Select the zone first'), findsOneWidget);
 
     await tester.tap(find.text('On behalf of a farmer'));
     await tester.pumpAndSettle();
     expect(find.text('Individual Farmer'), findsOneWidget);
-    expect(find.textContaining('Tigray'), findsWidgets);
-    expect(find.textContaining('North Western'), findsWidgets);
-    expect(find.textContaining('Shire Endaslasie town'), findsWidgets);
-    expect(find.textContaining('Lekatit'), findsWidgets);
-    expect(find.text('Select region'), findsNothing);
-    expect(find.text('Select kebele'), findsNothing);
+    expect(find.text('Select region'), findsOneWidget);
     expect(find.text('Medium'), findsNothing);
   });
 
@@ -676,10 +687,15 @@ Finder hintField(String hint) {
 }
 
 class _Script extends http.BaseClient {
-  _Script({this.withProfile = false, this.withFarmers = false});
+  _Script({
+    this.withProfile = false,
+    this.withFarmers = false,
+    this.withPlace = true,
+  });
 
   final bool withProfile;
   final bool withFarmers;
+  final bool withPlace;
   final List<String> paths = <String>[];
   final List<String> methods = <String>[];
   final List<String> posted = <String>[];
@@ -710,7 +726,12 @@ class _Script extends http.BaseClient {
         ? (withFarmers ? _farmers : _emptyList)
         : path.endsWith('/profile/my_profile') && withProfile
         ? _profile
-        : _me;
+        : withPlace
+        ? _me
+        : const <String, Object?>{
+            'status': 'success',
+            'data': <String, Object?>{},
+          };
     return http.StreamedResponse(
       Stream<List<int>>.value(utf8.encode(jsonEncode(body))),
       200,

@@ -23,8 +23,8 @@ import 'package:open_agri_net/features/farmers/presentation/farmer_visits_page.d
 import 'package:open_agri_net/features/visits/presentation/visit_upload_evidence_page.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
-const String _successShot =
-    '/Users/harpreetkaur/Library/Application Support/Cursor/AgentStores/cursor_agent_stores/bc-22a9def5-ca55-4f7e-a11f-022ec67db933/files/media/visit-evidence/upload-success-after.png';
+/// Writes the result screenshot there when it is set.
+final String? _resultShot = Platform.environment['VISIT_EVIDENCE_SHOT'];
 
 const int _pngBytes = 1258291;
 
@@ -116,7 +116,8 @@ void main() {
     expect(find.text('Select a grievance'), findsOneWidget);
     expect(find.text('Search'), findsNothing);
     expect(find.text('EVIDENCE DOCUMENTS *'), findsOneWidget);
-    expect(find.text('Upload'), findsOneWidget);
+    expect(find.text('Find a grievance to upload documents'), findsOneWidget);
+    expect(find.text('Submit'), findsOneWidget);
     expect(find.text('Cancel'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('visit-evidence-id')));
@@ -191,20 +192,24 @@ void main() {
     expect(find.text('voice-note-20261209-184331.wav'), findsOneWidget);
     expect(find.text('money.png'), findsOneWidget);
     expect(find.text('team-members-20261209-184523.pdf'), findsOneWidget);
-    expect(find.text('18 KB · Clean'), findsOneWidget);
-    expect(find.text('24 KB · Clean'), findsOneWidget);
-    expect(find.text('86 KB · Clean'), findsOneWidget);
+    expect(find.text('18 KB · Ready'), findsOneWidget);
+    expect(find.text('24 KB · Ready'), findsOneWidget);
+    expect(find.text('86 KB · Ready'), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const Key('visit-evidence-pick')));
+    await tester.ensureVisible(
+      find.byKey(const Key('grievance-evidence-pick')),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('visit-evidence-pick')));
+    await tester.tap(find.byKey(const Key('grievance-evidence-pick')));
     await tester.pumpAndSettle();
     expect(find.text('home_bg.png'), findsOneWidget);
     expect(find.text('Remove'), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const Key('visit-evidence-submit')));
+    await tester.ensureVisible(
+      find.byKey(const Key('grievance-evidence-submit')),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('visit-evidence-submit')));
+    await tester.tap(find.byKey(const Key('grievance-evidence-submit')));
     await tester.pumpAndSettle();
 
     final http.BaseRequest uploaded = script.requests.lastWhere(
@@ -218,17 +223,18 @@ void main() {
     expect(form.files.single.field, 'files');
     expect(form.files.single.filename, 'home_bg.png');
 
-    expect(find.text('Documents uploaded'), findsOneWidget);
+    expect(find.text('Evidence submission result'), findsOneWidget);
+    expect(find.text('1 document uploaded'), findsOneWidget);
     expect(
-      find.text(
-        'Supporting documents for grievance 0-003-0001-0 are saved.',
-      ),
+      find.text('1.2 MB · Uploaded, scanning for viruses'),
       findsOneWidget,
     );
-    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('Close'), findsOneWidget);
     expect(find.textContaining('Livestock'), findsNothing);
     expect(find.textContaining('SMS'), findsNothing);
-    await _shot(tester, _successShot);
+    if (_resultShot != null) {
+      await _shot(tester, _resultShot!);
+    }
   });
 }
 
@@ -296,7 +302,7 @@ base class _PickedPng extends PlatformFile {
 
 class _PngPicker extends FilePickerPlatform with MockPlatformInterfaceMixin {
   @override
-  Future<PlatformFile?> pickFile({
+  Future<List<PlatformFile>> pickFiles({
     String? dialogTitle,
     String? initialDirectory,
     FileType type = FileType.any,
@@ -309,7 +315,7 @@ class _PngPicker extends FilePickerPlatform with MockPlatformInterfaceMixin {
     LinuxOptions linuxOptions = const LinuxOptions(),
     WebOptions webOptions = const WebOptions(),
   }) async {
-    return _PickedPng();
+    return <PlatformFile>[_PickedPng()];
   }
 }
 

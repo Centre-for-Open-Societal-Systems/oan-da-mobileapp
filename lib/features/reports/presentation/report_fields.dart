@@ -95,6 +95,8 @@ class ReportFieldBox extends StatelessWidget {
     this.onChanged,
     this.autofilled = false,
     this.readOnly = false,
+    this.disabled = false,
+    this.onClear,
   });
 
   final String text;
@@ -110,22 +112,29 @@ class ReportFieldBox extends StatelessWidget {
   final bool autofilled;
   final bool readOnly;
 
+  /// Grey box for a value the form fills and the user cannot change.
+  final bool disabled;
+  final VoidCallback? onClear;
+
   @override
   Widget build(BuildContext context) {
     if (controller == null) {
-      return _shell(AppFieldStyle.hasText(text), text);
+      return _shell(context, AppFieldStyle.hasText(text), text);
     }
     return ListenableBuilder(
       listenable: controller!,
       builder: (BuildContext context, Widget? _) {
-        return _shell(AppFieldStyle.hasText(controller!.text), text);
+        return _shell(context, AppFieldStyle.hasText(controller!.text), text);
       },
     );
   }
 
-  Widget _shell(bool filled, String shown) {
+  Widget _shell(BuildContext context, bool filled, String shown) {
     final Widget field = DecoratedBox(
-      decoration: AppFieldStyle.box(filled || (autofilled && filled)),
+      decoration: disabled
+          ? AppFieldStyle.box(false)
+                .copyWith(color: AppTone.isDark ? null : AppColors.disabledFill)
+          : AppFieldStyle.box(filled || (autofilled && filled)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
@@ -170,6 +179,23 @@ class ReportFieldBox extends StatelessWidget {
                 const SizedBox(width: 10),
                 Icon(icon, size: 18, color: AppFieldStyle.ink(filled)),
               ],
+              if (onClear != null && filled)
+                Semantics(
+                  button: true,
+                  label: MaterialLocalizations.of(context).deleteButtonTooltip,
+                  child: GestureDetector(
+                    onTap: onClear,
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Icon(
+                        Icons.close,
+                        color: AppFieldStyle.ink(false),
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ),
               if (menu)
                 Icon(
                   Icons.keyboard_arrow_down,
@@ -256,6 +282,7 @@ class ReportStepFooter extends StatelessWidget {
     required this.onNext,
     this.onSaveDraft,
     this.nextLabel,
+    this.stacked = false,
   });
 
   final VoidCallback? onPrevious;
@@ -263,9 +290,28 @@ class ReportStepFooter extends StatelessWidget {
   final VoidCallback? onSaveDraft;
   final String? nextLabel;
 
+  /// Puts the next button on its own line, for a label too long to share one.
+  final bool stacked;
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final Widget previous = _StepButton(
+      label: l10n.cropPreviousStep,
+      foreground: AppTone.muted,
+      leading: Icons.arrow_back,
+      expand: true,
+      onPressed: onPrevious,
+    );
+    final Widget next = _StepButton(
+      label: nextLabel ?? l10n.cropSaveNext,
+      foreground: AppColors.onFilled,
+      background: AppColors.primary,
+      trailing: Icons.arrow_forward,
+      expand: true,
+      filled: true,
+      onPressed: onNext,
+    );
     return ColoredBox(
       color: pageBackground(context),
       child: Padding(
@@ -304,33 +350,18 @@ class ReportStepFooter extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      flex: 5,
-                      child: _StepButton(
-                        label: l10n.cropPreviousStep,
-                        foreground: AppTone.muted,
-                        leading: Icons.arrow_back,
-                        expand: true,
-                        onPressed: onPrevious,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 6,
-                      child: _StepButton(
-                        label: nextLabel ?? l10n.cropSaveNext,
-                        foreground: AppColors.onFilled,
-                        background: AppColors.primary,
-                        trailing: Icons.arrow_forward,
-                        expand: true,
-                        filled: true,
-                        onPressed: onNext,
-                      ),
-                    ),
-                  ],
-                ),
+                if (stacked) ...<Widget>[
+                  next,
+                  const SizedBox(height: 12),
+                  previous,
+                ] else
+                  Row(
+                    children: <Widget>[
+                      Expanded(flex: 5, child: previous),
+                      const SizedBox(width: 12),
+                      Expanded(flex: 6, child: next),
+                    ],
+                  ),
               ],
             ),
           ),

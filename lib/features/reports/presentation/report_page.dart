@@ -373,7 +373,6 @@ class _ReportPageState extends ConsumerState<ReportPage> {
           formName: widget.kind == ReportKind.livestock
               ? 'livestock'
               : 'cropsown',
-          finalizeOnConfirm: widget.kind == ReportKind.livestock,
         ),
       ),
     );

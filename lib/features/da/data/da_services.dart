@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_result.dart';
+import '../../../core/network/client_header.dart';
 import '../../../core/network/list_paging.dart';
 import '../../grievances/data/grievance_files.dart';
 
@@ -263,6 +264,35 @@ class DaServicesApi {
     return client.get(
       ApiEndpoints.daRegistryIntakeForm,
       query: <String, String>{'form_id': formId, 'form_name': formName},
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Registry records of a survey that match a farmer ID or FAN.
+  Future<ApiResult> searchRegistryIntake({
+    required String formName,
+    required String text,
+  }) {
+    return client.get(
+      '${ApiEndpoints.daRegistryIntakeForm}/search',
+      query: <String, String>{'form_name': formName, 'search_text': text},
+      baseUrl: ApiEndpoints.daRegistryBaseUrl,
+    );
+  }
+
+  /// Rows one registry record holds in one section register.
+  Future<ApiResult> registryIntakeSectionRecords({
+    required String formName,
+    required String recordId,
+    required String registerId,
+  }) {
+    return client.get(
+      '${ApiEndpoints.daRegistryIntakeForm}/section_records',
+      query: <String, String>{
+        'form_name': formName,
+        'record_id': recordId,
+        'section_register_id': registerId,
+      },
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
     );
   }
@@ -1491,8 +1521,6 @@ class DaServicesApi {
     List<({String name, List<int> bytes})> files =
         const <({String name, List<int> bytes})>[],
   }) async {
-    final String url =
-        '${ApiEndpoints.daAppBaseUrl}${ApiEndpoints.daGrievances}';
     final Map<String, Object?> payload = <String, Object?>{
       for (final MapEntry<String, Object?> entry in body.entries)
         if (entry.value != null) entry.key: entry.value,
@@ -1505,83 +1533,71 @@ class DaServicesApi {
     )) {
       payload.remove('skip_duplicate_check');
     }
-    final String fileLog = files.isEmpty
-        ? 'json'
-        : 'form-data files: ${files.map((({String name, List<int> bytes}) file) => '${file.name} (${file.bytes.length} bytes)').join(', ')}';
-    debugPrint('POST $url $fileLog ${jsonEncode(payload)}');
-    try {
-      final ApiResult result = files.isEmpty
-          ? await client.send(
-              method: 'POST',
-              path: ApiEndpoints.daGrievances,
-              body: payload,
-              baseUrl: ApiEndpoints.daAppBaseUrl,
-            )
-          : await client.postForm(
-              ApiEndpoints.daGrievances,
-              fields: <String, String>{
-                for (final MapEntry<String, Object?> entry in payload.entries)
-                  entry.key: '${entry.value}',
-              },
-              files: files,
-              baseUrl: ApiEndpoints.daAppBaseUrl,
-            );
-      debugPrint('POST $url ${result.statusCode} ${result.body}');
-      return result;
-    } on Object catch (error) {
-      debugPrint('POST $url failed: $error');
-      rethrow;
-    }
+    return files.isEmpty
+        ? client.send(
+            method: 'POST',
+            path: ApiEndpoints.daGrievances,
+            body: payload,
+            baseUrl: ApiEndpoints.daAppBaseUrl,
+          )
+        : client.postForm(
+            ApiEndpoints.daGrievances,
+            fields: <String, String>{
+              for (final MapEntry<String, Object?> entry in payload.entries)
+                entry.key: '${entry.value}',
+            },
+            files: files,
+            baseUrl: ApiEndpoints.daAppBaseUrl,
+          );
   }
 
   /// Grievance tickets. The registry returns `data.items` and `data.pagination`.
   ///
-  /// [status], [category], [fromDate], and [toDate] are the same list filters
-  /// the web queue sends. A summary status such as `In Progress` can return a
+  /// The filters, [search], [farmerId], and the sort are the same list
+  /// parameters the web queue sends. A summary status such as `In Progress` can return a
   /// ticket whose own `status` is a later value such as `Escalated`.
   Future<ApiResult> grievances({
     int page = 1,
     int pageSize = 100,
     String? status,
     String? category,
+    String? location,
     String? fromDate,
     String? toDate,
+    String? search,
+    String? farmerId,
+    String? sortBy,
+    String? sortOrder,
   }) {
     return client.get(
       ApiEndpoints.daGrievances,
       query: <String, String>{
         'page': '$page',
         'page_size': '$pageSize',
+        if (sortBy != null && sortBy.isNotEmpty) 'sort_by': sortBy,
+        if (sortOrder != null && sortOrder.isNotEmpty) 'sort_order': sortOrder,
         if (status != null && status.trim().isNotEmpty) 'status': status.trim(),
         if (category != null && category.trim().isNotEmpty)
           'category': category.trim(),
+        if (location != null && location.trim().isNotEmpty)
+          'location': location.trim(),
         if (fromDate != null && fromDate.trim().isNotEmpty)
           'from_date': fromDate.trim(),
         if (toDate != null && toDate.trim().isNotEmpty)
           'to_date': toDate.trim(),
+        if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+        if (farmerId != null && farmerId.trim().isNotEmpty)
+          'farmer_id': farmerId.trim(),
       },
       baseUrl: ApiEndpoints.daAppBaseUrl,
     );
   }
 
   /// Every grievance page, merged into `data.items`.
-  Future<ApiResult> grievancesAll({
-    int pageSize = 100,
-    String? status,
-    String? category,
-    String? fromDate,
-    String? toDate,
-  }) {
+  Future<ApiResult> grievancesAll({int pageSize = 100}) {
     return _collectPages(
       pageSize: pageSize,
-      fetch: (int page) => grievances(
-        page: page,
-        pageSize: pageSize,
-        status: status,
-        category: category,
-        fromDate: fromDate,
-        toDate: toDate,
-      ),
+      fetch: (int page) => grievances(page: page, pageSize: pageSize),
       rowsOf: _grievanceRows,
       rebuild: _withGrievanceItems,
     );
@@ -2082,7 +2098,10 @@ class DaServicesApi {
     if (!meta.ok || url == null) {
       return null;
     }
-    final http.Response response = await client.client.get(Uri.parse(url));
+    final http.Response response = await client.client.get(
+      Uri.parse(url),
+      headers: ClientHeader.forUrl(url),
+    );
     if (response.statusCode < 200 ||
         response.statusCode >= 300 ||
         response.bodyBytes.isEmpty) {
@@ -2164,33 +2183,6 @@ class DaServicesApi {
       ApiEndpoints.daFarmerCrops(farmerId),
       query: query.isEmpty ? null : query,
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
-    );
-  }
-
-  /// Supplemental crop data for autofill. A failure leaves the form usable.
-  Future<ApiResult> farmerCropAutofill(
-    String farmerId,
-    Map<String, String> query,
-  ) {
-    return client.get(
-      ApiEndpoints.daFarmerCrops(farmerId),
-      query: query,
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
-      optional: true,
-    );
-  }
-
-  /// Supplemental farmer or land data for autofill.
-  Future<ApiResult> farmerDetailsAutofill(
-    String farmerId, {
-    bool land = false,
-  }) {
-    return client.get(
-      land
-          ? ApiEndpoints.daFarmerLandDetails(farmerId)
-          : ApiEndpoints.daFarmerDetails(farmerId),
-      baseUrl: ApiEndpoints.daRegistryBaseUrl,
-      optional: true,
     );
   }
 
@@ -4039,7 +4031,21 @@ class DaGrievanceTicket {
     required this.createdAt,
     this.kebele = '',
     this.crop = '',
+    this.duplicateOf = '',
+    this.farmerId = '',
   });
+
+  /// A ticket known by its number only, such as the main ticket of a duplicate.
+  const DaGrievanceTicket.numbered(String ticketId)
+    : this(
+        ticketId: ticketId,
+        subject: '',
+        category: '',
+        complainant: '',
+        location: '',
+        status: '',
+        createdAt: '',
+      );
 
   final String ticketId;
   final String subject;
@@ -4050,6 +4056,12 @@ class DaGrievanceTicket {
   final String createdAt;
   final String kebele;
   final String crop;
+
+  /// Main ticket number when an officer confirmed this as a duplicate.
+  final String duplicateOf;
+
+  /// Registry id of the farmer the ticket was raised for, such as `FR-792…`.
+  final String farmerId;
 
   /// `10 Nov 2026` when [createdAt] is a registry timestamp.
   String get submittedLabel => grievanceDateLabel(createdAt);
@@ -4083,7 +4095,18 @@ class DaGrievanceDetail {
     required this.timeline,
     this.attachments = const <DaGrievanceAttachment>[],
     this.duplicateOf = '',
+    this.description = '',
+    this.resolution = '',
+    this.resolvedAt = '',
+    this.assignedTo = '',
   });
+
+  final String description;
+
+  /// Officer's resolution text. Empty until one is recorded.
+  final String resolution;
+  final String resolvedAt;
+  final String assignedTo;
 
   /// Original ticket number when an officer confirmed this as a duplicate.
   final String duplicateOf;
@@ -4161,8 +4184,11 @@ class DaGrievanceOptions {
   const DaGrievanceOptions({
     required this.submitterTypes,
     required this.categories,
+    this.minDescriptionLength = 20,
   });
 
+  /// Shortest description the registry accepts.
+  final int minDescriptionLength;
   final List<DaGrievanceChoice> submitterTypes;
   final List<DaGrievanceCategoryOption> categories;
 }
@@ -4236,10 +4262,10 @@ class DaGrievanceAttachment {
         lower.endsWith('.aac');
   }
 
-  bool get isReady {
-    final String status = scanStatus.toLowerCase();
-    return status.isEmpty || status == 'clean';
-  }
+  /// Only a file that passed the virus scan can be opened.
+  bool get isReady => scanStatus.trim().toLowerCase() == 'clean';
+
+  bool get isInfected => scanStatus.trim().toLowerCase() == 'infected';
 }
 
 /// Attachment list. The registry returns `data` as a list, which may be empty.
@@ -4376,6 +4402,7 @@ List<DaGrievanceTicket> _grievancesFromResponse(Map<String, Object?>? json) {
                 _text(ticket['subject']) ??
                 _text(ticket['description']) ??
                 _text(ticket['grievance_type_name']) ??
+                _text(ticket['grievance_type']) ??
                 '',
             category:
                 _text(ticket['category']) ??
@@ -4386,11 +4413,17 @@ List<DaGrievanceTicket> _grievancesFromResponse(Map<String, Object?>? json) {
                 _text(ticket['complainant_name']) ??
                 _text(ticket['submitter_name']) ??
                 '',
-            location: _text(ticket['location']) ?? '',
+            location:
+                _text(ticket['location']) ??
+                _text(ticket['administrative_unit']) ??
+                _text(_map(ticket['administrative_hierarchy'])?['kebele']) ??
+                _text(_map(ticket['administrative_hierarchy'])?['woreda']) ??
+                '',
             status: _text(ticket['status']) ?? '',
             createdAt:
-                _text(ticket['created_at']) ??
                 _text(ticket['submitted_on']) ??
+                _text(ticket['created_at']) ??
+                _text(ticket['creation']) ??
                 '',
             kebele: _grievanceKebele(ticket),
             crop:
@@ -4398,8 +4431,25 @@ List<DaGrievanceTicket> _grievancesFromResponse(Map<String, Object?>? json) {
                 _text(ticket['crop_name']) ??
                 _text(ticket['commodity']) ??
                 '',
+            duplicateOf: _text(ticket['duplicate_of']) ?? '',
+            farmerId:
+                _text(ticket['farmer_id']) ??
+                _text(_map(ticket['submitter'])?['farmer_id']) ??
+                '',
           ),
   ];
+}
+
+/// Tickets that match the current filters, over every page.
+int grievanceTotalFromResponse(Map<String, Object?>? json) {
+  final Object? counted = _map(
+    _map(json?['data'])?['pagination'],
+  )?['total_count'];
+  if (counted is num) {
+    return counted.toInt();
+  }
+  final Object? total = _map(json?['meta'])?['total'];
+  return total is num ? total.toInt() : grievancesFromResponse(json).length;
 }
 
 List<DaGrievanceCard> grievanceCardsFromResponse(Map<String, Object?>? json) {
@@ -4425,9 +4475,14 @@ List<DaGrievanceCard> grievanceCardsFromResponse(Map<String, Object?>? json) {
   );
 }
 
-/// `data` is one ticket. Null strings are omitted. [created_at] falls back
-/// to the first timeline timestamp.
-DaGrievanceDetail? grievanceDetailFromResponse(Map<String, Object?>? json) {
+/// `data` is one ticket. Null strings are omitted. Without `created_at` or
+/// `submitted_on`, the filing date is the `submission` entry of the ticket's
+/// timeline or of [events] from the timeline route. `sla_start_at` comes after
+/// it because an escalation restarts the SLA.
+DaGrievanceDetail? grievanceDetailFromResponse(
+  Map<String, Object?>? json, {
+  List<DaGrievanceEvent> events = const <DaGrievanceEvent>[],
+}) {
   final Map<String, Object?>? data = _map(json?['data']);
   if (data == null) {
     return null;
@@ -4446,6 +4501,8 @@ DaGrievanceDetail? grievanceDetailFromResponse(Map<String, Object?>? json) {
   final String submittedAt =
       _text(data['created_at']) ??
       _text(data['submitted_on']) ??
+      _submissionTime(timeline) ??
+      _submissionTime(events) ??
       _text(sla?['sla_start_at']) ??
       (timeline.isEmpty ? null : timeline.first.timestamp) ??
       '';
@@ -4470,6 +4527,11 @@ DaGrievanceDetail? grievanceDetailFromResponse(Map<String, Object?>? json) {
     location: _grievancePlace(data),
     status: _text(data['status']) ?? '',
     duplicateOf: _text(data['duplicate_of']) ?? '',
+    description: description,
+    resolution: _text(data['resolution']) ?? '',
+    resolvedAt: _text(data['resolved_at']) ?? '',
+    assignedTo:
+        _text(data['assigned_to']) ?? _text(data['assigned_officer']) ?? '',
     submittedAt: submittedAt,
     slaDue: _text(data['sla_due_date']) ?? _text(sla?['sla_due_date']) ?? '',
     timeline: timeline,
@@ -4477,6 +4539,16 @@ DaGrievanceDetail? grievanceDetailFromResponse(Map<String, Object?>? json) {
       'data': data,
     }),
   );
+}
+
+String? _submissionTime(List<DaGrievanceEvent> events) {
+  for (final DaGrievanceEvent event in events) {
+    if (event.action.toLowerCase() == 'submission' &&
+        DateTime.tryParse(event.timestamp) != null) {
+      return event.timestamp;
+    }
+  }
+  return null;
 }
 
 String? _heading(String description) {
@@ -4611,7 +4683,9 @@ DaGrievanceOptions? grievanceOptionsFromResponse(Map<String, Object?>? json) {
       typeCategories: typeCategories,
     );
   }
+  final Object? minimum = data['min_description_length'];
   return DaGrievanceOptions(
+    minDescriptionLength: minimum is num ? minimum.toInt() : 20,
     submitterTypes: _uniqueGrievanceItems(
       submitters,
       (DaGrievanceChoice choice) => grievanceOptionKey(choice.label),

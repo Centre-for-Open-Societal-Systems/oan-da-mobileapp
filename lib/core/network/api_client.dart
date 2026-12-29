@@ -9,6 +9,7 @@ import 'package:http_parser/http_parser.dart';
 import '../constants/api_endpoints.dart';
 import '../constants/app_config.dart';
 import 'api_result.dart';
+import 'client_header.dart';
 
 /// Saved farmer credentials attached to later gateway calls.
 abstract class ApiCredentials {
@@ -211,6 +212,7 @@ class ApiClient {
     bool binary = false,
     bool optional = false,
   }) async {
+    request.headers[ClientHeader.name] = ClientHeader.value;
     _logApi(_requestLine(request));
     try {
       final http.StreamedResponse streamed = await client
@@ -268,8 +270,16 @@ class ApiClient {
     }
   }
 
+  /// Raising a grievance carries the submitter's identity and story, so only
+  /// its address and status code are logged.
+  bool _raisesGrievance(http.BaseRequest request) =>
+      request.method == 'POST' &&
+      request.url.path.endsWith(ApiEndpoints.daGrievances);
+
   String _requestLine(http.BaseRequest request) {
-    final String payload = _requestPayload(request);
+    final String payload = _raisesGrievance(request)
+        ? ''
+        : _requestPayload(request);
     if (payload.isEmpty) {
       return '${request.method} ${request.url}';
     }
@@ -286,7 +296,7 @@ class ApiClient {
     if (binary) {
       return '${request.method} ${request.url} $statusCode <$byteLength bytes>';
     }
-    if (body.isEmpty) {
+    if (body.isEmpty || _raisesGrievance(request)) {
       return '${request.method} ${request.url} $statusCode';
     }
     return '${request.method} ${request.url} $statusCode $body';
@@ -398,12 +408,25 @@ class ApiClient {
   }
 }
 
+/// Hides the value of `status_pin`, which only the submitter may see.
+/// The rest of the text is unchanged.
+String redactStatusPin(String text) {
+  return text.replaceAllMapped(
+    RegExp(
+      r'''(\\*"status_pin\\*"\s*:\s*)(\\*"[^"\\]*\\*"|[^\s,}\]]+)''',
+      caseSensitive: false,
+    ),
+    (Match match) => '${match[1]}"[hidden]"',
+  );
+}
+
 /// Prints one API line in debug builds. Long bodies are split so logcat
 /// keeps the whole payload. Auth headers are left off.
-void _logApi(String message) {
+void _logApi(String text) {
   if (!kDebugMode) {
     return;
   }
+  final String message = redactStatusPin(text);
   const int chunk = 800;
   if (message.length <= chunk) {
     debugPrint('API $message');

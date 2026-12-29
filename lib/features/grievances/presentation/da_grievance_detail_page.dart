@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
@@ -17,12 +16,15 @@ import '../../../core/widgets/app_error_alert.dart';
 import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
+import '../../../core/widgets/list_shimmer.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
+import '../data/grievance_files.dart';
+import '../data/grievance_lookups.dart';
 import '../../visits/presentation/visit_widgets.dart';
 import 'da_grievance_upload_page.dart';
-import 'grievance_evidence_file.dart';
+import 'grievance_failure.dart';
 
 const Color _noteBlue = Color(0xFF1D4ED8);
 const Color _noteFill = Color(0xFFDBEAFE);
@@ -44,9 +46,31 @@ class DaGrievanceDetailPage extends ConsumerStatefulWidget {
 class _DaGrievanceDetailPageState extends ConsumerState<DaGrievanceDetailPage> {
   DaGrievanceDetail? _detail;
   List<DaGrievanceEvent>? _timeline;
-  List<DaGrievanceAttachment> _attachments = const <DaGrievanceAttachment>[];
+
+  /// Files of the ticket, null until their list answers.
+  List<DaGrievanceAttachment>? _attachments;
+  String _evidenceError = '';
+  bool _evidenceLoading = false;
   final Map<String, Uint8List> _fileBytes = <String, Uint8List>{};
   final Map<String, String> _fileTypes = <String, String>{};
+
+  /// Shown in place of the ticket when it can't be opened.
+  String? _unavailable;
+
+  /// Why the latest details are missing while the list values stay.
+  String _loadError = '';
+  String _areaName = '';
+
+  /// Only the number is known, so there is nothing to show before the ticket
+  /// loads.
+  bool get _numberOnly {
+    final DaGrievanceTicket? ticket = widget.ticket;
+    return _detail == null &&
+        ticket != null &&
+        ticket.status.isEmpty &&
+        ticket.subject.isEmpty &&
+        ticket.category.isEmpty;
+  }
 
   @override
   void initState() {
@@ -60,71 +84,192 @@ class _DaGrievanceDetailPageState extends ConsumerState<DaGrievanceDetailPage> {
       return;
     }
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
-    if (!mounted || account == null || account.token.isEmpty) {
+    if (!mounted) {
+      return;
+    }
+    if (account == null || account.token.isEmpty) {
+      _fail(AppLocalizations.of(context).grievanceSessionEnded);
       return;
     }
     if (!await ref.read(connectivityPortProvider).isOnline) {
+      if (mounted) {
+        _fail(AppLocalizations.of(context).grievanceNetworkError);
+      }
       return;
     }
-    final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
-    try {
-      final ApiResult result = await api.grievance(ticket.ticketId);
-      if (!mounted) {
-        return;
-      }
-      if (result.ok) {
-        final DaGrievanceDetail? detail = grievanceDetailFromResponse(
-          result.json,
-        );
-        if (detail != null) {
-          setState(() {
-            _detail = detail;
-            if (detail.timeline.isNotEmpty) {
-              _timeline = detail.timeline;
-            }
-            if (_attachments.isEmpty && detail.attachments.isNotEmpty) {
-              _attachments = detail.attachments;
-            }
-          });
-        }
-      }
-    } on Object {
-      // List fields stay until a detail body arrives.
-    }
-    try {
-      final ApiResult result = await api.grievanceAttachments(ticket.ticketId);
-      if (!mounted || !result.ok) {
-        // The files on the ticket body stay when the list is unavailable.
+    await Future.wait(<Future<void>>[
+      _loadTicket(ticket.ticketId),
+      _loadEvidence(),
+    ]);
+  }
+
+  /// Without a session or connection neither the ticket nor its files load.
+  void _fail(String reason) {
+    setState(() {
+      _attachments = const <DaGrievanceAttachment>[];
+      _evidenceError = reason;
+      if (_numberOnly) {
+        _unavailable = reason;
       } else {
-        final List<DaGrievanceAttachment> files =
-            grievanceAttachmentsFromResponse(result.json);
-        if (files.isNotEmpty && mounted) {
-          setState(() => _attachments = files);
-        }
+        _loadError = reason;
       }
-    } on Object {
-      // The files on the ticket body stay when the list is unavailable.
-    }
-    try {
-      final ApiResult result = await api.grievanceTimeline(ticket.ticketId);
-      if (!mounted || !result.ok) {
-        return;
-      }
-      final List<DaGrievanceEvent> events = grievanceTimelineFromResponse(
-        result.json,
-      );
-      if (events.isEmpty) {
-        return;
-      }
-      setState(() => _timeline = events);
-    } on Object {
+    });
+  }
+
+  Future<void> _loadTicket(String ticketId) async {
+    final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+    final (ApiResult result, ApiResult timeline) = await (
+      api.grievance(ticketId),
+      api.grievanceTimeline(ticketId),
+    ).wait;
+    if (!mounted) {
       return;
     }
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<DaGrievanceEvent> events = timeline.ok
+        ? grievanceTimelineFromResponse(timeline.json)
+        : const <DaGrievanceEvent>[];
+    final DaGrievanceDetail? detail = result.ok
+        ? grievanceDetailFromResponse(result.json, events: events)
+        : null;
+    if (detail == null) {
+      // The registry can wrap a refusal in a 400 whose message is raw JSON.
+      final String? refused =
+          result.status == ApiStatus.forbidden ||
+              result.body.contains('PERMISSION_DENIED')
+          ? l10n.grievanceOutsideArea
+          : result.status == ApiStatus.notFound
+          ? l10n.grievanceNotFound
+          : null;
+      final String reason = grievanceFailure(
+        l10n,
+        result,
+        l10n.grievanceLoadFailed,
+      );
+      setState(() {
+        if (refused != null) {
+          _unavailable = refused;
+        } else if (_numberOnly) {
+          _unavailable = (result.message ?? '').trimLeft().startsWith('{')
+              ? l10n.grievanceLoadFailed
+              : reason;
+        } else {
+          _loadError = reason;
+        }
+      });
+      return;
+    }
+    setState(() {
+      _detail = detail;
+      _timeline = events.isEmpty ? detail.timeline : events;
+    });
+    final String location = _location;
+    final Map<String, String> names = await grievanceAreaNames(api, <String>[
+      location,
+    ]);
+    if (mounted && names[location] != null) {
+      setState(() => _areaName = names[location]!);
+    }
+  }
+
+  String get _location =>
+      _first(<String>[_detail?.location ?? '', widget.ticket?.location ?? '']);
+
+  Future<void> _loadEvidence() async {
+    final String ticketId = _ticketId();
+    if (ticketId.isEmpty) {
+      return;
+    }
+    setState(() => _evidenceLoading = true);
+    final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
+        .grievanceAttachments(ticketId);
+    if (!mounted) {
+      return;
+    }
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    setState(() {
+      _evidenceLoading = false;
+      _evidenceError = result.ok
+          ? ''
+          : grievanceFailure(l10n, result, l10n.grievanceEvidenceFailed);
+      _attachments = result.ok
+          ? grievanceAttachmentsFromResponse(result.json)
+          : const <DaGrievanceAttachment>[];
+    });
+  }
+
+  /// The filing, what happened since, and the resolution, newest first.
+  List<_Entry> _thread(AppLocalizations l10n) {
+    final DaGrievanceDetail? detail = _detail;
+    if (detail == null) {
+      return const <_Entry>[];
+    }
+    final String author = _first(<String>[
+      detail.complainant,
+      widget.ticket?.complainant ?? '',
+      l10n.grievanceSubmitter,
+    ]);
+    final String role = _first(<String>[detail.role, l10n.grievanceSubmitter]);
+    final List<_Entry> entries = <_Entry>[
+      _Entry(
+        actor: '$author ($role)',
+        badge: l10n.grievanceSubmittedOn,
+        time: detail.submittedAt,
+        body: _first(<String>[
+          detail.description,
+          detail.subject,
+          widget.ticket?.subject ?? '',
+        ]),
+        filing: true,
+      ),
+      for (final DaGrievanceEvent event
+          in _timeline ?? const <DaGrievanceEvent>[])
+        if (event.action != 'created' && event.action != 'submission')
+          _Entry(
+            actor: event.actor,
+            badge: _badge(l10n, event.action),
+            time: event.timestamp,
+            body: event.detail,
+          ),
+      if (detail.resolution.isNotEmpty)
+        _Entry(
+          actor:
+              '${_first(<String>[detail.assignedTo, l10n.grievanceServiceName])}'
+              ' (${l10n.grievanceResolution})',
+          badge: l10n.grievanceInternalNote,
+          time: detail.resolvedAt,
+          body: l10n.grievanceRemark(detail.resolution),
+        ),
+    ];
+    final List<int> order = <int>[for (int i = 0; i < entries.length; i++) i]
+      ..sort((int a, int b) {
+        final DateTime? first = _parsedTime(entries[a].time);
+        final DateTime? second = _parsedTime(entries[b].time);
+        final int newest = first == null || second == null
+            ? (first == null ? 1 : 0) - (second == null ? 1 : 0)
+            : second.compareTo(first);
+        return newest == 0 ? a - b : newest;
+      });
+    return <_Entry>[for (final int index in order) entries[index]];
+  }
+
+  void _openMain(String ticketId) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            DaGrievanceDetailPage(ticket: DaGrievanceTicket.numbered(ticketId)),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final DaGrievanceTicket? ticket = widget.ticket;
+    if (ticket != null &&
+        ticket.ticketId.isNotEmpty &&
+        (_numberOnly || _unavailable != null)) {
+      return _pending(context, ticket.ticketId);
+    }
     if (ticket == null && _detail == null) {
       final AppLocalizations l10n = AppLocalizations.of(context);
       return Scaffold(
@@ -154,19 +299,59 @@ class _DaGrievanceDetailPageState extends ConsumerState<DaGrievanceDetailPage> {
     return _live(context, ticket);
   }
 
+  Widget _pending(BuildContext context, String ticketId) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String? unavailable = _unavailable;
+    return Scaffold(
+      backgroundColor: pageBackground(context),
+      body: Column(
+        children: <Widget>[
+          LightAppBar(title: l10n.grievanceViewDetails, showReadScreen: false),
+          Expanded(
+            child: unavailable == null
+                ? const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    child: ListShimmer(
+                      key: Key('grievance-detail-shimmer'),
+                      rows: 4,
+                    ),
+                  )
+                : Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: EmptyState(
+                        icon: Icons.report_gmailerrorred_outlined,
+                        title: ticketId,
+                        message: unavailable,
+                      ),
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _live(BuildContext context, DaGrievanceTicket? ticket) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final DaGrievanceDetail? detail = _detail;
-    final List<DaGrievanceEvent> events =
-        _timeline ?? detail?.timeline ?? const <DaGrievanceEvent>[];
+    final List<_Entry> thread = _thread(l10n);
+    final bool finished = RegExp(
+      'resolv|close|complete|done',
+      caseSensitive: false,
+    ).hasMatch(detail?.status ?? ticket?.status ?? '');
     final String title = _first(<String>[
       detail?.subject ?? '',
       ticket?.subject ?? '',
       detail?.ticketId ?? '',
       ticket?.ticketId ?? '',
     ]);
-    final String submitted = _submitted(detail, ticket, events);
+    final String submitted = _submitted(detail, ticket);
     final String by = _submittedBy(detail, ticket);
+    final String main = _first(<String>[
+      detail?.duplicateOf ?? '',
+      ticket?.duplicateOf ?? '',
+    ]);
     final List<({String label, String value})> fields =
         <({String label, String value})>[
           (
@@ -183,10 +368,7 @@ class _DaGrievanceDetailPageState extends ConsumerState<DaGrievanceDetailPage> {
           ),
           (
             label: l10n.grievanceLocation,
-            value: _first(<String>[
-              detail?.location ?? '',
-              ticket?.location ?? '',
-            ]),
+            value: _areaName.isEmpty ? _location : _areaName,
           ),
           (label: l10n.grievanceSubmittedBy, value: by),
           (label: l10n.grievanceSlaDue, value: detail?.slaDueLabel ?? ''),
@@ -194,13 +376,9 @@ class _DaGrievanceDetailPageState extends ConsumerState<DaGrievanceDetailPage> {
             label: l10n.grievanceStatusLabel,
             value: _first(<String>[detail?.status ?? '', ticket?.status ?? '']),
           ),
-          (label: l10n.grievanceDuplicateOf, value: detail?.duplicateOf ?? ''),
         ].where((({String label, String value}) field) {
           return field.value.isNotEmpty;
         }).toList();
-    final List<DaGrievanceAttachment> documents = _attachments
-        .where((DaGrievanceAttachment file) => !file.isAudio)
-        .toList();
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
@@ -213,36 +391,45 @@ class _DaGrievanceDetailPageState extends ConsumerState<DaGrievanceDetailPage> {
               children: <Widget>[
                 _DetailCard(
                   title: title,
+                  error: _loadError,
                   fields: fields,
+                  link: main.isEmpty
+                      ? null
+                      : _Field(
+                          key: const Key('grievance-detail-main'),
+                          label: l10n.grievanceDuplicateOf,
+                          value: main,
+                          last: true,
+                          onTap: () => _openMain(main),
+                        ),
                   notes: <Widget>[
-                    for (int index = 0; index < events.length; index++)
+                    for (final (int index, _Entry entry) in thread.indexed)
                       _Note(
-                        index: '${index + 1}',
-                        actor: _actor(events[index], detail?.role ?? ''),
-                        badge: _badge(l10n, events[index].action),
-                        filled: index == 0,
-                        body: events[index].detail,
-                        time: _dateTimeLabel(events[index].timestamp),
-                        last: index == events.length - 1,
-                        extra: index == 0 ? _voicePlayers(l10n) : null,
+                        index: '${thread.length - index}',
+                        done: finished && index == 0,
+                        actor: entry.actor,
+                        badge: entry.badge,
+                        filled: entry.filing,
+                        body: entry.filing && _voiceOnly(entry.body)
+                            ? ''
+                            : entry.body,
+                        time: _dateTimeLabel(entry.time),
+                        last: index == thread.length - 1,
+                        extra: entry.filing ? _voicePlayers(l10n) : null,
                       ),
-                    if (events.isEmpty) ?_voicePlayers(l10n),
                   ],
                 ),
-                if (documents.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: 16),
-                  _EvidenceSection(
-                    title: l10n.grievanceEvidenceCount(documents.length),
-                    refreshLabel: l10n.grievanceRefresh,
-                    onRefresh: _load,
-                    files: documents,
-                    openLabel: l10n.grievanceOpen,
-                    downloadLabel: l10n.grievanceDownload,
-                    readyLabel: l10n.grievanceReady,
-                    onOpen: _view,
-                    onDownload: _download,
-                  ),
-                ],
+                const SizedBox(height: 16),
+                _EvidenceSection(
+                  files: _attachments
+                      ?.where((DaGrievanceAttachment file) => !file.isAudio)
+                      .toList(),
+                  error: _evidenceError,
+                  loading: _evidenceLoading,
+                  onRefresh: _loadEvidence,
+                  onOpen: _view,
+                  onDownload: _download,
+                ),
               ],
             ),
           ),
@@ -251,10 +438,18 @@ class _DaGrievanceDetailPageState extends ConsumerState<DaGrievanceDetailPage> {
     );
   }
 
+  /// The registry's stand-in text for a recording that is on the ticket.
+  bool _voiceOnly(String text) {
+    return text.trim() == grievanceVoiceDescription &&
+        (_attachments ?? const <DaGrievanceAttachment>[]).any(
+          (DaGrievanceAttachment file) => file.isAudio,
+        );
+  }
+
   Widget? _voicePlayers(AppLocalizations l10n) {
-    final List<DaGrievanceAttachment> clips = _attachments
-        .where((DaGrievanceAttachment file) => file.isAudio)
-        .toList();
+    final List<DaGrievanceAttachment> clips = <DaGrievanceAttachment>[
+      ...?_attachments?.where((DaGrievanceAttachment file) => file.isAudio),
+    ];
     if (clips.isEmpty) {
       return null;
     }
@@ -296,7 +491,15 @@ class _DaGrievanceDetailPageState extends ConsumerState<DaGrievanceDetailPage> {
             ],
           ),
           const SizedBox(height: 10),
-          _VoicePlayer(fileName: file.name, load: () => _bytes(file)),
+          if (file.isReady)
+            _VoicePlayer(fileName: file.name, load: () => _bytes(file))
+          else
+            Text(
+              file.isInfected
+                  ? l10n.grievanceVoiceInfected
+                  : l10n.grievanceVoiceScanning,
+              style: AppText.listSubtitle.copyWith(fontSize: 13, height: 1.3),
+            ),
         ],
       ],
     );
@@ -369,40 +572,14 @@ class _DaGrievanceDetailPageState extends ConsumerState<DaGrievanceDetailPage> {
       await _notice(l10n.grievanceOpenFailed);
       return;
     }
-    final String type = _fileTypes[file.id] ?? file.mimeType;
-    if (_detailFileIsImage(file.name, type, bytes)) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
-          builder: (_) =>
-              DaGrievanceAttachmentViewPage(name: file.name, bytes: bytes),
-        ),
-      );
-      return;
-    }
-    if (grievanceFileIsPdf(file.name, type, bytes)) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
-          builder: (_) => DaGrievancePdfPage(name: file.name, bytes: bytes),
-        ),
-      );
-      return;
-    }
-    try {
-      final Directory dir = await getTemporaryDirectory();
-      final String safe = file.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
-      final File saved = File('${dir.path}/$safe');
-      await saved.writeAsBytes(bytes, flush: true);
-      final bool opened = await launchUrl(
-        Uri.file(saved.path),
-        mode: LaunchMode.externalApplication,
-      );
-      if (!opened && mounted) {
-        await _notice(l10n.grievanceOpenFailed);
-      }
-    } on Object {
-      if (mounted) {
-        await _notice(l10n.grievanceOpenFailed);
-      }
+    final bool opened = await openGrievanceFile(
+      context,
+      name: file.name,
+      contentType: _fileTypes[file.id] ?? file.mimeType,
+      bytes: bytes,
+    );
+    if (!opened && mounted) {
+      await _notice(l10n.grievanceOpenFailed);
     }
   }
 }
@@ -476,20 +653,11 @@ String _first(List<String> values) {
   return '';
 }
 
-String _submitted(
-  DaGrievanceDetail? detail,
-  DaGrievanceTicket? ticket,
-  List<DaGrievanceEvent> events,
-) {
-  if (detail != null && detail.submittedAt.isNotEmpty) {
-    return detail.submittedLabel;
-  }
-  for (final DaGrievanceEvent event in events) {
-    if (event.timestamp.isNotEmpty) {
-      return grievanceDateLabel(event.timestamp);
-    }
-  }
-  return ticket?.submittedLabel ?? '';
+String _submitted(DaGrievanceDetail? detail, DaGrievanceTicket? ticket) {
+  return _first(<String>[
+    detail?.submittedLabel ?? '',
+    ticket?.submittedLabel ?? '',
+  ]);
 }
 
 String _submittedBy(DaGrievanceDetail? detail, DaGrievanceTicket? ticket) {
@@ -507,22 +675,28 @@ String _submittedBy(DaGrievanceDetail? detail, DaGrievanceTicket? ticket) {
   return '$name ($role)';
 }
 
-String _actor(DaGrievanceEvent event, String role) {
-  if (role.isEmpty || event.action.toLowerCase() != 'submission') {
-    return event.actor;
-  }
-  if (event.actor.isEmpty || event.actor.contains(role)) {
-    return event.actor;
-  }
-  return '${event.actor} ($role)';
+String _badge(AppLocalizations l10n, String action) {
+  final String text = action.toLowerCase() == 'escalation'
+      ? l10n.grievanceBadgeEscalation
+      : action;
+  return text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 }
 
-String _badge(AppLocalizations l10n, String action) {
-  return switch (action.toLowerCase()) {
-    'submission' || 'submitted' => l10n.grievanceBadgeSubmitted,
-    'escalation' => l10n.grievanceBadgeEscalation,
-    _ => action,
-  };
+/// One step on the ticket. [filing] is the grievance as it was submitted.
+class _Entry {
+  const _Entry({
+    required this.actor,
+    required this.badge,
+    required this.time,
+    required this.body,
+    this.filing = false,
+  });
+
+  final String actor;
+  final String badge;
+  final String time;
+  final String body;
+  final bool filing;
 }
 
 class _DetailCard extends StatelessWidget {
@@ -530,11 +704,19 @@ class _DetailCard extends StatelessWidget {
     required this.title,
     required this.fields,
     required this.notes,
+    this.link,
+    this.error = '',
   });
 
   final String title;
+
+  /// Why the latest details could not be loaded.
+  final String error;
   final List<({String label, String value})> fields;
   final List<Widget> notes;
+
+  /// Last row of the field box, after [fields].
+  final Widget? link;
 
   @override
   Widget build(BuildContext context) {
@@ -545,7 +727,23 @@ class _DetailCard extends StatelessWidget {
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-            child: Text(title, style: AppText.listTitle.copyWith(fontSize: 16)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(title, style: AppText.listTitle.copyWith(fontSize: 16)),
+                if (error.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 4),
+                  Text(
+                    error,
+                    key: const Key('grievance-detail-error'),
+                    style: AppText.listSubtitle.copyWith(
+                      fontSize: 13,
+                      color: AppColors.error,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
           const Divider(
             height: 1,
@@ -569,8 +767,9 @@ class _DetailCard extends StatelessWidget {
                         _Field(
                           label: fields[index].label,
                           value: fields[index].value,
-                          last: index == fields.length - 1,
+                          last: link == null && index == fields.length - 1,
                         ),
+                      ?link,
                     ],
                   ),
                 ),
@@ -585,31 +784,30 @@ class _DetailCard extends StatelessWidget {
   }
 }
 
+/// `Evidence documents (2/10)` with each file and its virus scan result.
 class _EvidenceSection extends StatelessWidget {
   const _EvidenceSection({
-    required this.title,
-    required this.refreshLabel,
-    required this.onRefresh,
     required this.files,
-    required this.openLabel,
-    required this.downloadLabel,
-    required this.readyLabel,
+    required this.error,
+    required this.loading,
+    required this.onRefresh,
     required this.onOpen,
     required this.onDownload,
   });
 
-  final String title;
-  final String refreshLabel;
+  /// Null until the list answers.
+  final List<DaGrievanceAttachment>? files;
+  final String error;
+  final bool loading;
   final VoidCallback onRefresh;
-  final List<DaGrievanceAttachment> files;
-  final String openLabel;
-  final String downloadLabel;
-  final String readyLabel;
   final void Function(DaGrievanceAttachment file) onOpen;
   final void Function(DaGrievanceAttachment file) onDownload;
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<DaGrievanceAttachment>? files = this.files;
+    final bool failed = error.isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -617,37 +815,63 @@ class _EvidenceSection extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: Text(
-                title,
+                files == null || failed
+                    ? l10n.grievanceEvidenceTitle
+                    : l10n.grievanceEvidenceCount(files.length),
                 style: AppText.listTitle.copyWith(fontSize: 18),
               ),
             ),
             OutlinedButton(
               key: const Key('grievance-evidence-refresh'),
-              onPressed: onRefresh,
+              onPressed: loading ? null : onRefresh,
               style: OutlinedButton.styleFrom(
                 backgroundColor: AppColors.visitGreen,
                 foregroundColor: AppColors.onFilled,
-                side: const BorderSide(color: AppColors.visitGreen),
+                disabledBackgroundColor: AppColors.disabledFill,
+                side: const BorderSide(color: Color(0x00000000)),
                 shape: const RoundedRectangleBorder(
                   borderRadius: BorderRadius.all(Radius.circular(10)),
                 ),
               ),
-              child: Text(refreshLabel),
+              child: Text(l10n.grievanceRefresh),
             ),
           ],
         ),
         const SizedBox(height: 8),
-        for (final DaGrievanceAttachment file in files) ...<Widget>[
-          _EvidenceRow(
-            file: file,
-            openLabel: openLabel,
-            downloadLabel: downloadLabel,
-            readyLabel: readyLabel,
-            onOpen: () => onOpen(file),
-            onDownload: () => onDownload(file),
-          ),
-          const SizedBox(height: 8),
-        ],
+        if (failed)
+          Text(
+            error,
+            key: const Key('grievance-evidence-error'),
+            style: AppText.listSubtitle.copyWith(
+              fontSize: 13.5,
+              color: AppColors.error,
+            ),
+          )
+        else if (files == null)
+          Text(
+            l10n.loadingEllipsis,
+            style: AppText.listSubtitle.copyWith(fontSize: 13.5),
+          )
+        else if (files.isEmpty)
+          DecoratedBox(
+            decoration: visitCardDecoration(),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Text(
+                l10n.grievanceNoEvidence,
+                style: AppText.listSubtitle.copyWith(fontSize: 13.5),
+              ),
+            ),
+          )
+        else
+          for (final DaGrievanceAttachment file in files) ...<Widget>[
+            _EvidenceRow(
+              file: file,
+              onOpen: () => onOpen(file),
+              onDownload: () => onDownload(file),
+            ),
+            const SizedBox(height: 8),
+          ],
       ],
     );
   }
@@ -656,28 +880,30 @@ class _EvidenceSection extends StatelessWidget {
 class _EvidenceRow extends StatelessWidget {
   const _EvidenceRow({
     required this.file,
-    required this.openLabel,
-    required this.downloadLabel,
-    required this.readyLabel,
     required this.onOpen,
     required this.onDownload,
   });
 
   final DaGrievanceAttachment file;
-  final String openLabel;
-  final String downloadLabel;
-  final String readyLabel;
   final VoidCallback onOpen;
   final VoidCallback onDownload;
 
   @override
   Widget build(BuildContext context) {
-    final String when = _dateTimeLabel(file.createdAt);
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final String meta = <String>[
       file.sizeLabel,
-      when,
+      _dateTimeLabel(file.createdAt),
     ].where((String part) => part.isNotEmpty).join(' · ');
-    final String status = file.isReady ? readyLabel : file.scanStatus;
+    final (String label, Color fill, Color ink) = file.isReady
+        ? (l10n.grievanceReady, AppColors.greenBackground, AppColors.visitGreen)
+        : file.isInfected
+        ? (l10n.grievanceScanBlocked, const Color(0xFFFEE2E2), AppColors.error)
+        : (
+            l10n.grievanceScanning,
+            AppColors.warningFill,
+            AppColors.warningText,
+          );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppTone.card,
@@ -685,56 +911,74 @@ class _EvidenceRow extends StatelessWidget {
         border: Border.all(color: AppColors.homeCardBorder),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
-        child: Row(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    file.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.listTitle.copyWith(fontSize: 14),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        file.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.listTitle.copyWith(fontSize: 14),
+                      ),
+                      if (meta.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 2),
+                        Text(
+                          meta,
+                          style: AppText.listSubtitle.copyWith(fontSize: 12),
+                        ),
+                      ],
+                      if (!file.isReady) ...<Widget>[
+                        const SizedBox(height: 4),
+                        Text(
+                          file.isInfected
+                              ? l10n.grievanceFileInfected
+                              : l10n.grievanceFileScanning,
+                          style: AppText.listSubtitle.copyWith(
+                            fontSize: 12,
+                            height: 1.3,
+                            color: AppTone.ink,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  if (meta.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 2),
-                    Text(
-                      meta,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.listSubtitle.copyWith(fontSize: 12),
-                    ),
-                  ],
+                ),
+                const SizedBox(width: 8),
+                _Pill(label: label, fill: fill, ink: ink, border: ink),
+              ],
+            ),
+            if (file.isReady) ...<Widget>[
+              const SizedBox(height: 10),
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                runSpacing: 8,
+                children: <Widget>[
+                  _Pill(
+                    label: l10n.grievanceOpen,
+                    fill: AppColors.visitGreen,
+                    ink: AppColors.onFilled,
+                    border: AppColors.visitGreen,
+                    onTap: onOpen,
+                  ),
+                  _Pill(
+                    label: l10n.grievanceDownload,
+                    fill: AppColors.surface,
+                    ink: AppTone.ink,
+                    border: AppColors.homeCardBorder,
+                    onTap: onDownload,
+                  ),
                 ],
               ),
-            ),
-            if (status.isNotEmpty) ...<Widget>[
-              const SizedBox(width: 8),
-              _Pill(
-                label: status,
-                fill: AppColors.greenBackground,
-                ink: AppColors.visitGreen,
-                border: AppColors.visitGreen,
-              ),
             ],
-            const SizedBox(width: 8),
-            _Pill(
-              label: openLabel,
-              fill: AppColors.visitGreen,
-              ink: AppColors.onFilled,
-              border: AppColors.visitGreen,
-              onTap: onOpen,
-            ),
-            const SizedBox(width: 8),
-            _Pill(
-              label: downloadLabel,
-              fill: AppColors.surface,
-              ink: AppTone.ink,
-              border: AppColors.homeCardBorder,
-              onTap: onDownload,
-            ),
           ],
         ),
       ),
@@ -1106,11 +1350,11 @@ class _VoicePlayerState extends State<_VoicePlayer> {
   }
 }
 
+DateTime? _parsedTime(String raw) =>
+    DateTime.tryParse(raw.replaceFirst(' ', 'T'));
+
 String _dateTimeLabel(String raw) {
-  if (raw.isEmpty) {
-    return '';
-  }
-  final DateTime? parsed = DateTime.tryParse(raw.replaceFirst(' ', 'T'));
+  final DateTime? parsed = _parsedTime(raw);
   if (parsed == null) {
     return '';
   }
@@ -1195,37 +1439,24 @@ String _downloadMime(String name) {
   return 'application/octet-stream';
 }
 
-bool _detailFileIsImage(String name, String? contentType, Uint8List bytes) {
-  final String type = contentType?.toLowerCase() ?? '';
-  if (type.startsWith('image/')) {
-    return true;
-  }
-  final String lower = name.toLowerCase();
-  if (lower.endsWith('.png') ||
-      lower.endsWith('.jpg') ||
-      lower.endsWith('.jpeg')) {
-    return true;
-  }
-  if (bytes.length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8) {
-    return true;
-  }
-  return bytes.length >= 4 &&
-      bytes[0] == 0x89 &&
-      bytes[1] == 0x50 &&
-      bytes[2] == 0x4E &&
-      bytes[3] == 0x47;
-}
-
 class _Field extends StatelessWidget {
-  const _Field({required this.label, required this.value, this.last = false});
+  const _Field({
+    super.key,
+    required this.label,
+    required this.value,
+    this.last = false,
+    this.onTap,
+  });
 
   final String label;
   final String value;
   final bool last;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
+    final bool link = onTap != null;
+    final Widget row = DecoratedBox(
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
@@ -1251,12 +1482,27 @@ class _Field extends StatelessWidget {
                 value,
                 textAlign: TextAlign.end,
                 style: AppText.listTitle.copyWith(
-                  fontSize: 13,
+                  fontSize: link ? 14 : 13,
                   fontWeight: FontWeight.w600,
+                  color: link ? AppTone.link : null,
                 ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+    if (!link) {
+      return row;
+    }
+    return Semantics(
+      link: true,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: row,
         ),
       ),
     );
@@ -1273,8 +1519,11 @@ class _Note extends StatelessWidget {
     this.extra,
     this.filled = false,
     this.last = false,
+    this.done = false,
   });
 
+  /// Newest step of a finished ticket, marked with a check.
+  final bool done;
   final String index;
   final String actor;
   final String badge;
@@ -1301,35 +1550,44 @@ class _Note extends StatelessWidget {
                   DecoratedBox(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.buttonBorder),
+                      color: done ? AppColors.visitGreen : null,
+                      border: Border.all(
+                        color: done
+                            ? AppColors.visitGreen
+                            : AppColors.buttonBorder,
+                      ),
                     ),
                     child: SizedBox(
                       width: 28,
                       height: 28,
                       child: Center(
-                        child: Text(
-                          index,
-                          style: AppText.listTitle.copyWith(fontSize: 13),
-                        ),
+                        child: done
+                            ? const Icon(
+                                Icons.check,
+                                size: 16,
+                                color: AppColors.onFilled,
+                              )
+                            : Text(
+                                index,
+                                style: AppText.listTitle.copyWith(fontSize: 13),
+                              ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        Row(
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: 8,
+                          runSpacing: 4,
                           children: <Widget>[
-                            Expanded(
-                              child: Text(
-                                actor,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppText.listTitle.copyWith(fontSize: 15),
-                              ),
+                            Text(
+                              actor,
+                              style: AppText.listTitle.copyWith(fontSize: 15),
                             ),
-                            const SizedBox(width: 8),
                             DecoratedBox(
                               decoration: BoxDecoration(
                                 color: filled ? _noteFill : AppColors.surface,
@@ -1362,7 +1620,7 @@ class _Note extends StatelessWidget {
                             style: AppText.listSubtitle.copyWith(fontSize: 13),
                           ),
                         ],
-                        if (extra == null && body.isNotEmpty) ...<Widget>[
+                        if (body.isNotEmpty) ...<Widget>[
                           const SizedBox(height: 8),
                           Text(
                             body,

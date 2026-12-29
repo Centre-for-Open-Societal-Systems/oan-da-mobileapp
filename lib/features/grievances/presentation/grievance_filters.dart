@@ -5,13 +5,13 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_select_menu.dart';
-import '../../da/data/da_services.dart';
 
 /// Choices from the grievance advanced-filters dialog.
 class GrievanceFilters {
   const GrievanceFilters({
     this.category = '',
     this.status = '',
+    this.location = '',
     this.from,
     this.to,
     this.preset,
@@ -22,22 +22,44 @@ class GrievanceFilters {
 
   /// Empty means every status.
   final String status;
+
+  /// The location as the registry sends it, a name or an area code.
+  final String location;
   final DateTime? from;
   final DateTime? to;
 
   /// `today`, `yesterday`, `last7`, or `last30` when a chip set the range.
   final String? preset;
 
-  bool get isEmpty =>
-      category.isEmpty && status.isEmpty && from == null && to == null;
+  /// These filters with another status, for the summary cards.
+  GrievanceFilters withStatus(String status) {
+    return GrievanceFilters(
+      category: category,
+      status: status,
+      location: location,
+      from: from,
+      to: to,
+      preset: preset,
+    );
+  }
 
-  /// Category, status, and date range each count as one active filter.
+  bool get isEmpty =>
+      category.isEmpty &&
+      status.isEmpty &&
+      location.isEmpty &&
+      from == null &&
+      to == null;
+
+  /// Category, status, location, and date range each count as one filter.
   int get activeCount {
     int count = 0;
     if (category.isNotEmpty) {
       count++;
     }
     if (status.isNotEmpty) {
+      count++;
+    }
+    if (location.isNotEmpty) {
       count++;
     }
     if (from != null || to != null) {
@@ -52,7 +74,8 @@ Future<GrievanceFilters?> showGrievanceFiltersDialog(
   BuildContext context, {
   required GrievanceFilters initial,
   required List<String> categories,
-  required List<String> statuses,
+  required List<AppSelectOption> statuses,
+  List<AppSelectOption> locations = const <AppSelectOption>[],
 }) {
   return showDialog<GrievanceFilters>(
     context: context,
@@ -64,61 +87,11 @@ Future<GrievanceFilters?> showGrievanceFiltersDialog(
           initial: initial,
           categories: categories,
           statuses: statuses,
+          locations: locations,
         ),
       );
     },
   );
-}
-
-bool grievancePassesFilters(
-  DaGrievanceTicket ticket,
-  GrievanceFilters filters,
-) {
-  if (filters.category.isNotEmpty &&
-      grievanceOptionKey(ticket.category) !=
-          grievanceOptionKey(filters.category)) {
-    return false;
-  }
-  if (filters.status.isNotEmpty &&
-      grievanceOptionKey(ticket.status) != grievanceOptionKey(filters.status)) {
-    return false;
-  }
-  if (filters.from != null || filters.to != null) {
-    final DateTime? at = grievanceSubmittedAt(ticket.createdAt);
-    if (at == null) {
-      return false;
-    }
-    final DateTime day = DateTime(at.year, at.month, at.day);
-    if (filters.from != null) {
-      final DateTime from = DateTime(
-        filters.from!.year,
-        filters.from!.month,
-        filters.from!.day,
-      );
-      if (day.isBefore(from)) {
-        return false;
-      }
-    }
-    if (filters.to != null) {
-      final DateTime to = DateTime(
-        filters.to!.year,
-        filters.to!.month,
-        filters.to!.day,
-      );
-      if (day.isAfter(to)) {
-        return false;
-      }
-    }
-  }
-  return true;
-}
-
-DateTime? grievanceSubmittedAt(String raw) {
-  final String value = raw.trim();
-  if (value.isEmpty) {
-    return null;
-  }
-  return DateTime.tryParse(value.replaceFirst(' ', 'T'));
 }
 
 class _GrievanceFiltersDialog extends StatefulWidget {
@@ -126,11 +99,13 @@ class _GrievanceFiltersDialog extends StatefulWidget {
     required this.initial,
     required this.categories,
     required this.statuses,
+    required this.locations,
   });
 
   final GrievanceFilters initial;
   final List<String> categories;
-  final List<String> statuses;
+  final List<AppSelectOption> statuses;
+  final List<AppSelectOption> locations;
 
   @override
   State<_GrievanceFiltersDialog> createState() =>
@@ -140,6 +115,7 @@ class _GrievanceFiltersDialog extends StatefulWidget {
 class _GrievanceFiltersDialogState extends State<_GrievanceFiltersDialog> {
   late String _category = widget.initial.category;
   late String _status = widget.initial.status;
+  late String _location = widget.initial.location;
   late DateTime? _from = widget.initial.from;
   late DateTime? _to = widget.initial.to;
   late String? _preset = widget.initial.preset;
@@ -149,6 +125,7 @@ class _GrievanceFiltersDialogState extends State<_GrievanceFiltersDialog> {
     return GrievanceFilters(
       category: _category,
       status: _status,
+      location: _location,
       from: _from,
       to: _to,
       preset: _preset,
@@ -246,48 +223,80 @@ class _GrievanceFiltersDialogState extends State<_GrievanceFiltersDialog> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
               children: <Widget>[
-                AppSelectMenu(
-                  key: const Key('grievance-filter-category'),
-                  label: l10n.grievanceCategory,
-                  hint: l10n.grievanceAllCategories,
-                  value: _category,
-                  open: _open == 'category',
-                  options: <AppSelectOption>[
-                    AppSelectOption(id: '', label: l10n.grievanceAllCategories),
-                    for (final String category in widget.categories)
-                      AppSelectOption(id: category, label: category),
-                  ],
-                  selectedId: _category,
-                  onOpen: () => setState(() {
-                    _open = _open == 'category' ? null : 'category';
-                  }),
-                  onSelect: (String id) => setState(() {
-                    _category = id;
-                    _open = null;
-                  }),
-                ),
-                const SizedBox(height: 16),
-                AppSelectMenu(
-                  key: const Key('grievance-filter-status'),
-                  label: l10n.visitsStatus,
-                  hint: l10n.grievanceAllStatuses,
-                  value: _status,
-                  open: _open == 'status',
-                  options: <AppSelectOption>[
-                    AppSelectOption(id: '', label: l10n.grievanceAllStatuses),
-                    for (final String status in widget.statuses)
-                      AppSelectOption(id: status, label: status),
-                  ],
-                  selectedId: _status,
-                  onOpen: () => setState(() {
-                    _open = _open == 'status' ? null : 'status';
-                  }),
-                  onSelect: (String id) => setState(() {
-                    _status = id;
-                    _open = null;
-                  }),
-                ),
-                const SizedBox(height: 16),
+                if (widget.categories.isNotEmpty) ...<Widget>[
+                  AppSelectMenu(
+                    key: const Key('grievance-filter-category'),
+                    label: l10n.grievanceCategory,
+                    hint: l10n.grievanceAllCategories,
+                    value: _category,
+                    open: _open == 'category',
+                    options: <AppSelectOption>[
+                      AppSelectOption(
+                        id: '',
+                        label: l10n.grievanceAllCategories,
+                      ),
+                      for (final String category in widget.categories)
+                        AppSelectOption(id: category, label: category),
+                    ],
+                    selectedId: _category,
+                    onOpen: () => setState(() {
+                      _open = _open == 'category' ? null : 'category';
+                    }),
+                    onSelect: (String id) => setState(() {
+                      _category = id;
+                      _open = null;
+                    }),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (widget.statuses.isNotEmpty) ...<Widget>[
+                  AppSelectMenu(
+                    key: const Key('grievance-filter-status'),
+                    label: l10n.visitsStatus,
+                    hint: l10n.grievanceAllStatuses,
+                    value: _labelOf(widget.statuses, _status),
+                    open: _open == 'status',
+                    options: <AppSelectOption>[
+                      AppSelectOption(id: '', label: l10n.grievanceAllStatuses),
+                      ...widget.statuses,
+                    ],
+                    selectedId: _status,
+                    onOpen: () => setState(() {
+                      _open = _open == 'status' ? null : 'status';
+                    }),
+                    onSelect: (String id) => setState(() {
+                      _status = id;
+                      _open = null;
+                    }),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (widget.locations.isNotEmpty) ...<Widget>[
+                  AppSelectMenu(
+                    key: const Key('grievance-filter-location'),
+                    label: l10n.grievanceLocation,
+                    hint: l10n.grievanceAllLocations,
+                    panelHint: l10n.grievanceOneLocation,
+                    value: _labelOf(widget.locations, _location),
+                    open: _open == 'location',
+                    options: <AppSelectOption>[
+                      AppSelectOption(
+                        id: '',
+                        label: l10n.grievanceAllLocations,
+                      ),
+                      ...widget.locations,
+                    ],
+                    selectedId: _location,
+                    onOpen: () => setState(() {
+                      _open = _open == 'location' ? null : 'location';
+                    }),
+                    onSelect: (String id) => setState(() {
+                      _location = id;
+                      _open = null;
+                    }),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 _DateRangeCard(
                   l10n: l10n,
                   from: _from,
@@ -340,6 +349,15 @@ class _GrievanceFiltersDialogState extends State<_GrievanceFiltersDialog> {
       ),
     );
   }
+}
+
+String _labelOf(List<AppSelectOption> options, String id) {
+  for (final AppSelectOption option in options) {
+    if (option.id == id) {
+      return option.label;
+    }
+  }
+  return id;
 }
 
 DateTime _day(DateTime value) => DateTime(value.year, value.month, value.day);

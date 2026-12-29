@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
+import '../../../core/network/client_header.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/screen_app_bar.dart';
@@ -77,7 +78,9 @@ class _FarmerProfilePageState extends ConsumerState<FarmerProfilePage> {
     final String place = agent == null ? '' : profilePlaceLine(agent);
     final String phone = agent == null ? '' : profileDisplayPhone(agent.mobile);
     final String email = agent?.email ?? '';
-    final String kebeleLabel = agent == null ? '0' : '${agent.kebeleCount}';
+    final String kebeleLabel = agent == null
+        ? l10n.farmerProfileDash
+        : '${agent.kebeleCount}';
     final String certificationLabel = agent == null
         ? l10n.farmerProfileDash
         : '${agent.certificateCount}';
@@ -268,40 +271,36 @@ class _IdentityCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTone.card,
         borderRadius: const BorderRadius.all(Radius.circular(20)),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
+        border: Border.all(color: AppColors.buttonBorder),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            _ProfileMark(photoUrl: photoUrl),
+            _ProfileMark(
+              key: const Key('profile-photo-mark'),
+              photoUrl: photoUrl,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          name,
-                          style: AppText.welcome.copyWith(fontSize: 20),
-                        ),
-                      ),
-                      if (active) ...<Widget>[
-                        const SizedBox(width: 8),
+                      Text(name, style: AppText.welcome.copyWith(fontSize: 18)),
+                      if (active)
                         DecoratedBox(
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: AppColors.greenBackground,
-                            borderRadius: BorderRadius.all(Radius.circular(20)),
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(20),
+                            ),
+                            border: Border.all(color: AppColors.primary),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
@@ -318,7 +317,6 @@ class _IdentityCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                      ],
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -326,7 +324,7 @@ class _IdentityCard extends StatelessWidget {
                     roleLine,
                     style: AppText.listTitle.copyWith(
                       fontSize: 13,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   if (place.isNotEmpty ||
@@ -370,7 +368,7 @@ class _ContactRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: AppText.listSubtitle.copyWith(fontSize: 13),
             ),
@@ -382,7 +380,7 @@ class _ContactRow extends StatelessWidget {
 }
 
 class _ProfileMark extends StatelessWidget {
-  const _ProfileMark({required this.photoUrl});
+  const _ProfileMark({super.key, required this.photoUrl});
 
   final String photoUrl;
 
@@ -405,6 +403,7 @@ class _ProfileMark extends StatelessWidget {
             ? fallback
             : Image.network(
                 source,
+                headers: ClientHeader.forUrl(source),
                 fit: BoxFit.cover,
                 errorBuilder: (BuildContext context, Object _, StackTrace? _) {
                   return fallback;
@@ -433,22 +432,16 @@ class _StatCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTone.card,
         borderRadius: const BorderRadius.all(Radius.circular(20)),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
+        border: Border.all(color: AppColors.buttonBorder),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: <Widget>[
             Row(
               children: <Widget>[
-                Icon(icon, color: AppColors.primary, size: 28),
+                Icon(icon, color: AppTone.link, size: 28),
                 const Spacer(),
                 Text(
                   value,
@@ -459,12 +452,13 @@ class _StatCard extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               label,
+              textAlign: TextAlign.end,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: AppText.listTitle.copyWith(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
-                color: AppColors.primary,
+                color: AppTone.link,
               ),
             ),
           ],
