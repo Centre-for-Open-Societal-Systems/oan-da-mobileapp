@@ -257,7 +257,6 @@ Future<void> _open(WidgetTester tester, _Script script) async {
                       phone: '',
                     ),
                     formName: 'livestock',
-                    finalizeOnConfirm: true,
                   ),
                 ),
               ),

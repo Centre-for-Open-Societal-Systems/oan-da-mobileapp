@@ -17,22 +17,25 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
-import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
 import '../../visits/presentation/visit_widgets.dart';
-import '../data/grievance_catalog.dart';
+import '../data/grievance_area_controller.dart';
 import '../data/grievance_files.dart';
 import '../data/grievance_voice_mp3.dart';
+import '../data/grievance_web_rules.dart';
+import 'grievance_banner.dart';
+import 'grievance_failure.dart';
+import 'grievance_submitted_page.dart';
 
 /// Raise form opened from the grievance queue or a farmer profile.
 ///
 /// For myself is the starting mode from the queue. A farmer profile starts
 /// on behalf of that farmer, with the farmer id and name filled in.
-/// Options and the woreda kebele list fill the dropdowns and the DA record
-/// fields. Save draft and Submit do not post.
+/// Name, mobile, and area come from the DA record where it has them. The form
+/// stays open with its text until the registry accepts the grievance.
 class DaRaiseGrievancePage extends ConsumerStatefulWidget {
   const DaRaiseGrievancePage({super.key, this.farmer});
 
@@ -49,7 +52,9 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
   final TextEditingController _farmerName = TextEditingController();
   final TextEditingController _name = TextEditingController();
   final TextEditingController _mobile = TextEditingController();
-  String _kebeleName = '';
+  final TextEditingController _email = TextEditingController();
+  final TextEditingController _recordName = TextEditingController();
+  final TextEditingController _recordMobile = TextEditingController();
   final TextEditingController _subject = TextEditingController();
   final TextEditingController _description = TextEditingController();
   final TextEditingController _outcome = TextEditingController();
@@ -59,25 +64,19 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
   bool _anonymous = false;
   bool _submitting = false;
   String _error = '';
-  String _email = '';
-  String _fallbackName = '';
-  String _fallbackPhone = '';
-  String _areaId = '';
-  String _regionName = '';
-  String _zoneName = '';
-  String _woredaName = '';
-  int _placeLoad = 0;
-  List<DaKebeleArea> _regions = const <DaKebeleArea>[];
+  String _submitError = '';
+  String _optionsError = '';
+  bool _loadingOptions = false;
+  GrievanceRole _role = GrievanceRole.agent;
+  late final GrievanceAreaController _area = GrievanceAreaController(_geo);
+  StreamSubscription<bool>? _connection;
   final String _clientOpId = newClientOpId();
   DaGrievanceOptions? _options;
   String? _submitter;
   String? _category;
   String? _type;
-  final String _priority = 'medium';
   final List<_RaisedFile> _attachments = <_RaisedFile>[];
   Uint8List? _voiceBytes;
-  bool _signedIn = false;
-  bool _online = false;
 
   bool get _farmerLocked => widget.farmer != null;
 
@@ -97,6 +96,19 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     _name.addListener(_refreshForm);
     _mobile.addListener(_refreshForm);
     _farmerId.addListener(_refreshForm);
+    _email.addListener(_refreshForm);
+    _area.addListener(_refreshForm);
+    _connection = ref.read(connectivityPortProvider).onStatusChanged.listen((
+      bool online,
+    ) {
+      if (!online || !mounted) {
+        return;
+      }
+      _area.retry();
+      if (_options == null) {
+        _load();
+      }
+    });
     _load();
   }
 
@@ -107,6 +119,11 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     _name.removeListener(_refreshForm);
     _mobile.removeListener(_refreshForm);
     _farmerId.removeListener(_refreshForm);
+    _connection?.cancel();
+    _area.dispose();
+    _email.dispose();
+    _recordName.dispose();
+    _recordMobile.dispose();
     _farmerId.dispose();
     _farmerName.dispose();
     _name.dispose();
@@ -127,125 +144,119 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       _voiceBytes != null ||
       _attachments.any((_RaisedFile file) => grievanceIsAudioFile(file.name));
 
-  bool get _fieldsValid {
-    if (_forFarmer && _farmerId.text.trim().length < 3) {
+  bool get _asAgent => !_forFarmer && _role == GrievanceRole.agent;
+
+  /// The DA record fills the name and mobile of an agent's own grievance and
+  /// of one raised for a farmer.
+  bool get _usesRecord => _forFarmer || _role == GrievanceRole.agent;
+
+  bool get _nameLocked => _usesRecord && _recordName.text.isNotEmpty;
+
+  bool get _mobileLocked => _usesRecord && _recordMobile.text.isNotEmpty;
+
+  String get _submitterName => (_nameLocked ? _recordName : _name).text.trim();
+
+  String? get _contactMobile =>
+      grievanceMobile((_mobileLocked ? _recordMobile : _mobile).text);
+
+  String get _submitterType => _asAgent
+      ? _submitterNamed('DA', 'Development Agent')
+      : _submitter ?? _submitterNamed('IND', 'Individual Farmer');
+
+  bool get _emailValid =>
+      _email.text.trim().isEmpty || grievanceEmailValid(_email.text);
+
+  int get _minDescription => _options?.minDescriptionLength ?? 20;
+
+  bool get _canSubmit {
+    if (_submitting || _options == null) {
       return false;
     }
-    if ((_submitter ?? '').trim().isEmpty) {
+    if (_forFarmer && _farmerId.text.trim().isEmpty) {
       return false;
     }
-    final String name = _name.text.trim().isNotEmpty
-        ? _name.text.trim()
-        : _fallbackName;
-    final String mobile = _mobile.text.trim().isNotEmpty
-        ? _mobile.text.trim()
-        : _fallbackPhone;
-    if (name.length < 2 || mobile.length < 6) {
+    if (_submitterName.length < 2 || _contactMobile == null || !_emailValid) {
       return false;
     }
     if ((_category ?? '').trim().isEmpty ||
         _submittedType.isEmpty ||
-        _areaId.isEmpty) {
+        _area.kebele == null) {
       return false;
     }
     return _subject.text.trim().length >= 20 &&
-        (_isVoice || _description.text.trim().length >= 20);
-  }
-
-  bool get _canSubmit {
-    if (_submitting || !_consent) {
-      return false;
-    }
-    if (!_signedIn || !_online) {
-      return true;
-    }
-    return _fieldsValid;
+        (_isVoice || _description.text.trim().length >= _minDescription);
   }
 
   Future<void> _load() async {
-    final LocalAccount? account = await ref.read(accountStoreProvider).read();
-    if (!mounted) {
+    if (_loadingOptions) {
       return;
     }
+    _loadingOptions = true;
+    try {
+      await _loadForm();
+    } finally {
+      _loadingOptions = false;
+    }
+  }
+
+  Future<void> _loadForm() async {
+    final LocalAccount? account = await ref.read(accountStoreProvider).read();
     final bool online = await ref.read(connectivityPortProvider).isOnline;
     if (!mounted) {
       return;
     }
-    setState(() {
-      _signedIn = account != null && account.token.isNotEmpty;
-      _online = online;
-    });
+    final AppLocalizations l10n = AppLocalizations.of(context);
     if (account == null || account.token.isEmpty) {
+      setState(() => _optionsError = l10n.grievanceSessionEnded);
       return;
     }
     _applyIdentity(account, null, null);
     if (!online) {
+      setState(() => _optionsError = l10n.grievanceNetworkError);
       return;
     }
     final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
-    DaGrievanceOptions? options;
-    DaOwnProfile? profile;
-    DaAssignment? assignment;
-    Map<String, Object?>? accountDetail;
-    List<DaKebeleArea> regions = const <DaKebeleArea>[];
-    try {
-      final List<ApiResult> results = await Future.wait(<Future<ApiResult>>[
-        api.grievanceOptions(),
-        api.myProfile(),
-        api.me(),
-        api.assignmentMe(),
-        api.masterData(dataType: 'geo', fieldName: 'region', parent: 'ET'),
-      ]);
-      if (results[0].ok) {
-        options = grievanceOptionsFromResponse(results[0].json);
-      }
-      if (results[1].ok) {
-        profile = daOwnProfileFromResponse(results[1].json);
-      }
-      if (results[2].ok) {
-        accountDetail = results[2].json;
-      }
-      if (results[3].ok) {
-        assignment = assignmentFromResponse(results[3].json);
-      }
-      if (results[4].ok) {
-        regions = _masterAreas(results[4].json);
-      }
-    } on Object {
-      options = null;
-    }
+    final (
+      ApiResult options,
+      ApiResult profileResult,
+      ApiResult me,
+      ApiResult assignment,
+    ) = await (
+      api.grievanceOptions(),
+      api.myProfile(),
+      api.me(),
+      api.assignmentMe(),
+    ).wait;
     if (!mounted) {
       return;
     }
+    final DaOwnProfile? profile = profileResult.ok
+        ? daOwnProfileFromResponse(profileResult.json)
+        : null;
+    final Map<String, Object?>? accountDetail = me.ok ? me.json : null;
     _applyIdentity(account, profile, accountDetail);
     setState(() {
-      _regions = regions;
-      _options = options;
-      _submitter ??= _forFarmer
-          ? (_submitterNamed(_options, 'IND', 'Individual Farmer') ??
-                _developmentAgent(options))
-          : _developmentAgent(options);
-      _category ??= _defaultCategory(options);
+      _options = options.ok ? grievanceOptionsFromResponse(options.json) : null;
+      _optionsError = _options != null
+          ? ''
+          : grievanceFailure(l10n, options, l10n.grievanceCategoriesFailed);
+      _category ??= _defaultCategory(_options);
     });
-    await _autofillPlaces(
-      api,
-      profile: profile,
-      assignment: assignment,
-      account: account,
+    _area.start(
+      grievanceAccountArea(
+        account: account,
+        profile: profile,
+        assignment: assignment.ok
+            ? assignmentFromResponse(assignment.json)
+            : null,
+        me: accountDetail ?? jsonObject(account.serverBody),
+      ),
     );
   }
 
   void _useMode(bool forFarmer) {
-    setState(() {
-      _forFarmer = forFarmer;
-      final String? next = forFarmer
-          ? _submitterNamed(_options, 'IND', 'Individual Farmer')
-          : _developmentAgent(_options);
-      if (next != null) {
-        _submitter = next;
-      }
-    });
-    _load();
+    setState(() => _forFarmer = forFarmer);
+    _area.reset();
   }
 
   void _applyIdentity(
@@ -253,151 +264,40 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     DaOwnProfile? profile,
     Map<String, Object?>? accountDetail,
   ) {
-    final String name = account.fullName.trim().isNotEmpty
-        ? account.fullName.trim()
-        : (profile?.fullName ?? '');
-    final String phone =
-        <String>[
-              profile?.mobile ?? '',
-              agentPhoneFromMe(accountDetail),
-              account.phone,
-              agentPhoneFromMe(jsonObject(account.serverBody)),
-            ]
-            .map((String value) => value.trim())
-            .firstWhere((String value) => value.isNotEmpty, orElse: () => '');
-    if (_name.text.trim().isEmpty && name.isNotEmpty) {
-      _name.text = name;
-    }
-    if (_mobile.text.trim().isEmpty && phone.isNotEmpty) {
-      _mobile.text = phone;
-    }
-    final String email = <String>[profile?.email ?? '', account.email]
+    String first(List<String> values) => values
         .map((String value) => value.trim())
         .firstWhere((String value) => value.isNotEmpty, orElse: () => '');
-    if (_email.isEmpty && email.isNotEmpty) {
-      _email = email;
-    }
-    if (_fallbackName.isEmpty && name.isNotEmpty) {
-      _fallbackName = name;
-    }
-    if (_fallbackPhone.isEmpty && phone.isNotEmpty) {
-      _fallbackPhone = phone;
-    }
-  }
-
-  Future<void> _autofillPlaces(
-    DaServicesApi api, {
-    required DaOwnProfile? profile,
-    required DaAssignment? assignment,
-    required LocalAccount account,
-  }) async {
-    final int ticket = ++_placeLoad;
-    final String code = _placeCode(<String>[
-      profile?.kebele ?? '',
-      assignment?.kebele ?? '',
-      account.kebele,
-    ]);
-    RegistryFarmer? farmer;
-    final bool knownPlace =
-        (profile?.regionName.isNotEmpty ?? false) ||
-        account.region.trim().isNotEmpty ||
-        code.isNotEmpty;
-    if (!knownPlace) {
-      farmer = await _agentFarmer(api);
-      if (!mounted || ticket != _placeLoad) {
-        return;
-      }
-    }
-    final DaKebeleArea? region = _matchArea(_regions, <String>[
-      profile?.regionName ?? '',
-      account.region,
-      farmer?.region ?? '',
-      _placePrefix(code, 4),
-    ]);
-    if (region == null || !mounted || ticket != _placeLoad) {
-      return;
-    }
-    final List<DaKebeleArea> zones = await _geo(api, 'zone', region.code);
-    if (!mounted || ticket != _placeLoad) {
-      return;
-    }
-    final DaKebeleArea? zone = _matchArea(zones, <String>[
-      profile?.zoneName ?? '',
-      farmer?.zone ?? '',
-      _placePrefix(code, 6),
-    ]);
-    List<DaKebeleArea> woredas = const <DaKebeleArea>[];
-    DaKebeleArea? woreda;
-    List<DaKebeleArea> kebeles = const <DaKebeleArea>[];
-    DaKebeleArea? kebele;
-    if (zone != null) {
-      woredas = await _geo(api, 'woreda', zone.code);
-      if (!mounted || ticket != _placeLoad) {
-        return;
-      }
-      woreda = _matchArea(woredas, <String>[
-        profile?.woredaName ?? '',
-        assignment?.woreda ?? '',
-        account.woreda,
-        farmer?.woreda ?? '',
-        _placePrefix(code, 8),
-      ]);
-      if (woreda != null) {
-        kebeles = await _geo(api, 'kebele', woreda.code);
-        if (!mounted || ticket != _placeLoad) {
-          return;
-        }
-        kebele = _matchArea(kebeles, <String>[
-          profile?.kebeleName ?? '',
-          assignment?.kebeleName ?? '',
-          farmer?.kebele ?? '',
-          account.kebele,
-          code,
-        ]);
-      }
-    }
-    if (!mounted || ticket != _placeLoad) {
-      return;
-    }
     setState(() {
-      _regionName = region.name;
-      _zoneName = zone?.name ?? '';
-      _woredaName = woreda?.name ?? '';
-      _kebeleName = kebele?.name ?? '';
-      _areaId = kebele == null ? '' : _kebeleAreaId(kebele.code);
+      _role = grievanceRole(account.role);
+      _recordName.text = first(<String>[
+        account.fullName,
+        profile?.fullName ?? '',
+      ]);
+      _recordMobile.text = first(<String>[
+        for (final String phone in <String>[
+          profile?.mobile ?? '',
+          agentPhoneFromMe(accountDetail),
+          account.phone,
+          agentPhoneFromMe(jsonObject(account.serverBody)),
+        ])
+          if (grievanceMobile(phone) != null) phone,
+      ]);
     });
   }
 
-  Future<RegistryFarmer?> _agentFarmer(DaServicesApi api) async {
-    try {
-      final ApiResult result = await api.farmers(searchText: '', pageSize: 1);
-      if (!result.ok) {
-        return null;
-      }
-      final List<RegistryFarmer> rows = farmersFromResponse(result.json);
-      if (rows.isEmpty) {
-        return null;
-      }
-      return rows.first;
-    } on Object {
+  Future<List<GrievanceArea>?> _geo(String level, String parent) async {
+    final ApiResult result = await DaServicesApi(ref.read(apiClientProvider))
+        .masterData(dataType: 'geo', fieldName: level, parent: parent);
+    if (!result.ok) {
       return null;
     }
-  }
-
-  Future<List<DaKebeleArea>> _geo(
-    DaServicesApi api,
-    String field,
-    String parent,
-  ) async {
-    final ApiResult result = await api.masterData(
-      dataType: 'geo',
-      fieldName: field,
-      parent: parent,
-    );
-    if (!result.ok) {
-      return const <DaKebeleArea>[];
-    }
-    return _masterAreas(result.json);
+    return <GrievanceArea>[
+      for (final MasterValue row in masterDataFromResponse(result.json))
+        GrievanceArea(
+          code: row.code.isNotEmpty ? row.code : row.id,
+          name: row.name,
+        ),
+    ];
   }
 
   String? _defaultCategory(DaGrievanceOptions? options) {
@@ -412,32 +312,15 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     return options.categories.first.label;
   }
 
-  String? _developmentAgent(DaGrievanceOptions? options) {
-    if (options == null) {
-      return null;
-    }
-    for (final DaGrievanceChoice choice in options.submitterTypes) {
-      if (choice.code == 'DA' || choice.label == 'Development Agent') {
-        return choice.label;
-      }
-    }
-    return null;
-  }
-
-  String? _submitterNamed(
-    DaGrievanceOptions? options,
-    String code,
-    String label,
-  ) {
-    if (options == null) {
-      return null;
-    }
-    for (final DaGrievanceChoice choice in options.submitterTypes) {
+  /// The registry's own label for a submitter type, or [label] without one.
+  String _submitterNamed(String code, String label) {
+    for (final DaGrievanceChoice choice
+        in _options?.submitterTypes ?? const <DaGrievanceChoice>[]) {
       if (choice.code == code || choice.label == label) {
         return choice.label;
       }
     }
-    return null;
+    return label;
   }
 
   Future<void> _choose({
@@ -475,26 +358,23 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
 
   List<String> _submitterIds() {
     final DaGrievanceOptions? options = _options;
-    if (options != null) {
+    if (options != null && options.submitterTypes.isNotEmpty) {
       return <String>[
         for (final DaGrievanceChoice choice in options.submitterTypes)
           choice.label,
       ];
     }
-    return grievanceSubmitterTypes;
+    return _submitterTypes;
   }
 
   List<String> _categoryIds() => uniqueGrievanceOptions(_allCategoryIds());
 
   List<String> _allCategoryIds() {
-    final DaGrievanceOptions? options = _options;
-    if (options != null && options.categories.isNotEmpty) {
-      return <String>[
-        for (final DaGrievanceCategoryOption category in options.categories)
-          if (category.label.isNotEmpty) category.label,
-      ];
-    }
-    return grievanceServiceCategories;
+    return <String>[
+      for (final DaGrievanceCategoryOption category
+          in _options?.categories ?? const <DaGrievanceCategoryOption>[])
+        if (category.label.isNotEmpty) category.label,
+    ];
   }
 
   String get _selectedType {
@@ -541,44 +421,13 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
 
   List<String> _categoryTypeIds() {
     final String category = _category?.trim() ?? '';
-    if (category.isEmpty) {
-      return const <String>[];
-    }
-    final DaGrievanceOptions? options = _options;
-    if (options != null) {
-      for (final DaGrievanceCategoryOption item in options.categories) {
-        if (item.label == category) {
-          return item.subcategories;
-        }
-      }
-      return const <String>[];
-    }
-    final List<String>? exact = grievanceServiceTypes[category];
-    if (exact != null) {
-      return exact;
-    }
-    for (final MapEntry<String, List<String>> entry
-        in grievanceServiceTypes.entries) {
-      if (entry.key.trim().toLowerCase() == category.toLowerCase()) {
-        return entry.value;
+    for (final DaGrievanceCategoryOption item
+        in _options?.categories ?? const <DaGrievanceCategoryOption>[]) {
+      if (item.label == category) {
+        return item.subcategories;
       }
     }
-    return grievanceTypes[category] ?? const <String>[];
-  }
-
-  String _choiceLabel(
-    AppLocalizations l10n,
-    String? id,
-    String empty, {
-    required String Function(String id) catalog,
-  }) {
-    if (id == null) {
-      return empty;
-    }
-    if (_options != null) {
-      return id;
-    }
-    return catalog(id);
+    return const <String>[];
   }
 
   @override
@@ -653,8 +502,16 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
                           ],
                         ),
                         const SizedBox(height: 14),
-                        _areaLine(l10n),
-                        const SizedBox(height: 14),
+                        if (_optionsError.isNotEmpty) ...<Widget>[
+                          GrievanceBanner(
+                            key: const Key('raise-options-failed'),
+                            tone: GrievanceBannerTone.warning,
+                            title: l10n.grievanceCategoriesUnavailable,
+                            message: _optionsError,
+                          ),
+                          const SizedBox(height: 14),
+                        ],
+                        ..._areaFields(l10n),
                         if (_forFarmer) ...<Widget>[
                           if (_farmerLocked) ...<Widget>[
                             _Entry(
@@ -726,19 +583,31 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
                           ),
                           const SizedBox(height: 10),
                         ],
+                        if (_submitError.isNotEmpty) ...<Widget>[
+                          GrievanceBanner(
+                            key: const Key('raise-not-submitted'),
+                            tone: GrievanceBannerTone.error,
+                            title: l10n.grievanceNotSubmitted,
+                            message: _submitError,
+                          ),
+                          const SizedBox(height: 10),
+                        ],
                         Row(
                           children: <Widget>[
                             Expanded(
                               child: VisitActionButton(
-                                label: l10n.raiseSaveDraft,
+                                label: l10n.cancel,
                                 filled: false,
+                                enabled: !_submitting,
                                 onPressed: () => Navigator.of(context).pop(),
                               ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: VisitActionButton(
-                                label: l10n.submit,
+                                label: _submitting
+                                    ? l10n.grievanceSubmitting
+                                    : l10n.submit,
                                 enabled: _canSubmit,
                                 onPressed: _submit,
                               ),
@@ -757,29 +626,118 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     );
   }
 
-  Widget _areaLine(AppLocalizations l10n) {
-    final String area = <String>[
-      _regionName,
-      _zoneName,
-      _woredaName,
-      _kebeleName,
-    ].where((String part) => part.trim().isNotEmpty).join(' › ');
-    final String prefix = l10n.raiseYourArea('');
-    return Text.rich(
-      TextSpan(
-        style: AppText.listSubtitle.copyWith(
-          fontSize: 13,
-          height: 1.35,
-          color: AppTone.ink,
-        ),
-        children: <InlineSpan>[
-          TextSpan(text: prefix),
+  /// Levels the account does not fix are dropdowns. The fixed ones are one
+  /// line of text.
+  List<Widget> _areaFields(AppLocalizations l10n) {
+    final List<GrievanceAreaField> fields = _area.fields;
+    final List<GrievanceAreaField> locked = <GrievanceAreaField>[
+      for (final GrievanceAreaField field in fields)
+        if (field.locked) field,
+    ];
+    return <Widget>[
+      if (locked.isNotEmpty) ...<Widget>[
+        Text.rich(
           TextSpan(
-            text: area,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: AppText.listSubtitle.copyWith(
+              fontSize: 13,
+              height: 1.35,
+              color: AppTone.ink,
+            ),
+            children: <InlineSpan>[
+              TextSpan(text: l10n.raiseYourArea('')),
+              TextSpan(
+                text: locked
+                    .map(
+                      (GrievanceAreaField field) => field.name.isNotEmpty
+                          ? field.name
+                          : field.resolving
+                          ? '…'
+                          : field.code,
+                    )
+                    .join(' › '),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ],
           ),
+        ),
+        const SizedBox(height: 14),
+      ],
+      for (final GrievanceAreaField field in fields)
+        if (!field.locked) ...<Widget>[
+          _areaMenu(l10n, field),
+          const SizedBox(height: 12),
         ],
+      if (_area.failed) ...<Widget>[
+        Text(
+          l10n.raiseAreasFailed,
+          style: AppText.listSubtitle.copyWith(
+            fontSize: 13,
+            color: AppColors.priceDown,
+          ),
+        ),
+        const SizedBox(height: 14),
+      ],
+    ];
+  }
+
+  Widget _areaMenu(AppLocalizations l10n, GrievanceAreaField field) {
+    final (
+      String label,
+      String select,
+      String parentFirst,
+      String none,
+    ) = switch (field.level) {
+      'region' => (
+        l10n.grievanceFieldRegion,
+        l10n.raiseSelectRegion,
+        '',
+        l10n.raiseNoRegion,
       ),
+      'zone' => (
+        l10n.raiseZone,
+        l10n.raiseSelectZone,
+        l10n.raiseRegionFirst,
+        l10n.raiseNoZone,
+      ),
+      'woreda' => (
+        l10n.raiseWoreda,
+        l10n.raiseSelectWoreda,
+        l10n.raiseZoneFirst,
+        l10n.raiseNoWoreda,
+      ),
+      _ => (
+        l10n.raiseKebele,
+        l10n.raiseSelectKebele,
+        l10n.raiseWoredaFirst,
+        l10n.raiseNoKebele,
+      ),
+    };
+    final List<GrievanceArea>? options = field.options;
+    final String empty = !field.parentChosen
+        ? parentFirst
+        : options == null
+        ? (_optionsError.isEmpty ? l10n.loadingEllipsis : select)
+        : options.isEmpty
+        ? none
+        : select;
+    final Map<String, String> names = <String, String>{
+      for (final GrievanceArea area in options ?? const <GrievanceArea>[])
+        area.code: area.name,
+    };
+    return _Menu(
+      key: Key('raise-area-${field.level}'),
+      label: label,
+      value: field.name.isEmpty ? empty : field.name,
+      chosen: field.name.isNotEmpty,
+      onTap: !field.parentChosen || names.isEmpty
+          ? null
+          : () => _choose(
+              title: label,
+              ids: names.keys.toList(),
+              selected: field.code,
+              label: (String code) => names[code] ?? code,
+              onPicked: (String code) => _area.choose(field.level, code),
+            ),
     );
   }
 
@@ -800,8 +758,9 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
         required: !_isVoice,
         caption: _isVoice
             ? l10n.raiseDescriptionOptional
-            : l10n.raiseDescriptionRule,
-        captionError: !_isVoice && _description.text.trim().length < 20,
+            : l10n.raiseDescriptionMin(_minDescription),
+        captionError:
+            !_isVoice && _description.text.trim().length < _minDescription,
       ),
       const SizedBox(height: 12),
       _Label(l10n.raiseVoiceNote, required: false),
@@ -852,103 +811,91 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
     return <Widget>[
       _Menu(
         label: l10n.grievanceFieldSubmitterType,
-        value: _choiceLabel(
-          l10n,
-          _submitter,
-          l10n.raiseSelect,
-          catalog: (String id) => grievanceSubmitterName(l10n, id),
-        ),
-        chosen: _submitter != null,
-        onTap: () => _choose(
-          title: l10n.grievanceFieldSubmitterType,
-          ids: _submitterIds(),
-          selected: _submitter,
-          label: (String id) => _choiceLabel(
-            l10n,
-            id,
-            id,
-            catalog: (String item) => grievanceSubmitterName(l10n, item),
-          ),
-          onPicked: (String id) => _submitter = id,
-        ),
+        value: _submitterType,
+        chosen: true,
+        onTap: _asAgent
+            ? null
+            : () => _choose(
+                title: l10n.grievanceFieldSubmitterType,
+                ids: _submitterIds(),
+                selected: _submitterType,
+                label: (String id) => id,
+                onPicked: (String id) => _submitter = id,
+              ),
       ),
       const SizedBox(height: 12),
       _Entry(
+        key: const Key('raise-name'),
         label: l10n.raiseSubmitterName,
-        controller: _name,
+        controller: _nameLocked ? _recordName : _name,
         hint: l10n.raiseNameHint,
-        caption: l10n.raiseNameRule,
+        readOnly: _nameLocked,
+        caption: !_nameLocked
+            ? l10n.raiseNameRule
+            : _forFarmer
+            ? l10n.raiseNameFromRecord
+            : l10n.raiseFromRecord,
       ),
       const SizedBox(height: 12),
       _Entry(
+        key: const Key('raise-mobile'),
         label: l10n.raiseMobile,
-        controller: _mobile,
+        controller: _mobileLocked ? _recordMobile : _mobile,
         hint: l10n.raiseMobileHint,
         keyboard: TextInputType.phone,
-        caption: l10n.raiseMobileRule,
+        readOnly: _mobileLocked,
+        caption: _mobileLocked ? l10n.raiseFromRecord : l10n.raiseMobileRule,
+        captionError: _mobile.text.trim().isNotEmpty && _contactMobile == null,
+      ),
+      const SizedBox(height: 12),
+      _Entry(
+        key: const Key('raise-email'),
+        label: l10n.raiseEmail,
+        controller: _email,
+        hint: l10n.raiseEmailHint,
+        required: false,
+        keyboard: TextInputType.emailAddress,
+        caption: _emailValid ? l10n.raiseEmailRule : l10n.raiseEmailInvalid,
+        captionError: !_emailValid,
       ),
       const SizedBox(height: 12),
       _Menu(
         label: l10n.raiseServiceCategory,
-        value: _choiceLabel(
-          l10n,
-          _category,
-          _options == null ? l10n.raiseMark : l10n.raiseSelect,
-          catalog: (String id) => grievanceCategoryName(l10n, id),
-        ),
+        value: _category ?? l10n.raiseSelect,
         chosen: _category != null,
-        onTap: () => _choose(
-          title: l10n.raiseServiceCategory,
-          ids: _categoryIds(),
-          selected: _category,
-          label: (String id) => _choiceLabel(
-            l10n,
-            id,
-            id,
-            catalog: (String item) => grievanceCategoryName(l10n, item),
-          ),
-          onPicked: (String id) {
-            if (_category != id) {
-              _type = null;
-            }
-            _category = id;
-          },
-        ),
+        onTap: _options == null
+            ? null
+            : () => _choose(
+                title: l10n.raiseServiceCategory,
+                ids: _categoryIds(),
+                selected: _category,
+                label: (String id) => id,
+                onPicked: (String id) {
+                  if (_category != id) {
+                    _type = null;
+                  }
+                  _category = id;
+                },
+              ),
       ),
       const SizedBox(height: 12),
       _Menu(
         label: l10n.raiseGrievanceType,
         required: false,
-        value: _choiceLabel(
-          l10n,
-          _selectedType.isEmpty ? null : _selectedType,
-          _options == null ? l10n.raiseMark : l10n.raiseSelect,
-          catalog: (String id) => grievanceTypeName(l10n, id),
-        ),
+        value: _selectedType.isEmpty ? l10n.raiseSelect : _selectedType,
         chosen: _selectedType.isNotEmpty,
-        onTap: () => _choose(
-          title: l10n.raiseGrievanceType,
-          ids: _typeIds(),
-          selected: _selectedType,
-          label: (String id) => _choiceLabel(
-            l10n,
-            id,
-            id,
-            catalog: (String item) => grievanceTypeName(l10n, item),
-          ),
-          onPicked: (String id) => _type = id,
-        ),
+        onTap: _options == null
+            ? null
+            : () => _choose(
+                title: l10n.raiseGrievanceType,
+                ids: _typeIds(),
+                selected: _selectedType,
+                label: (String id) => id,
+                onPicked: (String id) => _type = id,
+              ),
       ),
       const SizedBox(height: 12),
     ];
-  }
-
-  String _priorityValue() {
-    return switch (_priority) {
-      'high' => 'High',
-      'low' => 'Low',
-      _ => 'Medium',
-    };
   }
 
   Future<void> _pickFarmer() async {
@@ -1044,36 +991,33 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
   }
 
   Future<void> _submit() async {
-    if (!_consent || _submitting) {
+    if (!_canSubmit) {
       return;
     }
+    setState(() {
+      _submitting = true;
+      _submitError = '';
+    });
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
     final bool online = await ref.read(connectivityPortProvider).isOnline;
     if (!mounted) {
       return;
     }
     if (account == null || account.token.isEmpty || !online) {
+      final bool signedOut = account == null || account.token.isEmpty;
       debugPrint(
-        'Raise grievance blocked: '
-        '${account == null || account.token.isEmpty ? 'signed out' : 'offline'}',
+        'Raise grievance blocked: ${signedOut ? 'signed out' : 'offline'}',
       );
-      Navigator.of(context).pop();
+      setState(() {
+        _submitting = false;
+        _submitError = signedOut
+            ? l10n.grievanceSessionEnded
+            : l10n.grievanceNetworkError;
+      });
       return;
     }
-    if (!_fieldsValid) {
-      debugPrint('Raise grievance blocked: form is incomplete');
-      setState(() {});
-      return;
-    }
-    setState(() {
-      _submitting = true;
-      _error = '';
-    });
     final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
-    debugPrint(
-      'Raise grievance files: voice=${_voiceBytes?.length ?? 0} '
-      'attachments=${_attachments.length}',
-    );
     try {
       final ApiResult result = await api.raiseGrievance(
         _payload(),
@@ -1089,75 +1033,63 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
         return;
       }
       if (!grievanceWasRaised(result)) {
-        final String message = grievanceFailureText(result);
-        debugPrint(
-          'Raise grievance rejected: '
-          '${result.statusCode} ${message.isEmpty ? result.body : message}',
+        final String message = grievanceFailure(
+          l10n,
+          result,
+          l10n.grievanceSubmitTryAgain,
         );
+        debugPrint('Raise grievance rejected: ${result.statusCode}');
         setState(() {
           _submitting = false;
-          _error = message.isEmpty
-              ? AppLocalizations.of(context).grievanceSubmitFailed
-              : message;
+          _submitError = message;
         });
         return;
       }
-      final String? ticket = grievanceRaisedTicketId(result);
-      debugPrint('Raise grievance submitted: ${ticket ?? result.statusCode}');
-      final String caseId = ticket ?? '';
-      final AppLocalizations l10n = AppLocalizations.of(context);
+      final GrievanceReceipt receipt = GrievanceReceipt.fromResponse(result);
+      debugPrint('Raise grievance submitted');
       await Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
-          builder: (_) => AppSuccessPage(
-            title: l10n.grievanceSubmitSuccessTitle,
-            message: caseId.isEmpty
-                ? l10n.grievanceSubmittedOk
-                : l10n.grievanceSubmitSuccessBody(caseId),
-          ),
+          builder: (_) => GrievanceSubmittedPage(receipt: receipt),
         ),
       );
       if (!mounted) {
         return;
       }
       if (Navigator.of(context).canPop()) {
-        Navigator.of(context).pop(ticket ?? true);
+        Navigator.of(context)
+            .pop(receipt.ticket.isEmpty ? true : receipt.ticket);
       }
     } on Object catch (error, stackTrace) {
-      debugPrint('Raise grievance failed: $error\n$stackTrace');
+      debugPrint('Raise grievance failed: ${error.runtimeType}\n$stackTrace');
       if (!mounted) {
         return;
       }
       setState(() {
         _submitting = false;
-        _error = AppLocalizations.of(context).grievanceSubmitFailed;
+        _submitError = l10n.grievanceSubmitTryAgain;
       });
     }
   }
 
   Map<String, Object?> _payload() {
-    final String area = grievanceAdministrativeArea(areaId: _areaId, code: '');
-    final String name = _name.text.trim().isNotEmpty
-        ? _name.text.trim()
-        : _fallbackName;
-    final String mobile = _mobile.text.trim().isNotEmpty
-        ? _mobile.text.trim()
-        : _fallbackPhone;
+    final GrievanceArea? kebele = _area.kebele;
+    final String email = _email.text.trim();
     return <String, Object?>{
       'subject': _subject.text.trim(),
       'description': grievanceSubmissionDescription(
         _description.text,
         voice: _isVoice,
+        minLength: _minDescription,
       ),
       if (_isVoice) 'skip_duplicate_check': 1,
-      if (_forFarmer) 'priority': _priorityValue(),
       'raised_for': _forFarmer ? 'Farmer' : 'Self',
       if (_forFarmer) 'farmer_id': _farmerId.text.trim(),
-      'submitter_type': _submitter ?? '',
-      'submitter_name': name,
-      'contact_mobile': mobile,
-      if (!_forFarmer) 'contact_email': _email,
-      'administrative_area': area,
-      'administrative_unit': _registryCode(_kebeleName) ? '' : _kebeleName,
+      'submitter_type': _submitterType,
+      'submitter_name': _submitterName,
+      'contact_mobile': _contactMobile ?? '',
+      if (email.isNotEmpty) 'contact_email': email,
+      'administrative_area': kebele?.code ?? '',
+      'administrative_unit': kebele?.name ?? '',
       'service_category': _submittedCategory(),
       'grievance_type': _submittedType,
       'desired_outcome': _outcome.text.trim(),
@@ -1166,63 +1098,6 @@ class _DaRaiseGrievancePageState extends ConsumerState<DaRaiseGrievancePage> {
       'client_op_id': _clientOpId,
     };
   }
-}
-
-bool _registryCode(String value) {
-  return RegExp(r'^ET\d{1,11}$').hasMatch(value.trim());
-}
-
-List<DaKebeleArea> _masterAreas(Map<String, Object?>? json) {
-  return <DaKebeleArea>[
-    for (final MasterValue row in masterDataFromResponse(json))
-      DaKebeleArea(
-        id: row.code.isNotEmpty ? row.code : row.id,
-        name: row.name,
-        code: row.code.isNotEmpty ? row.code : row.id,
-      ),
-  ];
-}
-
-DaKebeleArea? _matchArea(List<DaKebeleArea> areas, List<String> hints) {
-  for (final String hint in hints) {
-    final String key = hint.trim().toLowerCase();
-    if (key.isEmpty) {
-      continue;
-    }
-    for (final DaKebeleArea area in areas) {
-      if (area.name.toLowerCase() == key ||
-          area.code.toLowerCase() == key ||
-          area.id.toLowerCase() == key) {
-        return area;
-      }
-    }
-  }
-  return null;
-}
-
-String _placeCode(List<String> values) {
-  for (final String value in values) {
-    final String trimmed = value.trim();
-    if (RegExp(r'^ET\d{8,}$').hasMatch(trimmed)) {
-      return trimmed;
-    }
-  }
-  return '';
-}
-
-String _placePrefix(String code, int length) {
-  if (code.length < length) {
-    return '';
-  }
-  return code.substring(0, length);
-}
-
-String _kebeleAreaId(String code) {
-  final String trimmed = code.trim();
-  if (trimmed.startsWith('kebele-')) {
-    return trimmed.substring('kebele-'.length);
-  }
-  return trimmed;
 }
 
 String newClientOpId() {
@@ -1308,6 +1183,7 @@ class _Label extends StatelessWidget {
 
 class _Entry extends StatelessWidget {
   const _Entry({
+    super.key,
     required this.label,
     required this.controller,
     required this.hint,
@@ -1603,6 +1479,7 @@ class _ChoicePage extends StatelessWidget {
 
 class _Menu extends StatelessWidget {
   const _Menu({
+    super.key,
     required this.label,
     required this.value,
     required this.chosen,
@@ -1613,7 +1490,9 @@ class _Menu extends StatelessWidget {
   final String label;
   final String value;
   final bool chosen;
-  final VoidCallback onTap;
+
+  /// Null while there is nothing to choose.
+  final VoidCallback? onTap;
   final bool required;
 
   @override
@@ -1642,7 +1521,11 @@ class _Menu extends StatelessWidget {
                         style: AppFieldStyle.textStyle(chosen),
                       ),
                     ),
-                    Icon(Icons.keyboard_arrow_down, color: AppFieldStyle.caret),
+                    if (onTap != null)
+                      Icon(
+                        Icons.keyboard_arrow_down,
+                        color: AppFieldStyle.caret,
+                      ),
                   ],
                 ),
               ),
@@ -2247,6 +2130,16 @@ String _clock(int seconds) {
   final int rest = seconds % 60;
   return '$minutes:${rest.toString().padLeft(2, '0')}';
 }
+
+/// Submitter types to offer when the registry sends none.
+const List<String> _submitterTypes = <String>[
+  'Individual Farmer',
+  'Cooperative',
+  'Development Agent',
+  'FPO',
+  'NGO',
+  'Woreda/Kebele Body',
+];
 
 const int _attachmentLimit = 10;
 const int _attachmentMaxBytes = 10 * 1024 * 1024;

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
+import '../../../core/network/client_header.dart';
 import '../../../core/network/list_paging.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
@@ -833,6 +834,7 @@ class _VideoThumbnail extends StatelessWidget {
           if (url.isNotEmpty)
             Image.network(
               url,
+              headers: ClientHeader.forUrl(url),
               fit: BoxFit.cover,
               gaplessPlayback: true,
               errorBuilder:

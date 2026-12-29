@@ -9,6 +9,7 @@ import 'package:open_agri_net/features/da/application/da_home.dart';
 import 'package:open_agri_net/features/grievances/presentation/da_grievance_queue_page.dart';
 import 'package:open_agri_net/features/grievances/presentation/da_raise_grievance_page.dart';
 import 'package:open_agri_net/features/home/presentation/dashboard_page.dart';
+import 'package:open_agri_net/features/visits/presentation/visit_widgets.dart';
 
 void main() {
   testWidgets('grievances service opens the queue', (
@@ -45,7 +46,9 @@ void main() {
 
     expect(find.byType(DaGrievanceQueuePage), findsOneWidget);
     expect(find.text('+ Raise grievance'), findsOneWidget);
-    expect(find.text('No grievances yet'), findsOneWidget);
+    expect(find.text('No grievances yet'), findsNothing);
+    expect(find.text('Could not load grievances'), findsOneWidget);
+    expect(find.text('Retry'), findsWidgets);
     expect(find.text('0-004-0002-0'), findsNothing);
     expect(find.text('45'), findsNothing);
 
@@ -56,13 +59,14 @@ void main() {
     expect(find.text('On behalf of a farmer'), findsOneWidget);
     expect(find.text('For myself'), findsOneWidget);
     expect(find.text('FR-...'), findsNothing);
-    expect(find.text('Select...'), findsOneWidget);
-    expect(find.text('Short title'), findsOneWidget);
-    expect(find.text('Medium'), findsNothing);
+    expect(find.text('Categories unavailable'), findsOneWidget);
     expect(
-      find.textContaining('Your area (from your account):'),
+      find.text('Your session has ended. Please sign in again.'),
       findsOneWidget,
     );
+    expect(find.text('Short title'), findsOneWidget);
+    expect(find.text('Medium'), findsNothing);
+    expect(find.textContaining('Your area (from your account):'), findsNothing);
     expect(
       find.text(
         'Speak in your own words instead of typing. Officers will listen to the recording and route it to the right department.',
@@ -73,8 +77,6 @@ void main() {
     await tester.tap(find.text('On behalf of a farmer'));
     await tester.pump();
     expect(find.text('FR-...'), findsNothing);
-    expect(find.text('Select region'), findsNothing);
-    expect(find.text('Select kebele'), findsNothing);
     expect(find.textContaining('FARMER ID'), findsOneWidget);
     expect(find.textContaining('FARMER NAME'), findsOneWidget);
 
@@ -90,34 +92,23 @@ void main() {
             axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
       ),
     );
-    await tester.scrollUntilVisible(
-      find.textContaining('SERVICE CATEGORY'),
-      200,
-      scrollable: raise,
-    );
-    await tester.ensureVisible(find.textContaining('SERVICE CATEGORY'));
-    await tester.tap(find.textContaining('SERVICE CATEGORY'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Credit'));
-    await tester.pumpAndSettle();
-    expect(find.text('Credit'), findsOneWidget);
-
     final ScrollableState raiseScroll = tester.state<ScrollableState>(raise);
     raiseScroll.position.jumpTo(raiseScroll.position.maxScrollExtent);
     await tester.pump();
-    await tester.ensureVisible(find.textContaining('consents to sharing'));
-    await tester.tap(find.textContaining('consents to sharing'));
-    await tester.pump();
-    await tester.ensureVisible(find.text('Submit'));
+    expect(find.text('Save draft'), findsNothing);
+    expect(
+      tester
+          .widget<VisitActionButton>(
+            find.widgetWithText(VisitActionButton, 'Submit'),
+          )
+          .enabled,
+      isFalse,
+    );
     await tester.tap(find.text('Submit'));
     await tester.pumpAndSettle();
     expect(find.byType(DaRaiseGrievancePage), findsOneWidget);
 
-    await tester.ensureVisible(find.textContaining('consents to sharing'));
-    await tester.tap(find.textContaining('consents to sharing'));
-    await tester.pump();
-    await tester.ensureVisible(find.text('Submit'));
-    await tester.tap(find.text('Submit'));
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.byType(DaRaiseGrievancePage), findsNothing);
     expect(find.byType(DaGrievanceQueuePage), findsOneWidget);

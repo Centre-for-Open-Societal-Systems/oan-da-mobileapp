@@ -5134,11 +5134,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visitEvidenceNoGrievances => 'No grievances found';
 
   @override
-  String visitEvidenceDocumentsSaved(String ticketId) {
-    return 'Supporting documents for grievance $ticketId are saved.';
-  }
-
-  @override
   String get visitEvidenceVerified =>
       'Grievance verified. You can now upload documents.';
 
@@ -7012,14 +7007,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grievanceOpenFailed => 'Could not open this file.';
 
   @override
-  String get grievanceUploadFile => 'Upload a file JPG, PNG, PDF, MP3, or WAV';
-
-  @override
-  String grievanceUploadRoom(int count) {
-    return 'You can add $count more documents. Each document must be 10 MB or smaller.';
-  }
-
-  @override
   String grievanceUploadAttach(String ticketId) {
     return 'Selected documents will be attached to $ticketId on submission.';
   }
@@ -7028,45 +7015,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grievanceRemove => 'Remove';
 
   @override
-  String get grievanceUploadResult => 'Upload evidence result';
-
-  @override
-  String grievanceUploadSaved(int count) {
-    return '$count documents successfully submitted';
-  }
-
-  @override
-  String grievanceUploadFailedLine(int count) {
-    return '$count document failed to submit. You can retry the failed document.';
-  }
-
-  @override
-  String grievanceSubmissionResults(int count) {
-    return 'Submission results ($count documents)';
-  }
-
-  @override
   String get grievanceSubmittedOk => 'Successfully submitted';
 
   @override
   String get grievanceStatusFailed => 'Failed';
 
   @override
-  String grievanceRetryNote(int count) {
-    return 'The $count submitted documents are saved. Retrying will only resubmit the failed document; successful submissions will not be duplicated.';
-  }
-
-  @override
   String grievanceRetryFailed(int count) {
-    return 'Retry failed($count)';
-  }
-
-  @override
-  String get grievanceDocumentsUploaded => 'Documents uploaded';
-
-  @override
-  String grievanceDocumentsUploadedBody(String ticketId) {
-    return 'Supporting documents for grievance $ticketId are saved. The farmer is notified by SMS.';
+    return 'Retry failed ($count)';
   }
 
   @override
@@ -7151,7 +7107,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get raiseMobileHint => '09xxxxxxxxx';
 
   @override
-  String get raiseMobileRule => 'At least 6 characters.';
+  String get raiseMobileRule => 'Ethiopian mobile, e.g. 0911234567.';
 
   @override
   String get raiseSelectRegion => 'Select region';
@@ -7177,9 +7133,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get raiseSubmitterName => 'Submitter name';
-
-  @override
-  String get raiseMark => 'XXXXX';
 
   @override
   String get raiseMobile => 'Contact mobile';
@@ -7212,10 +7165,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get raiseSubjectRule => 'Subject must contain at least 20 characters.';
-
-  @override
-  String get raiseDescriptionRule =>
-      'Description must contain at least 20 characters.';
 
   @override
   String get raiseRecord => 'Record';
@@ -7259,6 +7208,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grievanceDuplicateOf => 'Duplicate of';
 
   @override
+  String get grievanceOutsideArea =>
+      'You can\'t view this ticket: it is outside your area.';
+
+  @override
+  String get grievanceNotFound => 'This ticket was not found.';
+
+  @override
+  String get grievanceLoadFailed => 'Could not load this grievance.';
+
+  @override
   String get raiseAttachments => 'Attachments';
 
   @override
@@ -7285,9 +7244,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get raiseAnonymous =>
       'Submit anonymously (hide the submitter\'s identity in reports).';
-
-  @override
-  String get raiseSaveDraft => 'Save draft';
 
   @override
   String get rescheduleVisit => 'Reschedule visit';
@@ -7765,8 +7721,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grievanceQueueEmptyTitle => 'No grievances yet';
 
   @override
-  String get grievanceQueueEmptyMessage =>
-      'Tickets assigned to you will appear here.';
+  String get grievanceQueueEmptyMessage => 'Grievances you raise show up here.';
 
   @override
   String get planFarmerEmpty => 'Select a farmer to plan this visit.';
@@ -7815,7 +7770,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String grievanceSubmitSuccessBody(String ticket) {
-    return 'External case ID $ticket. Status is sourced from the Grievance Service; the submitter is notified on every change.\nReference: $ticket';
+    return 'External case ID $ticket. Status is sourced from the Grievance Service; the submitter is notified on every change.';
   }
 
   @override
@@ -7845,4 +7800,363 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get raiseFarmerSearchHint => 'Search name, Farmer-ID or phone';
+
+  @override
+  String get cropChooseLand => 'Choose a land';
+
+  @override
+  String get cropUseLocation => 'Use my current location';
+
+  @override
+  String get cropUpdateLocation => 'Update to my location';
+
+  @override
+  String get cropClearLocation => 'Clear';
+
+  @override
+  String get cropLocationHint =>
+      'Stand at the crop and use the device\'s location.';
+
+  @override
+  String get cropSurveySubmit => 'Submit Crop Sown Survey';
+
+  @override
+  String get grievanceNotSubmitted => 'Grievance not submitted';
+
+  @override
+  String get grievanceNetworkError =>
+      'Could not reach the server. Check your connection and try again.';
+
+  @override
+  String get grievanceSessionEnded =>
+      'Your session has ended. Please sign in again.';
+
+  @override
+  String get grievanceSubmitTryAgain =>
+      'Could not submit the grievance. Please try again.';
+
+  @override
+  String get grievanceSubmitting => 'Submitting…';
+
+  @override
+  String get grievanceCategoriesUnavailable => 'Categories unavailable';
+
+  @override
+  String get grievanceCategoriesFailed =>
+      'Could not load the grievance categories.';
+
+  @override
+  String get grievanceQueuedTitle => 'Queued for the Grievance Service';
+
+  @override
+  String get grievanceQueuedReason =>
+      'The Grievance Service is temporarily unavailable.';
+
+  @override
+  String grievanceQueuedBody(String reason) {
+    return '$reason It is forwarded automatically; the external case ID is assigned then.';
+  }
+
+  @override
+  String get grievanceQueuedReference => 'queued';
+
+  @override
+  String grievanceReference(String reference) {
+    return 'Reference: $reference';
+  }
+
+  @override
+  String get grievancePinTitle => 'Your status PIN';
+
+  @override
+  String get grievancePinHint =>
+      'Keep this PIN private. You’ll get a link by SMS or email; open it and enter this PIN to view your grievance.';
+
+  @override
+  String grievancePinLabel(String digits) {
+    return 'Status PIN $digits';
+  }
+
+  @override
+  String raiseDescriptionMin(int count) {
+    return 'Description must contain at least $count characters.';
+  }
+
+  @override
+  String get raiseNameFromRecord => 'Your name, from your DA record.';
+
+  @override
+  String get raiseEmail => 'Email';
+
+  @override
+  String get raiseEmailHint => 'name@example.org';
+
+  @override
+  String get raiseEmailRule => 'Optional.';
+
+  @override
+  String get raiseEmailInvalid =>
+      'Enter a valid email address, e.g. name@example.org.';
+
+  @override
+  String get raiseRegionFirst => 'Select the region first';
+
+  @override
+  String get raiseZoneFirst => 'Select the zone first';
+
+  @override
+  String get raiseWoredaFirst => 'Select the woreda first';
+
+  @override
+  String get raiseNoRegion => 'No region found';
+
+  @override
+  String get raiseNoZone => 'No zone found';
+
+  @override
+  String get raiseNoWoreda => 'No woreda found';
+
+  @override
+  String get raiseNoKebele => 'No kebele found';
+
+  @override
+  String get raiseAreasFailed => 'Could not load the areas. Please try again.';
+
+  @override
+  String get grievanceListFailed => 'Could not load grievances';
+
+  @override
+  String get grievanceServiceSilent =>
+      'The Grievance Service did not answer. Try again shortly.';
+
+  @override
+  String get grievanceNoMatchTitle =>
+      'No grievances match the selected filters';
+
+  @override
+  String get grievanceNoMatchMessage =>
+      'Clear a filter or try a different search.';
+
+  @override
+  String get grievanceSearchHint =>
+      'Search Ticket ID, Subject, Submitter, Farmer-ID…';
+
+  @override
+  String get grievanceServiceUp => 'Grievance Service is Up. Raise a Grievance';
+
+  @override
+  String get grievanceServiceDown => 'Currently, Grievance Service is down';
+
+  @override
+  String grievanceApiSynced(String time) {
+    return 'API: Synced · $time';
+  }
+
+  @override
+  String get grievanceSyncing => 'Syncing…';
+
+  @override
+  String get grievanceAllLocations => 'All Locations';
+
+  @override
+  String get grievanceFarmer => 'Farmer';
+
+  @override
+  String get grievanceScanBlocked => 'Blocked';
+
+  @override
+  String get grievanceScanning => 'Scanning';
+
+  @override
+  String get grievanceFileInfected =>
+      'Failed the virus scan and cannot be opened.';
+
+  @override
+  String get grievanceFileScanning =>
+      'Being scanned for viruses. Refresh in a moment.';
+
+  @override
+  String get grievanceVoiceInfected =>
+      'Failed the virus scan and cannot be played.';
+
+  @override
+  String get grievanceVoiceScanning =>
+      'Being scanned for viruses. Open the grievance again in a moment.';
+
+  @override
+  String get grievanceNoEvidence => 'No evidence documents on this grievance.';
+
+  @override
+  String get grievanceEvidenceFailed =>
+      'Could not load the evidence documents.';
+
+  @override
+  String get grievanceServiceName => 'Grievance Service';
+
+  @override
+  String get grievanceResolution => 'Resolution';
+
+  @override
+  String get grievanceInternalNote => 'Internal note';
+
+  @override
+  String grievanceRemark(String text) {
+    return 'Remark: “$text”';
+  }
+
+  @override
+  String get grievanceUploadPick => 'Tap to choose documents';
+
+  @override
+  String get grievanceUploadPickFirst => 'Find a grievance to upload documents';
+
+  @override
+  String get grievanceUploadLimitReached => 'Document limit reached';
+
+  @override
+  String get grievanceUploadRule =>
+      'PDF, PNG, JPG, MP3 Audio · Up to 10 documents a grievance · 10 MB per document';
+
+  @override
+  String grievanceUploadHas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return 'This grievance already has $_temp0.';
+  }
+
+  @override
+  String grievanceUploadCanAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more documents',
+      one: '1 more document',
+    );
+    return 'You can add $_temp0.';
+  }
+
+  @override
+  String get grievanceUploadAtLimit =>
+      'You have reached the limit of 10 documents.';
+
+  @override
+  String get grievanceUploadMaxSize =>
+      'Each document must be 10 MB or smaller.';
+
+  @override
+  String get grievanceUploadAttachLater =>
+      'Documents will be attached to the grievance when you submit.';
+
+  @override
+  String grievanceSkipEmpty(String name) {
+    return '$name: the file is empty';
+  }
+
+  @override
+  String grievanceSkipLarge(String name) {
+    return '$name: larger than 10 MB';
+  }
+
+  @override
+  String grievanceSkipSelected(String name) {
+    return '$name: already selected';
+  }
+
+  @override
+  String grievanceSkipLimit(String name) {
+    return '$name: limit of 10 documents reached';
+  }
+
+  @override
+  String grievanceSkipType(String name) {
+    return '$name: file type not allowed (PDF, PNG, JPG, MP3 Audio only)';
+  }
+
+  @override
+  String grievanceSelectedDocuments(int count, int limit) {
+    return 'Selected documents ($count/$limit)';
+  }
+
+  @override
+  String grievanceReadyToSubmit(String size) {
+    return '$size · Ready to submit';
+  }
+
+  @override
+  String get grievanceSelectOne => 'Select at least one document to submit.';
+
+  @override
+  String get grievanceSavedDocuments => 'Documents on this grievance';
+
+  @override
+  String get grievanceNotAttached =>
+      'The document was not attached. Try again.';
+
+  @override
+  String grievanceFailedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return '$_temp0 failed to upload. See the reason on each, then retry.';
+  }
+
+  @override
+  String get grievanceEachScanned =>
+      'Each is scanned for viruses and can be opened from the grievance once the scan is complete.';
+
+  @override
+  String grievanceRetrySaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The $count documents uploaded are saved.',
+      one: 'The 1 document uploaded is saved.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String grievanceRetryOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Retrying will only resend the failed documents; uploaded documents will not be duplicated.',
+      one: 'Retrying will only resend the failed document; uploaded documents will not be duplicated.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String visitEvidenceNotFound(String id) {
+    return 'No grievance found with ID $id.';
+  }
+
+  @override
+  String get visitEvidenceSearchFailed =>
+      'Could not search the grievance. Please try again.';
+
+  @override
+  String get visitEvidencePickFirst =>
+      'Search a valid Grievance ID before submitting.';
+
+  @override
+  String get grievanceOneLocation => 'One location at a time.';
+
+  @override
+  String get grievanceSubmitter => 'Submitter';
+
+  @override
+  String get grievanceEvidenceTitle => 'Evidence documents';
+
+  @override
+  String cropSurveySubmitTitle(String name) {
+    return 'Submit Crop Sown Survey for $name?';
+  }
 }

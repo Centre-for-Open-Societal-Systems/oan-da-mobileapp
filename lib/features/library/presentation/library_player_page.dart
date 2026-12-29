@@ -5,6 +5,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/network/client_header.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
@@ -204,6 +205,7 @@ class _MoreVideoCard extends StatelessWidget {
                       if (video.thumbnailUrl.isNotEmpty)
                         Image.network(
                           video.thumbnailUrl,
+                          headers: ClientHeader.forUrl(video.thumbnailUrl),
                           fit: BoxFit.cover,
                           errorBuilder:
                               (
@@ -363,6 +365,7 @@ class _Thumbnail extends StatelessWidget {
             if (video.thumbnailUrl.isNotEmpty)
               Image.network(
                 video.thumbnailUrl,
+                headers: ClientHeader.forUrl(video.thumbnailUrl),
                 fit: BoxFit.cover,
                 errorBuilder:
                     (

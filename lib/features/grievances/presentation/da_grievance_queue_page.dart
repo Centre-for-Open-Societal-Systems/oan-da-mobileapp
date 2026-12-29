@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,6 +9,7 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_select_menu.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/list_shimmer.dart';
@@ -15,9 +18,12 @@ import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
 import '../../farmers/presentation/farmers_widgets.dart';
 import '../../visits/presentation/visit_widgets.dart';
+import '../data/grievance_lookups.dart';
+import '../data/grievance_web_rules.dart';
 import 'da_grievance_detail_page.dart';
 import 'da_grievance_upload_page.dart';
 import 'da_raise_grievance_page.dart';
+import 'grievance_failure.dart';
 import 'grievance_filters.dart';
 
 const Color _statusBlue = Color(0xFF1D4ED8);
@@ -25,8 +31,10 @@ const Color _statusGray = Color(0xFF667085);
 
 /// Grievance queue opened from the Grievances service.
 ///
-/// A signed-in online session loads the summary cards and the ticket page.
-/// Offline, or with no token, the sample queue stays on screen.
+/// The registry filters and searches the list, and sends it in pages that are
+/// added as the end comes into view. The page asks for the newest first, and the registry still puts escalated tickets on top. The
+/// summary cards always count every grievance, and tapping one filters the
+/// list.
 class DaGrievanceQueuePage extends ConsumerStatefulWidget {
   const DaGrievanceQueuePage({super.key});
 
@@ -35,292 +43,467 @@ class DaGrievanceQueuePage extends ConsumerStatefulWidget {
       _DaGrievanceQueuePageState();
 }
 
+const int _pageSize = 10;
+
+/// How close to the end of the list the next page is requested.
+const double _moreExtent = 160;
+final RegExp _farmerNumber = RegExp(r'^FR-[0-9A-Za-z]+$', caseSensitive: false);
+
 class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
   final TextEditingController _search = TextEditingController();
+  final ScrollController _scroll = ScrollController();
+  StreamSubscription<bool>? _connection;
+  Timer? _typing;
   int? _open;
-  List<DaGrievanceCard>? _cards;
+  bool _readOnly = false;
+  List<DaGrievanceCard> _cards = const <DaGrievanceCard>[];
+  List<String> _categories = const <String>[];
+  List<String> _locations = const <String>[];
+
+  /// Names of area codes and farmers, looked up once each. A farmer that was
+  /// looked up without a result keeps an empty name.
+  final Map<String, String> _areaNames = <String, String>{};
+  final Map<String, String> _farmerNames = <String, String>{};
+  final Set<String> _farmersAsked = <String>{};
+
   List<DaGrievanceTicket>? _tickets;
-  List<String> _optionCategories = const <String>[];
-  final Map<String, List<String>> _categoryVariants = <String, List<String>>{};
-
-  void _rememberCategory(String category) {
-    final String value = category.trim();
-    if (value.isEmpty) {
-      return;
-    }
-    final List<String> variants = _categoryVariants.putIfAbsent(
-      grievanceOptionKey(value),
-      () => <String>[],
-    );
-    if (!variants.contains(value)) {
-      variants.add(value);
-    }
-  }
-
   GrievanceFilters _filters = const GrievanceFilters();
+  String _query = '';
+  int _page = 1;
+  int _total = 0;
+  bool _hasMore = false;
   bool _loading = true;
 
-  /// Summary-card status sent on the list request. The registry can return a
-  /// ticket whose own status differs, so the list is not matched again locally.
-  bool _statusFromServer = false;
+  /// A pull keeps the rows on screen while the first page reloads.
+  bool _pulled = false;
+  bool _loadingMore = false;
+  String _moreError = '';
+  String _error = '';
+  DateTime? _syncedAt;
   int _listLoad = 0;
+  int _sideLoad = 0;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _connection = ref.read(connectivityPortProvider).onStatusChanged.listen((
+      bool online,
+    ) {
+      if (!online || !mounted) {
+        return;
+      }
+      if (_error.isNotEmpty) {
+        _refresh();
+      } else if (_moreError.isNotEmpty) {
+        _loadMore();
+      }
+    });
+    _refresh();
   }
 
   @override
   void dispose() {
+    _connection?.cancel();
+    _typing?.cancel();
+    _scroll.dispose();
     _search.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
+  /// Reloads the list from its first page, the counts, and the filter choices.
+  Future<void> _refresh() async {
+    await Future.wait(<Future<void>>[_loadTickets(), _loadSide()]);
+  }
+
+  /// The indicator closes with the list; the counts can arrive later.
+  Future<void> _pull() {
+    unawaited(_loadSide());
+    return _loadTickets(pulled: true);
+  }
+
+  /// The signed-in account while online, or null after telling [onMissing] why.
+  Future<LocalAccount?> _session({ValueChanged<String>? onMissing}) async {
     final LocalAccount? account = await ref.read(accountStoreProvider).read();
-    if (!mounted || account == null || account.token.isEmpty) {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _tickets = const <DaGrievanceTicket>[];
-        });
-      }
-      return;
+    if (!mounted) {
+      return null;
     }
-    if (!await ref.read(connectivityPortProvider).isOnline) {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _tickets = const <DaGrievanceTicket>[];
-        });
+    final bool signedIn = account != null && account.token.isNotEmpty;
+    if (signedIn) {
+      final bool readOnly =
+          grievanceRole(account.role) == GrievanceRole.executive;
+      if (readOnly != _readOnly) {
+        setState(() => _readOnly = readOnly);
       }
+      if (await ref.read(connectivityPortProvider).isOnline) {
+        return mounted ? account : null;
+      }
+    }
+    if (mounted && onMissing != null) {
+      final AppLocalizations l10n = AppLocalizations.of(context);
+      onMissing(
+        signedIn ? l10n.grievanceNetworkError : l10n.grievanceSessionEnded,
+      );
+    }
+    return null;
+  }
+
+  Future<void> _loadSide() async {
+    final int load = ++_sideLoad;
+    final LocalAccount? account = await _session();
+    if (account == null) {
       return;
     }
     final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
-    try {
-      final ApiResult summary = await api.grievanceSummary();
-      if (!mounted) {
-        return;
-      }
-      if (summary.ok) {
-        final List<DaGrievanceCard> cards = grievanceCardsFromResponse(
-          summary.json,
-        );
-        setState(() => _cards = cards);
-      }
-    } on Object {
-      // Summary counts stay empty when the service does not answer.
-    }
-    try {
-      final ApiResult options = await api.grievanceOptions();
-      if (mounted && options.ok) {
-        final DaGrievanceOptions? parsed = grievanceOptionsFromResponse(
-          options.json,
-        );
-        for (final DaGrievanceCategoryOption category
-            in parsed?.categories ?? const <DaGrievanceCategoryOption>[]) {
-          _rememberCategory(category.label);
-          category.aliases.forEach(_rememberCategory);
+    bool current() => mounted && load == _sideLoad;
+    await Future.wait(<Future<void>>[
+      () async {
+        final ApiResult summary = await api.grievanceSummary();
+        if (current()) {
+          setState(
+            () => _cards = summary.ok
+                ? grievanceCardsFromResponse(summary.json)
+                : const <DaGrievanceCard>[],
+          );
         }
-        setState(() {
-          _optionCategories = <String>[
-            for (final DaGrievanceCategoryOption category
-                in parsed?.categories ?? const <DaGrievanceCategoryOption>[])
-              if (category.label.trim().isNotEmpty) category.label.trim(),
-          ];
-        });
-      }
-    } on Object {
-      // Category choices stay empty until a later load returns them.
-    }
-    await _loadTickets(api);
-  }
-
-  /// Reloads the ticket list for the filters now on screen.
-  ///
-  /// A status that the summary cards publish is sent as `status`, matching the
-  /// web queue. Other statuses, such as `Escalated`, stay a local match because
-  /// the list endpoint does not treat them as summary filters.
-  Future<void> _loadTickets(DaServicesApi api) async {
-    final int load = ++_listLoad;
-    final String status = _filters.status.trim();
-    final bool serverStatus =
-        status.isNotEmpty && _summaryStatuses().contains(status);
-    try {
-      final String category = _filters.category;
-      final List<String> variants = <String>[
-        category,
-        if (category.isNotEmpty)
-          for (final String variant
-              in _categoryVariants[grievanceOptionKey(category)] ??
-                  const <String>[])
-            if (variant != category) variant,
-      ];
-      final String? fromDate = _filterDay(_filters.from);
-      final String? toDate = _filterDay(_filters.to);
-      final List<ApiResult> lists = await Future.wait(<Future<ApiResult>>[
-        for (final String variant in variants)
-          api.grievancesAll(
-            status: serverStatus ? status : null,
-            category: variant,
-            fromDate: fromDate,
-            toDate: toDate,
-          ),
-      ]);
-      if (!mounted || load != _listLoad) {
-        return;
-      }
-      final Set<String> seen = <String>{};
-      final List<DaGrievanceTicket> tickets = <DaGrievanceTicket>[
-        for (final ApiResult list in lists)
-          if (list.ok)
+      }(),
+      () async {
+        final ApiResult options = await api.grievanceOptions();
+        final DaGrievanceOptions? parsed = options.ok
+            ? grievanceOptionsFromResponse(options.json)
+            : null;
+        if (current()) {
+          setState(() {
+            _categories = <String>[
+              for (final DaGrievanceCategoryOption category
+                  in parsed?.categories ?? const <DaGrievanceCategoryOption>[])
+                if (category.label.trim().isNotEmpty) category.label.trim(),
+            ];
+          });
+        }
+      }(),
+      () async {
+        if (await _oneKebele(api, account)) {
+          return;
+        }
+        final ApiResult every = await api.grievancesAll();
+        final List<String> locations = <String>{
+          if (every.ok)
             for (final DaGrievanceTicket ticket in grievancesFromResponse(
-              list.json,
+              every.json,
             ))
-              if (seen.add(ticket.ticketId.trim())) ticket,
-      ];
-      for (final DaGrievanceTicket ticket in tickets) {
-        _rememberCategory(ticket.category);
-      }
-      setState(() {
-        _loading = false;
-        _statusFromServer = serverStatus;
-        _tickets = tickets;
-      });
-    } on Object {
-      if (mounted && load == _listLoad) {
-        setState(() {
-          _loading = false;
-          _statusFromServer = false;
-          _tickets = const <DaGrievanceTicket>[];
-        });
-      }
-    }
-  }
-
-  Set<String> _summaryStatuses() {
-    return <String>{
-      for (final DaGrievanceCard card in _cards ?? const <DaGrievanceCard>[])
-        if (card.status.trim().isNotEmpty && card.status.trim() != 'All')
-          card.status.trim(),
-    };
-  }
-
-  List<_Row> _rows(AppLocalizations l10n) {
-    final List<DaGrievanceTicket> tickets =
-        _tickets ?? const <DaGrievanceTicket>[];
-    return <_Row>[
-      for (final DaGrievanceTicket ticket in tickets)
-        if (_statusFromServer || grievancePassesFilters(ticket, _filters))
-          _Row(
-            id: ticket.ticketId,
-            status: ticket.status,
-            details: ticket.subject,
-            category: ticket.category,
-            location: ticket.location,
-            submitted: ticket.submittedLabel,
-            complainant: ticket.complainant,
-            ticket: ticket,
-          ),
-    ];
-  }
-
-  List<String> _choices(String Function(DaGrievanceTicket ticket) read) {
-    final List<String> values = <String>[];
-    for (final DaGrievanceTicket ticket
-        in _tickets ?? const <DaGrievanceTicket>[]) {
-      final String text = read(ticket).trim();
-      if (text.isNotEmpty && !values.contains(text)) {
-        values.add(text);
-      }
-    }
-    return values;
-  }
-
-  List<String> _categoryChoices() {
-    return uniqueGrievanceOptions(<String>[
-      for (final String category in _optionCategories)
-        if (category.isNotEmpty) category,
-      ..._choices((DaGrievanceTicket ticket) => ticket.category),
+              if (ticket.location.isNotEmpty) ticket.location,
+        }.toList();
+        await _nameAreas(api, locations);
+        if (current()) {
+          setState(() => _locations = locations);
+        }
+      }(),
     ]);
   }
 
-  List<String> _statusChoices() {
-    final List<String> values = <String>[];
-    for (final DaGrievanceCard card in _cards ?? const <DaGrievanceCard>[]) {
-      final String status = card.status.trim();
-      if (status.isEmpty || status == 'All' || values.contains(status)) {
-        continue;
-      }
-      values.add(status);
+  /// An agent of one kebele has only its grievances, so there is no location
+  /// to filter by.
+  Future<bool> _oneKebele(DaServicesApi api, LocalAccount account) async {
+    if (grievanceAccountArea(
+      account: account,
+      me: jsonObject(account.serverBody),
+    ).containsKey('kebele')) {
+      return true;
     }
-    for (final String status in _choices(
-      (DaGrievanceTicket ticket) => ticket.status,
-    )) {
-      if (!values.contains(status)) {
-        values.add(status);
-      }
-    }
-    return uniqueGrievanceOptions(values);
+    final (ApiResult me, ApiResult assignment) = await (
+      api.me(),
+      api.assignmentMe(),
+    ).wait;
+    return grievanceAccountArea(
+      account: account,
+      me: me.ok ? me.json : null,
+      assignment: assignment.ok
+          ? assignmentFromResponse(assignment.json)
+          : null,
+    ).containsKey('kebele');
   }
 
-  Future<void> _openFilters() async {
-    final GrievanceFilters? chosen = await showGrievanceFiltersDialog(
-      context,
-      initial: _filters,
-      categories: _categoryChoices(),
-      statuses: _statusChoices(),
-    );
-    if (!mounted || chosen == null) {
+  /// Starts the list again from its first page. An answer to an earlier
+  /// request, including a further page, is dropped.
+  Future<void> _loadTickets({bool pulled = false}) async {
+    final int load = ++_listLoad;
+    setState(() {
+      _loading = true;
+      _pulled = pulled;
+      _loadingMore = false;
+      _moreError = '';
+      _open = null;
+    });
+    if (!pulled && _scroll.hasClients) {
+      _scroll.jumpTo(0);
+    }
+    void failed(String reason) {
+      if (mounted && load == _listLoad) {
+        setState(() {
+          _loading = false;
+          _tickets = const <DaGrievanceTicket>[];
+          _total = 0;
+          _hasMore = false;
+          _error = reason;
+        });
+      }
+    }
+
+    if (await _session(onMissing: failed) == null || load != _listLoad) {
+      return;
+    }
+    final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+    final ApiResult result = await _fetch(api, 1);
+    if (!mounted || load != _listLoad) {
+      return;
+    }
+    if (!result.ok) {
+      failed(_reason(result));
       return;
     }
     setState(() {
-      _filters = chosen;
-      _open = null;
+      _loading = false;
+      _tickets = const <DaGrievanceTicket>[];
+      _error = '';
+      _syncedAt = DateTime.now();
+      _add(result, 1);
     });
-    final LocalAccount? account = await ref.read(accountStoreProvider).read();
-    if (!mounted || account == null || account.token.isEmpty) {
+    _afterPage(api);
+  }
+
+  Future<void> _loadMore() async {
+    if (_loading || _loadingMore || !_hasMore) {
       return;
     }
-    if (!await ref.read(connectivityPortProvider).isOnline) {
+    final int load = _listLoad;
+    final int page = _page + 1;
+    setState(() {
+      _loadingMore = true;
+      _moreError = '';
+    });
+    void failed(String reason) {
+      if (mounted && load == _listLoad) {
+        setState(() {
+          _loadingMore = false;
+          _moreError = reason;
+        });
+      }
+    }
+
+    if (await _session(onMissing: failed) == null || load != _listLoad) {
       return;
     }
-    await _loadTickets(DaServicesApi(ref.read(apiClientProvider)));
+    final DaServicesApi api = DaServicesApi(ref.read(apiClientProvider));
+    final ApiResult result = await _fetch(api, page);
+    if (!mounted || load != _listLoad) {
+      return;
+    }
+    if (!result.ok) {
+      failed(_reason(result));
+      return;
+    }
+    setState(() {
+      _loadingMore = false;
+      _add(result, page);
+    });
+    _afterPage(api);
+  }
+
+  Future<ApiResult> _fetch(DaServicesApi api, int page) {
+    final bool farmer = _farmerNumber.hasMatch(_query);
+    return api.grievances(
+      page: page,
+      pageSize: _pageSize,
+      status: _filters.status,
+      category: _filters.category,
+      location: _filters.location,
+      fromDate: _filterDay(_filters.from),
+      toDate: _filterDay(_filters.to),
+      search: farmer ? null : _query,
+      farmerId: farmer ? _query : null,
+      sortBy: 'creation',
+      sortOrder: 'desc',
+    );
+  }
+
+  String _reason(ApiResult result) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String reason = grievanceFailure(l10n, result, '');
+    final bool raw = (result.message ?? '').trimLeft().startsWith(
+      RegExp(r'[{\[]'),
+    );
+    return reason.isEmpty || raw ? l10n.grievanceServiceSilent : reason;
+  }
+
+  /// Appends a page. A grievance filed meanwhile moves rows to the next page,
+  /// so a row that is already listed is skipped.
+  void _add(ApiResult result, int page) {
+    final List<DaGrievanceTicket> rows = grievancesFromResponse(result.json);
+    final List<DaGrievanceTicket> listed =
+        _tickets ?? const <DaGrievanceTicket>[];
+    final Set<String> known = <String>{
+      for (final DaGrievanceTicket ticket in listed) ticket.ticketId.trim(),
+    };
+    _page = page;
+    _total = grievanceTotalFromResponse(result.json);
+    _hasMore = rows.isNotEmpty && page * _pageSize < _total;
+    _tickets = <DaGrievanceTicket>[
+      ...listed,
+      for (final DaGrievanceTicket ticket in rows)
+        if (!known.contains(ticket.ticketId.trim())) ticket,
+    ];
+  }
+
+  void _afterPage(DaServicesApi api) {
+    unawaited(_nameFarmers(api));
+    unawaited(
+      _nameAreas(api, <String>[
+        for (final DaGrievanceTicket ticket in _tickets!) ticket.location,
+      ]),
+    );
+    // Rows that don't fill the screen can't be scrolled to ask for more.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _scroll.hasClients) {
+        _nearEnd(_scroll.position);
+      }
+    });
+  }
+
+  /// Asks for the next page near the end. After a failure only Retry does.
+  bool _nearEnd(ScrollMetrics metrics) {
+    if (_moreError.isEmpty && metrics.extentAfter < _moreExtent) {
+      _loadMore();
+    }
+    return false;
+  }
+
+  /// Looks up the farmers not asked for yet, four at a time.
+  Future<void> _nameFarmers(DaServicesApi api) async {
+    final List<String> ids = <String>{
+      for (final DaGrievanceTicket ticket
+          in _tickets ?? const <DaGrievanceTicket>[])
+        if (ticket.farmerId.isNotEmpty && _farmersAsked.add(ticket.farmerId))
+          ticket.farmerId,
+    }.toList();
+    int next = 0;
+    Future<void> worker() async {
+      while (next < ids.length) {
+        final String id = ids[next++];
+        final String? name = await grievanceFarmerName(api, id);
+        if (!mounted) {
+          return;
+        }
+        setState(() => _farmerNames[id] = name ?? '');
+      }
+    }
+
+    await Future.wait(<Future<void>>[for (int i = 0; i < 4; i++) worker()]);
+  }
+
+  Future<void> _nameAreas(DaServicesApi api, List<String> values) async {
+    final Map<String, String> names = await grievanceAreaNames(
+      api,
+      values.where((String value) => !_areaNames.containsKey(value)),
+    );
+    if (mounted && names.isNotEmpty) {
+      setState(() => _areaNames.addAll(names));
+    }
+  }
+
+  void _onSearch(String _) {
+    _typing?.cancel();
+    _typing = Timer(const Duration(milliseconds: 400), () {
+      final String query = _search.text.trim();
+      if (mounted && query != _query) {
+        _query = query;
+        _loadTickets();
+      }
+    });
+  }
+
+  void _setFilters(GrievanceFilters filters) {
+    _filters = filters;
+    _loadTickets();
+  }
+
+  Future<void> _openFilters() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final GrievanceFilters? chosen = await showGrievanceFiltersDialog(
+      context,
+      initial: _filters,
+      categories: _categories,
+      statuses: <AppSelectOption>[
+        for (final DaGrievanceCard card in _cards)
+          if (card.status.trim() != 'All')
+            AppSelectOption(id: card.status, label: _cardLabel(l10n, card)),
+      ],
+      locations:
+          <AppSelectOption>[
+            for (final String location in _locations)
+              AppSelectOption(
+                id: location,
+                label: _areaNames[location] ?? location,
+              ),
+          ]..sort(
+            (AppSelectOption a, AppSelectOption b) =>
+                a.label.compareTo(b.label),
+          ),
+    );
+    if (mounted && chosen != null) {
+      _setFilters(chosen);
+    }
+  }
+
+  void _view(DaGrievanceTicket ticket) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DaGrievanceDetailPage(ticket: ticket),
+      ),
+    );
+  }
+
+  /// Opens the main ticket of a duplicate, which may not be listed yet.
+  void _openMain(String ticketId) {
+    for (final DaGrievanceTicket ticket
+        in _tickets ?? const <DaGrievanceTicket>[]) {
+      if (ticket.ticketId.trim() == ticketId) {
+        _view(ticket);
+        return;
+      }
+    }
+    _view(DaGrievanceTicket.numbered(ticketId));
+  }
+
+  Future<void> _raise() async {
+    final Object? raised = await Navigator.of(context).push<Object>(
+      MaterialPageRoute<Object>(builder: (_) => const DaRaiseGrievancePage()),
+    );
+    if (mounted && (raised == true || raised is String)) {
+      await _refresh();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String query = _search.text.trim().toLowerCase();
-    final List<_Row> rows = <_Row>[
-      for (final _Row row in _rows(l10n))
-        if (query.isEmpty || row.matches(query)) row,
-    ];
-    final List<DaGrievanceCard>? cards = _cards;
+    final List<DaGrievanceTicket>? tickets = _tickets;
+    // The search field and its results need the space while typing.
+    final bool typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       backgroundColor: pageBackground(context),
       body: Column(
         children: <Widget>[
           LightAppBar(title: l10n.grievances, showReadScreen: false),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: AppButton(
-              label: '+ ${l10n.grievanceRaise}',
-              onPressed: () async {
-                final Object? raised = await Navigator.of(context).push<Object>(
-                  MaterialPageRoute<Object>(
-                    builder: (_) => const DaRaiseGrievancePage(),
-                  ),
-                );
-                if (raised == true || raised is String) {
-                  _load();
-                }
-              },
+          if (!_readOnly)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: AppButton(
+                label: '+ ${l10n.grievanceRaise}',
+                onPressed: _raise,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          if (_loading)
+          const SizedBox(height: 10),
+          if (tickets == null)
             const Expanded(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -332,122 +515,270 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
               ),
             )
           else ...<Widget>[
-            if (cards != null)
+            if (!typing) ...<Widget>[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: _LiveStats(cards: cards),
+                child: _ServiceStatus(
+                  loading: _loading,
+                  down: _error.isNotEmpty,
+                  syncedAt: _syncedAt,
+                  onRefresh: _refresh,
+                ),
               ),
-            if (cards != null) const SizedBox(height: 12),
+              const SizedBox(height: 10),
+            ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: _LiveStats(
+                cards: _cards.isNotEmpty
+                    ? _cards
+                    : <DaGrievanceCard>[
+                        DaGrievanceCard(
+                          status: 'All',
+                          label: l10n.grievanceFilterAll,
+                          count: _total,
+                          order: 0,
+                        ),
+                      ],
+                active: _filters.status.isEmpty ? 'All' : _filters.status,
+                onSelect: (String status) => _setFilters(
+                  _filters.withStatus(status == 'All' ? '' : status),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: FarmerSearchBar(
                 controller: _search,
-                hint: l10n.farmersSearchHint,
-                onChanged: (_) => setState(() => _open = null),
+                hint: l10n.grievanceSearchHint,
+                onChanged: _onSearch,
                 onFilter: _openFilters,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Expanded(
-              child: ListView(
-                key: const Key('grievance-queue-list'),
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                children: <Widget>[
-                  if (rows.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 28),
-                      child: EmptyState(
-                        icon: Icons.report_gmailerrorred_outlined,
-                        title: l10n.grievanceQueueEmptyTitle,
-                        message: l10n.grievanceQueueEmptyMessage,
-                      ),
+              child: _loading && !_pulled
+                  ? const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      child: ListShimmer(rows: 3),
                     )
-                  else
-                    DecoratedBox(
-                      decoration: visitCardDecoration(),
-                      child: Column(
-                        children: <Widget>[
-                          for (
-                            int index = 0;
-                            index < rows.length;
-                            index++
-                          ) ...<Widget>[
-                            if (index > 0)
-                              const Divider(
-                                height: 1,
-                                thickness: 1,
-                                color: AppColors.homeCardBorder,
-                              ),
-                            _Ticket(
-                              row: rows[index],
-                              open: _open == index,
-                              onToggle: () => setState(() {
-                                _open = _open == index ? null : index;
-                              }),
-                              onUpload: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => DaGrievanceUploadPage(
-                                      ticketId: rows[index].id,
-                                    ),
-                                  ),
-                                );
-                              },
-                              onView: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => DaGrievanceDetailPage(
-                                      ticket: rows[index].ticket,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                ],
-              ),
+                  : _list(l10n, tickets),
             ),
           ],
         ],
       ),
     );
   }
+
+  Widget _list(AppLocalizations l10n, List<DaGrievanceTicket> tickets) {
+    return RefreshIndicator(
+      onRefresh: _pull,
+      color: AppColors.visitGreen,
+      backgroundColor: AppColors.surface,
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: (ScrollMetricsNotification change) =>
+            _nearEnd(change.metrics),
+        child: NotificationListener<ScrollUpdateNotification>(
+          onNotification: (ScrollUpdateNotification scroll) =>
+              _nearEnd(scroll.metrics),
+          child: CustomScrollView(
+            key: const Key('grievance-queue-list'),
+            controller: _scroll,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: <Widget>[
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                sliver: tickets.isEmpty
+                    ? SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 28),
+                          child: _empty(l10n),
+                        ),
+                      )
+                    : DecoratedSliver(
+                        decoration: visitCardDecoration(),
+                        sliver: SliverList.separated(
+                          itemCount: tickets.length,
+                          separatorBuilder: (_, _) => const Divider(
+                            height: 1,
+                            thickness: 1,
+                            color: AppColors.homeCardBorder,
+                          ),
+                          itemBuilder: (_, int index) =>
+                              _row(tickets[index], index),
+                        ),
+                      ),
+              ),
+              if (_loadingMore || _moreError.isNotEmpty)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  sliver: SliverToBoxAdapter(child: _more(l10n)),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _row(DaGrievanceTicket ticket, int index) {
+    return _Ticket(
+      ticket: ticket,
+      farmer: _farmerNames[ticket.farmerId],
+      location: _areaNames[ticket.location] ?? ticket.location,
+      open: _open == index,
+      onToggle: () => setState(() {
+        _open = _open == index ? null : index;
+      }),
+      onUpload: _readOnly
+          ? null
+          : () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    DaGrievanceUploadPage(ticketId: ticket.ticketId),
+              ),
+            ),
+      onView: () => _view(ticket),
+      onMain: _openMain,
+    );
+  }
+
+  /// The end of the list while the next page loads or after it failed.
+  Widget _more(AppLocalizations l10n) {
+    if (_loadingMore) {
+      return Center(
+        child: SizedBox.square(
+          key: const Key('grievance-more-loading'),
+          dimension: 22,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.5,
+            color: AppColors.visitGreen,
+            semanticsLabel: l10n.loadingEllipsis,
+          ),
+        ),
+      );
+    }
+    return Column(
+      key: const Key('grievance-more-failed'),
+      children: <Widget>[
+        Text(
+          _moreError,
+          textAlign: TextAlign.center,
+          style: AppText.listSubtitle.copyWith(fontSize: 13),
+        ),
+        const SizedBox(height: 10),
+        AppButton.secondary(label: l10n.retry, onPressed: _loadMore),
+      ],
+    );
+  }
+
+  Widget _empty(AppLocalizations l10n) {
+    if (_error.isNotEmpty) {
+      return Column(
+        children: <Widget>[
+          EmptyState(
+            icon: Icons.cloud_off_outlined,
+            title: l10n.grievanceListFailed,
+            message: _error,
+          ),
+          const SizedBox(height: 16),
+          AppButton.secondary(label: l10n.retry, onPressed: _refresh),
+        ],
+      );
+    }
+    final bool narrowed = !_filters.isEmpty || _query.isNotEmpty;
+    return EmptyState(
+      icon: Icons.report_gmailerrorred_outlined,
+      title: narrowed
+          ? l10n.grievanceNoMatchTitle
+          : l10n.grievanceQueueEmptyTitle,
+      message: narrowed
+          ? l10n.grievanceNoMatchMessage
+          : l10n.grievanceQueueEmptyMessage,
+    );
+  }
 }
 
-class _Row {
-  const _Row({
-    required this.id,
-    required this.status,
-    required this.details,
-    required this.category,
-    required this.location,
-    required this.submitted,
-    required this.complainant,
-    this.ticket,
+/// Whether the Grievance Service answers, and a button to ask it again.
+class _ServiceStatus extends StatelessWidget {
+  const _ServiceStatus({
+    required this.loading,
+    required this.down,
+    required this.syncedAt,
+    required this.onRefresh,
   });
 
-  final String id;
-  final String status;
-  final String details;
-  final String category;
-  final String location;
-  final String submitted;
-  final String complainant;
-  final DaGrievanceTicket? ticket;
+  final bool loading;
+  final bool down;
+  final DateTime? syncedAt;
+  final VoidCallback onRefresh;
 
-  bool matches(String query) {
-    return <String>[
-      id,
-      status,
-      details,
-      category,
-      location,
-      submitted,
-      complainant,
-    ].any((String value) => value.toLowerCase().contains(query));
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final Color accent = down ? AppColors.warningText : AppColors.visitGreen;
+    final DateTime? synced = down ? null : syncedAt;
+    return DecoratedBox(
+      key: const Key('grievance-service-status'),
+      decoration: BoxDecoration(
+        color: down ? AppColors.warningFill : AppColors.greenBackground,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+        child: Row(
+          children: <Widget>[
+            Icon(Icons.circle, size: 10, color: accent),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    down ? l10n.grievanceServiceDown : l10n.grievanceServiceUp,
+                    style: AppText.listTitle.copyWith(
+                      fontSize: 12.5,
+                      color: accent,
+                    ),
+                  ),
+                  if (synced != null)
+                    Text(
+                      l10n.grievanceApiSynced(
+                        MaterialLocalizations.of(context)
+                            .formatTimeOfDay(TimeOfDay.fromDateTime(synced)),
+                      ),
+                      style: AppText.listSubtitle.copyWith(
+                        fontSize: 11,
+                        color: accent,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton(
+              onPressed: loading ? null : onRefresh,
+              style: TextButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                disabledBackgroundColor: Colors.transparent,
+                side: BorderSide.none,
+                foregroundColor: accent,
+                disabledForegroundColor: accent.withValues(alpha: 0.6),
+                minimumSize: const Size(48, 40),
+              ),
+              child: Text(
+                loading
+                    ? l10n.grievanceSyncing
+                    : down
+                    ? l10n.retry
+                    : l10n.refresh,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -510,28 +841,33 @@ class _SampleStats extends StatelessWidget {
 }
 
 class _LiveStats extends StatelessWidget {
-  const _LiveStats({required this.cards});
+  const _LiveStats({
+    required this.cards,
+    required this.active,
+    required this.onSelect,
+  });
 
   final List<DaGrievanceCard> cards;
+
+  /// Status the list is filtered by, or `All`.
+  final String active;
+  final ValueChanged<String> onSelect;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    if (cards.isEmpty) {
-      return const SizedBox.shrink();
-    }
     return _StatStrip(
       cards: <Widget>[
-        for (final DaGrievanceCard card in cards) _card(l10n, card),
+        for (final DaGrievanceCard card in cards)
+          _Stat(
+            key: Key('grievance-card-${card.status}'),
+            label: _cardLabel(l10n, card),
+            value: '${card.count}',
+            color: _cardStyle(card.status),
+            selected: card.status == active,
+            onTap: () => onSelect(card.status),
+          ),
       ],
-    );
-  }
-
-  Widget _card(AppLocalizations l10n, DaGrievanceCard card) {
-    return _Stat(
-      label: _cardLabel(l10n, card),
-      value: '${card.count}',
-      color: _cardStyle(card.status),
     );
   }
 }
@@ -568,9 +904,9 @@ class _StatStrip extends StatelessWidget {
   }
 }
 
-String _orNa(String value) {
+String _orDash(String value) {
   final String text = value.trim();
-  return text.isEmpty ? 'NA' : text;
+  return text.isEmpty ? '—' : text;
 }
 
 String _cardLabel(AppLocalizations l10n, DaGrievanceCard card) {
@@ -609,19 +945,43 @@ Color _cardStyle(String status) {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, required this.color});
+  const _Stat({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.color,
+    this.selected = false,
+    this.onTap,
+  });
 
   final String label;
   final String value;
   final Color color;
+  final bool selected;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: _card(),
+      ),
+    );
+  }
+
+  Widget _card() {
+    final Color? ink = selected ? AppColors.visitGreen : null;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppTone.card,
+        color: selected ? AppColors.greenBackground : AppTone.card,
         borderRadius: const BorderRadius.all(Radius.circular(12)),
-        border: Border.all(color: AppColors.buttonBorder),
+        border: Border.all(
+          color: selected ? AppColors.visitGreen : AppColors.buttonBorder,
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(6, 6, 8, 6),
@@ -637,6 +997,7 @@ class _Stat extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: AppText.listTitle.copyWith(
                       fontSize: 18,
+                      color: ink,
                       height: 1.05,
                     ),
                   ),
@@ -648,6 +1009,7 @@ class _Stat extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppText.listSubtitle.copyWith(
                       fontSize: 11,
+                      color: ink,
                       height: 1.15,
                     ),
                   ),
@@ -671,30 +1033,41 @@ class _Stat extends StatelessWidget {
 
 class _Ticket extends StatelessWidget {
   const _Ticket({
-    required this.row,
+    required this.ticket,
+    required this.farmer,
+    required this.location,
     required this.open,
     required this.onToggle,
     required this.onView,
+    required this.onMain,
     required this.onUpload,
   });
 
-  final _Row row;
+  final DaGrievanceTicket ticket;
+
+  /// Farmer's name, empty when the registry has none and null while loading.
+  final String? farmer;
+  final String location;
   final bool open;
   final VoidCallback onToggle;
   final VoidCallback onView;
-  final VoidCallback onUpload;
+  final void Function(String ticketId) onMain;
+
+  /// Null for someone who may only read.
+  final VoidCallback? onUpload;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final Color badge = _badgeStyle(row.status).color;
+    final Color badge = _badgeStyle(ticket.status).color;
+    final String main = ticket.duplicateOf;
     return Column(
       children: <Widget>[
         GestureDetector(
           onTap: onToggle,
           behavior: HitTestBehavior.opaque,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 12, 12),
+            padding: EdgeInsets.fromLTRB(16, 14, 12, main.isEmpty ? 12 : 0),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -708,33 +1081,33 @@ class _Ticket extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        row.id,
+                        ticket.ticketId,
                         style: AppText.listTitle.copyWith(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              _orNa(row.complainant),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.listSubtitle.copyWith(
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            _orNa(row.submitted),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.listSubtitle.copyWith(fontSize: 12),
-                          ),
-                        ],
+                      const SizedBox(height: 6),
+                      _Person(
+                        label: l10n.grievanceFarmer,
+                        name: ticket.farmerId.isEmpty
+                            ? '—'
+                            : farmer == null
+                            ? l10n.loadingEllipsis
+                            : farmer!.isEmpty
+                            ? ticket.farmerId
+                            : farmer!,
+                        id: ticket.farmerId,
+                      ),
+                      const SizedBox(height: 4),
+                      _Person(
+                        label: l10n.grievanceSubmittedBy,
+                        name: _orDash(ticket.complainant),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _orDash(ticket.submittedLabel),
+                        style: AppText.listSubtitle.copyWith(fontSize: 12),
                       ),
                     ],
                   ),
@@ -752,7 +1125,7 @@ class _Ticket extends StatelessWidget {
                       vertical: 4,
                     ),
                     child: Text(
-                      row.status,
+                      ticket.status,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.listSubtitle.copyWith(
@@ -773,6 +1146,8 @@ class _Ticket extends StatelessWidget {
             ),
           ),
         ),
+        if (main.isNotEmpty)
+          _MainTicketLink(ticketId: main, onTap: () => onMain(main)),
         if (open)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -790,29 +1165,118 @@ class _Ticket extends StatelessWidget {
                 ),
                 child: Column(
                   children: <Widget>[
-                    _Line(label: l10n.grievanceDetails, value: row.details),
-                    _Line(label: l10n.grievanceCategory, value: row.category),
-                    _Line(label: l10n.grievanceLocation, value: row.location),
                     _Line(
-                      label: l10n.grievanceSubmittedOn,
-                      value: row.submitted,
+                      label: l10n.grievanceDetails,
+                      value: _orDash(ticket.subject),
+                    ),
+                    _Line(
+                      label: l10n.grievanceCategory,
+                      value: _orDash(ticket.category),
+                    ),
+                    _Line(
+                      label: l10n.grievanceLocation,
+                      value: _orDash(location),
+                    ),
+                    _Line(
+                      label: l10n.visitEvidenceSubmittedOn,
+                      value: _orDash(ticket.submittedLabel),
                     ),
                     _Line(
                       label: l10n.grievanceAction,
                       value: l10n.visitView,
                       onTap: onView,
                     ),
-                    _Line(
-                      label: l10n.visitEvidence,
-                      value: l10n.grievanceUpload,
-                      onTap: onUpload,
-                    ),
+                    if (onUpload != null)
+                      _Line(
+                        label: l10n.visitEvidence,
+                        value: l10n.grievanceUpload,
+                        onTap: onUpload,
+                      ),
                   ],
                 ),
               ),
             ),
           ),
       ],
+    );
+  }
+}
+
+/// `Farmer` or `Submitted by` with the person's name, and the farmer's id.
+class _Person extends StatelessWidget {
+  const _Person({required this.label, required this.name, this.id = ''});
+
+  final String label;
+  final String name;
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextStyle style = AppText.listSubtitle.copyWith(fontSize: 12);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text.rich(
+          TextSpan(
+            text: '$label: ',
+            style: style,
+            children: <InlineSpan>[
+              TextSpan(
+                text: name,
+                style: style.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppTone.ink,
+                ),
+              ),
+            ],
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        if (id.isNotEmpty)
+          Text(id, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+      ],
+    );
+  }
+}
+
+/// `Duplicate of 3-C01-0001-0` under a duplicate ticket, open or closed.
+class _MainTicketLink extends StatelessWidget {
+  const _MainTicketLink({required this.ticketId, required this.onTap});
+
+  final String ticketId;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextStyle style = AppText.listSubtitle.copyWith(fontSize: 13);
+    return Semantics(
+      link: true,
+      child: GestureDetector(
+        key: Key('grievance-main-$ticketId'),
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          alignment: AlignmentDirectional.centerStart,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text.rich(
+            TextSpan(
+              text: '${AppLocalizations.of(context).grievanceDuplicateOf} ',
+              style: style,
+              children: <InlineSpan>[
+                TextSpan(
+                  text: ticketId,
+                  style: style.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppTone.link,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

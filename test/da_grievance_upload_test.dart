@@ -44,12 +44,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(DaGrievanceQueuePage), findsOneWidget);
-    expect(find.text('No grievances yet'), findsOneWidget);
+    expect(find.text('Could not load grievances'), findsOneWidget);
     expect(find.text('0-004-0002-0'), findsNothing);
     expect(find.byType(DaGrievanceUploadPage), findsNothing);
   });
 
-  testWidgets('upload stays disabled until a new file is added', (
+  testWidgets('saved files are listed and submit asks for a new one', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(390, 900);
@@ -93,11 +93,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('group.png'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('grievance-evidence-submit')));
+    await tester.pumpAndSettle();
+    expect(find.byType(DaGrievanceUploadPage), findsOneWidget);
     expect(
-      tester
-          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Upload'))
-          .onPressed,
-      isNull,
+      find.text('Select at least one document to submit.'),
+      findsOneWidget,
     );
   });
 }

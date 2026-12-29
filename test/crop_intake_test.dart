@@ -19,6 +19,8 @@ import 'package:open_agri_net/features/reports/domain/report_farmer.dart';
 import 'package:open_agri_net/features/reports/presentation/report_page.dart';
 import 'package:open_agri_net/features/reports/presentation/report_intake_form.dart';
 
+import 'crop_intake_helpers.dart';
+
 void main() {
   test(
     'crop sown forms keep cultivation, harvesting, planning, and sowing',
@@ -225,12 +227,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Crop year'), findsOneWidget);
     expect(script.paths, contains('/v1/da-services/get_master_data'));
-    await tester.tap(find.text('Select Crop year'));
+    await tester.tap(find.text('Select crop year'));
     await tester.pumpAndSettle();
     expect(find.text('2019 Ethiopian calendar (2026)'), findsOneWidget);
     await tester.tap(find.text('2019 Ethiopian calendar (2026)'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Select Production season'));
+    await tester.tap(find.text('Select production season'));
     await tester.pumpAndSettle();
     expect(find.text('Meher (main rains)'), findsOneWidget);
     expect(find.text('Belg (short rains)'), findsOneWidget);
@@ -249,11 +251,7 @@ void main() {
 
     await tester.tap(find.text('Meher (main rains)'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save & Next'));
-    await tester.pumpAndSettle();
-    expect(find.text('Confirm & submit'), findsOneWidget);
-    await tester.tap(find.text('Confirm & submit'));
-    await tester.pumpAndSettle();
+    await submitIntake(tester);
     expect(
       script.paths,
       contains('/v1/da-services/registry_intake_form/finalize'),

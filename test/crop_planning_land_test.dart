@@ -16,6 +16,11 @@ import 'package:open_agri_net/features/da/data/da_services.dart';
 import 'package:open_agri_net/features/reports/domain/crop_intake.dart';
 import 'package:open_agri_net/features/reports/presentation/crop_registry_intake_page.dart';
 
+import 'crop_intake_helpers.dart';
+
+const String _first = 'Land ID internal-1 · Owner · Adi Hageray';
+const String _second = 'Land ID internal-2 · Tenant · Adi Hageray';
+
 void main() {
   Future<void> open(
     WidgetTester tester,
@@ -87,76 +92,79 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets(
-    'planning fills Fayda and submits the selected plot record name',
-    (WidgetTester tester) async {
-      final _Script script = _Script();
-      await open(tester, script);
+  testWidgets('planning fills Fayda and submits the selected land', (
+    WidgetTester tester,
+  ) async {
+    final _Script script = _Script();
+    await open(tester, script);
 
-      expect(find.text('1234567890123456'), findsOneWidget);
-      expect(
-        script.paths,
-        contains('/v1/da-services/farmers/farmer-1/details'),
-      );
-      expect(
-        script.paths,
-        contains('/v1/da-services/farmers/farmer-1/land_details'),
-      );
+    expect(find.text('1234567890123456'), findsOneWidget);
+    expect(script.paths, contains('/v1/da-services/farmers/farmer-1/details'));
+    expect(
+      script.paths,
+      contains('/v1/da-services/farmers/farmer-1/land_details'),
+    );
 
-      await next(tester);
-      expect(
-        (script.saved.first['section_payload'] as List<dynamic>).first,
-        containsPair('fayda_fan_id', '1234567890123456'),
-      );
-      expect(find.byType(AppSelectMenu), findsOneWidget);
+    await next(tester);
+    await addRow(tester);
+    expect(find.byType(AppSelectMenu), findsOneWidget);
 
-      await tester.tap(find.text('Select Land ID'));
-      await tester.pumpAndSettle();
-      expect(find.text('Land ID LAND-001'), findsOneWidget);
-      expect(find.text('Land ID LAND-002'), findsOneWidget);
-      await tester.tap(find.text('Land ID LAND-002'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Choose a land'));
+    await tester.pumpAndSettle();
+    expect(find.text(_first), findsOneWidget);
+    expect(find.text(_second), findsOneWidget);
+    await tester.tap(find.text(_second));
+    await tester.pumpAndSettle();
 
-      await next(tester);
-      final Map<String, dynamic> land =
-          (script.saved.last['section_payload'] as List<dynamic>).first
-              as Map<String, dynamic>;
-      expect(land['land_id'], 'LAND-002');
-      expect(land['land_area'], 2);
+    await next(tester);
+    await addRow(tester);
+    final Finder clusterLand = find.byType(EditableText);
+    expect(tester.widget<EditableText>(clusterLand).controller.text, '');
+    await tester.enterText(clusterLand, 'internal-1');
+    expect(script.saved, isEmpty);
+    await submitIntake(tester);
+    expect(
+      sentRows(script.saved, 'crop_farmer_lookup').first,
+      containsPair('fayda_fan_id', '1234567890123456'),
+    );
+    final Map<String, dynamic> land = sentRows(
+      script.saved,
+      'cropsown_planning_details_section_01',
+    ).first;
+    expect(land['land_id'], 'internal-2');
+    expect(land['land_area'], 2);
+    expect(
+      sentRows(script.saved, 'cropsown_cluster_details_section_01').first,
+      containsPair('land_id', 'internal-1'),
+    );
+  });
 
-      expect(find.text('LAND-002'), findsOneWidget);
-      expect(
-        tester.widget<EditableText>(find.byType(EditableText)).readOnly,
-        isTrue,
-      );
-      await next(tester);
-      expect(
-        (script.saved.last['section_payload'] as List<dynamic>).first,
-        containsPair('land_id', 'LAND-002'),
-      );
-    },
-  );
-
-  testWidgets(
-    'planning displays the plot land ID and submits its record name',
-    (WidgetTester tester) async {
-      final _Script script = _Script()..distinctLandId = true;
-      await open(tester, script);
-      await next(tester);
-      await tester.tap(find.text('Select Land ID'));
-      await tester.pumpAndSettle();
-      expect(find.text('Land ID TL81000001'), findsOneWidget);
-      expect(find.text('Land ID LAND-002'), findsOneWidget);
-      await tester.tap(find.text('Land ID TL81000001'));
-      await tester.pumpAndSettle();
-      expect(find.text('Land ID TL81000001'), findsOneWidget);
-      await next(tester);
-      expect(
-        (script.saved.last['section_payload'] as List<dynamic>).first,
-        containsPair('land_id', 'LAND-001'),
-      );
-    },
-  );
+  testWidgets('planning displays and submits the land ID of the plot', (
+    WidgetTester tester,
+  ) async {
+    final _Script script = _Script()..distinctLandId = true;
+    await open(tester, script);
+    await next(tester);
+    await addRow(tester);
+    await tester.tap(find.text('Choose a land'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Land ID TL81000001 · Owner · Adi Hageray'),
+      findsOneWidget,
+    );
+    expect(find.text(_second), findsOneWidget);
+    await tester.tap(find.text('Land ID TL81000001 · Owner · Adi Hageray'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Land ID TL81000001 · Owner · Adi Hageray'),
+      findsOneWidget,
+    );
+    await submitIntake(tester);
+    expect(
+      sentRows(script.saved, 'cropsown_planning_details_section_01').first,
+      containsPair('land_id', 'TL81000001'),
+    );
+  });
 
   testWidgets('planning uses the selected farmer Fayda when details omit it', (
     WidgetTester tester,
@@ -166,12 +174,12 @@ void main() {
     expect(find.text('6543210987654321'), findsOneWidget);
   });
 
-  testWidgets('planning falls back to Fayda from farmer crop records', (
+  testWidgets('planning does not take Fayda from earlier crop records', (
     WidgetTester tester,
   ) async {
     final _Script script = _Script()..detailsFayda = null;
     await open(tester, script);
-    expect(find.text('1111222233334444'), findsOneWidget);
+    expect(find.text('1111222233334444'), findsNothing);
   });
 
   testWidgets('changing farmer loads that farmer and clears previous land', (
@@ -180,9 +188,10 @@ void main() {
     final _Script script = _Script();
     await open(tester, script);
     await next(tester);
-    await tester.tap(find.text('Select Land ID'));
+    await addRow(tester);
+    await tester.tap(find.text('Choose a land'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Land ID LAND-002'));
+    await tester.tap(find.text(_second));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Change'));
@@ -193,6 +202,7 @@ void main() {
     expect(find.text('9999888877776666'), findsOneWidget);
     expect(find.text('1234567890123456'), findsNothing);
     await next(tester);
+    await addRow(tester);
     expect(find.byType(AppSelectMenu), findsOneWidget);
     expect(
       tester
@@ -200,16 +210,16 @@ void main() {
           .where((EditableText field) => !field.readOnly),
       isEmpty,
     );
-    await tester.tap(find.text('Select Land ID'));
+    await tester.tap(find.text('Choose a land'));
     await tester.pumpAndSettle();
-    expect(find.text('Land ID LAND-OTHER'), findsOneWidget);
-    expect(find.text('Land ID LAND-002'), findsNothing);
-    await tester.tap(find.text('Land ID LAND-OTHER'));
+    expect(find.text('Land ID internal-3 · Other Kebele'), findsOneWidget);
+    expect(find.text(_second), findsNothing);
+    await tester.tap(find.text('Land ID internal-3 · Other Kebele'));
     await tester.pumpAndSettle();
-    await next(tester);
+    await submitIntake(tester);
     expect(
-      (script.saved.last['section_payload'] as List<dynamic>).first,
-      containsPair('land_id', 'LAND-OTHER'),
+      sentRows(script.saved, 'cropsown_planning_details_section_01').first,
+      containsPair('land_id', 'internal-3'),
     );
   });
 
@@ -222,15 +232,21 @@ void main() {
     testWidgets('$formName $stage keeps the existing land input', (
       WidgetTester tester,
     ) async {
-      final _Script script = _Script();
+      final _Script script = _Script()..landRules = false;
       await open(tester, script, stage: stage, formName: formName);
       expect(
         script.paths.any((String path) => path.contains('/farmers/')),
-        formName == 'cropsown',
+        isFalse,
       );
       await next(tester);
+      if (formName == 'cropsown') {
+        await addRow(tester);
+      }
       expect(find.byType(AppSelectMenu), findsNothing);
-      expect(find.text('Enter Land ID'), findsOneWidget);
+      expect(
+        find.text(formName == 'cropsown' ? 'Enter land id' : 'Enter Land ID'),
+        findsOneWidget,
+      );
     });
   }
 }
@@ -240,6 +256,7 @@ class _Script extends http.BaseClient {
   final List<Map<String, dynamic>> saved = <Map<String, dynamic>>[];
   String? detailsFayda = '1234567890123456';
   bool distinctLandId = false;
+  bool landRules = true;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
@@ -254,7 +271,7 @@ class _Script extends http.BaseClient {
           'data': <String, Object?>{'submission_id': 'submission-1'},
         };
       } else {
-        body = _form;
+        body = _form(landRules: landRules);
       }
     } else if (path == '/v1/da-services/farmers') {
       body = <String, Object?>{
@@ -271,7 +288,7 @@ class _Script extends http.BaseClient {
       body = <String, Object?>{
         'data': <String, Object?>{
           'record_name': 'First Farmer',
-          'fayda_fan_id': detailsFayda,
+          'foundational_id': detailsFayda,
         },
       };
     } else if (path == '/v1/da-services/farmers/farmer-2/details') {
@@ -305,6 +322,7 @@ class _Script extends http.BaseClient {
       body = _land(<Object?>[
         <String, Object?>{
           'record_name': 'LAND-OTHER',
+          'internal_record_id': 'internal-3',
           'current_land_use': 'FOREST',
           'area_in_hectare': 3,
           'land_kebele': 'Other Kebele',
@@ -353,6 +371,7 @@ Map<String, Object?> _section(
   int order,
   List<Object?> widgets, {
   bool list = false,
+  bool required = true,
 }) => <String, Object?>{
   'section_id': id,
   'section_order': order,
@@ -360,14 +379,15 @@ Map<String, Object?> _section(
   'is_list': list,
   'section_ui_schema': <String, Object?>{
     'section-title': title,
-    'section-required-for-submit': true,
+    'section-required-for-submit': required,
     'panels': <Object?>[
       <String, Object?>{'widgets': widgets},
     ],
   },
 };
 
-final Map<String, Object?> _form = <String, Object?>{
+/// The planning form, with the land rules web reads when [landRules] is set.
+Map<String, Object?> _form({required bool landRules}) => <String, Object?>{
   'data': <String, Object?>{
     'form_id': 'form-1',
     'form_name': 'cropsown',
@@ -396,12 +416,14 @@ final Map<String, Object?> _form = <String, Object?>{
                   'widget': 'dialog-table',
                   'widget-data-columns': <Object?>[
                     <String, Object?>{
+                      if (landRules) 'oan-land-picker': true,
                       'column-key': 'land_id',
                       'widget': 'text',
                       'widget-label': 'Land ID',
                       'widget-required': true,
                     },
                     <String, Object?>{
+                      if (landRules) 'oan-fill': 'land',
                       'column-key': 'land_area',
                       'widget': 'number',
                       'widget-label': 'Total land area',
@@ -430,6 +452,7 @@ final Map<String, Object?> _form = <String, Object?>{
                 },
               ],
               list: true,
+              required: false,
             ),
           ],
         },

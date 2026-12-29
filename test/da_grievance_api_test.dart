@@ -72,11 +72,13 @@ void main() {
       (Map<String, String> query) => query.containsKey('page'),
     );
     expect(listQuery['page'], '1');
-    expect(listQuery['page_size'], '100');
+    expect(listQuery['page_size'], '10');
+    expect(listQuery['sort_by'], 'creation');
+    expect(listQuery['sort_order'], 'desc');
     expect(find.text('74'), findsOneWidget);
     expect(find.text('49'), findsOneWidget);
     expect(find.text('Z-006-0001-0'), findsOneWidget);
-    expect(find.text('IVR Caller'), findsOneWidget);
+    expect(find.text('Submitted by: IVR Caller'), findsOneWidget);
     expect(find.text('10 Nov 2026'), findsOneWidget);
     expect(find.text('Assigned'), findsWidgets);
     expect(find.text('45'), findsNothing);
@@ -155,8 +157,8 @@ void main() {
       findsWidgets,
     );
     expect(find.text('Reopened'), findsWidgets);
-    expect(find.text('submitted'), findsWidgets);
-    expect(find.text('escalation'), findsWidgets);
+    expect(find.text('Submitted'), findsWidgets);
+    expect(find.text('Escalation'), findsWidgets);
     expect(find.text('In Progress'), findsWidgets);
     expect(find.text('Resolve'), findsWidgets);
     expect(find.text('Reopen'), findsWidgets);
@@ -169,7 +171,9 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'credit limit');
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(script.queries.last['search'], 'credit limit');
     expect(find.text('2-004-0004-0'), findsOneWidget);
     expect(find.text('Z-006-0001-0'), findsNothing);
 
@@ -229,8 +233,8 @@ void main() {
 
     expect(find.text('Z-006-0001-0'), findsOneWidget);
     expect(find.text('2-004-0004-0'), findsOneWidget);
-    expect(find.text('IVR Caller'), findsOneWidget);
-    expect(find.text('sanat Farmer  Testest'), findsOneWidget);
+    expect(find.text('Submitted by: IVR Caller'), findsOneWidget);
+    expect(find.text('Submitted by: sanat Farmer  Testest'), findsOneWidget);
     expect(
       script.queries.where(
         (Map<String, String> query) => query.containsKey('page'),
@@ -503,13 +507,16 @@ const Map<String, Object?> _options = <String, Object?>{
 Map<String, Object?> _filteredList(Map<String, String> query) {
   final String status = query['status'] ?? '';
   final String category = query['category'] ?? '';
+  final String search = query['search'] ?? '';
   final List<Object?> rows = <Object?>[
     for (final Object? row in _list['data']! as List<Object?>)
       if (row is Map<String, Object?> &&
           (status.isEmpty ||
               row['status'] == status ||
-              (status == 'In Progress' && row['ticket_id'] == 'Z-006-0001-0')) &&
-          (category.isEmpty || row['category'] == category))
+              (status == 'In Progress' &&
+                  row['ticket_id'] == 'Z-006-0001-0')) &&
+          (category.isEmpty || row['category'] == category) &&
+          '${row['subject']}'.contains(search))
         row,
   ];
   return <String, Object?>{'status': 'success', 'data': rows};

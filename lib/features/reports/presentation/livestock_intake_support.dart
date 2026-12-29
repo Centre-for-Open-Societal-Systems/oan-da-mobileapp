@@ -8,12 +8,12 @@ const List<String> _livestockGeo = <String>[
 ];
 
 /// Drafts from this version on are kept locally and sent on Submit.
-const int _livestockDraftVersion = 2;
+const int _draftVersion = 2;
 
 /// Serializes draft writes so a reopen reads the latest saved form.
-final Expando<Future<void>> _livestockDraftWrites = Expando<Future<void>>();
+final Expando<Future<void>> _draftWrites = Expando<Future<void>>();
 
-class _LivestockState {
+class _IntakeState {
   String owner = '';
   Map<String, Object?> agent = const <String, Object?>{};
   AppDatabase? database;
@@ -41,28 +41,26 @@ class _LivestockState {
 extension _LivestockIntake on _CropRegistryIntakePageState {
   // Drafts.
 
-  String get _livestockFarmerId =>
+  String get _farmerIdText =>
       _farmer.regId.isNotEmpty ? _farmer.regId : _farmer.farmerId;
 
-  Future<void> _openLivestockDraft(RegistryIntakeForm schema) async {
-    _livestock.draftKey = <String>[
-      'livestock_draft',
+  Future<void> _openDraft(RegistryIntakeForm schema) async {
+    _intake.draftKey = <String>[
+      '${widget.formName}_draft',
       ApiEndpoints.daRegistryBaseUrl,
-      _livestock.owner,
+      _intake.owner,
       schema.formId,
-      _livestockFarmerId,
+      _farmerIdText,
     ].join(':');
     try {
-      _livestock.database ??= ref.read(appDatabaseProvider);
-      await _livestockDraftWrites[_livestock.database!];
-      final String? raw = await _livestock.database!.readSetting(
-        _livestock.draftKey,
-      );
+      _intake.database ??= ref.read(appDatabaseProvider);
+      await _draftWrites[_intake.database!];
+      final String? raw = await _intake.database!.readSetting(_intake.draftKey);
       if (!mounted) {
         return;
       }
       if (raw != null && raw.isNotEmpty) {
-        _restoreLivestockDraft(schema, _asMap(jsonDecode(raw)));
+        _restoreDraft(schema, _asMap(jsonDecode(raw)));
       }
     } on Object {
       // A missing or unreadable draft starts a new form.
@@ -71,12 +69,12 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
       return;
     }
     for (final RegistryIntakeSection section in schema.sections) {
-      if (!section.isList && !_livestockSaved(section)) {
+      if (_isLivestock && !section.isList && !_sectionSaved(section)) {
         _applyLivestockKnown(section, _records[section.id]!.first);
       }
     }
-    _livestock.ready = true;
-    if (_livestock.restored) {
+    _intake.ready = true;
+    if (_intake.restored) {
       for (int index = 0; index < _step; index++) {
         await _loadSectionOptions(schema.sections[index]);
         if (!mounted) {
@@ -86,15 +84,12 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     }
   }
 
-  void _restoreLivestockDraft(
-    RegistryIntakeForm schema,
-    Map<String, Object?> draft,
-  ) {
+  void _restoreDraft(RegistryIntakeForm schema, Map<String, Object?> draft) {
     final Map<String, Object?> records = _asMap(draft['records']);
     if (records.isEmpty) {
       return;
     }
-    final bool legacy = draft['version'] != _livestockDraftVersion;
+    final bool legacy = draft['version'] != _draftVersion;
     final Map<String, Object?> saved = _asMap(draft['saved']);
     for (final RegistryIntakeSection section in schema.sections) {
       if (!saved.containsKey(section.id)) {
@@ -103,12 +98,13 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
       // Older drafts saved each step on its own; resend the shared record.
       if (legacy &&
           !section.isList &&
-          section.registerId == _livestockRegister(schema)) {
+          section.registerId == _mainRegister(schema)) {
         continue;
       }
       _savedSteps[section.id] = _text(saved[section.id]);
     }
     final Map<String, Object?> autofilled = _asMap(draft['autofilled']);
+    final Map<String, Object?> manual = _asMap(draft['edited']);
     _autofilled.clear();
     _expanded.clear();
     for (final RegistryIntakeSection section in schema.sections) {
@@ -142,7 +138,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
         final Set<String> auto = _strings(
           autofilled['${section.id}:${position++}'],
         ).toSet();
-        if (legacy && !_livestockSaved(section)) {
+        if (legacy && !_sectionSaved(section)) {
           for (final RegistryIntakeField field in section.fields) {
             if (auto.contains(field.key) && !derived.contains(field.key)) {
               row[field.key] = field.picksMany
@@ -156,9 +152,17 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
           }
         }
         _autofilled['${section.id}:${rows.length}'] = auto;
+        final Set<String> edited = _strings(
+          manual['${section.id}:${position - 1}'],
+        ).toSet();
+        if (edited.isNotEmpty) {
+          _manualPlanningEdits[row] = edited;
+        }
         rows.add(row);
       }
-      if (rows.isEmpty && section.needsRecord) {
+      if (rows.isEmpty &&
+          section.needsRecord &&
+          (_isLivestock || !section.isList)) {
         if (section.isList) {
           _expanded.add('${section.id}:0');
         }
@@ -174,23 +178,20 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     final int step = int.tryParse(_text(draft['step'])) ?? 0;
     _step = step.clamp(0, schema.sections.length - 1);
     _applicationReference = _text(draft['application_reference']);
-    _livestock.restoredAt = _text(draft['saved_at']);
-    _livestock.restored = true;
-    _livestock.touched = true;
+    _intake.restoredAt = _text(draft['saved_at']);
+    _intake.restored = true;
+    _intake.touched = true;
   }
 
-  void _persistLivestockDraft() {
-    final AppDatabase? database = _livestock.database;
-    final String key = _livestock.draftKey;
-    if (!_livestock.ready ||
-        !_livestock.touched ||
-        database == null ||
-        key.isEmpty) {
+  void _persistDraft() {
+    final AppDatabase? database = _intake.database;
+    final String key = _intake.draftKey;
+    if (!_intake.ready || !_intake.touched || database == null || key.isEmpty) {
       return;
     }
     final DateTime now = DateTime.now();
     final String value = jsonEncode(<String, Object?>{
-      'version': _livestockDraftVersion,
+      'version': _draftVersion,
       'saved_at':
           '${now.hour.toString().padLeft(2, '0')}:'
           '${now.minute.toString().padLeft(2, '0')}',
@@ -204,28 +205,37 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
           entry.key: entry.value.toList(),
       },
       'saved': _savedSteps,
+      if (!_isLivestock)
+        'edited': <String, Object?>{
+          for (final MapEntry<String, List<Map<String, Object?>>> entry
+              in _records.entries)
+            for (int index = 0; index < entry.value.length; index++)
+              if (_manualPlanningEdits[entry.value[index]]
+                  case final Set<String> keys)
+                '${entry.key}:$index': keys.toList(),
+        },
     });
-    _writeLivestockDraft(database, key, value);
+    _writeDraft(database, key, value);
   }
 
-  void _clearLivestockDraft() {
-    final AppDatabase? database = _livestock.database;
-    final String key = _livestock.draftKey;
-    _livestock.ready = false;
+  void _clearDraft() {
+    final AppDatabase? database = _intake.database;
+    final String key = _intake.draftKey;
+    _intake.ready = false;
     if (database != null && key.isNotEmpty) {
-      _writeLivestockDraft(database, key, '');
+      _writeDraft(database, key, '');
     }
   }
 
-  Future<void> _saveLivestockDraft(AppLocalizations l10n) async {
-    if (!_livestock.ready || _busy) {
+  Future<void> _saveDraft(AppLocalizations l10n) async {
+    if (!_intake.ready || _busy) {
       return;
     }
-    _livestock.touched = true;
-    _persistLivestockDraft();
-    final AppDatabase? database = _livestock.database;
+    _intake.touched = true;
+    _persistDraft();
+    final AppDatabase? database = _intake.database;
     if (database != null) {
-      await _livestockDraftWrites[database];
+      await _draftWrites[database];
     }
     if (!mounted) {
       return;
@@ -237,15 +247,15 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
 
   // Saving and submitting.
 
-  String _livestockRegister(RegistryIntakeForm schema) =>
+  String _mainRegister(RegistryIntakeForm schema) =>
       schema.registerId.isNotEmpty
       ? schema.registerId
       : schema.sections.first.registerId;
 
-  bool _livestockSaved(RegistryIntakeSection section) =>
-      _isLivestock && _savedSteps.containsKey(section.id);
+  bool _sectionSaved(RegistryIntakeSection section) =>
+      _savedSteps.containsKey(section.id);
 
-  Future<void> _nextLivestock(RegistryIntakeForm schema) async {
+  Future<void> _nextStep(RegistryIntakeForm schema) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final RegistryIntakeSection section = schema.sections[_step];
     final bool last = _step == schema.sections.length - 1;
@@ -253,7 +263,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
       _busy = true;
       _error = null;
       _openMenu = null;
-      _livestock.errors.clear();
+      _intake.errors.clear();
     });
     try {
       if (last) {
@@ -261,14 +271,15 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
         int first = -1;
         for (int index = 0; index < schema.sections.length; index++) {
           final RegistryIntakeSection each = schema.sections[index];
-          if ((_records[each.id] ?? const <Map<String, Object?>>[])
-              .isNotEmpty) {
+          if (_isLivestock &&
+              (_records[each.id] ?? const <Map<String, Object?>>[])
+                  .isNotEmpty) {
             await _loadSectionOptions(each);
             if (!mounted) {
               return;
             }
           }
-          final Map<String, String> found = _livestockProblems(each);
+          final Map<String, String> found = _sectionProblems(each);
           if (found.isNotEmpty && first < 0) {
             first = index;
           }
@@ -276,23 +287,26 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
         }
         _update(() => _busy = false);
         if (first >= 0) {
-          _showLivestockProblems(schema.sections[first], first, problems);
+          _showProblems(schema.sections[first], first, problems);
           return;
         }
-        _livestock.touched = true;
-        _persistLivestockDraft();
+        _intake.touched = true;
+        _persistDraft();
         await _confirm(schema);
         return;
       }
-      _deriveLivestock(section);
-      final Map<String, String> problems = _livestockProblems(section);
+      if (_isLivestock) {
+        _deriveLivestock(section);
+      }
+      final Map<String, String> problems = _sectionProblems(section);
       if (problems.isNotEmpty) {
-        _showLivestockProblems(section, _step, problems);
+        _showProblems(section, _step, problems);
         return;
       }
-      _livestock.touched = true;
-      _persistLivestockDraft();
-      await _loadSectionOptions(schema.sections[_step + 1]);
+      _intake.touched = true;
+      _persistDraft();
+      final RegistryIntakeSection next = schema.sections[_step + 1];
+      await _loadSectionOptions(next);
       if (!mounted) {
         return;
       }
@@ -300,7 +314,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
         _step += 1;
         _busy = false;
       });
-      _persistLivestockDraft();
+      _persistDraft();
     } on Object {
       _update(() {
         _busy = false;
@@ -314,8 +328,8 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
   }
 
   /// Sends every step not saved yet. Returns false when a step fails.
-  Future<bool> _sendLivestock(RegistryIntakeForm schema) async {
-    final String main = _livestockRegister(schema);
+  Future<bool> _sendSections(RegistryIntakeForm schema) async {
+    final String main = _mainRegister(schema);
     final List<RegistryIntakeSection> order = <RegistryIntakeSection>[
       ...schema.sections.where(
         (RegistryIntakeSection section) => section.registerId == main,
@@ -329,7 +343,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
       if (section.isList || section.registerId != main) {
         continue;
       }
-      final List<Map<String, Object?>> rows = _livestockPayload(section);
+      final List<Map<String, Object?>> rows = _sectionPayload(section);
       if (rows.isNotEmpty) {
         shared.addAll(rows.first);
       }
@@ -344,9 +358,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
         final bool linked = section.registerId != main;
         final List<Map<String, Object?>> payload = linked || section.isList
             ? <Map<String, Object?>>[
-                for (final Map<String, Object?> row in _livestockPayload(
-                  section,
-                ))
+                for (final Map<String, Object?> row in _sectionPayload(section))
                   <String, Object?>{
                     ...row,
                     if (linked && _internalRecordId.isNotEmpty)
@@ -392,7 +404,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     return true;
   }
 
-  List<Map<String, Object?>> _livestockPayload(RegistryIntakeSection section) {
+  List<Map<String, Object?>> _sectionPayload(RegistryIntakeSection section) {
     return <Map<String, Object?>>[
       for (final Map<String, Object?> row
           in _records[section.id] ?? const <Map<String, Object?>>[])
@@ -481,7 +493,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     final Map<String, ({String code, String name})> area =
         <String, ({String code, String name})>{};
     for (final String level in _livestockGeo) {
-      final Object? raw = _livestock.agent[level];
+      final Object? raw = _intake.agent[level];
       if (raw is! Map) {
         continue;
       }
@@ -496,7 +508,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     return area;
   }
 
-  bool _livestockMatches(RegistryIntakeField field, String value) {
+  bool _matchesPattern(RegistryIntakeField field, String value) {
     if (field.pattern.isEmpty) {
       return true;
     }
@@ -521,19 +533,16 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     for (final RegistryIntakeField field in section.fields) {
       switch (field.key) {
         case 'farmer_id':
-          final String id = _livestockFarmerId;
+          final String id = _farmerIdText;
           if (id.isNotEmpty) {
-            put(
-              field.key,
-              _livestockMatches(field, id) ? id : id.toUpperCase(),
-            );
-            _livestock.locked.add(field.key);
+            put(field.key, _matchesPattern(field, id) ? id : id.toUpperCase());
+            _intake.locked.add(field.key);
           }
         case 'fayda_id' || 'fayda_fan_id':
           if (fayda.isNotEmpty) {
             put(field.key, fayda);
-            if (_livestockMatches(field, fayda)) {
-              _livestock.locked.add(field.key);
+            if (_matchesPattern(field, fayda)) {
+              _intake.locked.add(field.key);
             }
           }
         case 'surveyor_name':
@@ -570,19 +579,40 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
 
   // Validation and counts.
 
-  bool _livestockFilterAllows(
+  bool _filterAllows(
     RegistryIntakeField field,
     Map<String, Object?> row,
     RegistryIntakeOption option,
   ) {
     String fold(Object? value) =>
         _text(value).toLowerCase().replaceFirst(RegExp(r's$'), '');
-    final Object? attribute = option.attributes[field.filterAttribute];
-    final List<Object?> actual = <Object?>[
-      for (final Object? item
-          in attribute is List ? attribute : <Object?>[attribute])
-        if (_text(item).isNotEmpty) item,
-    ];
+    List<Object?> valuesOf(RegistryIntakeOption each) {
+      for (final String name in <String>[
+        field.filterAttribute,
+        ...field.filterAlternatives,
+      ]) {
+        final Object? attribute = each.attributes[name];
+        final List<Object?> found = <Object?>[
+          for (final Object? item
+              in attribute is List ? attribute : <Object?>[attribute])
+            if (_text(item).isNotEmpty) item,
+        ];
+        if (found.isNotEmpty) {
+          return found;
+        }
+      }
+      return const <Object?>[];
+    }
+
+    final List<Object?> actual = valuesOf(option);
+    if (field.filterLenient &&
+        actual.isEmpty &&
+        !_loadedOptions(
+          field,
+          row,
+        ).any((RegistryIntakeOption each) => valuesOf(each).isNotEmpty)) {
+      return true;
+    }
     final String wanted = _text(row[field.filterField]);
     if (wanted.isEmpty) {
       return switch (field.filterFallback) {
@@ -591,7 +621,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
         _ => false,
       };
     }
-    final RegistryIntakeField? parent = _livestockParentField(field);
+    final RegistryIntakeField? parent = _filterParent(field);
     final RegistryIntakeOption? chosen = parent == null
         ? null
         : _matchOption(_loadedOptions(parent, row), wanted);
@@ -603,7 +633,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     return actual.any((Object? item) => accepted.contains(fold(item)));
   }
 
-  RegistryIntakeField? _livestockParentField(RegistryIntakeField field) {
+  RegistryIntakeField? _filterParent(RegistryIntakeField field) {
     for (final RegistryIntakeSection section
         in _schema?.sections ?? const <RegistryIntakeSection>[]) {
       if (section.fields.any(
@@ -615,7 +645,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     return null;
   }
 
-  String? _livestockFormatProblem(RegistryIntakeField field, String value) {
+  String? _formatProblem(RegistryIntakeField field, String value) {
     if (field.numeric) {
       final num? number = num.tryParse(value.replaceAll(',', ''));
       if (number == null || !number.isFinite) {
@@ -639,13 +669,13 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
       }
       if (field.minDate.isNotEmpty && value.compareTo(field.minDate) < 0) {
         return '${field.label} cannot be before '
-            '${_livestockDateLabel(field.minDate)}.';
+            '${_dateLabel(field.minDate)}.';
       }
     }
     return null;
   }
 
-  String? _livestockValueProblem(
+  String? _valueProblem(
     RegistryIntakeSection section,
     RegistryIntakeField field,
     Map<String, Object?> row,
@@ -666,7 +696,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
         return '${field.label} is not valid.$hint';
       }
     }
-    final String? format = _livestockFormatProblem(field, value);
+    final String? format = _formatProblem(field, value);
     if (format != null) {
       return format;
     }
@@ -694,7 +724,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     return null;
   }
 
-  void _dropIncompatibleLivestock(
+  void _dropIncompatible(
     RegistryIntakeSection section,
     int index,
     Map<String, Object?> row,
@@ -724,7 +754,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
 
   /// Recomputes the values the form fills from other fields.
   void _deriveLivestock(RegistryIntakeSection section) {
-    if (_livestockSaved(section)) {
+    if (_sectionSaved(section)) {
       return;
     }
     final List<Map<String, Object?>> rows =
@@ -815,7 +845,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
       }
     }
     if (field.picksDate) {
-      return _livestockDateLabel(_text(row[field.key]));
+      return _dateLabel(_text(row[field.key]));
     }
     return field.chooses ? _labelFor(field, row) : _text(row[field.key]);
   }
@@ -831,7 +861,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
         '${match.isEmpty ? '' : ' and fill its $match'}: it then shows here.';
   }
 
-  Widget _livestockEmptyList() {
+  Widget _emptyList() {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
@@ -858,7 +888,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     );
   }
 
-  Future<void> _showLivestockSubmitted() {
+  Future<void> _showSubmitted() {
     final String reference = _applicationReference.isEmpty
         ? ''
         : ' Reference: $_applicationReference.';
@@ -866,7 +896,11 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) => AlertDialog(
-        title: const Text('Livestock Survey submitted'),
+        title: Text(
+          _isLivestock
+              ? 'Livestock Survey submitted'
+              : 'Crop Sown Survey submitted',
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -895,15 +929,12 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
 
   // Field errors.
 
-  String _livestockErrorKey(
-    RegistryIntakeSection section,
-    int index,
-    String key,
-  ) => '${section.id}:$index:$key';
+  String _errorKey(RegistryIntakeSection section, int index, String key) =>
+      '${section.id}:$index:$key';
 
-  Map<String, String> _livestockProblems(RegistryIntakeSection section) {
+  Map<String, String> _sectionProblems(RegistryIntakeSection section) {
     final Map<String, String> problems = <String, String>{};
-    if (_livestockSaved(section)) {
+    if (_sectionSaved(section)) {
       return problems;
     }
     final List<Map<String, Object?>> rows =
@@ -914,7 +945,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
           : section.addLabel;
       problems[section.id] = '$add: at least one is needed.';
     }
-    final bool geo = _geoLocationSection(section);
+    final bool geo = _isLivestock && _geoLocationSection(section);
     for (int index = 0; index < rows.length; index++) {
       final Map<String, Object?> row = rows[index];
       for (final RegistryIntakeField field in section.fields) {
@@ -923,7 +954,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
             !_fieldVisible(section, field, row)) {
           continue;
         }
-        final String key = _livestockErrorKey(section, index, field.key);
+        final String key = _errorKey(section, index, field.key);
         if (geo && _livestockGeo.contains(field.key)) {
           if (field.key == 'kebele' &&
               field.required &&
@@ -932,16 +963,21 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
           }
           continue;
         }
-        final String? issue = _livestockFieldProblem(section, field, row);
+        final String? issue = _fieldProblem(section, field, row);
         if (issue != null) {
           problems[key] = issue;
         }
       }
     }
+    if (!_isLivestock) {
+      _sowingProblems(section).forEach(
+        (String key, String issue) => problems.putIfAbsent(key, () => issue),
+      );
+    }
     return problems;
   }
 
-  String? _livestockFieldProblem(
+  String? _fieldProblem(
     RegistryIntakeSection section,
     RegistryIntakeField field,
     Map<String, Object?> row,
@@ -950,13 +986,19 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
         ? _strings(row[field.key]).join(',')
         : _text(row[field.key]);
     if (value.isEmpty) {
-      return field.requiredIn(row, hideUntilShown: true)
+      return _fieldRequired(section, field, row)
           ? '${field.label} is required.'
           : null;
     }
-    final String? issue = _livestockValueProblem(section, field, row);
+    final String? issue = _valueProblem(section, field, row);
     if (issue != null) {
       return issue;
+    }
+    final String? cropIssue = _isLivestock
+        ? null
+        : _cropValueProblem(field, row, value);
+    if (cropIssue != null) {
+      return cropIssue;
     }
     final String earlierKey = registryEffectiveNotBeforeField(
       field,
@@ -965,9 +1007,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     if (earlierKey.isNotEmpty) {
       final String earlier = _text(row[earlierKey]);
       if (earlier.isNotEmpty && value.compareTo(earlier) < 0) {
-        return field.notBeforeMessage.isEmpty
-            ? '${field.label} is too early.'
-            : field.notBeforeMessage;
+        return _tooEarly(section, field, earlierKey);
       }
     }
     if (field.picksAnimal &&
@@ -978,7 +1018,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     return null;
   }
 
-  void _showLivestockProblems(
+  void _showProblems(
     RegistryIntakeSection section,
     int step,
     Map<String, String> problems,
@@ -988,7 +1028,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
       _busy = false;
       _step = step;
       _openMenu = null;
-      _livestock.errors
+      _intake.errors
         ..clear()
         ..addAll(problems);
       _error = '$count field${count == 1 ? '' : 's'} need attention';
@@ -1004,7 +1044,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     });
   }
 
-  void _refreshLivestockDateOrder(
+  void _refreshDateOrder(
     RegistryIntakeSection section,
     int index,
     Map<String, Object?> row,
@@ -1015,7 +1055,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
       }
       final String value = _text(row[field.key]);
       if (value.isEmpty) {
-        _clearLivestockError(section, index, field.key);
+        _clearFieldError(section, index, field.key);
         continue;
       }
       final String earlierKey = registryEffectiveNotBeforeField(
@@ -1027,29 +1067,26 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
       }
       final String earlier = _text(row[earlierKey]);
       if (earlier.isEmpty || value.compareTo(earlier) >= 0) {
-        _clearLivestockError(section, index, field.key);
+        _clearFieldError(section, index, field.key);
         continue;
       }
-      final String issue = field.notBeforeMessage.isEmpty
-          ? '${field.label} is too early.'
-          : field.notBeforeMessage;
-      _livestock.errors[_livestockErrorKey(section, index, field.key)] = issue;
+      _intake.errors[_errorKey(section, index, field.key)] = _tooEarly(
+        section,
+        field,
+        earlierKey,
+      );
     }
   }
 
-  void _clearLivestockError(
-    RegistryIntakeSection section,
-    int index,
-    String key,
-  ) {
-    _livestock.errors.remove(section.id);
-    _livestock.errors.remove(_livestockErrorKey(section, index, key));
+  void _clearFieldError(RegistryIntakeSection section, int index, String key) {
+    _intake.errors.remove(section.id);
+    _intake.errors.remove(_errorKey(section, index, key));
     if (_geoLocationSection(section) && _livestockGeo.contains(key)) {
-      _livestock.errors.remove(_livestockErrorKey(section, index, 'kebele'));
+      _intake.errors.remove(_errorKey(section, index, 'kebele'));
     }
   }
 
-  Widget _livestockErrorText(String id, String message) {
+  Widget _errorText(String id, String message) {
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Text(
@@ -1063,8 +1100,8 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     );
   }
 
-  Widget _livestockDraftNotice() {
-    final String at = _livestock.restoredAt;
+  Widget _draftNotice() {
+    final String at = _intake.restoredAt;
     return DecoratedBox(
       key: const Key('livestock-draft-restored'),
       decoration: reportCardDecoration(),
@@ -1088,7 +1125,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
             IconButton(
               tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
               visualDensity: VisualDensity.compact,
-              onPressed: () => _update(() => _livestock.restored = false),
+              onPressed: () => _update(() => _intake.restored = false),
               icon: const Icon(Icons.close, size: 18),
             ),
           ],
@@ -1130,8 +1167,8 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
       if (level && area.containsKey(field.key)) {
         continue;
       }
-      final String id = _livestockErrorKey(section, index, field.key);
-      final String? error = level ? null : _livestock.errors[id];
+      final String id = _errorKey(section, index, field.key);
+      final String? error = level ? null : _intake.errors[id];
       children.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -1139,16 +1176,16 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               _field(section, index, field, row),
-              if (error != null) _livestockErrorText(id, error),
+              if (error != null) _errorText(id, error),
             ],
           ),
         ),
       );
-      if (level && field.key == 'kebele' && _livestock.errors[id] != null) {
+      if (level && field.key == 'kebele' && _intake.errors[id] != null) {
         children.add(
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: _livestockErrorText(id, _livestock.errors[id]!),
+            child: _errorText(id, _intake.errors[id]!),
           ),
         );
       }
@@ -1165,7 +1202,7 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     if (index < 0) {
       return;
     }
-    _dropIncompatibleLivestock(section, index, row);
+    _dropIncompatible(section, index, row);
     _deriveLivestock(section);
   }
 
@@ -1198,24 +1235,24 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     final int count = rows
         .where((Map<String, Object?> row) => _livestockRowUsed(section, row))
         .length;
-    _livestock.counts[section.id] = count;
+    _intake.counts[section.id] = count;
     return count;
   }
 
   void _refreshLivestockCount(RegistryIntakeSection section) {
-    final int? before = _livestock.counts[section.id];
+    final int? before = _intake.counts[section.id];
     if (_livestockCount(section) != before) {
       _update(() {});
     }
   }
 
-  void _removeLivestockRecord(RegistryIntakeSection section, int index) {
+  void _dropRecord(RegistryIntakeSection section, int index) {
     final List<Map<String, Object?>> rows = _records[section.id]!;
-    _livestock.touched = true;
+    _intake.touched = true;
     _update(() {
       final int length = rows.length;
       rows.removeAt(index);
-      _livestock.errors.removeWhere(
+      _intake.errors.removeWhere(
         (String key, String _) => key.startsWith('${section.id}:'),
       );
       final List<String> stale = <String>[
@@ -1330,10 +1367,9 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
   }
 }
 
-void _writeLivestockDraft(AppDatabase database, String key, String value) {
-  final Future<void> previous =
-      _livestockDraftWrites[database] ?? Future<void>.value();
-  _livestockDraftWrites[database] = previous.then((_) async {
+void _writeDraft(AppDatabase database, String key, String value) {
+  final Future<void> previous = _draftWrites[database] ?? Future<void>.value();
+  _draftWrites[database] = previous.then((_) async {
     try {
       await database.writeSetting(key, value);
     } on Object {
@@ -1343,7 +1379,7 @@ void _writeLivestockDraft(AppDatabase database, String key, String value) {
 }
 
 /// Shows an ISO date as `DD/MM/YYYY`.
-String _livestockDateLabel(String iso) {
+String _dateLabel(String iso) {
   final RegExpMatch? match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})')
       .firstMatch(iso);
   if (match == null) {

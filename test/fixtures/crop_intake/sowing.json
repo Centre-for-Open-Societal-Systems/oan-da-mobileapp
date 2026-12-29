@@ -1,0 +1,2469 @@
+{
+ "data": {
+  "form_id": "4a7c2c98-0ffb-41d8-8fea-f22349823675",
+  "form_name": "cropsown",
+  "intake_form": {
+   "form_description": "Sowing intake form",
+   "form_id": "4a7c2c98-0ffb-41d8-8fea-f22349823675",
+   "form_mnemonic": "Crop 3 sowing intake",
+   "number_of_verifications": 0,
+   "register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c",
+   "tabs": [
+    {
+     "form_id": "4a7c2c98-0ffb-41d8-8fea-f22349823675",
+     "sections": [
+      {
+       "cr_auto_approve_for_agent_portal": false,
+       "cr_auto_approve_for_bene_portal": false,
+       "cr_auto_approve_for_partner": false,
+       "cr_auto_approve_for_staff_portal": false,
+       "documents_required": false,
+       "is_core_section": false,
+       "is_list": false,
+       "no_of_verifications_required": 0,
+       "register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c",
+       "register_purpose": "REGISTER",
+       "register_relation": "SELF",
+       "section_description": "Farmer lookup",
+       "section_id": "crop_farmer_lookup",
+       "section_mnemonic": "crop_farmer_lookup",
+       "section_order": 1,
+       "section_register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c",
+       "section_ui_schema": {
+        "panels": [
+         {
+          "panel-id": "crop_farmer_lookup_fields",
+          "panel-orientation": "horizontal",
+          "panels": [
+           {
+            "panel-id": "crop_farmer_lookup_farmer_id",
+            "panel-orientation": "vertical",
+            "widgets": [
+             {
+              "oan-farmer-lookup": {
+               "kind": "farmer_id",
+               "other": "fayda_fan_id"
+              },
+              "widget": "text",
+              "widget-data-options": {
+               "actions": [
+                {
+                 "action": "require",
+                 "condition": {
+                  "field": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.fayda_fan_id",
+                  "operator": "empty"
+                 }
+                }
+               ]
+              },
+              "widget-data-path": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.farmer_id",
+              "widget-data-placeholder": "FR- followed by 10 digits",
+              "widget-data-validation": {
+               "pattern": "^\\s*FR-[0-9]{10}\\s*$",
+               "patternMessage": "validation_farmer_id"
+              },
+              "widget-id": "farmer_id",
+              "widget-label": "Farmer ID",
+              "widget-readonly": false,
+              "widget-required": false,
+              "widget-type": "input"
+             }
+            ]
+           },
+           {
+            "panel-id": "crop_farmer_lookup_fan_id",
+            "panel-orientation": "vertical",
+            "widgets": [
+             {
+              "oan-farmer-lookup": {
+               "kind": "fayda_fan_id",
+               "other": "farmer_id"
+              },
+              "widget": "text",
+              "widget-data-options": {
+               "actions": [
+                {
+                 "action": "require",
+                 "condition": {
+                  "field": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.farmer_id",
+                  "operator": "empty"
+                 }
+                }
+               ]
+              },
+              "widget-data-path": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.fayda_fan_id",
+              "widget-data-placeholder": "16-digit FAN",
+              "widget-data-validation": {
+               "pattern": "^\\s*[0-9](?:\\s*[0-9]){15}\\s*$",
+               "patternMessage": "validation_fayda_fan_id"
+              },
+              "widget-id": "fayda_fan_id",
+              "widget-label": "Fayda Alias Number (FAN)",
+              "widget-readonly": false,
+              "widget-required": false,
+              "widget-type": "input"
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "section-editable": true,
+        "section-id": "crop_farmer_lookup",
+        "section-required-for-submit": true,
+        "section-title": "Enter either Farmer ID or FAN"
+       },
+       "section_weightage": 10.0,
+       "tab_section_id": "56ce9d3d-eb8d-44b5-b175-ff9189ac1c3a__crop_farmer_lookup"
+      },
+      {
+       "cr_auto_approve_for_agent_portal": false,
+       "cr_auto_approve_for_bene_portal": false,
+       "cr_auto_approve_for_partner": false,
+       "cr_auto_approve_for_staff_portal": false,
+       "documents_required": false,
+       "is_core_section": false,
+       "is_list": false,
+       "no_of_verifications_required": 0,
+       "register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c",
+       "register_purpose": "REGISTER",
+       "register_relation": "SELF",
+       "section_description": "Production season",
+       "section_id": "cropsown_common_intake_season_section_01",
+       "section_mnemonic": "cs_common_intake_season",
+       "section_order": 2,
+       "section_register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c",
+       "section_ui_schema": {
+        "panels": [
+         {
+          "panel-id": "vertical_panel_cs_common_intake_season",
+          "panel-orientation": "vertical",
+          "widgets": [
+           {
+            "widget": "select",
+            "widget-data-path": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.crop_year",
+            "widget-data-source": {
+             "endpoint": "values",
+             "labelKey": "value_display",
+             "method": "POST",
+             "params": {
+              "attribute_id": "CROP_YEAR",
+              "data_type": "attribute",
+              "page_size": 50
+             },
+             "service": "get_master_data",
+             "type": "api",
+             "valueKey": "value_id"
+            },
+            "widget-id": "crop_year",
+            "widget-label": "Crop year",
+            "widget-readonly": false,
+            "widget-required": true,
+            "widget-type": "input"
+           },
+           {
+            "widget": "select",
+            "widget-data-path": "6b06a95a-9a6c-5a33-a33d-c1625716c59c.production_season",
+            "widget-data-source": {
+             "endpoint": "values",
+             "labelKey": "value_display",
+             "method": "POST",
+             "params": {
+              "attribute_id": "CROP_SEASON",
+              "data_type": "attribute",
+              "page_size": 50
+             },
+             "service": "get_master_data",
+             "type": "api",
+             "valueKey": "value_id"
+            },
+            "widget-id": "production_season",
+            "widget-label": "Production season",
+            "widget-readonly": false,
+            "widget-required": true,
+            "widget-type": "input"
+           }
+          ]
+         }
+        ],
+        "section-editable": true,
+        "section-id": "cropsown_common_intake_season_section_01",
+        "section-required-for-submit": true,
+        "section-title": "Production season"
+       },
+       "section_weightage": 10.0,
+       "tab_section_id": "2a759d6d-a9d5-61bd-bec7-84cf7cad848c"
+      },
+      {
+       "cr_auto_approve_for_agent_portal": false,
+       "cr_auto_approve_for_bene_portal": false,
+       "cr_auto_approve_for_partner": false,
+       "cr_auto_approve_for_staff_portal": false,
+       "documents_required": false,
+       "is_core_section": false,
+       "is_list": true,
+       "no_of_verifications_required": 0,
+       "register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c",
+       "register_purpose": "TABLE",
+       "register_relation": "DESCENDANT",
+       "section_description": "Sowing details",
+       "section_id": "cropsown_sowing_details_section_01",
+       "section_mnemonic": "cs_sowing_details",
+       "section_order": 3,
+       "section_register_id": "ee41a5f0-a5b6-5a9c-a853-f5c728e4d4b2",
+       "section_ui_schema": {
+        "panels": [
+         {
+          "panel-id": "horizontal_panel_cs_sowing_details",
+          "panel-orientation": "horizontal",
+          "panels": [
+           {
+            "panel-id": "vertical_panel_cs_sowing_details_1",
+            "panel-orientation": "vertical",
+            "widgets": [
+             {
+              "widget": "dialog-table",
+              "widget-data-add-label": "add_sowing_line",
+              "widget-data-columns": [
+               {
+                "column-key": "cluster_status",
+                "widget": "multi-select",
+                "widget-data-path": "cluster_status",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "CLUSTER_STATUS",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-data-validation": {
+                 "required": true
+                },
+                "widget-label": "Cluster / non cluster status",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "is_cluster_land_recorded",
+                "oan-earlier-stages": [
+                 "cultivation",
+                 "planning"
+                ],
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "CLUSTERED"
+                 }
+                },
+                "widget-data-path": "is_cluster_land_recorded",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Yes",
+                   "value": true
+                  },
+                  {
+                   "label": "No",
+                   "value": false
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Is there an earlier record?",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "cluster_land_id",
+                "oan-land-picker": true,
+                "widget": "text",
+                "widget-data-options": {
+                 "actions": [
+                  {
+                   "action": "show",
+                   "condition": {
+                    "field": "cluster_status",
+                    "operator": "contains",
+                    "value": "CLUSTERED"
+                   }
+                  },
+                  {
+                   "action": "require",
+                   "condition": {
+                    "field": "cluster_status",
+                    "operator": "contains",
+                    "value": "CLUSTERED"
+                   }
+                  }
+                 ]
+                },
+                "widget-data-path": "cluster_land_id",
+                "widget-data-validation": {
+                 "maxLength": 50,
+                 "pattern": "\\S",
+                 "patternMessage": "validation_land_id"
+                },
+                "widget-label": "Land ID (cluster)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Location details",
+                "column-key": "cluster_region",
+                "oan-fill": "land",
+                "oan-hide-when-empty": true,
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "CLUSTERED"
+                 }
+                },
+                "widget-data-path": "cluster_region",
+                "widget-data-source": {
+                 "endpoint": "geo-level-values",
+                 "labelKey": "name",
+                 "method": "POST",
+                 "params": {
+                  "data_type": "geo",
+                  "field_name": "region",
+                  "parent": "ET"
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "id"
+                },
+                "widget-label": "Region",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Location details",
+                "column-key": "cluster_zone",
+                "oan-fill": "land",
+                "oan-hide-when-empty": true,
+                "oan-parent-column": "cluster_region",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "CLUSTERED"
+                 }
+                },
+                "widget-data-path": "cluster_zone",
+                "widget-data-source": {
+                 "dependsOn": "oan-parent-cell",
+                 "endpoint": "geo-level-values",
+                 "labelKey": "name",
+                 "method": "POST",
+                 "params": {
+                  "data_type": "geo",
+                  "field_name": "zone",
+                  "parent": "cluster_region"
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "id"
+                },
+                "widget-label": "Zone",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Location details",
+                "column-key": "cluster_woreda",
+                "oan-fill": "land",
+                "oan-hide-when-empty": true,
+                "oan-parent-column": "cluster_zone",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "CLUSTERED"
+                 }
+                },
+                "widget-data-path": "cluster_woreda",
+                "widget-data-source": {
+                 "dependsOn": "oan-parent-cell",
+                 "endpoint": "geo-level-values",
+                 "labelKey": "name",
+                 "method": "POST",
+                 "params": {
+                  "data_type": "geo",
+                  "field_name": "woreda",
+                  "parent": "cluster_zone"
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "id"
+                },
+                "widget-label": "Woreda",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Location details",
+                "column-key": "cluster_kebele",
+                "oan-fill": "land",
+                "oan-hide-when-empty": true,
+                "oan-parent-column": "cluster_woreda",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "CLUSTERED"
+                 }
+                },
+                "widget-data-path": "cluster_kebele",
+                "widget-data-source": {
+                 "dependsOn": "oan-parent-cell",
+                 "endpoint": "geo-level-values",
+                 "labelKey": "name",
+                 "method": "POST",
+                 "params": {
+                  "data_type": "geo",
+                  "field_name": "kebele",
+                  "parent": "cluster_woreda"
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "id"
+                },
+                "widget-label": "Kebele",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Location details",
+                "column-key": "cluster_sub_kebele",
+                "oan-fill": "earlier",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "CLUSTERED"
+                 }
+                },
+                "widget-data-path": "cluster_sub_kebele",
+                "widget-label": "Sub-kebele",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Location details",
+                "column-key": "cluster_latitude",
+                "oan-fill": "land",
+                "oan-hide-when-empty": true,
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "CLUSTERED"
+                 }
+                },
+                "widget-data-path": "cluster_latitude",
+                "widget-label": "Plot latitude",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Location details",
+                "column-key": "cluster_longitude",
+                "oan-fill": "land",
+                "oan-hide-when-empty": true,
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "CLUSTERED"
+                 }
+                },
+                "widget-data-path": "cluster_longitude",
+                "widget-label": "Plot longitude",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Cluster details",
+                "column-key": "cluster_id",
+                "oan-fill": "earlier",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "CLUSTERED"
+                 }
+                },
+                "widget-data-path": "cluster_id",
+                "widget-label": "Cluster ID",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Cluster details",
+                "column-key": "cluster_name",
+                "oan-fill": "earlier",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "CLUSTERED"
+                 }
+                },
+                "widget-data-path": "cluster_name",
+                "widget-label": "Farmer production cluster name",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Cluster details",
+                "column-key": "cluster_season",
+                "oan-fill": "season",
+                "widget": "select",
+                "widget-data-options": {
+                 "actions": [
+                  {
+                   "action": "show",
+                   "condition": {
+                    "field": "cluster_status",
+                    "operator": "contains",
+                    "value": "CLUSTERED"
+                   }
+                  },
+                  {
+                   "action": "require",
+                   "condition": {
+                    "field": "cluster_status",
+                    "operator": "contains",
+                    "value": "CLUSTERED"
+                   }
+                  }
+                 ]
+                },
+                "widget-data-path": "cluster_season",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "CROP_SEASON",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Season (cluster)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Cluster details",
+                "column-key": "agro_ecological_zone",
+                "oan-fill": "earlier",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "CLUSTERED"
+                 }
+                },
+                "widget-data-path": "agro_ecological_zone",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "AGRO_ECOLOGICAL_ZONE",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Agro-ecological Zone",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Cluster details",
+                "column-key": "cluster_area_hectare",
+                "oan-fill": "earlier",
+                "widget": "number",
+                "widget-data-format": {
+                 "decimalPlaces": 2,
+                 "numericType": "decimal",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "CLUSTERED"
+                 }
+                },
+                "widget-data-path": "cluster_area_hectare",
+                "widget-label": "Total cultivated area (hectares)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Cluster details",
+                "column-key": "cluster_area_sown",
+                "widget": "number",
+                "widget-data-format": {
+                 "decimalPlaces": 2,
+                 "numericType": "decimal",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "CLUSTERED"
+                 }
+                },
+                "widget-data-path": "cluster_area_sown",
+                "widget-label": "Area sown, cluster (hectares)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Cluster details",
+                "column-key": "cluster_has_pest_disease",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "CLUSTERED"
+                 }
+                },
+                "widget-data-path": "cluster_has_pest_disease",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Yes",
+                   "value": true
+                  },
+                  {
+                   "label": "No",
+                   "value": false
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Pest / Disease Occurrence",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "is_land_recorded",
+                "oan-earlier-stages": [
+                 "cultivation",
+                 "planning"
+                ],
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "INDEPENDENT"
+                 }
+                },
+                "widget-data-path": "is_land_recorded",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Yes",
+                   "value": true
+                  },
+                  {
+                   "label": "No",
+                   "value": false
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Is there an earlier record?",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "land_id",
+                "oan-land-picker": true,
+                "widget": "text",
+                "widget-data-options": {
+                 "actions": [
+                  {
+                   "action": "show",
+                   "condition": {
+                    "field": "cluster_status",
+                    "operator": "contains",
+                    "value": "INDEPENDENT"
+                   }
+                  },
+                  {
+                   "action": "require",
+                   "condition": {
+                    "field": "cluster_status",
+                    "operator": "contains",
+                    "value": "INDEPENDENT"
+                   }
+                  }
+                 ]
+                },
+                "widget-data-path": "land_id",
+                "widget-data-validation": {
+                 "maxLength": 50,
+                 "pattern": "\\S",
+                 "patternMessage": "validation_land_id"
+                },
+                "widget-label": "Land ID",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "is_plot_not_registered",
+                "oan-fill": "registered",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "INDEPENDENT"
+                 }
+                },
+                "widget-data-path": "is_plot_not_registered",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Yes",
+                   "value": false
+                  },
+                  {
+                   "label": "No",
+                   "value": true
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Is plot registered?",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "land_area",
+                "oan-fill": "land",
+                "widget": "number",
+                "widget-data-format": {
+                 "decimalPlaces": 2,
+                 "numericType": "decimal",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "INDEPENDENT"
+                 }
+                },
+                "widget-data-path": "land_area",
+                "widget-label": "Total land area (hectares)",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "ownership_type",
+                "oan-fill": "land",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "INDEPENDENT"
+                 }
+                },
+                "widget-data-path": "ownership_type",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "LAND_OWNERSHIP_TYPE",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Ownership Type",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "soil_fertility_type",
+                "oan-fill": "land",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "INDEPENDENT"
+                 }
+                },
+                "widget-data-path": "soil_fertility_type",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "SOIL_FERTILITY",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Soil Fertility",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "region",
+                "oan-fill": "land",
+                "oan-hide-when-empty": true,
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "INDEPENDENT"
+                 }
+                },
+                "widget-data-path": "region",
+                "widget-data-source": {
+                 "endpoint": "geo-level-values",
+                 "labelKey": "name",
+                 "method": "POST",
+                 "params": {
+                  "data_type": "geo",
+                  "field_name": "region",
+                  "parent": "ET"
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "id"
+                },
+                "widget-label": "Region",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "zone",
+                "oan-fill": "land",
+                "oan-hide-when-empty": true,
+                "oan-parent-column": "region",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "INDEPENDENT"
+                 }
+                },
+                "widget-data-path": "zone",
+                "widget-data-source": {
+                 "dependsOn": "oan-parent-cell",
+                 "endpoint": "geo-level-values",
+                 "labelKey": "name",
+                 "method": "POST",
+                 "params": {
+                  "data_type": "geo",
+                  "field_name": "zone",
+                  "parent": "region"
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "id"
+                },
+                "widget-label": "Zone",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "woreda",
+                "oan-fill": "land",
+                "oan-hide-when-empty": true,
+                "oan-parent-column": "zone",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "INDEPENDENT"
+                 }
+                },
+                "widget-data-path": "woreda",
+                "widget-data-source": {
+                 "dependsOn": "oan-parent-cell",
+                 "endpoint": "geo-level-values",
+                 "labelKey": "name",
+                 "method": "POST",
+                 "params": {
+                  "data_type": "geo",
+                  "field_name": "woreda",
+                  "parent": "zone"
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "id"
+                },
+                "widget-label": "Woreda",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "kebele",
+                "oan-fill": "land",
+                "oan-hide-when-empty": true,
+                "oan-parent-column": "woreda",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "INDEPENDENT"
+                 }
+                },
+                "widget-data-path": "kebele",
+                "widget-data-source": {
+                 "dependsOn": "oan-parent-cell",
+                 "endpoint": "geo-level-values",
+                 "labelKey": "name",
+                 "method": "POST",
+                 "params": {
+                  "data_type": "geo",
+                  "field_name": "kebele",
+                  "parent": "woreda"
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "id"
+                },
+                "widget-label": "Kebele",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "other_kebele",
+                "oan-fill": "land",
+                "oan-hide-when-empty": true,
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "INDEPENDENT"
+                 }
+                },
+                "widget-data-path": "other_kebele",
+                "widget-label": "Kebele (other)",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "latitude",
+                "oan-fill": "land",
+                "oan-hide-when-empty": true,
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "INDEPENDENT"
+                 }
+                },
+                "widget-data-path": "latitude",
+                "widget-label": "Latitude",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Land details",
+                "column-key": "longitude",
+                "oan-fill": "land",
+                "oan-hide-when-empty": true,
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "INDEPENDENT"
+                 }
+                },
+                "widget-data-path": "longitude",
+                "widget-label": "Longitude",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Sowing Details",
+                "column-key": "season",
+                "oan-fill": "season",
+                "widget": "select",
+                "widget-data-options": {
+                 "actions": [
+                  {
+                   "action": "show",
+                   "condition": {
+                    "field": "cluster_status",
+                    "operator": "contains",
+                    "value": "INDEPENDENT"
+                   }
+                  },
+                  {
+                   "action": "require",
+                   "condition": {
+                    "field": "cluster_status",
+                    "operator": "contains",
+                    "value": "INDEPENDENT"
+                   }
+                  }
+                 ]
+                },
+                "widget-data-path": "season",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "CROP_SEASON",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Season",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Sowing Details",
+                "column-key": "plot_category",
+                "oan-fill": "earlier",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "INDEPENDENT"
+                 }
+                },
+                "widget-data-path": "plot_category",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "PLOT_CATEGORY",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Crop life cycle",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Sowing Details",
+                "column-key": "commodity",
+                "widget": "select",
+                "widget-data-options": {
+                 "actions": [
+                  {
+                   "action": "show",
+                   "condition": {
+                    "field": "cluster_status",
+                    "operator": "contains",
+                    "value": "INDEPENDENT"
+                   }
+                  },
+                  {
+                   "action": "require",
+                   "condition": {
+                    "field": "cluster_status",
+                    "operator": "contains",
+                    "value": "INDEPENDENT"
+                   }
+                  }
+                 ]
+                },
+                "widget-data-path": "commodity",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "CROP_COMMODITY",
+                  "data_type": "attribute",
+                  "page_size": 300
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Actual crop name",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Sowing Details",
+                "column-key": "sowing_date",
+                "widget": "date",
+                "widget-data-format": {
+                 "calendar": "gregory",
+                 "dateFormat": "DD/MM/YYYY",
+                 "inputMethod": "picker"
+                },
+                "widget-data-options": {
+                 "actions": [
+                  {
+                   "action": "show",
+                   "condition": {
+                    "field": "cluster_status",
+                    "operator": "contains",
+                    "value": "INDEPENDENT"
+                   }
+                  },
+                  {
+                   "action": "require",
+                   "condition": {
+                    "field": "cluster_status",
+                    "operator": "contains",
+                    "value": "INDEPENDENT"
+                   }
+                  }
+                 ],
+                 "minDate": "1900-01-01",
+                 "minDateMessage": "validation_sowing_date_min"
+                },
+                "widget-data-path": "sowing_date",
+                "widget-label": "Sowing date",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Sowing Details",
+                "column-key": "sowing_date_ec",
+                "column-visible-in-table": false,
+                "widget": "oan-ethiopian-twin",
+                "widget-data-path": "sowing_date_ec",
+                "widget-gregorian-field": "sowing_date",
+                "widget-label": "sowing_date_ec",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Sowing Details",
+                "column-key": "area_sown",
+                "widget": "number",
+                "widget-data-format": {
+                 "decimalPlaces": 2,
+                 "numericType": "decimal",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-options": {
+                 "actions": [
+                  {
+                   "action": "show",
+                   "condition": {
+                    "field": "cluster_status",
+                    "operator": "contains",
+                    "value": "INDEPENDENT"
+                   }
+                  },
+                  {
+                   "action": "require",
+                   "condition": {
+                    "field": "cluster_status",
+                    "operator": "contains",
+                    "value": "INDEPENDENT"
+                   }
+                  }
+                 ]
+                },
+                "widget-data-path": "area_sown",
+                "widget-label": "Area sown (hectares)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Sowing Details",
+                "column-key": "fertilizer_type",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "INDEPENDENT"
+                 }
+                },
+                "widget-data-path": "fertilizer_type",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "FERTILIZER_TYPE",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Actual Fertilizer Type",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Sowing Details",
+                "column-key": "fertilizer_qty",
+                "widget": "number",
+                "widget-data-format": {
+                 "decimalPlaces": 2,
+                 "numericType": "decimal",
+                 "textAlign": "right",
+                 "thousandSeparator": ","
+                },
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "INDEPENDENT"
+                 }
+                },
+                "widget-data-path": "fertilizer_qty",
+                "widget-label": "Actual Fertilizer Quantity (kg)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Sowing Details",
+                "column-key": "has_pest_disease",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "INDEPENDENT"
+                 }
+                },
+                "widget-data-path": "has_pest_disease",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Yes",
+                   "value": true
+                  },
+                  {
+                   "label": "No",
+                   "value": false
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Pest / Disease Occurrence",
+                "widget-readonly": false,
+                "widget-type": "input"
+               }
+              ],
+              "widget-data-dialog-title-add": "Add Sowing",
+              "widget-data-dialog-title-edit": "Edit Sowing",
+              "widget-data-operations": {
+               "add": true,
+               "edit": true,
+               "remove": true
+              },
+              "widget-data-path": "ee41a5f0-a5b6-5a9c-a853-f5c728e4d4b2.records",
+              "widget-data-visible-columns": [
+               "land_id",
+               "cluster_land_id",
+               "cluster_name",
+               "commodity",
+               "area_sown",
+               "cluster_area_sown",
+               "sowing_date"
+              ],
+              "widget-id": "cs_sowing_details_table",
+              "widget-label": "Sowing",
+              "widget-readonly": false,
+              "widget-required": true,
+              "widget-type": "dialog-table"
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "section-editable": true,
+        "section-id": "cropsown_sowing_details_section_01",
+        "section-title": "Sowing Details"
+       },
+       "section_weightage": 10.0,
+       "tab_section_id": "a46fe041-df47-40c6-b799-85797f1b22be"
+      },
+      {
+       "cr_auto_approve_for_agent_portal": false,
+       "cr_auto_approve_for_bene_portal": false,
+       "cr_auto_approve_for_partner": false,
+       "cr_auto_approve_for_staff_portal": false,
+       "documents_required": false,
+       "is_core_section": false,
+       "is_list": true,
+       "no_of_verifications_required": 0,
+       "register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c",
+       "register_purpose": "TABLE",
+       "register_relation": "DESCENDANT",
+       "section_description": "Infestation incident details",
+       "section_id": "cropsown_infestation_details_section_01",
+       "section_mnemonic": "cs_infestation_details",
+       "section_order": 4,
+       "section_register_id": "17cab427-590c-5db2-b6dc-5e224de97f65",
+       "section_ui_schema": {
+        "panels": [
+         {
+          "panel-id": "horizontal_panel_cs_infestation_details",
+          "panel-orientation": "horizontal",
+          "panels": [
+           {
+            "panel-id": "vertical_panel_cs_infestation_details_1",
+            "panel-orientation": "vertical",
+            "widgets": [
+             {
+              "oan-sowing-register": "ee41a5f0-a5b6-5a9c-a853-f5c728e4d4b2",
+              "widget": "dialog-table",
+              "widget-data-add-label": "add_infestation_line",
+              "widget-data-columns": [
+               {
+                "column-key": "infestation_id",
+                "widget": "text",
+                "widget-data-path": "infestation_id",
+                "widget-label": "Incident record ID",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "land_id",
+                "oan-sowing": "land",
+                "widget": "text",
+                "widget-data-path": "land_id",
+                "widget-data-validation": {
+                 "maxLength": 50,
+                 "pattern": "\\S",
+                 "patternMessage": "validation_land_id"
+                },
+                "widget-label": "Land ID",
+                "widget-readonly": false,
+                "widget-required": true,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "cluster_status",
+                "oan-sowing": "cluster_status",
+                "widget": "select",
+                "widget-data-path": "cluster_status",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "CLUSTER_STATUS",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Cluster / non cluster status",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "cluster_name",
+                "oan-sowing": "cluster_name",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "cluster_status",
+                  "operator": "contains",
+                  "value": "CLUSTERED"
+                 }
+                },
+                "widget-data-path": "cluster_name",
+                "widget-label": "Farmer production cluster name",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "commodity",
+                "oan-sowing": "commodity",
+                "widget": "select",
+                "widget-data-path": "commodity",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "CROP_COMMODITY",
+                  "data_type": "attribute",
+                  "page_size": 300
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Crop type affected",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "infestation_type",
+                "oan-row-validation": {
+                 "required": true
+                },
+                "widget": "select",
+                "widget-data-path": "infestation_type",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "INFESTATION_TYPE",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Type of infestation",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "pest_type",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_PEST"
+                 }
+                },
+                "widget-data-path": "pest_type",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "PEST",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Pest type",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "pest_name",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_PEST"
+                 }
+                },
+                "widget-data-path": "pest_name",
+                "widget-label": "Pest name",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "pesticide_method",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_PEST"
+                 }
+                },
+                "widget-data-path": "pesticide_method",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "PEST_CONTROL_ACTION",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Method of control (pest)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "pesticide_type",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_PEST"
+                 }
+                },
+                "widget-data-path": "pesticide_type",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Insecticide",
+                   "value": "insecticide"
+                  },
+                  {
+                   "label": "Fungicide",
+                   "value": "fungicide"
+                  },
+                  {
+                   "label": "Herbicide",
+                   "value": "herbicide"
+                  },
+                  {
+                   "label": "Rodenticide",
+                   "value": "rodenticide"
+                  },
+                  {
+                   "label": "Bactericide",
+                   "value": "bactericide"
+                  },
+                  {
+                   "label": "Nematicide",
+                   "value": "nematicide"
+                  },
+                  {
+                   "label": "Acaricide / miticide",
+                   "value": "acaricide"
+                  },
+                  {
+                   "label": "Molluscicide",
+                   "value": "molluscicide"
+                  },
+                  {
+                   "label": "Termiticide",
+                   "value": "termiticide"
+                  },
+                  {
+                   "label": "Avicide",
+                   "value": "avicide"
+                  },
+                  {
+                   "label": "Piscicide",
+                   "value": "piscicide"
+                  },
+                  {
+                   "label": "Algicide",
+                   "value": "algicide"
+                  },
+                  {
+                   "label": "Virucide",
+                   "value": "virucide"
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Pesticide type",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "pesticide_name",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_PEST"
+                 }
+                },
+                "widget-data-path": "pesticide_name",
+                "widget-label": "Pesticide name",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "pesticide_frequency",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_PEST"
+                 }
+                },
+                "widget-data-path": "pesticide_frequency",
+                "widget-label": "Frequency of application",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "weed_type",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_WEED"
+                 }
+                },
+                "widget-data-path": "weed_type",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "WEED",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Weed type",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "weed_name",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_WEED"
+                 }
+                },
+                "widget-data-path": "weed_name",
+                "widget-label": "Weed name",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "weed_control_method",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_WEED"
+                 }
+                },
+                "widget-data-path": "weed_control_method",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Chemical spray",
+                   "value": "chemical_spray"
+                  },
+                  {
+                   "label": "Hand picking",
+                   "value": "hand_picking"
+                  },
+                  {
+                   "label": "Early harvesting",
+                   "value": "early_harvesting"
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Method of control (weed)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "weedicide_type",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_WEED"
+                 }
+                },
+                "widget-data-path": "weedicide_type",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Pre-emergent herbicide",
+                   "value": "pre_emergent"
+                  },
+                  {
+                   "label": "Post-emergent herbicide",
+                   "value": "post_emergent"
+                  },
+                  {
+                   "label": "Systemic herbicide",
+                   "value": "systemic"
+                  },
+                  {
+                   "label": "Contact herbicide",
+                   "value": "contact"
+                  },
+                  {
+                   "label": "Graminicide",
+                   "value": "graminicide"
+                  },
+                  {
+                   "label": "Broadleaf herbicide",
+                   "value": "broadleaf"
+                  },
+                  {
+                   "label": "Sedge herbicide",
+                   "value": "sedge"
+                  },
+                  {
+                   "label": "Aquatic herbicide",
+                   "value": "aquatic"
+                  },
+                  {
+                   "label": "Foliar herbicide",
+                   "value": "foliar"
+                  },
+                  {
+                   "label": "Soil herbicide",
+                   "value": "soil"
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Weedicide type",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "weedicide_name",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_WEED"
+                 }
+                },
+                "widget-data-path": "weedicide_name",
+                "widget-label": "Weedicide name",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "weedicide_frequency",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_WEED"
+                 }
+                },
+                "widget-data-path": "weedicide_frequency",
+                "widget-label": "Frequency of application",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "disease_type",
+                "widget": "multi-select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_DISEASE"
+                 }
+                },
+                "widget-data-path": "disease_type",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "CROP_DISEASE",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Disease type",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "disease_name",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_DISEASE"
+                 }
+                },
+                "widget-data-path": "disease_name",
+                "widget-label": "Disease name",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "disease_control_method",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_DISEASE"
+                 }
+                },
+                "widget-data-path": "disease_control_method",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Chemical spray",
+                   "value": "chemical_spray"
+                  },
+                  {
+                   "label": "Hand picking",
+                   "value": "hand_picking"
+                  },
+                  {
+                   "label": "Early harvesting",
+                   "value": "early_harvesting"
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Method of control (disease)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "fungicide_type",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_DISEASE"
+                 }
+                },
+                "widget-data-path": "fungicide_type",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Fungicide",
+                   "value": "fungicide"
+                  },
+                  {
+                   "label": "Bactericide",
+                   "value": "bactericide"
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Fungicide/bactericide type",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "fungicide_name",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_DISEASE"
+                 }
+                },
+                "widget-data-path": "fungicide_name",
+                "widget-label": "Fungicide/bactericide name",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "disease_frequency_of_application",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_DISEASE"
+                 }
+                },
+                "widget-data-path": "disease_frequency_of_application",
+                "widget-label": "Frequency of application",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "nutrient_type",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_NUTRIENT_DEFICIENCY"
+                 }
+                },
+                "widget-data-path": "nutrient_type",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Macronutrient",
+                   "value": "macronutrient"
+                  },
+                  {
+                   "label": "Secondary nutrient",
+                   "value": "secondary_nutrient"
+                  },
+                  {
+                   "label": "Micronutrient",
+                   "value": "micronutrient"
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Nutrient type",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "nutrient_name",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_NUTRIENT_DEFICIENCY"
+                 }
+                },
+                "widget-data-path": "nutrient_name",
+                "widget-label": "Nutrient name",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "nutrient_control_method",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_NUTRIENT_DEFICIENCY"
+                 }
+                },
+                "widget-data-path": "nutrient_control_method",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Soil application",
+                   "value": "soil_application"
+                  },
+                  {
+                   "label": "Foliar spray",
+                   "value": "foliar_spray"
+                  },
+                  {
+                   "label": "Organic amendment",
+                   "value": "organic_amendment"
+                  },
+                  {
+                   "label": "Cultural (e.g. liming, crop rotation)",
+                   "value": "cultural"
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Method of control (nutrient)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "nutrient_fertilizer_type",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_NUTRIENT_DEFICIENCY"
+                 }
+                },
+                "widget-data-path": "nutrient_fertilizer_type",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Organic",
+                   "value": "organic"
+                  },
+                  {
+                   "label": "Inorganic",
+                   "value": "inorganic"
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Fertilizer/amendment type",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "nutrient_fertilizer_name",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_NUTRIENT_DEFICIENCY"
+                 }
+                },
+                "widget-data-path": "nutrient_fertilizer_name",
+                "widget-label": "Fertilizer/amendment name",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "nutrient_frequency_of_application",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_NUTRIENT_DEFICIENCY"
+                 }
+                },
+                "widget-data-path": "nutrient_frequency_of_application",
+                "widget-label": "Frequency of application",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "shock_type",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_CLIMATIC_SHOCK"
+                 }
+                },
+                "widget-data-path": "shock_type",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Frost",
+                   "value": "frost"
+                  },
+                  {
+                   "label": "Flood",
+                   "value": "flood"
+                  },
+                  {
+                   "label": "Hail",
+                   "value": "hail"
+                  },
+                  {
+                   "label": "Drought",
+                   "value": "drought"
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Shock type",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "shock_event_name",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_CLIMATIC_SHOCK"
+                 }
+                },
+                "widget-data-path": "shock_event_name",
+                "widget-label": "Shock event name/description",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "climate_control_method",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_CLIMATIC_SHOCK"
+                 }
+                },
+                "widget-data-path": "climate_control_method",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Drainage",
+                   "value": "drainage"
+                  },
+                  {
+                   "label": "Irrigation",
+                   "value": "irrigation"
+                  },
+                  {
+                   "label": "Shelter/covering",
+                   "value": "shelter"
+                  },
+                  {
+                   "label": "Replanting",
+                   "value": "replanting"
+                  },
+                  {
+                   "label": "Windbreak",
+                   "value": "windbreak"
+                  },
+                  {
+                   "label": "None",
+                   "value": "none"
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Method of control (climate)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "recovery_input_type",
+                "widget": "select",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_CLIMATIC_SHOCK"
+                 }
+                },
+                "widget-data-path": "recovery_input_type",
+                "widget-data-source": {
+                 "options": [
+                  {
+                   "label": "Soil conditioner",
+                   "value": "soil_conditioner"
+                  },
+                  {
+                   "label": "Replanting material",
+                   "value": "replanting_material"
+                  },
+                  {
+                   "label": "Irrigation equipment",
+                   "value": "irrigation_equipment"
+                  },
+                  {
+                   "label": "None",
+                   "value": "none"
+                  }
+                 ],
+                 "type": "static"
+                },
+                "widget-label": "Recovery input type",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "recovery_input_name",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_CLIMATIC_SHOCK"
+                 }
+                },
+                "widget-data-path": "recovery_input_name",
+                "widget-label": "Recovery input name",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "climate_frequency_of_application",
+                "widget": "text",
+                "widget-data-options": {
+                 "action": "show",
+                 "condition": {
+                  "field": "infestation_type",
+                  "operator": "contains",
+                  "value": "INFT_CLIMATIC_SHOCK"
+                 }
+                },
+                "widget-data-path": "climate_frequency_of_application",
+                "widget-label": "Frequency of application",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "growth_stage",
+                "widget": "select",
+                "widget-data-path": "growth_stage",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "CROP_GROWTH_STAGE",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Growth Stage",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "observation_date",
+                "oan-row-validation": {
+                 "required": true
+                },
+                "widget": "date",
+                "widget-data-format": {
+                 "calendar": "gregory",
+                 "dateFormat": "DD/MM/YYYY",
+                 "inputMethod": "picker"
+                },
+                "widget-data-options": {
+                 "minDate": "1900-01-01",
+                 "minDateMessage": "validation_observation_date_min"
+                },
+                "widget-data-path": "observation_date",
+                "widget-data-placeholder": "Day/month/year",
+                "widget-label": "Date of observation",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "observation_date_ec",
+                "column-visible-in-table": false,
+                "widget": "oan-ethiopian-twin",
+                "widget-data-path": "observation_date_ec",
+                "widget-gregorian-field": "observation_date",
+                "widget-label": "observation_date_ec",
+                "widget-readonly": true,
+                "widget-type": "input"
+               },
+               {
+                "column-key": "severity_level",
+                "oan-row-validation": {
+                 "required": true
+                },
+                "widget": "select",
+                "widget-data-path": "severity_level",
+                "widget-data-source": {
+                 "endpoint": "values",
+                 "labelKey": "value_display",
+                 "method": "POST",
+                 "params": {
+                  "attribute_id": "INFESTATION_SEVERITY",
+                  "data_type": "attribute",
+                  "page_size": 200
+                 },
+                 "service": "get_master_data",
+                 "type": "api",
+                 "valueKey": "value_id"
+                },
+                "widget-label": "Severity Level",
+                "widget-readonly": false,
+                "widget-type": "input"
+               },
+               {
+                "column-group": "Damage metrics",
+                "column-key": "estimated_damage_pct",
+                "oan-row-validation": {
+                 "max": 100,
+                 "min": 0,
+                 "pattern": "^\\s*(100([.]0*)?|[0-9]{1,2}([.][0-9]*)?|[.][0-9]+)\\s*%?\\s*$",
+                 "patternMessage": "validation_damage_percent"
+                },
+                "widget": "text",
+                "widget-data-path": "estimated_damage_pct",
+                "widget-data-placeholder": "A percentage from 0 to 100",
+                "widget-label": "Estimated Crop Damage (%)",
+                "widget-readonly": false,
+                "widget-type": "input"
+               }
+              ],
+              "widget-data-dialog-title-add": "Add Infestation Incident",
+              "widget-data-dialog-title-edit": "Edit Infestation Incident",
+              "widget-data-operations": {
+               "add": true,
+               "edit": true,
+               "remove": true
+              },
+              "widget-data-path": "17cab427-590c-5db2-b6dc-5e224de97f65.records",
+              "widget-data-visible-columns": [
+               "land_id",
+               "commodity",
+               "infestation_type",
+               "severity_level",
+               "estimated_damage_pct"
+              ],
+              "widget-id": "cs_infestation_details_table",
+              "widget-label": "Infestation Incidents",
+              "widget-readonly": false,
+              "widget-required": false,
+              "widget-type": "dialog-table"
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "section-editable": true,
+        "section-id": "cropsown_infestation_details_section_01",
+        "section-title": "Infestation Incident Details"
+       },
+       "section_weightage": 10.0,
+       "tab_section_id": "fda09d66-1658-442e-a71a-c465217b1eb9"
+      }
+     ],
+     "tab_id": "56ce9d3d-eb8d-44b5-b175-ff9189ac1c3a",
+     "tab_label": "cropsown_sowing_intake_tab",
+     "tab_order": 10
+    }
+   ],
+   "used_only_in_ingestion_pipeline": false
+  },
+  "register_id": "6b06a95a-9a6c-5a33-a33d-c1625716c59c"
+ }
+}

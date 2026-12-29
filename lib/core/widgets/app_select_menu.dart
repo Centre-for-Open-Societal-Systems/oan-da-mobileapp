@@ -37,6 +37,8 @@ class AppSelectMenu extends StatelessWidget {
     this.panelHint,
     this.emphasized = false,
     this.fill,
+    this.checkedIds,
+    this.onTapOutside,
   });
 
   final String label;
@@ -51,10 +53,17 @@ class AppSelectMenu extends StatelessWidget {
   final bool emphasized;
   final Color? fill;
 
+  /// Chosen options of a field that takes several. When set, each row shows a
+  /// checkbox and the field shows its whole value.
+  final Set<String>? checkedIds;
+
+  /// Called for a tap outside the field and its panel while [open].
+  final VoidCallback? onTapOutside;
+
   @override
   Widget build(BuildContext context) {
     final bool filled = AppFieldStyle.hasText(value);
-    return Column(
+    final Widget menu = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         if (label.isNotEmpty) ...<Widget>[
@@ -81,11 +90,18 @@ class AppSelectMenu extends StatelessWidget {
                 child: Row(
                   children: <Widget>[
                     Expanded(
-                      child: Text(
-                        filled ? value : hint,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppFieldStyle.textStyle(filled),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          vertical: checkedIds == null ? 0 : 12,
+                        ),
+                        child: Text(
+                          filled ? value : hint,
+                          maxLines: checkedIds == null ? 1 : null,
+                          overflow: checkedIds == null
+                              ? TextOverflow.ellipsis
+                              : null,
+                          style: AppFieldStyle.textStyle(filled),
+                        ),
                       ),
                     ),
                     Icon(
@@ -113,6 +129,10 @@ class AppSelectMenu extends StatelessWidget {
         ],
       ],
     );
+    if (!open || onTapOutside == null) {
+      return menu;
+    }
+    return TapRegion(onTapUpOutside: (_) => onTapOutside!(), child: menu);
   }
 
   Widget _optionList() {
@@ -132,7 +152,9 @@ class AppSelectMenu extends StatelessWidget {
         for (final AppSelectOption option in options)
           _AppSelectRow(
             option: option,
-            selected: option.id == selectedId,
+            selected:
+                checkedIds?.contains(option.id) ?? option.id == selectedId,
+            checkbox: checkedIds != null,
             onTap: option.enabled ? () => onSelect(option.id) : null,
           ),
       ],
@@ -151,11 +173,13 @@ class _AppSelectRow extends StatelessWidget {
   const _AppSelectRow({
     required this.option,
     required this.selected,
+    required this.checkbox,
     required this.onTap,
   });
 
   final AppSelectOption option;
   final bool selected;
+  final bool checkbox;
   final VoidCallback? onTap;
 
   @override
@@ -176,6 +200,14 @@ class _AppSelectRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           child: Row(
             children: <Widget>[
+              if (checkbox) ...<Widget>[
+                Icon(
+                  selected ? Icons.check_box : Icons.check_box_outline_blank,
+                  color: selected ? AppColors.primary : AppFieldStyle.caret,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: option.subtitle.isEmpty
                     ? title
@@ -217,7 +249,7 @@ class _AppSelectRow extends StatelessWidget {
                   ),
                 ),
               ],
-              if (selected)
+              if (selected && !checkbox)
                 const Icon(Icons.check, color: AppColors.primary, size: 18),
             ],
           ),
@@ -225,7 +257,7 @@ class _AppSelectRow extends StatelessWidget {
       ),
     );
     if (option.enabled) {
-      return row;
+      return checkbox ? Semantics(checked: selected, child: row) : row;
     }
     return Semantics(enabled: false, child: row);
   }

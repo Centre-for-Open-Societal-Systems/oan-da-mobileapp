@@ -84,7 +84,6 @@ void main() {
                         foundationalId: fayda,
                       ),
                       formName: 'livestock',
-                      finalizeOnConfirm: true,
                     ),
                   ),
                 ),

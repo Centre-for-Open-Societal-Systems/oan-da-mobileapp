@@ -5051,11 +5051,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get visitEvidenceNoGrievances => 'አቤቱታ አልተገኘም';
 
   @override
-  String visitEvidenceDocumentsSaved(String ticketId) {
-    return 'ለቅሬታ $ticketId የተያያዙ ሰነዶች ተቀምጠዋል።';
-  }
-
-  @override
   String get visitEvidenceVerified => 'አቤቱታው ተረጋግጧል። አሁን ሰነዶችን መስቀል ይችላሉ።';
 
   @override
@@ -6890,14 +6885,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get grievanceOpenFailed => 'ፋይሉ አልተከፈተም።';
 
   @override
-  String get grievanceUploadFile => 'JPG፣ PNG፣ PDF፣ MP3 ወይም WAV ፋይል ይስቀሉ';
-
-  @override
-  String grievanceUploadRoom(int count) {
-    return 'ተጨማሪ $count ሰነዶች ማከል ይችላሉ። እያንዳንዱ ሰነድ ከ10 ሜባ መብለጥ የለበትም።';
-  }
-
-  @override
   String grievanceUploadAttach(String ticketId) {
     return 'የተመረጡ ሰነዶች ሲላኩ ከ$ticketId ጋር ይያያዛሉ።';
   }
@@ -6906,45 +6893,14 @@ class AppLocalizationsAm extends AppLocalizations {
   String get grievanceRemove => 'አስወግድ';
 
   @override
-  String get grievanceUploadResult => 'የማስረጃ ስቀላ ውጤት';
-
-  @override
-  String grievanceUploadSaved(int count) {
-    return '$count ሰነዶች በተሳካ ሁኔታ ተልከዋል';
-  }
-
-  @override
-  String grievanceUploadFailedLine(int count) {
-    return '$count ሰነድ መላክ አልተሳካም። ያልተሳካውን ሰነድ እንደገና መሞከር ይችላሉ።';
-  }
-
-  @override
-  String grievanceSubmissionResults(int count) {
-    return 'የመላኪያ ውጤቶች ($count ሰነዶች)';
-  }
-
-  @override
   String get grievanceSubmittedOk => 'በተሳካ ሁኔታ ተልኳል';
 
   @override
   String get grievanceStatusFailed => 'አልተሳካም';
 
   @override
-  String grievanceRetryNote(int count) {
-    return 'የተላኩት $count ሰነዶች ተቀምጠዋል። እንደገና መሞከር ያልተሳካውን ሰነድ ብቻ ይልካል።';
-  }
-
-  @override
   String grievanceRetryFailed(int count) {
-    return 'ያልተሳካውን እንደገና ሞክር($count)';
-  }
-
-  @override
-  String get grievanceDocumentsUploaded => 'ሰነዶች ተስቀለዋል';
-
-  @override
-  String grievanceDocumentsUploadedBody(String ticketId) {
-    return 'ለቅሬታ $ticketId የተያያዙ ሰነዶች ተቀምጠዋል። ገበሬው በኤስኤምኤስ ይነገረዋል።';
+    return 'ያልተሳካውን እንደገና ሞክር ($count)';
   }
 
   @override
@@ -7029,7 +6985,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get raiseMobileHint => '09xxxxxxxxx';
 
   @override
-  String get raiseMobileRule => 'ቢያንስ 6 ቁምፊዎች።';
+  String get raiseMobileRule => 'የኢትዮጵያ ሞባይል፣ ለምሳሌ 0911234567።';
 
   @override
   String get raiseSelectRegion => 'ክልል ይምረጡ';
@@ -7054,9 +7010,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get raiseSubmitterName => 'የአቅራቢ ስም';
-
-  @override
-  String get raiseMark => 'XXXXX';
 
   @override
   String get raiseMobile => 'የመገኛ ሞባይል';
@@ -7089,9 +7042,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get raiseSubjectRule => 'ርዕስ ቢያንስ 20 ቁምፊዎች መያዝ አለበት።';
-
-  @override
-  String get raiseDescriptionRule => 'መግለጫ ቢያንስ 20 ቁምፊዎች መያዝ አለበት።';
 
   @override
   String get raiseRecord => 'ቅዳ';
@@ -7134,6 +7084,15 @@ class AppLocalizationsAm extends AppLocalizations {
   String get grievanceDuplicateOf => 'የተደገመበት ቅሬታ';
 
   @override
+  String get grievanceOutsideArea => 'ይህን ቅሬታ ማየት አይችሉም፦ ከእርስዎ አካባቢ ውጭ ነው።';
+
+  @override
+  String get grievanceNotFound => 'ይህ ቅሬታ አልተገኘም።';
+
+  @override
+  String get grievanceLoadFailed => 'ይህን ቅሬታ መጫን አልተቻለም።';
+
+  @override
   String get raiseAttachments => 'አባሪዎች';
 
   @override
@@ -7157,9 +7116,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get raiseAnonymous => 'ስም ሳይገለጽ አስገባ (የአቅራቢውን ማንነት በሪፖርቶች ደብቅ)።';
-
-  @override
-  String get raiseSaveDraft => 'ረቂቅ አስቀምጥ';
 
   @override
   String get rescheduleVisit => 'ጉብኝት ቀይር';
@@ -7630,7 +7586,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get grievanceQueueEmptyTitle => 'እስካሁን ቅሬታ የለም';
 
   @override
-  String get grievanceQueueEmptyMessage => 'ለእርስዎ የተመደቡ ቲኬቶች እዚህ ይታያሉ።';
+  String get grievanceQueueEmptyMessage => 'የሚያቀርቧቸው ቅሬታዎች እዚህ ይታያሉ።';
 
   @override
   String get planFarmerEmpty => 'ይህን ጉብኝት ለማቀድ ገበሬ ይምረጡ።';
@@ -7678,7 +7634,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String grievanceSubmitSuccessBody(String ticket) {
-    return 'የውጭ መያዣ መታወቂያ $ticket። ሁኔታው ከቅሬታ አገልግሎቱ ይመጣል፤ አቅራቢው በእያንዳንዱ ለውጥ ይነገራል።\nማጣቀሻ: $ticket';
+    return 'የውጭ መያዣ መታወቂያ $ticket። ሁኔታው ከቅሬታ አገልግሎቱ ይመጣል፤ አቅራቢው በእያንዳንዱ ለውጥ ይነገራል።';
   }
 
   @override
@@ -7706,4 +7662,315 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get raiseFarmerSearchHint => 'ስም፣ የገበሬ መታወቂያ ወይም ስልክ ይፈልጉ';
+
+  @override
+  String get cropChooseLand => 'መሬት ይምረጡ';
+
+  @override
+  String get cropUseLocation => 'አሁን ያለሁበትን ቦታ ተጠቀም';
+
+  @override
+  String get cropUpdateLocation => 'ወደ አሁኑ ቦታዬ አዘምን';
+
+  @override
+  String get cropClearLocation => 'አጽዳ';
+
+  @override
+  String get cropLocationHint => 'በሰብሉ ቦታ ላይ ቆመው የመሣሪያውን አካባቢ ይጠቀሙ።';
+
+  @override
+  String get cropSurveySubmit => 'የተዘራ ሰብል ዳሰሳ ላክ';
+
+  @override
+  String get grievanceNotSubmitted => 'ቅሬታው አልገባም';
+
+  @override
+  String get grievanceNetworkError =>
+      'አገልጋዩን ማግኘት አልተቻለም። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።';
+
+  @override
+  String get grievanceSessionEnded => 'ክፍለ ጊዜዎ አብቅቷል። እባክዎ እንደገና ይግቡ።';
+
+  @override
+  String get grievanceSubmitTryAgain => 'ቅሬታውን ማስገባት አልተቻለም። እባክዎ እንደገና ይሞክሩ።';
+
+  @override
+  String get grievanceSubmitting => 'በማስገባት ላይ…';
+
+  @override
+  String get grievanceCategoriesUnavailable => 'ምድቦች አይገኙም';
+
+  @override
+  String get grievanceCategoriesFailed => 'የቅሬታ ምድቦችን መጫን አልተቻለም።';
+
+  @override
+  String get grievanceQueuedTitle => 'ለቅሬታ አገልግሎት ወረፋ ላይ ነው';
+
+  @override
+  String get grievanceQueuedReason => 'የቅሬታ አገልግሎቱ ለጊዜው አይገኝም።';
+
+  @override
+  String grievanceQueuedBody(String reason) {
+    return '$reason በራሱ ይተላለፋል፤ የውጭ መያዣ መታወቂያው ያኔ ይሰጣል።';
+  }
+
+  @override
+  String get grievanceQueuedReference => 'ወረፋ ላይ';
+
+  @override
+  String grievanceReference(String reference) {
+    return 'ማጣቀሻ: $reference';
+  }
+
+  @override
+  String get grievancePinTitle => 'የሁኔታ መከታተያ ፒንዎ';
+
+  @override
+  String get grievancePinHint =>
+      'ይህን ፒን በሚስጥር ይያዙ። በኤስኤምኤስ ወይም በኢሜይል አገናኝ ይደርስዎታል፤ ቅሬታዎን ለማየት ይክፈቱትና ይህን ፒን ያስገቡ።';
+
+  @override
+  String grievancePinLabel(String digits) {
+    return 'የሁኔታ ፒን $digits';
+  }
+
+  @override
+  String raiseDescriptionMin(int count) {
+    return 'መግለጫ ቢያንስ $count ቁምፊዎች መያዝ አለበት።';
+  }
+
+  @override
+  String get raiseNameFromRecord => 'ስምዎ፣ ከDA መዝገብዎ።';
+
+  @override
+  String get raiseEmail => 'ኢሜይል';
+
+  @override
+  String get raiseEmailHint => 'name@example.org';
+
+  @override
+  String get raiseEmailRule => 'አማራጭ።';
+
+  @override
+  String get raiseEmailInvalid =>
+      'ትክክለኛ የኢሜይል አድራሻ ያስገቡ፣ ለምሳሌ name@example.org።';
+
+  @override
+  String get raiseRegionFirst => 'መጀመሪያ ክልል ይምረጡ';
+
+  @override
+  String get raiseZoneFirst => 'መጀመሪያ ዞን ይምረጡ';
+
+  @override
+  String get raiseWoredaFirst => 'መጀመሪያ ወረዳ ይምረጡ';
+
+  @override
+  String get raiseNoRegion => 'ክልል አልተገኘም';
+
+  @override
+  String get raiseNoZone => 'ዞን አልተገኘም';
+
+  @override
+  String get raiseNoWoreda => 'ወረዳ አልተገኘም';
+
+  @override
+  String get raiseNoKebele => 'ቀበሌ አልተገኘም';
+
+  @override
+  String get raiseAreasFailed => 'አካባቢዎቹን መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።';
+
+  @override
+  String get grievanceListFailed => 'ቅሬታዎችን መጫን አልተቻለም';
+
+  @override
+  String get grievanceServiceSilent =>
+      'የቅሬታ አገልግሎቱ አልመለሰም። ከጥቂት ጊዜ በኋላ እንደገና ይሞክሩ።';
+
+  @override
+  String get grievanceNoMatchTitle => 'ከተመረጡት ማጣሪያዎች ጋር የሚዛመድ ቅሬታ የለም';
+
+  @override
+  String get grievanceNoMatchMessage => 'ማጣሪያ ያጽዱ ወይም ሌላ ፍለጋ ይሞክሩ።';
+
+  @override
+  String get grievanceSearchHint => 'የቲኬት መታወቂያ፣ ርዕስ፣ አቅራቢ፣ የገበሬ መታወቂያ ይፈልጉ…';
+
+  @override
+  String get grievanceServiceUp => 'የቅሬታ አገልግሎቱ እየሰራ ነው። ቅሬታ ያቅርቡ';
+
+  @override
+  String get grievanceServiceDown => 'በአሁኑ ጊዜ የቅሬታ አገልግሎቱ አይሰራም';
+
+  @override
+  String grievanceApiSynced(String time) {
+    return 'API: ተመሳስሏል · $time';
+  }
+
+  @override
+  String get grievanceSyncing => 'በማመሳሰል ላይ…';
+
+  @override
+  String get grievanceAllLocations => 'ሁሉም ቦታዎች';
+
+  @override
+  String get grievanceFarmer => 'ገበሬ';
+
+  @override
+  String get grievanceScanBlocked => 'ታግዷል';
+
+  @override
+  String get grievanceScanning => 'በመቃኘት ላይ';
+
+  @override
+  String get grievanceFileInfected => 'የቫይረስ ቅኝቱን አላለፈም፤ መክፈት አይቻልም።';
+
+  @override
+  String get grievanceFileScanning => 'ለቫይረስ በመቃኘት ላይ ነው። ከጥቂት ጊዜ በኋላ ያድሱ።';
+
+  @override
+  String get grievanceVoiceInfected => 'የቫይረስ ቅኝቱን አላለፈም፤ ማጫወት አይቻልም።';
+
+  @override
+  String get grievanceVoiceScanning =>
+      'ለቫይረስ በመቃኘት ላይ ነው። ከጥቂት ጊዜ በኋላ ቅሬታውን እንደገና ይክፈቱ።';
+
+  @override
+  String get grievanceNoEvidence => 'በዚህ ቅሬታ ላይ የማስረጃ ሰነድ የለም።';
+
+  @override
+  String get grievanceEvidenceFailed => 'የማስረጃ ሰነዶቹን መጫን አልተቻለም።';
+
+  @override
+  String get grievanceServiceName => 'የቅሬታ አገልግሎት';
+
+  @override
+  String get grievanceResolution => 'መፍትሄ';
+
+  @override
+  String get grievanceInternalNote => 'የውስጥ ማስታወሻ';
+
+  @override
+  String grievanceRemark(String text) {
+    return 'አስተያየት፦ “$text”';
+  }
+
+  @override
+  String get grievanceUploadPick => 'ሰነዶችን ለመምረጥ ይንኩ';
+
+  @override
+  String get grievanceUploadPickFirst => 'ሰነዶችን ለመስቀል ቅሬታ ያግኙ';
+
+  @override
+  String get grievanceUploadLimitReached => 'የሰነድ ገደብ ላይ ደርሷል';
+
+  @override
+  String get grievanceUploadRule =>
+      'PDF፣ PNG፣ JPG፣ MP3 ድምፅ · በአንድ ቅሬታ እስከ 10 ሰነዶች · በሰነድ 10 ሜባ';
+
+  @override
+  String grievanceUploadHas(int count) {
+    return 'ይህ ቅሬታ አስቀድሞ $count ሰነድ አለው።';
+  }
+
+  @override
+  String grievanceUploadCanAdd(int count) {
+    return 'ተጨማሪ $count ሰነድ ማከል ይችላሉ።';
+  }
+
+  @override
+  String get grievanceUploadAtLimit => 'የ10 ሰነዶች ገደብ ላይ ደርሰዋል።';
+
+  @override
+  String get grievanceUploadMaxSize => 'እያንዳንዱ ሰነድ 10 ሜባ ወይም ከዚያ ያነሰ መሆን አለበት።';
+
+  @override
+  String get grievanceUploadAttachLater => 'ሲያስገቡ ሰነዶቹ ከቅሬታው ጋር ይያያዛሉ።';
+
+  @override
+  String grievanceSkipEmpty(String name) {
+    return '$name፦ ፋይሉ ባዶ ነው';
+  }
+
+  @override
+  String grievanceSkipLarge(String name) {
+    return '$name፦ ከ10 ሜባ ይበልጣል';
+  }
+
+  @override
+  String grievanceSkipSelected(String name) {
+    return '$name፦ አስቀድሞ ተመርጧል';
+  }
+
+  @override
+  String grievanceSkipLimit(String name) {
+    return '$name፦ የ10 ሰነዶች ገደብ ላይ ደርሷል';
+  }
+
+  @override
+  String grievanceSkipType(String name) {
+    return '$name፦ የፋይል ዓይነቱ አይፈቀድም (PDF፣ PNG፣ JPG፣ MP3 ድምፅ ብቻ)';
+  }
+
+  @override
+  String grievanceSelectedDocuments(int count, int limit) {
+    return 'የተመረጡ ሰነዶች ($count/$limit)';
+  }
+
+  @override
+  String grievanceReadyToSubmit(String size) {
+    return '$size · ለማስገባት ዝግጁ';
+  }
+
+  @override
+  String get grievanceSelectOne => 'ለማስገባት ቢያንስ አንድ ሰነድ ይምረጡ።';
+
+  @override
+  String get grievanceSavedDocuments => 'በዚህ ቅሬታ ላይ ያሉ ሰነዶች';
+
+  @override
+  String get grievanceNotAttached => 'ሰነዱ አልተያያዘም። እንደገና ይሞክሩ።';
+
+  @override
+  String grievanceFailedCount(int count) {
+    return '$count ሰነድ አልተሰቀለም። የእያንዳንዱን ምክንያት ይመልከቱና እንደገና ይሞክሩ።';
+  }
+
+  @override
+  String get grievanceEachScanned =>
+      'እያንዳንዱ ለቫይረስ ይቃኛል፤ ቅኝቱ ሲጠናቀቅ ከቅሬታው መክፈት ይቻላል።';
+
+  @override
+  String grievanceRetrySaved(int count) {
+    return 'የተሰቀለው $count ሰነድ ተቀምጧል።';
+  }
+
+  @override
+  String grievanceRetryOnly(int count) {
+    return 'እንደገና መሞከር ያልተሳካውን $count ሰነድ ብቻ ይልካል፤ የተሰቀሉት አይደገሙም።';
+  }
+
+  @override
+  String visitEvidenceNotFound(String id) {
+    return 'በመታወቂያ $id ቅሬታ አልተገኘም።';
+  }
+
+  @override
+  String get visitEvidenceSearchFailed => 'ቅሬታውን መፈለግ አልተቻለም። እባክዎ እንደገና ይሞክሩ።';
+
+  @override
+  String get visitEvidencePickFirst => 'ከማስገባትዎ በፊት ትክክለኛ የቅሬታ መታወቂያ ይፈልጉ።';
+
+  @override
+  String get grievanceOneLocation => 'በአንድ ጊዜ አንድ ቦታ ብቻ።';
+
+  @override
+  String get grievanceSubmitter => 'አቅራቢ';
+
+  @override
+  String get grievanceEvidenceTitle => 'የማስረጃ ሰነዶች';
+
+  @override
+  String cropSurveySubmitTitle(String name) {
+    return 'የ$name የተዘራ ሰብል ዳሰሳ ይገባ?';
+  }
 }
