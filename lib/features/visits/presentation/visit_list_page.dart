@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,7 +14,9 @@ import '../../../core/widgets/search_clear_button.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../da/data/da_services.dart';
 import '../../farmers/presentation/cancel_visit_page.dart';
+import '../../farmers/presentation/farmer_profile_avatar.dart';
 import '../data/visit_export.dart';
+import 'dart:async';
 import 'plan_visit_page.dart';
 import 'visit_widgets.dart';
 
@@ -77,6 +80,9 @@ class _VisitListPageState extends ConsumerState<VisitListPage> {
           _error = result.message;
         }
       });
+      if (rows.isNotEmpty) {
+        unawaited(api.loadFarmerPhotos());
+      }
     } on Object {
       if (!mounted) {
         return;
@@ -602,23 +608,9 @@ class _VisitCard extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               child: Row(
                 children: <Widget>[
-                  DecoratedBox(
-                    decoration: const BoxDecoration(
-                      color: AppColors.greenBackground,
-                      shape: BoxShape.circle,
-                    ),
-                    child: SizedBox.square(
-                      dimension: 40,
-                      child: Center(
-                        child: Text(
-                          _initials(name),
-                          style: AppText.listTitle.copyWith(
-                            color: AppColors.primary,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ),
+                  FarmerProfileAvatar(
+                    initials: _initials(name),
+                    farmerIds: <String>[visit.farmerId, visit.regId],
                   ),
                   const SizedBox(width: 10),
                   Expanded(

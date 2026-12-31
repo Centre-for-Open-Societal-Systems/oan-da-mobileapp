@@ -126,7 +126,7 @@ void main() {
   }
 
   Future<void> next(WidgetTester tester) =>
-      tap(tester, find.textContaining('Save & Next'));
+      tap(tester, find.textContaining('Next Step'));
 
   Future<void> openDetails(WidgetTester tester, String stage) async {
     await open(tester, stage);
@@ -338,7 +338,13 @@ void main() {
       await tester.enterText(_input('Planned crop area (hectares)'), '12.5');
       await tap(tester, find.text('Use my current location'));
       expect(script.saved, isEmpty);
-      await submitIntake(tester);
+      await submitIntake(
+        tester,
+        onConfirm: () {
+          expect(find.text('Teff'), findsOneWidget);
+          expect(find.text('PLOT-1'), findsOneWidget);
+        },
+      );
 
       final Map<String, dynamic> row = sentRows(script.saved, _planning).single;
       final int year = DateTime.now().year;
@@ -451,7 +457,7 @@ void main() {
     await choose(tester, 'Land ID', 'Land ID PLOT-1 · Teff · Independent');
     expect(_value(tester, 'Crop type affected'), 'Teff');
     await tap(tester, find.text('Submit Crop Sown Survey'));
-    expect(find.text('Confirm & submit →'), findsNothing);
+    expect(intakeConfirmButton, findsNothing);
     expect(find.text('Type of infestation is required.'), findsOneWidget);
     await choose(tester, 'Type of infestation', 'Pest');
     await choose(tester, 'Severity Level', 'Low');
@@ -566,7 +572,7 @@ void main() {
       await openMenu(tester, menu);
       expect(shown().checkedIds, <String>{'PLOUGH'});
       expect(
-        find.descendant(of: menu, matching: find.byIcon(Icons.check_box)),
+        find.descendant(of: menu, matching: find.byIcon(Icons.check)),
         findsOneWidget,
       );
       await pick(tester, menu, 'Harrowing');
@@ -675,21 +681,47 @@ void main() {
         final Set<String> status = <String>{
           if (!dated) 'Cluster / non cluster status',
         };
-        expect(_filled(tester), <String>{...status, ...season});
+        if (stage == 'planning') {
+          expect(_filled(tester), <String>{...status, ...season});
+        } else {
+          expect(
+            _filled(tester),
+            containsAll(<String>{
+              ...status,
+              ...season,
+              'Land ID',
+              ..._landLabels,
+              if (stage == 'cultivation') ...<String>[
+                'Crop Category',
+                'Crop',
+                'Local Name',
+              ],
+              if (stage != 'cultivation') 'Actual crop name',
+            }),
+          );
+          if (stage == 'cultivation') {
+            expect(_value(tester, 'Local Name'), 'Planned teff');
+          } else {
+            expect(_value(tester, 'Actual crop name'), 'Teff');
+          }
+        }
 
         await choose(tester, 'Land ID', _plot1);
-        expect(_filled(tester), <String>{
-          ...status,
-          ...season,
-          'Land ID',
-          ..._landLabels,
-          'Region',
-          'Zone',
-          'Woreda',
-          'Kebele',
-          'Latitude',
-          'Longitude',
-        });
+        expect(
+          _filled(tester),
+          containsAll(<String>{
+            ...status,
+            ...season,
+            'Land ID',
+            ..._landLabels,
+            'Region',
+            'Zone',
+            'Woreda',
+            'Kebele',
+            'Latitude',
+            'Longitude',
+          }),
+        );
         expect(
           script.paths.any((String path) => path.endsWith('/crops')),
           isFalse,
@@ -792,7 +824,7 @@ void main() {
       expect(find.text('Region'), findsNothing);
     });
 
-    testWidgets('the planning cluster takes nothing from the planning row', (
+    testWidgets('the planning cluster reuses the planning land and crop', (
       WidgetTester tester,
     ) async {
       script.offersMore = true;
@@ -803,7 +835,22 @@ void main() {
       await next(tester);
       expect(find.text('Nothing added yet'), findsOneWidget);
       await addRow(tester);
-      expect(_filled(tester), <String>{'Season', 'Start date', 'End date'});
+      expect(_filled(tester), <String>{
+        'Land ID',
+        'Region',
+        'Zone',
+        'Woreda',
+        'Kebele',
+        'Plot latitude',
+        'Plot longitude',
+        'Season',
+        'Start date',
+        'End date',
+        'Primary commodity',
+      });
+      expect(find.text(_plot1), findsOneWidget);
+      expect(_value(tester, 'Primary commodity'), 'Teff');
+      expect(_isLocked(tester, 'Season'), isTrue);
 
       const String timad =
           'Total cultivated area (timad, a local unit of 0.25 hectares)';
@@ -892,6 +939,12 @@ void main() {
         'Is there an earlier record?',
         'Land ID',
         ..._landLabels,
+        'Region',
+        'Zone',
+        'Woreda',
+        'Kebele',
+        'Latitude',
+        'Longitude',
         'Season',
         'Crop life cycle',
         'Actual crop name',
@@ -917,6 +970,12 @@ void main() {
         'Is there an earlier record?',
         'Land ID',
         ..._landLabels,
+        'Region',
+        'Zone',
+        'Woreda',
+        'Kebele',
+        'Latitude',
+        'Longitude',
         'Season',
         'Crop life cycle',
         'Actual crop name',
@@ -929,13 +988,25 @@ void main() {
       expect(_isLocked(tester, 'Season'), isFalse);
     });
 
-    testWidgets('the submit button names the survey on its own line', (
+    testWidgets('the last step keeps submit beside previous', (
       WidgetTester tester,
     ) async {
       await openDetails(tester, 'harvesting');
       expect(
+        tester.getTopLeft(find.text('Previous Step')).dx,
+        lessThan(tester.getTopLeft(find.text('Submit Crop Sown Survey')).dx),
+      );
+      expect(
+        tester.getTopLeft(find.text('Previous Step')).dy,
+        closeTo(tester.getTopLeft(find.text('Submit Crop Sown Survey')).dy, 8),
+      );
+      expect(
         tester.getBottomLeft(find.text('Submit Crop Sown Survey')).dy,
-        lessThan(tester.getTopLeft(find.text('Previous Step')).dy),
+        lessThan(tester.getTopLeft(find.text('Save Draft')).dy),
+      );
+      expect(
+        tester.getBottomLeft(find.text('Save Draft')).dy,
+        lessThan(tester.getTopLeft(find.text('Auto-saved')).dy),
       );
     });
   });
@@ -1063,11 +1134,12 @@ void main() {
       WidgetTester tester,
     ) async {
       await openRow(tester, 'cultivation');
-      expect(_filled(tester), season);
+      expect(_filled(tester), containsAll(season));
+      expect(_value(tester, 'Local Name'), 'Planned teff');
+      expect(_isLocked(tester, 'Local Name'), isFalse);
       await enterActuals(tester);
 
       await choose(tester, script.questionLabel, 'Yes');
-      expect(_filled(tester), isNot(contains('Local Name')));
       expect(_isRequired(tester, area), isTrue);
       await pickPlan(tester, 'Choose a plan (land, season and crop)');
       expect(_value(tester, 'Local Name'), 'Planned teff');
@@ -1077,12 +1149,17 @@ void main() {
       expect(_value(tester, area), '6');
 
       await choose(tester, script.questionLabel, 'No');
-      expect(_filled(tester), <String>{
-        script.questionLabel,
-        ...season,
-        area,
-        'Actual cultivation date',
-      });
+      expect(
+        _filled(tester),
+        containsAll(<String>{
+          script.questionLabel,
+          ...season,
+          area,
+          'Actual cultivation date',
+          'Land ID',
+          'Local Name',
+        }),
+      );
       for (final String label in <String>[
         'Land ID',
         'Crop Category',
@@ -1130,7 +1207,8 @@ void main() {
         await openRow(tester, stage);
         await choose(tester, 'Cluster / non cluster status', 'Independent');
         final Set<String> before = _filled(tester);
-        expect(before, isNot(contains('Actual crop name')));
+        expect(_value(tester, 'Actual crop name'), 'Teff');
+        expect(_isLocked(tester, 'Actual crop name'), isFalse);
 
         await choose(tester, question, 'Yes');
         await pickPlan(
@@ -1142,7 +1220,8 @@ void main() {
         expect(_isLocked(tester, 'Ownership Type'), isTrue);
 
         await choose(tester, question, 'No');
-        expect(_filled(tester), <String>{...before, question});
+        expect(_filled(tester), containsAll(<String>{...before, question}));
+        expect(_isLocked(tester, 'Ownership Type'), isFalse);
       });
     }
 
@@ -1189,6 +1268,51 @@ void main() {
       expect(_value(tester, 'Seed Type'), 'IMPROVED');
       expect(find.text(_plot1), findsOneWidget);
     });
+
+    testWidgets('cultivation prefills a saved planning draft', (
+      WidgetTester tester,
+    ) async {
+      script.approved = false;
+      final int year = DateTime.now().year;
+      await database.writeSetting(
+        'cropsown_planning_form:da@example.com:FR-1000000001',
+        '5bf0068c-ce19-46f8-874c-7147997f793b',
+      );
+      await database.writeSetting(
+        _draftKey('FR-1000000001'),
+        jsonEncode(<String, Object?>{
+          'version': 2,
+          'records': <String, Object?>{
+            'cropsown_intake_season_section_01': <Object?>[
+              <String, Object?>{
+                'crop_year': '$year',
+                'production_season': 'MEHER',
+              },
+            ],
+            'cropsown_planning_details_section_01': <Object?>[
+              <String, Object?>{
+                'land_id': 'PLOT-1',
+                'commodity': 'TEFF',
+                'crop_category': 'CEREALS',
+                'local_name': 'Draft teff',
+                'season': 'MEHER',
+                'seed_class': 'IMPROVED',
+                'planned_fertilizer_type': 'UREA',
+              },
+            ],
+          },
+        }),
+      );
+
+      await openRow(tester, 'cultivation');
+      expect(_value(tester, 'Local Name'), 'Draft teff');
+      expect(_value(tester, 'Crop'), 'Teff');
+      expect(_value(tester, 'Seed Type'), 'IMPROVED');
+      expect(_value(tester, 'Actual Fertilizer Type'), 'UREA');
+      expect(_isLocked(tester, 'Local Name'), isFalse);
+      expect(_value(tester, 'Actual crop area (hectares)'), '');
+      expect(find.text(_plot1), findsOneWidget);
+    });
   });
 
   testWidgets('actual area and date block the next step and the submit', (
@@ -1227,7 +1351,7 @@ void main() {
     );
     await open(tester, 'cultivation');
     await tap(tester, find.text('Submit Crop Sown Survey'));
-    expect(find.text('Confirm & submit →'), findsNothing);
+    expect(intakeConfirmButton, findsNothing);
     expect(find.text('$area is required.'), findsOneWidget);
     expect(script.saved, isEmpty);
   });

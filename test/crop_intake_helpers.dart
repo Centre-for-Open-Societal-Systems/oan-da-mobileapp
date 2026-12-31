@@ -13,15 +13,31 @@ Future<void> addRow(WidgetTester tester) async {
 }
 
 /// Goes through the steps left, then submits and confirms on the fake server.
-Future<void> submitIntake(WidgetTester tester) async {
-  final Finder next = find.textContaining('Save & Next');
+Future<void> submitIntake(
+  WidgetTester tester, {
+  VoidCallback? onConfirm,
+}) async {
+  final Finder next = find.textContaining('Next Step');
   for (int step = 0; step < 8 && next.evaluate().isNotEmpty; step++) {
     await tester.tap(next);
     await tester.pumpAndSettle();
   }
   await tester.tap(find.text('Submit Crop Sown Survey').last);
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Confirm & submit →'));
+  onConfirm?.call();
+  await confirmIntake(tester);
+}
+
+/// Submit button of the confirmation screen.
+final Finder intakeConfirmButton = find.byKey(
+  const Key('intake-confirm-submit'),
+);
+
+/// Confirms on the screen that reviews the survey.
+Future<void> confirmIntake(WidgetTester tester) async {
+  await tester.ensureVisible(intakeConfirmButton);
+  await tester.pumpAndSettle();
+  await tester.tap(intakeConfirmButton);
   await tester.pumpAndSettle();
 }
 

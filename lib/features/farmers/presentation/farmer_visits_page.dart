@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,6 +18,8 @@ import '../../visits/presentation/plan_visit_page.dart';
 import '../../visits/presentation/visit_upload_evidence_page.dart';
 import '../../visits/presentation/visit_widgets.dart';
 import 'cancel_visit_page.dart';
+import 'dart:async';
+import 'farmer_profile_avatar.dart';
 import 'farmers_widgets.dart';
 import 'visit_filters_dialog.dart';
 import '../../visits/presentation/visit_outcome_page.dart';
@@ -120,6 +123,9 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
           _error = result.message;
         }
       });
+      if (rows.isNotEmpty) {
+        unawaited(api.loadFarmerPhotos());
+      }
     } on Object {
       if (!mounted) {
         return;
@@ -143,19 +149,13 @@ class _FarmerVisitsPageState extends ConsumerState<FarmerVisitsPage> {
     required VoidCallback onPlan,
   }) {
     return <Widget>[
-      Row(
-        children: <Widget>[
-          Expanded(
-            child: _UploadEvidenceButton(
-              label: l10n.visitsUploadEvidence,
-              onPressed: _uploadEvidence,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: AppButton(label: '+ ${l10n.planVisit}', onPressed: onPlan),
-          ),
-        ],
+      AppButtonPair(
+        primary: AppButton(label: '+ ${l10n.planVisit}', onPressed: onPlan),
+        secondary: AppButton.secondary(
+          label: l10n.visitsUploadEvidence,
+          leading: Icons.file_upload_outlined,
+          onPressed: _uploadEvidence,
+        ),
       ),
     ];
   }
@@ -563,56 +563,6 @@ List<_ScopedVisit> _visits(AppLocalizations l10n) {
   ];
 }
 
-class _UploadEvidenceButton extends StatelessWidget {
-  const _UploadEvidenceButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool dark = AppTone.isDark;
-    final Color ink = dark ? AppColors.darkPositive : AppColors.primary;
-    return Material(
-      color: dark ? AppColors.darkCard : AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
-        side: BorderSide(color: ink),
-      ),
-      child: InkWell(
-        onTap: onPressed,
-        customBorder: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
-        ),
-        child: SizedBox(
-          height: AppButton.height,
-          width: double.infinity,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Icon(Icons.file_upload_outlined, color: ink, size: 18),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.listTitle.copyWith(
-                    color: ink,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    height: 1.2,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _ScopedVisit {
   const _ScopedVisit({
     required this.name,
@@ -666,23 +616,9 @@ class _VisitCard extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: AppColors.creditFill,
-                    shape: BoxShape.circle,
-                  ),
-                  child: SizedBox.square(
-                    dimension: 40,
-                    child: Center(
-                      child: Text(
-                        visit.initials,
-                        style: AppText.listTitle.copyWith(
-                          color: AppColors.primary,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  ),
+                FarmerProfileAvatar(
+                  initials: visit.initials,
+                  farmerIds: <String>[visit.farmerId],
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -786,36 +722,36 @@ class _VisitCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              VisitActionButton(
-                label: l10n.visitsStart,
-                icon: Icons.play_arrow,
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => StartVisitPage(
-                        farmerId: visit.farmerId,
-                        visitName: _visitName,
-                        purpose: visit.purpose,
+              AppButtonPair(
+                primary: AppButton(
+                  label: l10n.visitsStart,
+                  leading: Icons.play_arrow,
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => StartVisitPage(
+                          farmerId: visit.farmerId,
+                          visitName: _visitName,
+                          purpose: visit.purpose,
+                        ),
                       ),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 8),
-              VisitActionButton(
-                label: l10n.visitsReschedule,
-                icon: Icons.calendar_today_outlined,
-                filled: false,
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => RescheduleVisitPage(
-                        name: visit.name,
-                        farmerId: visit.farmerId,
+                    );
+                  },
+                ),
+                secondary: AppButton.secondary(
+                  label: l10n.visitsReschedule,
+                  leading: Icons.calendar_today_outlined,
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => RescheduleVisitPage(
+                          name: visit.name,
+                          farmerId: visit.farmerId,
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ],
           ],
@@ -1062,23 +998,9 @@ class _LiveVisitCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: AppColors.creditFill,
-                    shape: BoxShape.circle,
-                  ),
-                  child: SizedBox.square(
-                    dimension: 40,
-                    child: Center(
-                      child: Text(
-                        initials,
-                        style: AppText.listTitle.copyWith(
-                          color: AppColors.primary,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  ),
+                FarmerProfileAvatar(
+                  initials: initials,
+                  farmerIds: <String>[visit.farmerId, visit.regId],
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1181,26 +1103,24 @@ class _LiveVisitCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               if (kind == _Kind.progress)
-                Row(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Expanded(
-                      child: VisitActionButton(
+                    AppButtonPair(
+                      primary: AppButton(
                         label: l10n.farmersLogOutcome,
-                        icon: Icons.edit_outlined,
+                        leading: Icons.edit_outlined,
                         onPressed: onOutcome,
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: VisitActionButton(
+                      secondary: AppButton.secondary(
                         label: l10n.visitView,
-                        icon: Icons.visibility_outlined,
-                        filled: false,
+                        leading: Icons.visibility_outlined,
                         onPressed: onView,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerRight,
                       child: _TextAction(
                         label: l10n.visitsCancel,
                         color: AppColors.priceDown,
@@ -1230,17 +1150,17 @@ class _LiveVisitCard extends StatelessWidget {
                 ),
                 if (kind == _Kind.planned) ...<Widget>[
                   const SizedBox(height: 8),
-                  VisitActionButton(
-                    label: l10n.visitsStart,
-                    icon: Icons.play_arrow,
-                    onPressed: onStart,
-                  ),
-                  const SizedBox(height: 8),
-                  VisitActionButton(
-                    label: l10n.visitsReschedule,
-                    icon: Icons.calendar_today_outlined,
-                    filled: false,
-                    onPressed: onReschedule,
+                  AppButtonPair(
+                    primary: AppButton(
+                      label: l10n.visitsStart,
+                      leading: Icons.play_arrow,
+                      onPressed: onStart,
+                    ),
+                    secondary: AppButton.secondary(
+                      label: l10n.visitsReschedule,
+                      leading: Icons.calendar_today_outlined,
+                      onPressed: onReschedule,
+                    ),
                   ),
                 ],
               ],
@@ -1348,22 +1268,9 @@ class _VisitDetailsDialog extends StatelessWidget {
                       padding: const EdgeInsets.all(12),
                       child: Row(
                         children: <Widget>[
-                          DecoratedBox(
-                            decoration: const BoxDecoration(
-                              color: AppColors.creditFill,
-                              shape: BoxShape.circle,
-                            ),
-                            child: SizedBox.square(
-                              dimension: 40,
-                              child: Center(
-                                child: Text(
-                                  _visitInitials(shownName),
-                                  style: AppText.listTitle.copyWith(
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ),
-                            ),
+                          FarmerProfileAvatar(
+                            initials: _visitInitials(shownName),
+                            farmerIds: <String>[detail.farmerId],
                           ),
                           const SizedBox(width: 10),
                           Expanded(

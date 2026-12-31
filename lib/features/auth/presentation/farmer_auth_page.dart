@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/accessible_tap_target.dart';
+import '../../../core/widgets/app_checkbox.dart';
 import '../../da/application/da_home.dart';
 import '../../profile/application/farmer_profile.dart';
 import '../../profile/application/remote_profile.dart';
@@ -191,15 +192,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
                   onTap: () => setState(() => _remember = !_remember),
                   child: Row(
                     children: <Widget>[
-                      Icon(
-                        _remember
-                            ? Icons.check_box
-                            : Icons.check_box_outline_blank,
-                        color: _remember
-                            ? AppColors.visitGreen
-                            : AppColors.body,
-                        size: 22,
-                      ),
+                      AppCheckbox(value: _remember),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
@@ -240,7 +233,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
             const SizedBox(height: 12),
             Text(_formError!, style: _formErrorStyle),
           ],
-          const SizedBox(height: 22),
+          const SizedBox(height: 14),
           SizedBox(
             height: 52,
             child: FilledButton(

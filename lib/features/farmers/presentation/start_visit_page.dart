@@ -5,6 +5,8 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_checkbox.dart';
 import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
@@ -128,13 +130,7 @@ class _StartVisitPageState extends ConsumerState<StartVisitPage> {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Icon(
-                                _present
-                                    ? Icons.check_box
-                                    : Icons.check_box_outline_blank,
-                                color: AppColors.primary,
-                                size: 22,
-                              ),
+                              AppCheckbox(value: _present),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
@@ -159,23 +155,15 @@ class _StartVisitPageState extends ConsumerState<StartVisitPage> {
                           ),
                         ],
                         const SizedBox(height: 14),
-                        Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: VisitActionButton(
-                                label: l10n.planCancel,
-                                filled: false,
-                                onPressed: () => Navigator.of(context).pop(),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: VisitActionButton(
-                                label: l10n.farmersCheckIn,
-                                onPressed: _checkIn,
-                              ),
-                            ),
-                          ],
+                        AppButtonPair(
+                          primary: AppButton(
+                            label: l10n.farmersCheckIn,
+                            onPressed: _checkIn,
+                          ),
+                          secondary: AppButton.secondary(
+                            label: l10n.planCancel,
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
                         ),
                       ],
                     ),

@@ -7,17 +7,18 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_checkbox.dart';
 import '../../../core/widgets/app_error_alert.dart';
 import '../../../core/widgets/app_select_menu.dart';
 import '../../../core/widgets/app_success_page.dart';
-import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/light_app_bar.dart';
-import '../../../core/widgets/search_clear_button.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
+import '../../farmers/presentation/farmer_picker_page.dart';
+import '../../farmers/presentation/farmer_profile_avatar.dart';
 import '../../grievances/presentation/da_raise_grievance_page.dart';
-import 'visit_widgets.dart';
 
 /// Field-visit plan opened from Start farm visit.
 ///
@@ -58,7 +59,6 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
   final TextEditingController _landmark = TextEditingController();
   final TextEditingController _latitude = TextEditingController();
   final TextEditingController _longitude = TextEditingController();
-  final TextEditingController _farmerSearch = TextEditingController();
   final TextEditingController _priorityReason = TextEditingController();
   final Map<String, _FarmerSlot> _slots = <String, _FarmerSlot>{};
   DateTime _date = _calendarToday();
@@ -73,9 +73,10 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
   bool _coordError = false;
   bool _notifySms = true;
   bool _batchPinned = false;
-  String _appliedQuery = '';
   List<RegistryFarmer> _directory = const <RegistryFarmer>[];
   List<RegistryFarmer> _batch = const <RegistryFarmer>[];
+  late final Future<void> _farmersLoad;
+  bool _farmersLoaded = false;
 
   @override
   void initState() {
@@ -87,15 +88,10 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
         _slotFor(farmer);
       }
     }
-    _loadFarmers();
+    _farmersLoad = _loadFarmers().whenComplete(() => _farmersLoaded = true);
     if (_visitTargets.isNotEmpty) {
       _loadLand();
     }
-    _farmerSearch.addListener(() {
-      if (mounted) {
-        setState(() {});
-      }
-    });
     _latitude.addListener(_refreshCoordError);
     _longitude.addListener(_refreshCoordError);
   }
@@ -250,7 +246,6 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
     _landmark.dispose();
     _latitude.dispose();
     _longitude.dispose();
-    _farmerSearch.dispose();
     _priorityReason.dispose();
     for (final _FarmerSlot slot in _slots.values) {
       slot.purpose.dispose();
@@ -705,10 +700,10 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
     final bool batch = selected.length > 1;
     return <Widget>[
       if (!widget.lockFarmer) ...<Widget>[
-        _searchRow(l10n),
+        _farmerPickerField(l10n),
         const SizedBox(height: 14),
       ],
-      Text(l10n.planFarmers, style: AppText.listTitle.copyWith(fontSize: 15)),
+      _FieldLabel(l10n.planFarmers),
       if (!widget.lockFarmer) ...<Widget>[
         const SizedBox(height: 4),
         Text(
@@ -760,14 +755,6 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
                   onRemove: widget.lockFarmer ? null : () => _uninvite(farmer),
                 ),
         ),
-      if (!widget.lockFarmer) ...<Widget>[
-        Text(
-          l10n.planTickFarmers,
-          style: AppText.listSubtitle.copyWith(fontSize: 13),
-        ),
-        const SizedBox(height: 8),
-        ..._tickList(l10n, limit: 5),
-      ],
       if (batch) ...<Widget>[
         const SizedBox(height: 8),
         Text(
@@ -777,76 +764,71 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
         const SizedBox(height: 14),
       ] else
         const SizedBox(height: 14),
-      Text(l10n.planVisitType, style: AppText.listTitle.copyWith(fontSize: 14)),
+      _FieldLabel(l10n.planVisitType),
       const SizedBox(height: 8),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: <Widget>[
-          for (final String type in <String>[
-            l10n.planTypeCropSurvey,
-            l10n.planTypeLivestock,
-            l10n.planTypeServices,
-            l10n.planTypeFollow,
-            l10n.planTypeAdvisory,
-          ])
-            _TypeChip(
-              label: type,
-              selected: type == _type,
-              onTap: () => setState(() => _type = type),
-            ),
-        ],
+      SingleChildScrollView(
+        key: const Key('plan-visit-types'),
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          spacing: 8,
+          children: <Widget>[
+            for (final String type in <String>[
+              l10n.planTypeCropSurvey,
+              l10n.planTypeLivestock,
+              l10n.planTypeServices,
+              l10n.planTypeFollow,
+              l10n.planTypeAdvisory,
+            ])
+              _TypeChip(
+                label: type,
+                selected: type == _type,
+                onTap: () => setState(() => _type = type),
+              ),
+          ],
+        ),
       ),
       if (!batch && selected.length == 1) ...<Widget>[
         const SizedBox(height: 14),
-        AppTextField(
+        _PlanTextField(
           key: const Key('plan-purpose'),
           label: l10n.planPurposeObjective,
           controller: _slotFor(selected.first).purpose,
           hint: l10n.planPurposeHint,
+          minLines: 2,
+          maxLines: 4,
         ),
         const SizedBox(height: 14),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _ChoiceField(
-                label: l10n.planDate,
-                value: _longDate(_slotFor(selected.first).date),
-                onTap: () => _pickDate(slot: _slotFor(selected.first)),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _ChoiceField(
-                label: l10n.planTime,
-                value: _slotFor(selected.first).time,
-                onTap: () => _pickTime(slot: _slotFor(selected.first)),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: AppSelectMenu(
-                key: const Key('plan-duration'),
-                label: l10n.planDuration,
-                hint: l10n.planDuration,
-                value: _slotFor(selected.first).duration,
-                open: _openMenu == 'duration',
-                panelHint: l10n.planDuration,
-                options: const <AppSelectOption>[
-                  AppSelectOption(id: '30 min', label: '30 min'),
-                  AppSelectOption(id: '45 min', label: '45 min'),
-                  AppSelectOption(id: '60 min', label: '60 min'),
-                  AppSelectOption(id: '90 min', label: '90 min'),
-                ],
-                selectedId: _slotFor(selected.first).duration,
-                onOpen: () => _toggleMenu('duration'),
-                onSelect: (String value) => setState(() {
-                  _slotFor(selected.first).duration = value;
-                  _openMenu = '';
-                }),
-              ),
-            ),
+        _ChoiceField(
+          label: l10n.planDate,
+          value: _longDate(_slotFor(selected.first).date),
+          onTap: () => _pickDate(slot: _slotFor(selected.first)),
+        ),
+        const SizedBox(height: 14),
+        _ChoiceField(
+          label: l10n.planTime,
+          value: _slotFor(selected.first).time,
+          onTap: () => _pickTime(slot: _slotFor(selected.first)),
+        ),
+        const SizedBox(height: 14),
+        _PlanSelect(
+          key: const Key('plan-duration'),
+          label: l10n.planDuration,
+          hint: l10n.planDuration,
+          value: _slotFor(selected.first).duration,
+          open: _openMenu == 'duration',
+          panelHint: l10n.planDuration,
+          options: const <AppSelectOption>[
+            AppSelectOption(id: '30 min', label: '30 min'),
+            AppSelectOption(id: '45 min', label: '45 min'),
+            AppSelectOption(id: '60 min', label: '60 min'),
+            AppSelectOption(id: '90 min', label: '90 min'),
           ],
+          selectedId: _slotFor(selected.first).duration,
+          onOpen: () => _toggleMenu('duration'),
+          onSelect: (String value) => setState(() {
+            _slotFor(selected.first).duration = value;
+            _openMenu = '';
+          }),
         ),
         const SizedBox(height: 6),
         Text(
@@ -854,56 +836,43 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
           style: AppText.listSubtitle.copyWith(fontSize: 12),
         ),
         const SizedBox(height: 14),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Expanded(
-              child: AppSelectMenu(
-                key: const Key('plan-priority'),
-                label: l10n.planPriority,
-                hint: l10n.planPriority,
-                value: _priority,
-                open: _openMenu == 'priority',
-                panelHint: l10n.planPriority,
-                options: <AppSelectOption>[
-                  AppSelectOption(
-                    id: l10n.planPriorityHigh,
-                    label: l10n.planPriorityHigh,
-                  ),
-                  AppSelectOption(
-                    id: l10n.planPriorityMedium,
-                    label: l10n.planPriorityMedium,
-                  ),
-                  AppSelectOption(
-                    id: l10n.planPriorityLow,
-                    label: l10n.planPriorityLow,
-                  ),
-                ],
-                selectedId: _priority,
-                onOpen: () => _toggleMenu('priority'),
-                onSelect: (String value) => setState(() {
-                  _priority = value;
-                  _openMenu = '';
-                }),
-              ),
+        _PlanSelect(
+          key: const Key('plan-priority'),
+          label: l10n.planPriority,
+          hint: l10n.planPriority,
+          value: _priority,
+          open: _openMenu == 'priority',
+          panelHint: l10n.planPriority,
+          options: <AppSelectOption>[
+            AppSelectOption(
+              id: l10n.planPriorityHigh,
+              label: l10n.planPriorityHigh,
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              flex: 2,
-              child: AppTextField(
-                key: const Key('plan-priority-reason'),
-                label: l10n.planPriorityReason,
-                controller: _priorityReason,
-                hint: l10n.planPriorityReasonHint,
-              ),
+            AppSelectOption(
+              id: l10n.planPriorityMedium,
+              label: l10n.planPriorityMedium,
+            ),
+            AppSelectOption(
+              id: l10n.planPriorityLow,
+              label: l10n.planPriorityLow,
             ),
           ],
+          selectedId: _priority,
+          onOpen: () => _toggleMenu('priority'),
+          onSelect: (String value) => setState(() {
+            _priority = value;
+            _openMenu = '';
+          }),
         ),
         const SizedBox(height: 14),
-        Text(
-          l10n.planLocation,
-          style: AppText.listTitle.copyWith(fontSize: 14),
+        _PlanTextField(
+          key: const Key('plan-priority-reason'),
+          label: l10n.planPriorityReason,
+          controller: _priorityReason,
+          hint: l10n.planPriorityReasonHint,
         ),
+        const SizedBox(height: 14),
+        _FieldLabel(l10n.planLocation),
         const SizedBox(height: 8),
         _LocationCard(
           l10n: l10n,
@@ -921,167 +890,156 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
       ],
       if (batch) ...<Widget>[
         const SizedBox(height: 14),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Expanded(
-              child: AppSelectMenu(
-                key: const Key('plan-priority'),
-                label: l10n.planPriority,
-                hint: l10n.planPriority,
-                value: _priority,
-                open: _openMenu == 'priority',
-                panelHint: l10n.planPriority,
-                options: <AppSelectOption>[
-                  AppSelectOption(
-                    id: l10n.planPriorityHigh,
-                    label: l10n.planPriorityHigh,
-                  ),
-                  AppSelectOption(
-                    id: l10n.planPriorityMedium,
-                    label: l10n.planPriorityMedium,
-                  ),
-                  AppSelectOption(
-                    id: l10n.planPriorityLow,
-                    label: l10n.planPriorityLow,
-                  ),
-                ],
-                selectedId: _priority,
-                onOpen: () => _toggleMenu('priority'),
-                onSelect: (String value) => setState(() {
-                  _priority = value;
-                  _openMenu = '';
-                }),
-              ),
+        _PlanSelect(
+          key: const Key('plan-priority'),
+          label: l10n.planPriority,
+          hint: l10n.planPriority,
+          value: _priority,
+          open: _openMenu == 'priority',
+          panelHint: l10n.planPriority,
+          options: <AppSelectOption>[
+            AppSelectOption(
+              id: l10n.planPriorityHigh,
+              label: l10n.planPriorityHigh,
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              flex: 2,
-              child: AppTextField(
-                key: const Key('plan-priority-reason'),
-                label: l10n.planPriorityReason,
-                controller: _priorityReason,
-                hint: l10n.planPriorityReasonHint,
-              ),
+            AppSelectOption(
+              id: l10n.planPriorityMedium,
+              label: l10n.planPriorityMedium,
+            ),
+            AppSelectOption(
+              id: l10n.planPriorityLow,
+              label: l10n.planPriorityLow,
             ),
           ],
+          selectedId: _priority,
+          onOpen: () => _toggleMenu('priority'),
+          onSelect: (String value) => setState(() {
+            _priority = value;
+            _openMenu = '';
+          }),
+        ),
+        const SizedBox(height: 14),
+        _PlanTextField(
+          key: const Key('plan-priority-reason'),
+          label: l10n.planPriorityReason,
+          controller: _priorityReason,
+          hint: l10n.planPriorityReasonHint,
         ),
       ],
       const SizedBox(height: 8),
-      CheckboxListTile(
+      MergeSemantics(
         key: const Key('plan-notify-sms'),
-        contentPadding: EdgeInsets.zero,
-        value: _notifySms,
-        onChanged: (bool? value) => setState(() => _notifySms = value ?? true),
-        controlAffinity: ListTileControlAffinity.leading,
-        activeColor: AppColors.primary,
-        title: Text(
-          l10n.planNotifySms,
-          style: AppText.listTitle.copyWith(fontSize: 14),
+        child: Semantics(
+          checked: _notifySms,
+          child: InkWell(
+            onTap: () => setState(() => _notifySms = !_notifySms),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Row(
+                children: <Widget>[
+                  AppCheckbox(value: _notifySms),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l10n.planNotifySms,
+                      style: AppText.listTitle.copyWith(fontSize: 14),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
       const SizedBox(height: 16),
-      Opacity(
-        opacity: _canPlanVisit ? 1 : 0.45,
-        child: IgnorePointer(
-          ignoring: !_canPlanVisit,
-          child: VisitActionButton(
-            key: const Key('plan-visit-submit'),
-            label: l10n.planVisit,
-            onPressed: _plan,
-          ),
+      AppButtonPair(
+        primary: AppButton(
+          key: const Key('plan-visit-submit'),
+          label: l10n.planVisit,
+          onPressed: _canPlanVisit ? _plan : null,
         ),
-      ),
-      const SizedBox(height: 10),
-      _OutlinePill(
-        label: l10n.planCancel,
-        onTap: () => Navigator.of(context).pop(),
-        wide: true,
-        danger: true,
+        secondary: AppButton.secondary(
+          label: l10n.planCancel,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
       ),
     ];
   }
 
-  Widget _searchRow(AppLocalizations l10n) {
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: ListenableBuilder(
-            listenable: _farmerSearch,
-            builder: (BuildContext context, Widget? _) {
-              final bool filled = AppFieldStyle.hasText(_farmerSearch.text);
-              return TextField(
-                key: const Key('plan-farmer-search'),
-                controller: _farmerSearch,
-                style: AppFieldStyle.textStyle(filled),
-                decoration: AppFieldStyle.decoration(
-                  filled: filled,
-                  hintText: l10n.planSearchFarmers,
-                  prefixIcon: Icon(
-                    Icons.search,
-                    color: AppFieldStyle.ink(filled),
-                  ),
-                  suffixIcon: SearchClearButton(controller: _farmerSearch),
-                ),
-              );
-            },
-          ),
-        ),
-        const SizedBox(width: 8),
-        _OutlinePill(
-          label: l10n.planSearchAction,
-          onTap: () => setState(() {
-            _appliedQuery = _farmerSearch.text.trim().toLowerCase();
-          }),
-        ),
-      ],
+  Widget _farmerPickerField(AppLocalizations l10n) {
+    return _PlanSelect(
+      key: const Key('plan-farmer-picker'),
+      label: '',
+      hint: l10n.beneficiariesSelectFarmers,
+      value: '',
+      open: false,
+      options: const <AppSelectOption>[],
+      selectedId: '',
+      onOpen: () => _pickFarmers(limit: 5),
+      onSelect: (_) {},
     );
   }
 
-  List<Widget> _tickList(AppLocalizations l10n, {required int limit}) {
-    final String query = _appliedQuery.isNotEmpty
-        ? _appliedQuery
-        : _farmerSearch.text.trim().toLowerCase();
+  List<RegistryFarmer> get _farmerPool =>
+      _directory.isNotEmpty ? _directory : _batch;
+
+  Future<void> _pickFarmers({required int limit}) async {
     final Set<String> invited = <String>{
       for (final RegistryFarmer farmer in _batch) _farmerKey(farmer),
     };
-    final List<RegistryFarmer> pool = _directory.isNotEmpty
-        ? _directory
-        : _batch;
-    return <Widget>[
-      DecoratedBox(
-        decoration: visitCardDecoration(),
-        child: Column(
-          children: <Widget>[
-            for (final RegistryFarmer farmer in pool)
-              if (query.isEmpty ||
-                  farmer.name.toLowerCase().contains(query) ||
-                  farmer.regId.toLowerCase().contains(query) ||
-                  farmer.phone.toLowerCase().contains(query) ||
-                  farmer.kebele.toLowerCase().contains(query))
-                _TickFarmer(
-                  farmer: farmer,
-                  meta: _farmerMeta(l10n, farmer),
-                  selected: invited.contains(_farmerKey(farmer)),
-                  selectedLabel: l10n.planSelectedMark,
-                  onTap: () {
-                    if (invited.contains(_farmerKey(farmer))) {
-                      _uninvite(farmer);
-                    } else {
-                      _invite(farmer, limit: limit);
-                    }
-                  },
-                ),
-          ],
-        ),
+    final Set<String>? chosen = await Navigator.of(context).push<Set<String>>(
+      MaterialPageRoute<Set<String>>(
+        builder: (BuildContext context) {
+          final AppLocalizations l10n = AppLocalizations.of(context);
+          return FutureBuilder<void>(
+            future: _farmersLoad,
+            builder: (BuildContext context, AsyncSnapshot<void> _) {
+              return FarmerPickerPage(
+                farmers: _farmerPool,
+                selected: invited,
+                keyOf: _farmerKey,
+                matches: _matchesFarmer,
+                loading: !_farmersLoaded,
+                limit: limit,
+                limitLabel: l10n.planSelectedCount,
+              );
+            },
+          );
+        },
       ),
-    ];
+    );
+    if (!mounted || chosen == null) {
+      return;
+    }
+    for (final RegistryFarmer farmer in List<RegistryFarmer>.from(_batch)) {
+      if (!chosen.contains(_farmerKey(farmer))) {
+        _uninvite(farmer);
+      }
+    }
+    final Map<String, RegistryFarmer> pool = <String, RegistryFarmer>{};
+    for (final RegistryFarmer farmer in _farmerPool) {
+      pool.putIfAbsent(_farmerKey(farmer), () => farmer);
+    }
+    for (final String id in chosen) {
+      final RegistryFarmer? farmer = pool[id];
+      if (farmer != null) {
+        _invite(farmer, limit: limit);
+      }
+    }
+  }
+
+  bool _matchesFarmer(RegistryFarmer farmer, String query) {
+    return farmer.name.toLowerCase().contains(query) ||
+        farmer.regId.toLowerCase().contains(query) ||
+        farmer.phone.toLowerCase().contains(query) ||
+        displayFarmerPhone(farmer.phone).toLowerCase().contains(query) ||
+        farmer.kebele.toLowerCase().contains(query);
   }
 
   List<Widget> _invitedGatheringFarmers(AppLocalizations l10n) {
     final List<RegistryFarmer> invited = _targets;
     return <Widget>[
-      Text(l10n.planInvitedFarmers.toUpperCase(), style: AppText.meta),
+      _FieldLabel(l10n.planInvitedFarmers),
       const SizedBox(height: 8),
       if (invited.isEmpty)
         Padding(
@@ -1152,14 +1110,14 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
       const SizedBox(height: 14),
       ..._invitedGatheringFarmers(l10n),
       const SizedBox(height: 8),
-      AppTextField(
+      _PlanTextField(
         key: const Key('gathering-title'),
         label: l10n.planGatheringName,
         controller: _title,
         hint: l10n.planGatheringTitleHint,
       ),
       const SizedBox(height: 14),
-      AppTextField(
+      _PlanTextField(
         key: const Key('gathering-purpose'),
         label: l10n.planGatheringPurpose,
         controller: _gatheringPurpose,
@@ -1171,33 +1129,30 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
         label: l10n.planDate,
         value: _shown(l10n, _slashDate(_date)),
         onTap: _pickDate,
-        wide: true,
-        uppercaseLabel: true,
       ),
       const SizedBox(height: 14),
       _ChoiceField(
         label: l10n.planTime,
         value: _shown(l10n, _time),
         onTap: () => _pickTime(),
-        wide: true,
-        uppercaseLabel: true,
       ),
       const SizedBox(height: 14),
-      AppTextField(
+      _PlanTextField(
         key: const Key('gathering-venue'),
         label: l10n.planVenue,
         controller: _venue,
         hint: l10n.planVenueHint,
+        icon: Icons.location_on_outlined,
       ),
       const SizedBox(height: 14),
-      AppTextField(
+      _PlanTextField(
         key: const Key('gathering-landmark'),
         label: l10n.planLandmark,
         controller: _landmark,
         hint: l10n.planLandmarkHint,
       ),
       const SizedBox(height: 14),
-      AppTextField(
+      _PlanTextField(
         key: const Key('gathering-latitude'),
         label: l10n.planLatitude,
         controller: _latitude,
@@ -1208,7 +1163,7 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
         ),
       ),
       const SizedBox(height: 14),
-      AppTextField(
+      _PlanTextField(
         key: const Key('gathering-longitude'),
         label: l10n.planLongitude,
         controller: _longitude,
@@ -1235,16 +1190,15 @@ class _PlanVisitPageState extends ConsumerState<PlanVisitPage> {
         style: AppText.listSubtitle.copyWith(fontSize: 12),
       ),
       const SizedBox(height: 16),
-      VisitActionButton(
-        label: l10n.planGatheringAction,
-        onPressed: _planGathering,
-      ),
-      const SizedBox(height: 10),
-      _OutlinePill(
-        label: l10n.planCancel,
-        onTap: () => Navigator.of(context).pop(),
-        wide: true,
-        danger: true,
+      AppButtonPair(
+        primary: AppButton(
+          label: l10n.planGatheringAction,
+          onPressed: _planGathering,
+        ),
+        secondary: AppButton.secondary(
+          label: l10n.planCancel,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
       ),
     ];
   }
@@ -1433,6 +1387,60 @@ String _longDate(DateTime day) {
   return '${day.day} ${months[day.month - 1]} ${day.year}';
 }
 
+/// Look of the fields on this screen only.
+abstract final class _PlanFieldStyle {
+  static const BorderRadius radius = BorderRadius.all(Radius.circular(12));
+  static const EdgeInsets padding = EdgeInsets.symmetric(
+    horizontal: 14,
+    vertical: 13,
+  );
+
+  static Color get fill => AppTone.card;
+
+  static Color get readOnlyFill =>
+      AppTone.isDark ? AppColors.primaryPressed : AppColors.greenBackground;
+
+  static Color get edge =>
+      AppTone.isDark ? AppColors.hint : AppColors.homeCardBorder;
+
+  static Color get icon =>
+      AppTone.isDark ? AppColors.darkMuted : AppColors.hint;
+
+  static TextStyle text(bool filled) =>
+      AppFieldStyle.textStyle(filled).copyWith(fontWeight: FontWeight.w400);
+}
+
+/// Uppercase label above a field. A trailing asterisk is drawn in red.
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final String text = label.toUpperCase();
+    final TextStyle style = AppText.meta.copyWith(
+      fontSize: 12,
+      letterSpacing: 0.5,
+    );
+    if (!text.endsWith('*')) {
+      return Text(text, style: style);
+    }
+    return Text.rich(
+      TextSpan(
+        text: text.substring(0, text.length - 1),
+        children: <InlineSpan>[
+          TextSpan(
+            text: '*',
+            style: TextStyle(color: AppTone.negative),
+          ),
+        ],
+      ),
+      style: style,
+    );
+  }
+}
+
 class _TypeChip extends StatelessWidget {
   const _TypeChip({
     required this.label,
@@ -1455,33 +1463,215 @@ class _TypeChip extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: selected ? AppColors.greenBackground : AppColors.surface,
+            color: selected ? AppColors.primary : _PlanFieldStyle.fill,
             borderRadius: const BorderRadius.all(Radius.circular(20)),
             border: Border.all(
-              color: selected ? AppColors.primary : AppColors.homeCardBorder,
+              color: selected ? AppColors.primary : _PlanFieldStyle.edge,
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                if (selected) ...<Widget>[
-                  const Icon(Icons.check, size: 14, color: AppColors.primary),
-                  const SizedBox(width: 4),
-                ],
-                Text(
-                  label,
-                  style: AppText.listTitle.copyWith(
-                    fontSize: 13,
-                    color: selected ? AppColors.primary : AppColors.textPrimary,
-                  ),
-                ),
-              ],
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+            child: Text(
+              label,
+              style: AppText.listTitle.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: selected ? AppColors.onFilled : AppTone.ink,
+              ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _PlanTextField extends StatelessWidget {
+  const _PlanTextField({
+    super.key,
+    required this.label,
+    required this.controller,
+    required this.hint,
+    this.icon,
+    this.keyboardType,
+    this.minLines,
+    this.maxLines = 1,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String hint;
+  final IconData? icon;
+  final TextInputType? keyboardType;
+
+  /// Set for a field that wraps over several lines and keeps the Done key.
+  final int? minLines;
+  final int maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+      borderRadius: _PlanFieldStyle.radius,
+      borderSide: BorderSide(color: color),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _FieldLabel(label),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: controller,
+          keyboardType: minLines == null ? keyboardType : TextInputType.text,
+          textInputAction: minLines == null ? null : TextInputAction.done,
+          maxLines: maxLines,
+          minLines: minLines ?? (maxLines > 1 ? maxLines : null),
+          style: _PlanFieldStyle.text(true),
+          decoration: InputDecoration(
+            isDense: true,
+            filled: true,
+            fillColor: _PlanFieldStyle.fill,
+            hintText: hint,
+            hintStyle: _PlanFieldStyle.text(false),
+            contentPadding: _PlanFieldStyle.padding,
+            prefixIcon: icon == null
+                ? null
+                : Icon(icon, size: 20, color: _PlanFieldStyle.icon),
+            prefixIconConstraints: const BoxConstraints(
+              minWidth: 44,
+              minHeight: 44,
+            ),
+            border: border(_PlanFieldStyle.edge),
+            enabledBorder: border(_PlanFieldStyle.edge),
+            focusedBorder: border(AppFieldStyle.caret),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Bordered box of a picker or read-only field.
+class _FieldBox extends StatelessWidget {
+  const _FieldBox({
+    required this.text,
+    this.filled = true,
+    this.icon,
+    this.chevron = Icons.keyboard_arrow_down,
+    this.open = false,
+    this.readOnly = false,
+  });
+
+  final String text;
+  final bool filled;
+  final IconData? icon;
+  final IconData? chevron;
+  final bool open;
+  final bool readOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: readOnly ? _PlanFieldStyle.readOnlyFill : _PlanFieldStyle.fill,
+        borderRadius: _PlanFieldStyle.radius,
+        border: Border.all(
+          color: readOnly
+              ? _PlanFieldStyle.readOnlyFill
+              : open
+              ? AppFieldStyle.caret
+              : _PlanFieldStyle.edge,
+        ),
+      ),
+      child: Padding(
+        padding: _PlanFieldStyle.padding,
+        child: Row(
+          children: <Widget>[
+            if (icon != null) ...<Widget>[
+              Icon(icon, size: 20, color: _PlanFieldStyle.icon),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _PlanFieldStyle.text(filled),
+              ),
+            ),
+            if (chevron != null) ...<Widget>[
+              const SizedBox(width: 8),
+              Icon(
+                chevron,
+                size: 20,
+                color: readOnly ? AppColors.toggleOff : _PlanFieldStyle.icon,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The shared option menu with this screen's label and field.
+class _PlanSelect extends StatelessWidget {
+  const _PlanSelect({
+    super.key,
+    required this.label,
+    required this.hint,
+    required this.value,
+    required this.open,
+    required this.options,
+    required this.selectedId,
+    required this.onOpen,
+    required this.onSelect,
+    this.panelHint,
+    this.icon,
+    this.readOnly = false,
+  });
+
+  final String label;
+  final String hint;
+  final String value;
+  final bool open;
+  final List<AppSelectOption> options;
+  final String selectedId;
+  final VoidCallback onOpen;
+  final ValueChanged<String> onSelect;
+  final String? panelHint;
+  final IconData? icon;
+  final bool readOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool filled = AppFieldStyle.hasText(value);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (label.isNotEmpty) ...<Widget>[
+          _FieldLabel(label),
+          const SizedBox(height: 8),
+        ],
+        AppSelectMenu(
+          label: '',
+          hint: hint,
+          value: value,
+          open: open,
+          options: options,
+          selectedId: selectedId,
+          onOpen: onOpen,
+          onSelect: onSelect,
+          panelHint: panelHint,
+          field: _FieldBox(
+            text: filled ? value : hint,
+            filled: filled,
+            icon: icon,
+            open: open,
+            readOnly: readOnly,
+            chevron: open ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1491,28 +1681,18 @@ class _ChoiceField extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onTap,
-    this.wide = false,
-    this.uppercaseLabel = false,
   });
 
   final String label;
   final String value;
   final VoidCallback onTap;
-  final bool wide;
-  final bool uppercaseLabel;
 
   @override
   Widget build(BuildContext context) {
-    final bool filled = AppFieldStyle.hasText(value);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(
-          uppercaseLabel ? label.toUpperCase() : label,
-          style: uppercaseLabel
-              ? AppText.meta
-              : AppText.listTitle.copyWith(fontSize: 13),
-        ),
+        _FieldLabel(label),
         const SizedBox(height: 8),
         Semantics(
           button: true,
@@ -1520,45 +1700,7 @@ class _ChoiceField extends StatelessWidget {
           child: GestureDetector(
             onTap: onTap,
             behavior: HitTestBehavior.opaque,
-            child: DecoratedBox(
-              decoration: AppFieldStyle.box(filled),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: wide ? 14 : 10,
-                  vertical: wide ? 14 : 12,
-                ),
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: wide
-                          ? Text(
-                              value,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppFieldStyle.textStyle(filled),
-                            )
-                          : FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                value,
-                                maxLines: 1,
-                                style: AppFieldStyle.textStyle(
-                                  filled,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                    ),
-                    Icon(
-                      Icons.keyboard_arrow_down,
-                      size: wide ? 22 : 18,
-                      color: AppFieldStyle.caret,
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            child: _FieldBox(text: value),
           ),
         ),
       ],
@@ -1567,27 +1709,15 @@ class _ChoiceField extends StatelessWidget {
 }
 
 class _OutlinePill extends StatelessWidget {
-  const _OutlinePill({
-    required this.label,
-    required this.onTap,
-    this.wide = false,
-    this.danger = false,
-    this.ink,
-    this.border,
-  });
+  const _OutlinePill({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback onTap;
-  final bool wide;
-  final bool danger;
-  final Color? ink;
-  final Color? border;
 
   @override
   Widget build(BuildContext context) {
-    final Color ink =
-        this.ink ?? (danger ? AppColors.priceDown : AppColors.primary);
-    final Color border = this.border ?? ink;
+    const Color ink = AppColors.primary;
+    const Color border = ink;
     return Semantics(
       button: true,
       label: label,
@@ -1597,14 +1727,13 @@ class _OutlinePill extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.all(Radius.circular(wide ? 10 : 12)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
             border: Border.all(color: border),
           ),
           child: SizedBox(
-            width: wide ? double.infinity : null,
             height: 48,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: wide ? 12 : 14),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Center(
                 child: Text(
                   label,
@@ -1694,25 +1823,7 @@ class _InvitedFarmer extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         child: Row(
           children: <Widget>[
-            DecoratedBox(
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                shape: BoxShape.circle,
-              ),
-              child: SizedBox.square(
-                dimension: 40,
-                child: Center(
-                  child: Text(
-                    farmer.initials,
-                    style: const TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            FarmerProfileAvatar.of(farmer),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -1769,7 +1880,7 @@ class _SelectedFarmerCard extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         child: Row(
           children: <Widget>[
-            _Initials(farmer.initials),
+            FarmerProfileAvatar.of(farmer),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -1845,7 +1956,7 @@ class _BatchFarmerCard extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                _Initials(farmer.initials),
+                FarmerProfileAvatar.of(farmer),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -1867,58 +1978,51 @@ class _BatchFarmerCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             DecoratedBox(
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.all(Radius.circular(12)),
+              decoration: BoxDecoration(
+                color: AppTone.card,
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
               ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: _ChoiceField(
-                            label: l10n.planDate,
-                            value: _longDate(slot.date),
-                            onTap: onDate,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _ChoiceField(
-                            label: l10n.planTime,
-                            value: slot.time,
-                            onTap: onTime,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: AppSelectMenu(
-                            label: l10n.planDuration,
-                            hint: l10n.planDuration,
-                            value: slot.duration,
-                            open: durationOpen,
-                            panelHint: l10n.planDuration,
-                            options: const <AppSelectOption>[
-                              AppSelectOption(id: '30 min', label: '30 min'),
-                              AppSelectOption(id: '45 min', label: '45 min'),
-                              AppSelectOption(id: '60 min', label: '60 min'),
-                              AppSelectOption(id: '90 min', label: '90 min'),
-                            ],
-                            selectedId: slot.duration,
-                            onOpen: onDurationOpen,
-                            onSelect: onDuration,
-                          ),
-                        ),
+                    _ChoiceField(
+                      label: l10n.planDate,
+                      value: _longDate(slot.date),
+                      onTap: onDate,
+                    ),
+                    const SizedBox(height: 14),
+                    _ChoiceField(
+                      label: l10n.planTime,
+                      value: slot.time,
+                      onTap: onTime,
+                    ),
+                    const SizedBox(height: 14),
+                    _PlanSelect(
+                      label: l10n.planDuration,
+                      hint: l10n.planDuration,
+                      value: slot.duration,
+                      open: durationOpen,
+                      panelHint: l10n.planDuration,
+                      options: const <AppSelectOption>[
+                        AppSelectOption(id: '30 min', label: '30 min'),
+                        AppSelectOption(id: '45 min', label: '45 min'),
+                        AppSelectOption(id: '60 min', label: '60 min'),
+                        AppSelectOption(id: '90 min', label: '90 min'),
                       ],
+                      selectedId: slot.duration,
+                      onOpen: onDurationOpen,
+                      onSelect: onDuration,
                     ),
                     const SizedBox(height: 10),
-                    AppTextField(
+                    _PlanTextField(
                       key: Key('plan-purpose-${farmer.farmerId}'),
                       label: l10n.planPurposeObjective,
                       controller: slot.purpose,
                       hint: l10n.planPurposeHint,
+                      minLines: 2,
+                      maxLines: 4,
                     ),
                     const SizedBox(height: 10),
                     _LocationCard(
@@ -1971,87 +2075,67 @@ class _LocationCard extends StatelessWidget {
         : (plot == null || plot!.hasGps
               ? l10n.planFromPickedPlot
               : l10n.planNoGps);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
-        border: Border.all(color: AppColors.homeCardBorder),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            if (missing)
-              AppSelectMenu(
-                key: Key('plan-plot-$farmerKey'),
-                label: l10n.planPlotReference,
-                hint: l10n.planNoPlots,
-                value: '',
-                open: false,
-                options: const <AppSelectOption>[],
-                selectedId: '',
-                onOpen: () {},
-                onSelect: (_) {},
-              )
-            else
-              AppSelectMenu(
-                key: Key('plan-plot-$farmerKey'),
-                label: l10n.planPlotReference,
-                hint: l10n.planSelectPlot,
-                value: plot?.name ?? '',
-                open: plotOpen,
-                panelHint: l10n.planSelectPlot,
-                options: <AppSelectOption>[
-                  for (final LandPlot item
-                      in slot.land?.plots ?? const <LandPlot>[])
-                    AppSelectOption(id: item.plotRef, label: item.name),
-                ],
-                selectedId: slot.plotRef,
-                onOpen: onPlotOpen,
-                onSelect: onPlot,
-              ),
-            const SizedBox(height: 10),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Expanded(
-                  child: _ReadField(
-                    label: l10n.planLatitude,
-                    value: plot?.hasGps == true
-                        ? '${plot!.latitude}'
-                        : l10n.visitsDash,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _ReadField(
-                    label: l10n.planLongitude,
-                    value: plot?.hasGps == true
-                        ? '${plot!.longitude}'
-                        : l10n.visitsDash,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              missing ? l10n.planNoPlots : l10n.planFromPlots,
-              style: AppText.listSubtitle.copyWith(
-                fontSize: 12,
-                color: AppColors.body,
-              ),
-            ),
-            if (!missing && (plot == null || !plot!.hasGps)) ...<Widget>[
-              const SizedBox(height: 2),
-              Text(
-                compactGps ? l10n.planNoGps : gpsNote,
-                style: AppText.listSubtitle.copyWith(fontSize: 12),
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        if (missing)
+          _PlanSelect(
+            key: Key('plan-plot-$farmerKey'),
+            label: l10n.planPlotReference,
+            hint: l10n.planNoPlots,
+            value: '',
+            icon: Icons.location_on_outlined,
+            readOnly: true,
+            open: false,
+            options: const <AppSelectOption>[],
+            selectedId: '',
+            onOpen: () {},
+            onSelect: (_) {},
+          )
+        else
+          _PlanSelect(
+            key: Key('plan-plot-$farmerKey'),
+            label: l10n.planPlotReference,
+            hint: l10n.planSelectPlot,
+            value: plot?.name ?? '',
+            icon: Icons.location_on_outlined,
+            open: plotOpen,
+            panelHint: l10n.planSelectPlot,
+            options: <AppSelectOption>[
+              for (final LandPlot item
+                  in slot.land?.plots ?? const <LandPlot>[])
+                AppSelectOption(id: item.plotRef, label: item.name),
             ],
-          ],
+            selectedId: slot.plotRef,
+            onOpen: onPlotOpen,
+            onSelect: onPlot,
+          ),
+        const SizedBox(height: 10),
+        _ReadField(
+          label: l10n.planLatitude,
+          value: plot?.hasGps == true ? '${plot!.latitude}' : l10n.visitsDash,
         ),
-      ),
+        const SizedBox(height: 14),
+        _ReadField(
+          label: l10n.planLongitude,
+          value: plot?.hasGps == true ? '${plot!.longitude}' : l10n.visitsDash,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          missing ? l10n.planNoPlots : l10n.planFromPlots,
+          style: AppText.listSubtitle.copyWith(
+            fontSize: 12,
+            color: AppTone.muted,
+          ),
+        ),
+        if (!missing && (plot == null || !plot!.hasGps)) ...<Widget>[
+          const SizedBox(height: 2),
+          Text(
+            compactGps ? l10n.planNoGps : gpsNote,
+            style: AppText.listSubtitle.copyWith(fontSize: 12),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -2065,119 +2149,12 @@ class _ReadField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppText.listTitle.copyWith(fontSize: 12),
-        ),
+        _FieldLabel(label),
         const SizedBox(height: 8),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.statusFill,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
-            border: Border.all(color: AppColors.homeCardBorder),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-            child: Text(value, style: AppText.listTitle.copyWith(fontSize: 13)),
-          ),
-        ),
+        _FieldBox(text: value, chevron: null, readOnly: true),
       ],
-    );
-  }
-}
-
-class _TickFarmer extends StatelessWidget {
-  const _TickFarmer({
-    required this.farmer,
-    required this.meta,
-    required this.selected,
-    required this.selectedLabel,
-    required this.onTap,
-  });
-
-  final RegistryFarmer farmer;
-  final String meta;
-  final bool selected;
-  final String selectedLabel;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.greenBackground : AppColors.surface,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          child: Row(
-            children: <Widget>[
-              Icon(
-                selected ? Icons.check_box : Icons.check_box_outline_blank,
-                color: AppColors.primary,
-              ),
-              const SizedBox(width: 8),
-              _Initials(farmer.initials),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      farmer.name,
-                      style: AppText.listTitle.copyWith(fontSize: 15),
-                    ),
-                    Text(
-                      meta,
-                      style: AppText.listSubtitle.copyWith(fontSize: 12),
-                    ),
-                  ],
-                ),
-              ),
-              if (selected)
-                Text(
-                  selectedLabel,
-                  style: AppText.listTitle.copyWith(
-                    fontSize: 13,
-                    color: AppColors.primary,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Initials extends StatelessWidget {
-  const _Initials(this.initials);
-
-  final String initials;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        shape: BoxShape.circle,
-      ),
-      child: SizedBox.square(
-        dimension: 40,
-        child: Center(
-          child: Text(
-            initials,
-            style: const TextStyle(
-              color: AppColors.primary,
-              fontWeight: FontWeight.w700,
-              fontSize: 14,
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

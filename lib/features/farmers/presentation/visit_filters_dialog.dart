@@ -4,6 +4,8 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_checkbox.dart';
 import '../../../core/widgets/search_clear_button.dart';
 import '../../da/data/da_services.dart';
 
@@ -254,25 +256,16 @@ class _VisitFiltersDialogState extends State<_VisitFiltersDialog> {
           const Divider(height: 1, color: AppColors.buttonBorder),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: _FilterButton(
-                    label: l10n.advisorResetFilters,
-                    filled: false,
-                    onTap: () =>
-                        Navigator.of(context).pop(const VisitFilters()),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _FilterButton(
-                    label: l10n.advisorApplyFilters,
-                    filled: true,
-                    onTap: () => Navigator.of(context).pop(_current()),
-                  ),
-                ),
-              ],
+            child: AppButtonPair(
+              primary: AppButton(
+                label: l10n.advisorApplyFilters,
+                onPressed: () => Navigator.of(context).pop(_current()),
+              ),
+              secondary: AppButton.secondary(
+                label: l10n.advisorResetFilters,
+                onPressed: () =>
+                    Navigator.of(context).pop(const VisitFilters()),
+              ),
             ),
           ),
         ],
@@ -669,11 +662,7 @@ class _FilterChoice extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           child: Row(
             children: <Widget>[
-              Icon(
-                checked ? Icons.check_box : Icons.check_box_outline_blank,
-                color: checked ? AppColors.primary : AppColors.body,
-                size: 22,
-              ),
+              AppCheckbox(value: checked),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -690,47 +679,6 @@ class _FilterChoice extends StatelessWidget {
               if (showMark)
                 const Icon(Icons.check, color: AppColors.primary, size: 18),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FilterButton extends StatelessWidget {
-  const _FilterButton({
-    required this.label,
-    required this.filled,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool filled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: filled ? AppColors.primary : AppColors.surface,
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
-          border: Border.all(
-            color: filled ? AppColors.primary : AppColors.visitGreen,
-          ),
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Center(
-            child: Text(
-              label,
-              style: AppText.listTitle.copyWith(
-                fontSize: 15,
-                color: filled ? AppColors.onFilled : AppColors.visitGreen,
-              ),
-            ),
           ),
         ),
       ),

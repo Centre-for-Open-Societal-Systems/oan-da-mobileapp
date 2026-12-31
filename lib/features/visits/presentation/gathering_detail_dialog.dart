@@ -6,6 +6,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
@@ -161,21 +162,15 @@ class _GatheringDetailDialogState extends ConsumerState<GatheringDetailDialog> {
               color: const Color(0xFFF7F6F3),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: <Widget>[
-                    _DialogButton(
-                      label: l10n.close,
-                      filled: false,
-                      onTap: () => Navigator.of(context).pop(),
-                    ),
-                    const SizedBox(width: 10),
-                    _DialogButton(
-                      label: l10n.gatheringMarkCompleted,
-                      filled: true,
-                      onTap: () {},
-                    ),
-                  ],
+                child: AppButtonPair(
+                  primary: AppButton(
+                    label: l10n.gatheringMarkCompleted,
+                    onPressed: () {},
+                  ),
+                  secondary: AppButton.secondary(
+                    label: l10n.close,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
                 ),
               ),
             ),
@@ -372,47 +367,6 @@ class _CloseMark extends StatelessWidget {
           child: const Padding(
             padding: EdgeInsets.all(6),
             child: Icon(Icons.close, size: 18, color: AppColors.body),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DialogButton extends StatelessWidget {
-  const _DialogButton({
-    required this.label,
-    required this.filled,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool filled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: label,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: filled ? AppColors.primary : AppColors.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(10)),
-            border: filled ? null : Border.all(color: AppColors.buttonBorder),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Text(
-              label,
-              style: AppText.listTitle.copyWith(
-                fontSize: 14,
-                color: filled ? AppColors.onFilled : AppColors.textPrimary,
-              ),
-            ),
           ),
         ),
       ),

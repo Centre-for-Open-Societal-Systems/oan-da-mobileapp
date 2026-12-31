@@ -2721,14 +2721,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Federal Democratic Republic of Ethiopia';
 
   @override
-  String get signInHeroTitle => 'Every plot,\nevery farmer,\naccounted for.';
+  String get signInHeroTitle => 'Welcome to\nOpenAgriNet Ethiopia';
 
   @override
   String get signInPortalName => 'OpenAgriNet — Development Agent Portal';
 
   @override
   String get signInHeroBody =>
-      'Supporting 12,450 registered farmers across six regions of Ethiopia, one recorded plot at a time.';
+      'Your gateway to access OAN modules and functionality.';
 
   @override
   String get signInCta => 'Sign in';
@@ -4179,6 +4179,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Livestock forms could not be loaded.';
 
   @override
+  String get intakeConfirmForm => 'Form';
+
+  @override
+  String get intakeConfirmCluster => 'Cluster';
+
+  @override
+  String get intakeConfirmEntered => 'Entered details';
+
+  @override
+  String intakeConfirmMore(String items, int count) {
+    return '$items and $count more';
+  }
+
+  @override
   String get livestockNothingToSend => 'Nothing to send';
 
   @override
@@ -5071,6 +5085,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cropPreviousStep => 'Previous Step';
+
+  @override
+  String get cropNextStep => 'Next Step';
 
   @override
   String get cropSaveNext => 'Save & Next';
@@ -6021,6 +6038,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get farmersNoneAssignedYet => 'No farmer assigned to you yet';
+
+  @override
   String get farmersNoFarmers => 'No farmer assigned';
 
   @override
@@ -6874,6 +6894,379 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get farmerProfileDash => '—';
+
+  @override
+  String get farmerDetailLoadError => 'Could not load these details.';
+
+  @override
+  String get farmerDetailRecord => 'Record';
+
+  @override
+  String get farmerDetailOffline =>
+      'You are offline. Connect to the internet and try again.';
+
+  @override
+  String get farmerDetailPartialError => 'Some details could not be loaded.';
+
+  @override
+  String get farmerDetailHoldingsSummary => 'Holdings summary';
+
+  @override
+  String get farmerDetailOwnedArea => 'Owned land';
+
+  @override
+  String get farmerDetailRentedArea => 'Rented land';
+
+  @override
+  String get farmerDetailSharedArea => 'Crop-sharing land';
+
+  @override
+  String get farmerDetailFarmingType => 'Farming type';
+
+  @override
+  String get farmerDetailOtherKebele => 'Other kebele';
+
+  @override
+  String get farmerDetailAcquisition => 'Means of acquisition';
+
+  @override
+  String get farmerDetailAcquiredOn => 'Year of acquisition';
+
+  @override
+  String get farmerDetailCertificate => 'Certificate provided';
+
+  @override
+  String get farmerDetailGps => 'GPS (centroid)';
+
+  @override
+  String get farmerDetailNotRecorded => 'Not recorded';
+
+  @override
+  String get farmerDetailPlusCode => 'Plus code';
+
+  @override
+  String get farmerDetailNrlaisStatus => 'NRLAIS status';
+
+  @override
+  String get farmerDetailNrlaisChecked => 'NRLAIS checked at';
+
+  @override
+  String get farmerDetailRemark => 'Remark';
+
+  @override
+  String get farmerDetailProduction => 'Production';
+
+  @override
+  String get farmerDetailNoStage =>
+      'Nothing has been submitted for this stage.';
+
+  @override
+  String get farmerDetailCropRecord => 'Crop sown record';
+
+  @override
+  String get farmerDetailCropSownId => 'Crop sown ID';
+
+  @override
+  String get farmerDetailCropSelectHint =>
+      'Select a record to see its stage details.';
+
+  @override
+  String get farmerDetailSelectRecord => 'Select this record';
+
+  @override
+  String get farmerDetailCreatedBy => 'Created by';
+
+  @override
+  String get farmerDetailCreatedAt => 'Created at';
+
+  @override
+  String get farmerDetailApprovedBy => 'Last approved by';
+
+  @override
+  String get farmerDetailUpdatedAt => 'Last updated at';
+
+  @override
+  String get farmerDetailProductionSummary => 'Production summary';
+
+  @override
+  String get farmerDetailProductionId => 'Production ID';
+
+  @override
+  String get farmerDetailFaydaFin => 'Fayda FIN';
+
+  @override
+  String get farmerDetailRegistryStatus => 'Farmer registry status';
+
+  @override
+  String get farmerDetailStagePlanning => 'Crop Planning Details';
+
+  @override
+  String get farmerDetailStageCluster => 'Cluster Information Details';
+
+  @override
+  String get farmerDetailStageCultivation =>
+      'Cultivation / Land Preparation Details';
+
+  @override
+  String get farmerDetailStageCultivationCluster =>
+      'Cultivation Cluster Information Details';
+
+  @override
+  String get farmerDetailStageSowing => 'Sowing Details';
+
+  @override
+  String get farmerDetailStageInfestation => 'Infestation Incident Details';
+
+  @override
+  String get farmerDetailStageHarvest => 'Harvest Details';
+
+  @override
+  String get farmerDetailLivestockId => 'Livestock ID';
+
+  @override
+  String get farmerDetailOutcome => 'Outcome';
+
+  @override
+  String get farmerDetailSourceVisit => 'Visit';
+
+  @override
+  String get farmerDetailSourceGrievance => 'Grievance';
+
+  @override
+  String get farmerDetailCapturedOn => 'Captured on';
+
+  @override
+  String get farmerDetailAnswered => 'Answered';
+
+  @override
+  String get farmerDetailUnanswered => 'Awaiting answer';
+
+  @override
+  String get farmerDetailNoAnswer => 'Answer to be added during the visit';
+
+  @override
+  String get farmerDetailAskedOn => 'Asked on';
+
+  @override
+  String get farmerDetailUpdatedOn => 'Updated on';
+
+  @override
+  String get farmerDetailLsHealthEventDetails => 'Health Event Details';
+
+  @override
+  String get farmerDetailLsVaccinationDetails => 'Vaccination Details';
+
+  @override
+  String get farmerDetailLsBreedingDetails => 'Breeding Details';
+
+  @override
+  String get farmerDetailLsVitalEventDetails => 'Vital Event Details';
+
+  @override
+  String get farmerDetailLsEarTagReplacement => 'Ear Tag Replacement';
+
+  @override
+  String get farmerDetailLsImportBatchDetails => 'Import Batch Details';
+
+  @override
+  String get farmerDetailLsAuditLogDetails => 'Audit Log Details';
+
+  @override
+  String get farmerDetailLsEarTag => 'Ear tag';
+
+  @override
+  String get farmerDetailLsSecondaryIdentifier => 'Secondary identifier';
+
+  @override
+  String get farmerDetailLsSpecies => 'Species';
+
+  @override
+  String get farmerDetailLsBreed => 'Breed';
+
+  @override
+  String get farmerDetailLsQuantity => 'Quantity';
+
+  @override
+  String get farmerDetailLsWeight => 'Weight';
+
+  @override
+  String get farmerDetailLsAge => 'Age';
+
+  @override
+  String get farmerDetailLsSex => 'Sex';
+
+  @override
+  String get farmerDetailLsHealthStatus => 'Health status';
+
+  @override
+  String get farmerDetailLsVaccinationStatus => 'Vaccination status';
+
+  @override
+  String get farmerDetailLsRegistrationDate => 'Registration date';
+
+  @override
+  String get farmerDetailLsEarTagSecondaryIdentifier =>
+      'Ear tag / secondary identifier';
+
+  @override
+  String get farmerDetailLsEventType => 'Event type';
+
+  @override
+  String get farmerDetailLsDisease => 'Disease';
+
+  @override
+  String get farmerDetailLsDateOfOnset => 'Date of onset';
+
+  @override
+  String get farmerDetailLsDateOfResolution => 'Date of resolution';
+
+  @override
+  String get farmerDetailLsNotifiableDisease => 'Notifiable disease';
+
+  @override
+  String get farmerDetailLsTreatment => 'Treatment';
+
+  @override
+  String get farmerDetailLsVeterinarianOfficer => 'Veterinarian / officer';
+
+  @override
+  String get farmerDetailLsLocationDetails => 'Location details';
+
+  @override
+  String get farmerDetailLsNotes => 'Notes';
+
+  @override
+  String get farmerDetailLsVaccine => 'Vaccine';
+
+  @override
+  String get farmerDetailLsVaccinationDate => 'Vaccination date';
+
+  @override
+  String get farmerDetailLsNextDueDate => 'Next due date';
+
+  @override
+  String get farmerDetailLsBatchLotNumber => 'Batch / lot number';
+
+  @override
+  String get farmerDetailLsAdministeredBy => 'Administered by';
+
+  @override
+  String get farmerDetailLsOldEarTag => 'Old Ear Tag';
+
+  @override
+  String get farmerDetailLsNewEarTag => 'New Ear Tag';
+
+  @override
+  String get farmerDetailLsReasonForReplacement => 'Reason for Replacement';
+
+  @override
+  String get farmerDetailLsDateOfRetagging => 'Date of Retagging';
+
+  @override
+  String get farmerDetailLsApprovingOfficer => 'Approving Officer';
+
+  @override
+  String get farmerDetailLsJustificationNotes => 'Justification Notes';
+
+  @override
+  String get farmerDetailLsAppliedOn => 'Applied On';
+
+  @override
+  String get farmerDetailLsEventDate => 'Event date';
+
+  @override
+  String get farmerDetailLsCause => 'Cause';
+
+  @override
+  String get farmerDetailLsOffspringCount => 'Offspring count';
+
+  @override
+  String get farmerDetailLsOffspringGender => 'Offspring gender';
+
+  @override
+  String get farmerDetailLsOffspringEarTags => 'Offspring ear tags';
+
+  @override
+  String get farmerDetailLsReportingOfficer => 'Reporting officer';
+
+  @override
+  String get farmerDetailLsBreedingDate => 'Breeding date';
+
+  @override
+  String get farmerDetailLsSireOrSemenId => 'Sire or semen id';
+
+  @override
+  String get farmerDetailLsAiTechnician => 'AI technician';
+
+  @override
+  String get farmerDetailLsAiTechnique => 'AI technique';
+
+  @override
+  String get farmerDetailLsSemenBatchNumber => 'Semen batch number';
+
+  @override
+  String get farmerDetailLsExpectedCalvingDate => 'Expected calving date';
+
+  @override
+  String get farmerDetailLsPregnancyConfirmed => 'Pregnancy confirmed';
+
+  @override
+  String get farmerDetailLsPregnancyConfirmationDate =>
+      'Pregnancy confirmation date';
+
+  @override
+  String get farmerDetailLsRecordName => 'Record name';
+
+  @override
+  String get farmerDetailLsBatchId => 'Batch ID';
+
+  @override
+  String get farmerDetailLsSourceSystem => 'Source System';
+
+  @override
+  String get farmerDetailLsFileName => 'File Name';
+
+  @override
+  String get farmerDetailLsFileDocument => 'File Document';
+
+  @override
+  String get farmerDetailLsTotalRows => 'Total Rows';
+
+  @override
+  String get farmerDetailLsSucceeded => 'Succeeded';
+
+  @override
+  String get farmerDetailLsErrorConflictLog => 'Error / Conflict Log';
+
+  @override
+  String get farmerDetailLsProcessedBy => 'Processed By';
+
+  @override
+  String get farmerDetailLsProcessedOn => 'Processed On';
+
+  @override
+  String get farmerDetailLsRelatedModel => 'Related Model';
+
+  @override
+  String get farmerDetailLsRelatedRecord => 'Related Record';
+
+  @override
+  String get farmerDetailLsUser => 'User';
+
+  @override
+  String get farmerDetailLsUserRole => 'User Role';
+
+  @override
+  String get farmerDetailLsChanges => 'Changes';
+
+  @override
+  String get farmerDetailLsTimestamp => 'Timestamp';
+
+  @override
+  String get farmerDetailLsIpAddress => 'IP Address';
+
+  @override
+  String get farmerDetailLsSessionId => 'Session ID';
 
   @override
   String get grievanceRaise => 'Raise grievance';

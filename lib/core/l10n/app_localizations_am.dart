@@ -2676,14 +2676,13 @@ class AppLocalizationsAm extends AppLocalizations {
   String get federalDemocraticRepublic => 'የኢትዮጵያ ፌዴራላዊ ዴሞክራሲያዊ ሪፐብሊክ';
 
   @override
-  String get signInHeroTitle => 'እያንዳንዱ ቦታ፣\nእያንዳንዱ ገበሬ፣\nተመዝግቧል።';
+  String get signInHeroTitle => 'ወደ OpenAgriNet ኢትዮጵያ\nእንኳን በደህና መጡ';
 
   @override
   String get signInPortalName => 'OpenAgriNet — የልማት ወኪል ፖርታል';
 
   @override
-  String get signInHeroBody =>
-      'በኢትዮጵያ ስድስት ክልሎች ያሉ 12,450 የተመዘገቡ ገበሬዎችን በአንድ ቦታ በአንድ በመመዝገብ እንደግፋለን።';
+  String get signInHeroBody => 'ወደ OAN ሞጁሎችና ተግባራት የሚያደርስዎ መግቢያ።';
 
   @override
   String get signInCta => 'ግባ';
@@ -4102,6 +4101,20 @@ class AppLocalizationsAm extends AppLocalizations {
   String get livestockFormsUnavailable => 'የእንስሳት ቅጾችን መጫን አልተቻለም።';
 
   @override
+  String get intakeConfirmForm => 'ቅጽ';
+
+  @override
+  String get intakeConfirmCluster => 'ክላስተር';
+
+  @override
+  String get intakeConfirmEntered => 'የገቡ ዝርዝሮች';
+
+  @override
+  String intakeConfirmMore(String items, int count) {
+    return '$items እና ሌሎች $count';
+  }
+
+  @override
   String get livestockNothingToSend => 'የሚላክ የለም';
 
   @override
@@ -4989,6 +5002,9 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get cropPreviousStep => 'ቀዳሚ ደረጃ';
+
+  @override
+  String get cropNextStep => 'ቀጣይ ደረጃ';
 
   @override
   String get cropSaveNext => 'አስቀምጥ እና ቀጥል';
@@ -5910,6 +5926,9 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
+  String get farmersNoneAssignedYet => 'እስካሁን ለእርስዎ የተመደበ ገበሬ የለም';
+
+  @override
   String get farmersNoFarmers => 'ምንም ገበሬ አልተመደበም';
 
   @override
@@ -6753,6 +6772,373 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get farmerProfileDash => '—';
+
+  @override
+  String get farmerDetailLoadError => 'እነዚህን ዝርዝሮች መጫን አልተቻለም።';
+
+  @override
+  String get farmerDetailRecord => 'መዝገብ';
+
+  @override
+  String get farmerDetailOffline =>
+      'ከመስመር ውጭ ነዎት። ከኢንተርኔት ጋር ይገናኙ እና እንደገና ይሞክሩ።';
+
+  @override
+  String get farmerDetailPartialError => 'አንዳንድ ዝርዝሮችን መጫን አልተቻለም።';
+
+  @override
+  String get farmerDetailHoldingsSummary => 'የይዞታ ማጠቃለያ';
+
+  @override
+  String get farmerDetailOwnedArea => 'የግል መሬት';
+
+  @override
+  String get farmerDetailRentedArea => 'የኪራይ መሬት';
+
+  @override
+  String get farmerDetailSharedArea => 'የእኩል አራሽ መሬት';
+
+  @override
+  String get farmerDetailFarmingType => 'የእርሻ ዓይነት';
+
+  @override
+  String get farmerDetailOtherKebele => 'ሌላ ቀበሌ';
+
+  @override
+  String get farmerDetailAcquisition => 'የተገኘበት መንገድ';
+
+  @override
+  String get farmerDetailAcquiredOn => 'የተገኘበት ዓመት';
+
+  @override
+  String get farmerDetailCertificate => 'የይዞታ ማረጋገጫ ቀርቧል';
+
+  @override
+  String get farmerDetailGps => 'ጂፒኤስ (መሃል ነጥብ)';
+
+  @override
+  String get farmerDetailNotRecorded => 'አልተመዘገበም';
+
+  @override
+  String get farmerDetailPlusCode => 'ፕላስ ኮድ';
+
+  @override
+  String get farmerDetailNrlaisStatus => 'የNRLAIS ሁኔታ';
+
+  @override
+  String get farmerDetailNrlaisChecked => 'በNRLAIS የተረጋገጠበት ጊዜ';
+
+  @override
+  String get farmerDetailRemark => 'ማስታወሻ';
+
+  @override
+  String get farmerDetailProduction => 'ምርት';
+
+  @override
+  String get farmerDetailNoStage => 'ለዚህ ደረጃ እስካሁን ምንም አልቀረበም።';
+
+  @override
+  String get farmerDetailCropRecord => 'የተዘራ ሰብል መዝገብ';
+
+  @override
+  String get farmerDetailCropSownId => 'የተዘራ ሰብል መታወቂያ';
+
+  @override
+  String get farmerDetailCropSelectHint => 'የደረጃ ዝርዝሮቹን ለማየት መዝገብ ይምረጡ።';
+
+  @override
+  String get farmerDetailSelectRecord => 'ይህን መዝገብ ይምረጡ';
+
+  @override
+  String get farmerDetailCreatedBy => 'የፈጠረው';
+
+  @override
+  String get farmerDetailCreatedAt => 'የተፈጠረበት ጊዜ';
+
+  @override
+  String get farmerDetailApprovedBy => 'ለመጨረሻ ጊዜ ያጸደቀው';
+
+  @override
+  String get farmerDetailUpdatedAt => 'ለመጨረሻ ጊዜ የተሻሻለበት ጊዜ';
+
+  @override
+  String get farmerDetailProductionSummary => 'የምርት ማጠቃለያ';
+
+  @override
+  String get farmerDetailProductionId => 'የምርት መታወቂያ';
+
+  @override
+  String get farmerDetailFaydaFin => 'የፋይዳ FIN';
+
+  @override
+  String get farmerDetailRegistryStatus => 'የገበሬ መዝገብ ሁኔታ';
+
+  @override
+  String get farmerDetailStagePlanning => 'የሰብል እቅድ ዝርዝር';
+
+  @override
+  String get farmerDetailStageCluster => 'የክላስተር መረጃ ዝርዝር';
+
+  @override
+  String get farmerDetailStageCultivation => 'የእርሻ / የመሬት ዝግጅት ዝርዝር';
+
+  @override
+  String get farmerDetailStageCultivationCluster => 'የእርሻ ክላስተር መረጃ ዝርዝር';
+
+  @override
+  String get farmerDetailStageSowing => 'የዘር ዝርዝር';
+
+  @override
+  String get farmerDetailStageInfestation => 'የተባይ ወረራ ክስተት ዝርዝር';
+
+  @override
+  String get farmerDetailStageHarvest => 'የመከር ዝርዝር';
+
+  @override
+  String get farmerDetailLivestockId => 'የከብት መታወቂያ';
+
+  @override
+  String get farmerDetailOutcome => 'ውጤት';
+
+  @override
+  String get farmerDetailSourceVisit => 'ጉብኝት';
+
+  @override
+  String get farmerDetailSourceGrievance => 'ቅሬታ';
+
+  @override
+  String get farmerDetailCapturedOn => 'የተያዘበት ቀን';
+
+  @override
+  String get farmerDetailAnswered => 'የተመለሱ';
+
+  @override
+  String get farmerDetailUnanswered => 'መልስ የሚጠብቁ';
+
+  @override
+  String get farmerDetailNoAnswer => 'መልሱ በጉብኝቱ ወቅት ይጨመራል';
+
+  @override
+  String get farmerDetailAskedOn => 'የተጠየቀበት ቀን';
+
+  @override
+  String get farmerDetailUpdatedOn => 'የተሻሻለበት ቀን';
+
+  @override
+  String get farmerDetailLsHealthEventDetails => 'የጤና ክስተት ዝርዝር';
+
+  @override
+  String get farmerDetailLsVaccinationDetails => 'የክትባት ዝርዝር';
+
+  @override
+  String get farmerDetailLsBreedingDetails => 'የመራባት ዝርዝር';
+
+  @override
+  String get farmerDetailLsVitalEventDetails => 'የወሳኝ ክስተት ዝርዝር';
+
+  @override
+  String get farmerDetailLsEarTagReplacement => 'የጆሮ መለያ መተካት';
+
+  @override
+  String get farmerDetailLsImportBatchDetails => 'የማስመጫ ስብስብ ዝርዝር';
+
+  @override
+  String get farmerDetailLsAuditLogDetails => 'የኦዲት መዝገብ ዝርዝር';
+
+  @override
+  String get farmerDetailLsEarTag => 'የጆሮ መለያ';
+
+  @override
+  String get farmerDetailLsSecondaryIdentifier => 'ተጨማሪ መለያ';
+
+  @override
+  String get farmerDetailLsSpecies => 'ዝርያ';
+
+  @override
+  String get farmerDetailLsBreed => 'አይነት';
+
+  @override
+  String get farmerDetailLsQuantity => 'ብዛት';
+
+  @override
+  String get farmerDetailLsWeight => 'ክብደት';
+
+  @override
+  String get farmerDetailLsAge => 'ዕድሜ';
+
+  @override
+  String get farmerDetailLsSex => 'ጾታ';
+
+  @override
+  String get farmerDetailLsHealthStatus => 'የጤና ሁኔታ';
+
+  @override
+  String get farmerDetailLsVaccinationStatus => 'የክትባት ሁኔታ';
+
+  @override
+  String get farmerDetailLsRegistrationDate => 'የምዝገባ ቀን';
+
+  @override
+  String get farmerDetailLsEarTagSecondaryIdentifier => 'የጆሮ መለያ / ተጨማሪ መለያ';
+
+  @override
+  String get farmerDetailLsEventType => 'የክስተት ዓይነት';
+
+  @override
+  String get farmerDetailLsDisease => 'በሽታ';
+
+  @override
+  String get farmerDetailLsDateOfOnset => 'የተጀመረበት ቀን';
+
+  @override
+  String get farmerDetailLsDateOfResolution => 'የዳነበት ቀን';
+
+  @override
+  String get farmerDetailLsNotifiableDisease => 'ሪፖርት የሚደረግ በሽታ';
+
+  @override
+  String get farmerDetailLsTreatment => 'ሕክምና';
+
+  @override
+  String get farmerDetailLsVeterinarianOfficer => 'የእንስሳት ሐኪም / ባለሙያ';
+
+  @override
+  String get farmerDetailLsLocationDetails => 'የቦታ ዝርዝር';
+
+  @override
+  String get farmerDetailLsNotes => 'ማስታወሻዎች';
+
+  @override
+  String get farmerDetailLsVaccine => 'ክትባት';
+
+  @override
+  String get farmerDetailLsVaccinationDate => 'የክትባት ቀን';
+
+  @override
+  String get farmerDetailLsNextDueDate => 'ቀጣይ ቀጠሮ';
+
+  @override
+  String get farmerDetailLsBatchLotNumber => 'የባች ቁጥር';
+
+  @override
+  String get farmerDetailLsAdministeredBy => 'የሰጠው';
+
+  @override
+  String get farmerDetailLsOldEarTag => 'የቀድሞ የጆሮ መለያ';
+
+  @override
+  String get farmerDetailLsNewEarTag => 'አዲስ የጆሮ መለያ';
+
+  @override
+  String get farmerDetailLsReasonForReplacement => 'የመተኪያ ምክንያት';
+
+  @override
+  String get farmerDetailLsDateOfRetagging => 'መለያ የተተካበት ቀን';
+
+  @override
+  String get farmerDetailLsApprovingOfficer => 'ያጸደቀው ባለሙያ';
+
+  @override
+  String get farmerDetailLsJustificationNotes => 'የማብራሪያ ማስታወሻዎች';
+
+  @override
+  String get farmerDetailLsAppliedOn => 'የተተገበረበት ቀን';
+
+  @override
+  String get farmerDetailLsEventDate => 'የክስተት ቀን';
+
+  @override
+  String get farmerDetailLsCause => 'ምክንያት';
+
+  @override
+  String get farmerDetailLsOffspringCount => 'የልጆች ብዛት';
+
+  @override
+  String get farmerDetailLsOffspringGender => 'የልጆች ጾታ';
+
+  @override
+  String get farmerDetailLsOffspringEarTags => 'የልጆች የጆሮ መለያዎች';
+
+  @override
+  String get farmerDetailLsReportingOfficer => 'ሪፖርት ያደረገው ባለሙያ';
+
+  @override
+  String get farmerDetailLsBreedingDate => 'የመራባት ቀን';
+
+  @override
+  String get farmerDetailLsSireOrSemenId => 'አባት ወይም የዘር ፈሳሽ ምንጭ';
+
+  @override
+  String get farmerDetailLsAiTechnician => 'የሰው ሰራሽ ማዳቀል ባለሙያ';
+
+  @override
+  String get farmerDetailLsAiTechnique => 'ጥቅም ላይ የዋለ ዘዴ';
+
+  @override
+  String get farmerDetailLsSemenBatchNumber => 'የዘር ፈሳሽ ባች ቁጥር';
+
+  @override
+  String get farmerDetailLsExpectedCalvingDate => 'የሚጠበቅ የመውለጃ ቀን';
+
+  @override
+  String get farmerDetailLsPregnancyConfirmed => 'እርግዝና ተረጋግጧል';
+
+  @override
+  String get farmerDetailLsPregnancyConfirmationDate => 'እርግዝና የተረጋገጠበት ቀን';
+
+  @override
+  String get farmerDetailLsRecordName => 'የመዝገብ ስም';
+
+  @override
+  String get farmerDetailLsBatchId => 'የስብስብ መታወቂያ';
+
+  @override
+  String get farmerDetailLsSourceSystem => 'ምንጭ ሥርዓት';
+
+  @override
+  String get farmerDetailLsFileName => 'የፋይል ስም';
+
+  @override
+  String get farmerDetailLsFileDocument => 'የፋይል ሰነድ';
+
+  @override
+  String get farmerDetailLsTotalRows => 'ጠቅላላ ረድፎች';
+
+  @override
+  String get farmerDetailLsSucceeded => 'ተሳክቷል';
+
+  @override
+  String get farmerDetailLsErrorConflictLog => 'የስህተት / የግጭት መዝገብ';
+
+  @override
+  String get farmerDetailLsProcessedBy => 'ያከናወነው';
+
+  @override
+  String get farmerDetailLsProcessedOn => 'የተከናወነበት ቀን';
+
+  @override
+  String get farmerDetailLsRelatedModel => 'ተዛማጅ ሞዴል';
+
+  @override
+  String get farmerDetailLsRelatedRecord => 'ተዛማጅ መዝገብ';
+
+  @override
+  String get farmerDetailLsUser => 'ተጠቃሚ';
+
+  @override
+  String get farmerDetailLsUserRole => 'የተጠቃሚ ሚና';
+
+  @override
+  String get farmerDetailLsChanges => 'ለውጦች';
+
+  @override
+  String get farmerDetailLsTimestamp => 'የጊዜ ማህተም';
+
+  @override
+  String get farmerDetailLsIpAddress => 'የአይፒ አድራሻ';
+
+  @override
+  String get farmerDetailLsSessionId => 'የክፍለ ጊዜ መታወቂያ';
 
   @override
   String get grievanceRaise => 'ቅሬታ አቅርብ';

@@ -6,6 +6,7 @@ import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_checkbox.dart';
 import '../../../core/widgets/screen_app_bar.dart';
 import '../../da/data/da_services.dart';
 
@@ -224,19 +225,18 @@ class _KnowledgeSendPageState extends State<KnowledgeSendPage> {
                 Text(l10n.knowledgeChannels, style: AppText.section),
                 Row(
                   children: <Widget>[
-                    Checkbox(
+                    AppCheckbox(
                       value: _sms,
-                      activeColor: AppColors.primary,
-                      onChanged: (bool? value) =>
-                          setState(() => _sms = value ?? false),
+                      tapTarget: 48,
+                      onChanged: (bool value) => setState(() => _sms = value),
                     ),
                     Text(l10n.knowledgeSms, style: _body),
                     const SizedBox(width: 12),
-                    Checkbox(
+                    AppCheckbox(
                       value: _telegram,
-                      activeColor: AppColors.primary,
-                      onChanged: (bool? value) =>
-                          setState(() => _telegram = value ?? false),
+                      tapTarget: 48,
+                      onChanged: (bool value) =>
+                          setState(() => _telegram = value),
                     ),
                     Text(l10n.knowledgeTelegram, style: _body),
                   ],
@@ -261,22 +261,15 @@ class _KnowledgeSendPageState extends State<KnowledgeSendPage> {
               top: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        child: Text(l10n.planCancel),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: AppButton(
-                        label: l10n.knowledgeSend,
-                        onPressed: _sms || _telegram ? _confirm : null,
-                      ),
-                    ),
-                  ],
+                child: AppButtonPair(
+                  primary: AppButton(
+                    label: l10n.knowledgeSend,
+                    onPressed: _sms || _telegram ? _confirm : null,
+                  ),
+                  secondary: AppButton.secondary(
+                    label: l10n.planCancel,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
                 ),
               ),
             ),

@@ -41,8 +41,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(FarmerAssignmentsPage), findsOneWidget);
     expect(find.text('Agent assignment'), findsOneWidget);
-    expect(find.text('Agent Assignment'), findsOneWidget);
-    expect(find.text('Search name, farmer ID, phone ...'), findsOneWidget);
+    expect(find.text('Agent Assignment'), findsNothing);
+    expect(find.text('Search name, farmer ID, phone ...'), findsNothing);
+    expect(find.text('No farmer assigned to you yet'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('FARMERS ASSIGNED TO ME')).style,
+      tester.widget<Text>(find.text('RECENT ASSIGNMENT ACTIVITY')).style,
+    );
     expect(
       find.descendant(
         of: find.byType(FarmerAssignmentsPage),

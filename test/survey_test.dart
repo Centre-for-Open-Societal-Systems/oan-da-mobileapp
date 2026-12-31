@@ -157,7 +157,7 @@ void main() {
 
     await tester.tap(find.text('Select farmer...'));
     await tester.pumpAndSettle();
-    expect(find.text('FR-906129387150 · Lekatit'), findsOneWidget);
+    expect(find.text('FR-906129387150'), findsOneWidget);
     await tester.tap(find.text('Selamawit Dawitn Tadesse'));
     await tester.pumpAndSettle();
     expect(find.text('FR-906129387150'), findsWidgets);
@@ -250,13 +250,18 @@ void main() {
     await tester.tap(find.text('Select farmer...'));
     await tester.pumpAndSettle();
     expect(find.text('answered'), findsNWidgets(2));
-    expect(find.text('FR-7969454897 · Damota'), findsOneWidget);
+    expect(find.text('FR-7969454897'), findsOneWidget);
 
     await tester.tap(find.text('Juli Sachin Shreya'));
     await tester.tap(find.text('Megha Shankar'));
     await tester.pumpAndSettle();
+    expect(find.text('answered'), findsNWidgets(2));
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
     expect(find.text('Select a farmer to begin'), findsOneWidget);
 
+    await tester.tap(find.text('Select farmer...'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Vedant Vasant'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('survey-text-p1')), 'Hoe');
@@ -275,6 +280,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('answered'), findsNWidgets(3));
     await tester.tap(find.text('Vedant Vasant'));
+    await tester.pumpAndSettle();
+    expect(find.text('answered'), findsNWidgets(3));
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('Response submitted'), findsOneWidget);
   });

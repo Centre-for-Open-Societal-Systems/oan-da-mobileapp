@@ -9,6 +9,7 @@ import 'package:open_agri_net/core/database/app_database.dart';
 import 'package:open_agri_net/core/l10n/app_localizations.dart';
 import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
+import 'package:open_agri_net/core/widgets/app_checkbox.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/library/presentation/library_home_page.dart';
@@ -138,11 +139,11 @@ void main() {
         findsOneWidget,
       );
       expect(
-        tester.widget<Checkbox>(find.byType(Checkbox).first).value,
+        tester.widget<AppCheckbox>(find.byType(AppCheckbox).first).value,
         isTrue,
       );
       expect(
-        tester.widget<Checkbox>(find.byType(Checkbox).last).value,
+        tester.widget<AppCheckbox>(find.byType(AppCheckbox).last).value,
         isFalse,
       );
 

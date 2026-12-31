@@ -5231,7 +5231,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInHeroTitle.
   ///
   /// In en, this message translates to:
-  /// **'Every plot,\nevery farmer,\naccounted for.'**
+  /// **'Welcome to\nOpenAgriNet Ethiopia'**
   String get signInHeroTitle;
 
   /// No description provided for @signInPortalName.
@@ -5243,7 +5243,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInHeroBody.
   ///
   /// In en, this message translates to:
-  /// **'Supporting 12,450 registered farmers across six regions of Ethiopia, one recorded plot at a time.'**
+  /// **'Your gateway to access OAN modules and functionality.'**
   String get signInHeroBody;
 
   /// No description provided for @signInCta.
@@ -7784,6 +7784,30 @@ abstract class AppLocalizations {
   /// **'Livestock forms could not be loaded.'**
   String get livestockFormsUnavailable;
 
+  /// No description provided for @intakeConfirmForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Form'**
+  String get intakeConfirmForm;
+
+  /// No description provided for @intakeConfirmCluster.
+  ///
+  /// In en, this message translates to:
+  /// **'Cluster'**
+  String get intakeConfirmCluster;
+
+  /// No description provided for @intakeConfirmEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered details'**
+  String get intakeConfirmEntered;
+
+  /// No description provided for @intakeConfirmMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} and {count} more'**
+  String intakeConfirmMore(String items, int count);
+
   /// No description provided for @livestockNothingToSend.
   ///
   /// In en, this message translates to:
@@ -9524,6 +9548,12 @@ abstract class AppLocalizations {
   /// **'Previous Step'**
   String get cropPreviousStep;
 
+  /// No description provided for @cropNextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Step'**
+  String get cropNextStep;
+
   /// No description provided for @cropSaveNext.
   ///
   /// In en, this message translates to:
@@ -11251,6 +11281,12 @@ abstract class AppLocalizations {
   /// **'{code} woreda'**
   String farmersWoredaLine(String code);
 
+  /// No description provided for @farmersNoneAssignedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No farmer assigned to you yet'**
+  String get farmersNoneAssignedYet;
+
   /// No description provided for @farmersNoFarmers.
   ///
   /// In en, this message translates to:
@@ -12828,6 +12864,738 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'—'**
   String get farmerProfileDash;
+
+  /// No description provided for @farmerDetailLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load these details.'**
+  String get farmerDetailLoadError;
+
+  /// No description provided for @farmerDetailRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get farmerDetailRecord;
+
+  /// No description provided for @farmerDetailOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Connect to the internet and try again.'**
+  String get farmerDetailOffline;
+
+  /// No description provided for @farmerDetailPartialError.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details could not be loaded.'**
+  String get farmerDetailPartialError;
+
+  /// No description provided for @farmerDetailHoldingsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Holdings summary'**
+  String get farmerDetailHoldingsSummary;
+
+  /// No description provided for @farmerDetailOwnedArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Owned land'**
+  String get farmerDetailOwnedArea;
+
+  /// No description provided for @farmerDetailRentedArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Rented land'**
+  String get farmerDetailRentedArea;
+
+  /// No description provided for @farmerDetailSharedArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop-sharing land'**
+  String get farmerDetailSharedArea;
+
+  /// No description provided for @farmerDetailFarmingType.
+  ///
+  /// In en, this message translates to:
+  /// **'Farming type'**
+  String get farmerDetailFarmingType;
+
+  /// No description provided for @farmerDetailOtherKebele.
+  ///
+  /// In en, this message translates to:
+  /// **'Other kebele'**
+  String get farmerDetailOtherKebele;
+
+  /// No description provided for @farmerDetailAcquisition.
+  ///
+  /// In en, this message translates to:
+  /// **'Means of acquisition'**
+  String get farmerDetailAcquisition;
+
+  /// No description provided for @farmerDetailAcquiredOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Year of acquisition'**
+  String get farmerDetailAcquiredOn;
+
+  /// No description provided for @farmerDetailCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate provided'**
+  String get farmerDetailCertificate;
+
+  /// No description provided for @farmerDetailGps.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS (centroid)'**
+  String get farmerDetailGps;
+
+  /// No description provided for @farmerDetailNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get farmerDetailNotRecorded;
+
+  /// No description provided for @farmerDetailPlusCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Plus code'**
+  String get farmerDetailPlusCode;
+
+  /// No description provided for @farmerDetailNrlaisStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'NRLAIS status'**
+  String get farmerDetailNrlaisStatus;
+
+  /// No description provided for @farmerDetailNrlaisChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'NRLAIS checked at'**
+  String get farmerDetailNrlaisChecked;
+
+  /// No description provided for @farmerDetailRemark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remark'**
+  String get farmerDetailRemark;
+
+  /// No description provided for @farmerDetailProduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Production'**
+  String get farmerDetailProduction;
+
+  /// No description provided for @farmerDetailNoStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been submitted for this stage.'**
+  String get farmerDetailNoStage;
+
+  /// No description provided for @farmerDetailCropRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop sown record'**
+  String get farmerDetailCropRecord;
+
+  /// No description provided for @farmerDetailCropSownId.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop sown ID'**
+  String get farmerDetailCropSownId;
+
+  /// No description provided for @farmerDetailCropSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a record to see its stage details.'**
+  String get farmerDetailCropSelectHint;
+
+  /// No description provided for @farmerDetailSelectRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Select this record'**
+  String get farmerDetailSelectRecord;
+
+  /// No description provided for @farmerDetailCreatedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Created by'**
+  String get farmerDetailCreatedBy;
+
+  /// No description provided for @farmerDetailCreatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Created at'**
+  String get farmerDetailCreatedAt;
+
+  /// No description provided for @farmerDetailApprovedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Last approved by'**
+  String get farmerDetailApprovedBy;
+
+  /// No description provided for @farmerDetailUpdatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated at'**
+  String get farmerDetailUpdatedAt;
+
+  /// No description provided for @farmerDetailProductionSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Production summary'**
+  String get farmerDetailProductionSummary;
+
+  /// No description provided for @farmerDetailProductionId.
+  ///
+  /// In en, this message translates to:
+  /// **'Production ID'**
+  String get farmerDetailProductionId;
+
+  /// No description provided for @farmerDetailFaydaFin.
+  ///
+  /// In en, this message translates to:
+  /// **'Fayda FIN'**
+  String get farmerDetailFaydaFin;
+
+  /// No description provided for @farmerDetailRegistryStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer registry status'**
+  String get farmerDetailRegistryStatus;
+
+  /// No description provided for @farmerDetailStagePlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Planning Details'**
+  String get farmerDetailStagePlanning;
+
+  /// No description provided for @farmerDetailStageCluster.
+  ///
+  /// In en, this message translates to:
+  /// **'Cluster Information Details'**
+  String get farmerDetailStageCluster;
+
+  /// No description provided for @farmerDetailStageCultivation.
+  ///
+  /// In en, this message translates to:
+  /// **'Cultivation / Land Preparation Details'**
+  String get farmerDetailStageCultivation;
+
+  /// No description provided for @farmerDetailStageCultivationCluster.
+  ///
+  /// In en, this message translates to:
+  /// **'Cultivation Cluster Information Details'**
+  String get farmerDetailStageCultivationCluster;
+
+  /// No description provided for @farmerDetailStageSowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sowing Details'**
+  String get farmerDetailStageSowing;
+
+  /// No description provided for @farmerDetailStageInfestation.
+  ///
+  /// In en, this message translates to:
+  /// **'Infestation Incident Details'**
+  String get farmerDetailStageInfestation;
+
+  /// No description provided for @farmerDetailStageHarvest.
+  ///
+  /// In en, this message translates to:
+  /// **'Harvest Details'**
+  String get farmerDetailStageHarvest;
+
+  /// No description provided for @farmerDetailLivestockId.
+  ///
+  /// In en, this message translates to:
+  /// **'Livestock ID'**
+  String get farmerDetailLivestockId;
+
+  /// No description provided for @farmerDetailOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome'**
+  String get farmerDetailOutcome;
+
+  /// No description provided for @farmerDetailSourceVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit'**
+  String get farmerDetailSourceVisit;
+
+  /// No description provided for @farmerDetailSourceGrievance.
+  ///
+  /// In en, this message translates to:
+  /// **'Grievance'**
+  String get farmerDetailSourceGrievance;
+
+  /// No description provided for @farmerDetailCapturedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Captured on'**
+  String get farmerDetailCapturedOn;
+
+  /// No description provided for @farmerDetailAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get farmerDetailAnswered;
+
+  /// No description provided for @farmerDetailUnanswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting answer'**
+  String get farmerDetailUnanswered;
+
+  /// No description provided for @farmerDetailNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer to be added during the visit'**
+  String get farmerDetailNoAnswer;
+
+  /// No description provided for @farmerDetailAskedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked on'**
+  String get farmerDetailAskedOn;
+
+  /// No description provided for @farmerDetailUpdatedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated on'**
+  String get farmerDetailUpdatedOn;
+
+  /// No description provided for @farmerDetailLsHealthEventDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Event Details'**
+  String get farmerDetailLsHealthEventDetails;
+
+  /// No description provided for @farmerDetailLsVaccinationDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccination Details'**
+  String get farmerDetailLsVaccinationDetails;
+
+  /// No description provided for @farmerDetailLsBreedingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Breeding Details'**
+  String get farmerDetailLsBreedingDetails;
+
+  /// No description provided for @farmerDetailLsVitalEventDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Vital Event Details'**
+  String get farmerDetailLsVitalEventDetails;
+
+  /// No description provided for @farmerDetailLsEarTagReplacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Ear Tag Replacement'**
+  String get farmerDetailLsEarTagReplacement;
+
+  /// No description provided for @farmerDetailLsImportBatchDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Batch Details'**
+  String get farmerDetailLsImportBatchDetails;
+
+  /// No description provided for @farmerDetailLsAuditLogDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit Log Details'**
+  String get farmerDetailLsAuditLogDetails;
+
+  /// No description provided for @farmerDetailLsEarTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Ear tag'**
+  String get farmerDetailLsEarTag;
+
+  /// No description provided for @farmerDetailLsSecondaryIdentifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary identifier'**
+  String get farmerDetailLsSecondaryIdentifier;
+
+  /// No description provided for @farmerDetailLsSpecies.
+  ///
+  /// In en, this message translates to:
+  /// **'Species'**
+  String get farmerDetailLsSpecies;
+
+  /// No description provided for @farmerDetailLsBreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Breed'**
+  String get farmerDetailLsBreed;
+
+  /// No description provided for @farmerDetailLsQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get farmerDetailLsQuantity;
+
+  /// No description provided for @farmerDetailLsWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get farmerDetailLsWeight;
+
+  /// No description provided for @farmerDetailLsAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get farmerDetailLsAge;
+
+  /// No description provided for @farmerDetailLsSex.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex'**
+  String get farmerDetailLsSex;
+
+  /// No description provided for @farmerDetailLsHealthStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Health status'**
+  String get farmerDetailLsHealthStatus;
+
+  /// No description provided for @farmerDetailLsVaccinationStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccination status'**
+  String get farmerDetailLsVaccinationStatus;
+
+  /// No description provided for @farmerDetailLsRegistrationDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration date'**
+  String get farmerDetailLsRegistrationDate;
+
+  /// No description provided for @farmerDetailLsEarTagSecondaryIdentifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Ear tag / secondary identifier'**
+  String get farmerDetailLsEarTagSecondaryIdentifier;
+
+  /// No description provided for @farmerDetailLsEventType.
+  ///
+  /// In en, this message translates to:
+  /// **'Event type'**
+  String get farmerDetailLsEventType;
+
+  /// No description provided for @farmerDetailLsDisease.
+  ///
+  /// In en, this message translates to:
+  /// **'Disease'**
+  String get farmerDetailLsDisease;
+
+  /// No description provided for @farmerDetailLsDateOfOnset.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of onset'**
+  String get farmerDetailLsDateOfOnset;
+
+  /// No description provided for @farmerDetailLsDateOfResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of resolution'**
+  String get farmerDetailLsDateOfResolution;
+
+  /// No description provided for @farmerDetailLsNotifiableDisease.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifiable disease'**
+  String get farmerDetailLsNotifiableDisease;
+
+  /// No description provided for @farmerDetailLsTreatment.
+  ///
+  /// In en, this message translates to:
+  /// **'Treatment'**
+  String get farmerDetailLsTreatment;
+
+  /// No description provided for @farmerDetailLsVeterinarianOfficer.
+  ///
+  /// In en, this message translates to:
+  /// **'Veterinarian / officer'**
+  String get farmerDetailLsVeterinarianOfficer;
+
+  /// No description provided for @farmerDetailLsLocationDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Location details'**
+  String get farmerDetailLsLocationDetails;
+
+  /// No description provided for @farmerDetailLsNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get farmerDetailLsNotes;
+
+  /// No description provided for @farmerDetailLsVaccine.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccine'**
+  String get farmerDetailLsVaccine;
+
+  /// No description provided for @farmerDetailLsVaccinationDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccination date'**
+  String get farmerDetailLsVaccinationDate;
+
+  /// No description provided for @farmerDetailLsNextDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due date'**
+  String get farmerDetailLsNextDueDate;
+
+  /// No description provided for @farmerDetailLsBatchLotNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch / lot number'**
+  String get farmerDetailLsBatchLotNumber;
+
+  /// No description provided for @farmerDetailLsAdministeredBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Administered by'**
+  String get farmerDetailLsAdministeredBy;
+
+  /// No description provided for @farmerDetailLsOldEarTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Old Ear Tag'**
+  String get farmerDetailLsOldEarTag;
+
+  /// No description provided for @farmerDetailLsNewEarTag.
+  ///
+  /// In en, this message translates to:
+  /// **'New Ear Tag'**
+  String get farmerDetailLsNewEarTag;
+
+  /// No description provided for @farmerDetailLsReasonForReplacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for Replacement'**
+  String get farmerDetailLsReasonForReplacement;
+
+  /// No description provided for @farmerDetailLsDateOfRetagging.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of Retagging'**
+  String get farmerDetailLsDateOfRetagging;
+
+  /// No description provided for @farmerDetailLsApprovingOfficer.
+  ///
+  /// In en, this message translates to:
+  /// **'Approving Officer'**
+  String get farmerDetailLsApprovingOfficer;
+
+  /// No description provided for @farmerDetailLsJustificationNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Justification Notes'**
+  String get farmerDetailLsJustificationNotes;
+
+  /// No description provided for @farmerDetailLsAppliedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied On'**
+  String get farmerDetailLsAppliedOn;
+
+  /// No description provided for @farmerDetailLsEventDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Event date'**
+  String get farmerDetailLsEventDate;
+
+  /// No description provided for @farmerDetailLsCause.
+  ///
+  /// In en, this message translates to:
+  /// **'Cause'**
+  String get farmerDetailLsCause;
+
+  /// No description provided for @farmerDetailLsOffspringCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Offspring count'**
+  String get farmerDetailLsOffspringCount;
+
+  /// No description provided for @farmerDetailLsOffspringGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Offspring gender'**
+  String get farmerDetailLsOffspringGender;
+
+  /// No description provided for @farmerDetailLsOffspringEarTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Offspring ear tags'**
+  String get farmerDetailLsOffspringEarTags;
+
+  /// No description provided for @farmerDetailLsReportingOfficer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reporting officer'**
+  String get farmerDetailLsReportingOfficer;
+
+  /// No description provided for @farmerDetailLsBreedingDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Breeding date'**
+  String get farmerDetailLsBreedingDate;
+
+  /// No description provided for @farmerDetailLsSireOrSemenId.
+  ///
+  /// In en, this message translates to:
+  /// **'Sire or semen id'**
+  String get farmerDetailLsSireOrSemenId;
+
+  /// No description provided for @farmerDetailLsAiTechnician.
+  ///
+  /// In en, this message translates to:
+  /// **'AI technician'**
+  String get farmerDetailLsAiTechnician;
+
+  /// No description provided for @farmerDetailLsAiTechnique.
+  ///
+  /// In en, this message translates to:
+  /// **'AI technique'**
+  String get farmerDetailLsAiTechnique;
+
+  /// No description provided for @farmerDetailLsSemenBatchNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Semen batch number'**
+  String get farmerDetailLsSemenBatchNumber;
+
+  /// No description provided for @farmerDetailLsExpectedCalvingDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected calving date'**
+  String get farmerDetailLsExpectedCalvingDate;
+
+  /// No description provided for @farmerDetailLsPregnancyConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Pregnancy confirmed'**
+  String get farmerDetailLsPregnancyConfirmed;
+
+  /// No description provided for @farmerDetailLsPregnancyConfirmationDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pregnancy confirmation date'**
+  String get farmerDetailLsPregnancyConfirmationDate;
+
+  /// No description provided for @farmerDetailLsRecordName.
+  ///
+  /// In en, this message translates to:
+  /// **'Record name'**
+  String get farmerDetailLsRecordName;
+
+  /// No description provided for @farmerDetailLsBatchId.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch ID'**
+  String get farmerDetailLsBatchId;
+
+  /// No description provided for @farmerDetailLsSourceSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Source System'**
+  String get farmerDetailLsSourceSystem;
+
+  /// No description provided for @farmerDetailLsFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'File Name'**
+  String get farmerDetailLsFileName;
+
+  /// No description provided for @farmerDetailLsFileDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'File Document'**
+  String get farmerDetailLsFileDocument;
+
+  /// No description provided for @farmerDetailLsTotalRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Rows'**
+  String get farmerDetailLsTotalRows;
+
+  /// No description provided for @farmerDetailLsSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Succeeded'**
+  String get farmerDetailLsSucceeded;
+
+  /// No description provided for @farmerDetailLsErrorConflictLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Error / Conflict Log'**
+  String get farmerDetailLsErrorConflictLog;
+
+  /// No description provided for @farmerDetailLsProcessedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Processed By'**
+  String get farmerDetailLsProcessedBy;
+
+  /// No description provided for @farmerDetailLsProcessedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Processed On'**
+  String get farmerDetailLsProcessedOn;
+
+  /// No description provided for @farmerDetailLsRelatedModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Related Model'**
+  String get farmerDetailLsRelatedModel;
+
+  /// No description provided for @farmerDetailLsRelatedRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Related Record'**
+  String get farmerDetailLsRelatedRecord;
+
+  /// No description provided for @farmerDetailLsUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get farmerDetailLsUser;
+
+  /// No description provided for @farmerDetailLsUserRole.
+  ///
+  /// In en, this message translates to:
+  /// **'User Role'**
+  String get farmerDetailLsUserRole;
+
+  /// No description provided for @farmerDetailLsChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get farmerDetailLsChanges;
+
+  /// No description provided for @farmerDetailLsTimestamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Timestamp'**
+  String get farmerDetailLsTimestamp;
+
+  /// No description provided for @farmerDetailLsIpAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'IP Address'**
+  String get farmerDetailLsIpAddress;
+
+  /// No description provided for @farmerDetailLsSessionId.
+  ///
+  /// In en, this message translates to:
+  /// **'Session ID'**
+  String get farmerDetailLsSessionId;
 
   /// No description provided for @grievanceRaise.
   ///

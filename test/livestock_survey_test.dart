@@ -9,12 +9,15 @@ import 'package:open_agri_net/core/database/app_database.dart';
 import 'package:open_agri_net/core/l10n/app_localizations.dart';
 import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
+import 'package:open_agri_net/core/widgets/app_button.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/reports/domain/livestock_intake.dart';
 import 'package:open_agri_net/features/reports/domain/livestock_search.dart';
 import 'package:open_agri_net/features/reports/domain/report_farmer.dart';
 import 'package:open_agri_net/features/reports/presentation/report_page.dart';
+
+import 'crop_intake_helpers.dart';
 
 void main() {
   test('livestock search reads the first farmer place ids', () {
@@ -112,6 +115,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('FR-9216058798'), findsWidgets);
 
+    expect(
+      tester
+          .widget<AppButton>(find.byKey(const Key('livestock-continue')))
+          .variant,
+      AppButtonVariant.primary,
+    );
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
@@ -121,13 +130,13 @@ void main() {
     expect(find.text('FR-9216058798'), findsWidgets);
     expect(find.text('4563214569874123'), findsWidgets);
 
-    await tester.tap(find.text('Save & Next'));
+    await tester.tap(find.text('Next Step'));
     await tester.pumpAndSettle();
     expect(script.savedSections, isEmpty);
     expect(find.text('DA name'), findsOneWidget);
     expect(find.text('Lami Kuma'), findsWidgets);
 
-    await tester.tap(find.text('Save & Next'));
+    await tester.tap(find.text('Next Step'));
     await tester.pumpAndSettle();
     expect(script.savedSections, isEmpty);
     expect(
@@ -136,7 +145,7 @@ void main() {
     );
     expect(find.text('Region'), findsNothing);
 
-    await tester.tap(find.text('Save & Next'));
+    await tester.tap(find.text('Next Step'));
     await tester.pumpAndSettle();
     expect(script.savedSections, isEmpty);
     expect(find.text('Species'), findsOneWidget);
@@ -162,8 +171,7 @@ void main() {
     await tester.tap(find.text('Submit'));
     await tester.pumpAndSettle();
     expect(script.savedSections, isEmpty);
-    await tester.tap(find.text('Confirm & submit →'));
-    await tester.pumpAndSettle();
+    await confirmIntake(tester);
     expect(script.savedSections, <String>[
       'livestock_farmer_lookup',
       'livestock_survey_personnel_section_02',

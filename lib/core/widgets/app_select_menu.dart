@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_field_style.dart';
 import '../theme/app_text.dart';
+import 'app_checkbox.dart';
 
 /// One choice in [AppSelectMenu].
 class AppSelectOption {
@@ -39,6 +40,7 @@ class AppSelectMenu extends StatelessWidget {
     this.fill,
     this.checkedIds,
     this.onTapOutside,
+    this.field,
   });
 
   final String label;
@@ -60,6 +62,9 @@ class AppSelectMenu extends StatelessWidget {
   /// Called for a tap outside the field and its panel while [open].
   final VoidCallback? onTapOutside;
 
+  /// Replaces the look of the closed field. Tapping it still calls [onOpen].
+  final Widget? field;
+
   @override
   Widget build(BuildContext context) {
     final bool filled = AppFieldStyle.hasText(value);
@@ -70,52 +75,59 @@ class AppSelectMenu extends StatelessWidget {
           Text(label, style: AppText.listTitle.copyWith(fontSize: 13)),
           const SizedBox(height: 8),
         ],
-        GestureDetector(
-          onTap: onOpen,
-          behavior: HitTestBehavior.opaque,
-          child: DecoratedBox(
-            decoration: AppFieldStyle.box(filled).copyWith(
-              color: fill,
-              border: Border.all(
-                color: open || emphasized
-                    ? AppColors.visitGreen
-                    : AppFieldStyle.edge,
-                width: open || emphasized ? 1.5 : 1,
+        if (field != null)
+          GestureDetector(
+            onTap: onOpen,
+            behavior: HitTestBehavior.opaque,
+            child: field,
+          )
+        else
+          GestureDetector(
+            onTap: onOpen,
+            behavior: HitTestBehavior.opaque,
+            child: DecoratedBox(
+              decoration: AppFieldStyle.box(filled).copyWith(
+                color: fill,
+                border: Border.all(
+                  color: open || emphasized
+                      ? AppColors.visitGreen
+                      : AppFieldStyle.edge,
+                  width: open || emphasized ? 1.5 : 1,
+                ),
               ),
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: checkedIds == null ? 0 : 12,
-                        ),
-                        child: Text(
-                          filled ? value : hint,
-                          maxLines: checkedIds == null ? 1 : null,
-                          overflow: checkedIds == null
-                              ? TextOverflow.ellipsis
-                              : null,
-                          style: AppFieldStyle.textStyle(filled),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            vertical: checkedIds == null ? 0 : 12,
+                          ),
+                          child: Text(
+                            filled ? value : hint,
+                            maxLines: checkedIds == null ? 1 : null,
+                            overflow: checkedIds == null
+                                ? TextOverflow.ellipsis
+                                : null,
+                            style: AppFieldStyle.textStyle(filled),
+                          ),
                         ),
                       ),
-                    ),
-                    Icon(
-                      open
-                          ? Icons.keyboard_arrow_up
-                          : Icons.keyboard_arrow_down,
-                      color: AppFieldStyle.caret,
-                    ),
-                  ],
+                      Icon(
+                        open
+                            ? Icons.keyboard_arrow_up
+                            : Icons.keyboard_arrow_down,
+                        color: AppFieldStyle.caret,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
         if (open) ...<Widget>[
           const SizedBox(height: 6),
           DecoratedBox(
@@ -201,11 +213,7 @@ class _AppSelectRow extends StatelessWidget {
           child: Row(
             children: <Widget>[
               if (checkbox) ...<Widget>[
-                Icon(
-                  selected ? Icons.check_box : Icons.check_box_outline_blank,
-                  color: selected ? AppColors.primary : AppFieldStyle.caret,
-                  size: 20,
-                ),
+                AppCheckbox(value: selected),
                 const SizedBox(width: 10),
               ],
               Expanded(

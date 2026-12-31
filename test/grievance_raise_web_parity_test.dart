@@ -12,12 +12,12 @@ import 'package:open_agri_net/core/l10n/app_localizations.dart';
 import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/network/api_result.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
+import 'package:open_agri_net/core/widgets/app_button.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/da/data/da_services.dart';
 import 'package:open_agri_net/features/grievances/data/grievance_web_rules.dart';
 import 'package:open_agri_net/features/grievances/presentation/da_raise_grievance_page.dart';
-import 'package:open_agri_net/features/visits/presentation/visit_widgets.dart';
 
 const String _subject = 'Seed delivered late to the kebele';
 const String _story = 'The seed came three weeks after the rain started.';
@@ -328,9 +328,11 @@ void main() {
   });
 }
 
-bool _canSubmit(WidgetTester tester) => tester
-    .widget<VisitActionButton>(find.widgetWithText(VisitActionButton, 'Submit'))
-    .enabled;
+bool _canSubmit(WidgetTester tester) =>
+    tester
+        .widget<AppButton>(find.widgetWithText(AppButton, 'Submit'))
+        .onPressed !=
+    null;
 
 Future<void> _fill(WidgetTester tester) async {
   Finder field(String hint) => find.byWidgetPredicate(

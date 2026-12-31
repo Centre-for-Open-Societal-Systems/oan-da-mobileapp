@@ -4,6 +4,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_select_menu.dart';
 import '../domain/crop_geo.dart';
 
@@ -274,7 +275,7 @@ class ReportMenuField extends StatelessWidget {
   }
 }
 
-/// Save Draft, Previous Step, and Save & Next bar shared by the survey forms.
+/// Previous Step, Next Step, Save Draft, and Auto-saved bar for intake forms.
 class ReportStepFooter extends StatelessWidget {
   const ReportStepFooter({
     super.key,
@@ -282,7 +283,6 @@ class ReportStepFooter extends StatelessWidget {
     required this.onNext,
     this.onSaveDraft,
     this.nextLabel,
-    this.stacked = false,
   });
 
   final VoidCallback? onPrevious;
@@ -290,32 +290,15 @@ class ReportStepFooter extends StatelessWidget {
   final VoidCallback? onSaveDraft;
   final String? nextLabel;
 
-  /// Puts the next button on its own line, for a label too long to share one.
-  final bool stacked;
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final Widget previous = _StepButton(
-      label: l10n.cropPreviousStep,
-      foreground: AppTone.muted,
-      leading: Icons.arrow_back,
-      expand: true,
-      onPressed: onPrevious,
-    );
-    final Widget next = _StepButton(
-      label: nextLabel ?? l10n.cropSaveNext,
-      foreground: AppColors.onFilled,
-      background: AppColors.primary,
-      trailing: Icons.arrow_forward,
-      expand: true,
-      filled: true,
-      onPressed: onNext,
-    );
+    final bool advancing = nextLabel == null;
+    final double bottomInset = MediaQuery.paddingOf(context).bottom;
     return ColoredBox(
       color: pageBackground(context),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        padding: EdgeInsets.fromLTRB(16, 8, 16, 16 + bottomInset),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: AppTone.card,
@@ -323,24 +306,45 @@ class ReportStepFooter extends StatelessWidget {
             border: Border.all(color: AppColors.buttonBorder),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Column(
               children: <Widget>[
                 Row(
                   children: <Widget>[
-                    _StepButton(
-                      label: l10n.cropSaveDraft,
-                      foreground: AppTone.ink,
-                      onPressed: onSaveDraft ?? () {},
+                    Expanded(
+                      child: AppButton.secondary(
+                        label: l10n.cropPreviousStep,
+                        leading: Icons.arrow_back,
+                        onPressed: onPrevious,
+                      ),
                     ),
-                    const SizedBox(width: 16),
-                    Icon(Icons.check, size: 18, color: AppTone.muted),
+                    const SizedBox(width: AppButton.gap),
+                    Expanded(
+                      child: AppButton(
+                        label: nextLabel ?? l10n.cropNextStep,
+                        trailing: advancing ? Icons.arrow_forward : null,
+                        onPressed: onNext,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppButton.gap),
+                AppButton.secondary(
+                  label: l10n.cropSaveDraft,
+                  onPressed: onSaveDraft ?? () {},
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Icon(Icons.check, size: 18, color: AppColors.primary),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
                         l10n.cropAutoSaved,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
                         style: AppText.listSubtitle.copyWith(
                           color: AppTone.muted,
                           fontSize: 15,
@@ -349,115 +353,6 @@ class ReportStepFooter extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                if (stacked) ...<Widget>[
-                  next,
-                  const SizedBox(height: 12),
-                  previous,
-                ] else
-                  Row(
-                    children: <Widget>[
-                      Expanded(flex: 5, child: previous),
-                      const SizedBox(width: 12),
-                      Expanded(flex: 6, child: next),
-                    ],
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StepButton extends StatelessWidget {
-  const _StepButton({
-    required this.label,
-    required this.foreground,
-    required this.onPressed,
-    this.background,
-    this.leading,
-    this.trailing,
-    this.expand = false,
-    this.filled = false,
-  });
-
-  final String label;
-  final Color foreground;
-  final Color? background;
-  final IconData? leading;
-  final IconData? trailing;
-  final VoidCallback? onPressed;
-  final bool expand;
-  final bool filled;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool enabled = onPressed != null;
-    final Color fill = !enabled && filled
-        ? AppColors.disabledFill
-        : (background ?? AppTone.card);
-    final Color ink = !enabled && filled ? AppColors.textPrimary : foreground;
-    return GestureDetector(
-      onTap: onPressed,
-      behavior: HitTestBehavior.opaque,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: fill,
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
-          border: filled ? null : Border.all(color: AppColors.buttonBorder),
-          boxShadow: filled && enabled
-              ? const <BoxShadow>[
-                  BoxShadow(
-                    color: Color(0x26000000),
-                    blurRadius: 8,
-                    offset: Offset(0, 3),
-                  ),
-                ]
-              : null,
-        ),
-        child: SizedBox(
-          height: 48,
-          width: expand ? double.infinity : null,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-              children: <Widget>[
-                if (leading != null) ...<Widget>[
-                  Icon(leading, size: 18, color: ink),
-                  const SizedBox(width: 8),
-                ],
-                if (expand)
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: AppText.listTitle.copyWith(
-                        color: ink,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  )
-                else
-                  Text(
-                    label,
-                    maxLines: 1,
-                    style: AppText.listTitle.copyWith(
-                      color: ink,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                if (trailing != null) ...<Widget>[
-                  const SizedBox(width: 8),
-                  Icon(trailing, size: 18, color: ink),
-                ],
               ],
             ),
           ),

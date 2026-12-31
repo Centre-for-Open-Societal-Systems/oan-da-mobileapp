@@ -8,13 +8,14 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_checkbox.dart';
 import '../../../core/widgets/app_error_alert.dart';
 import '../../../core/widgets/app_select_menu.dart';
 import '../../../core/widgets/light_app_bar.dart';
-import '../../../core/widgets/search_clear_button.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
+import 'farmer_picker_page.dart';
 
 /// Package choices sent as `beneficiary_segment`.
 class BeneficiaryPackage {
@@ -686,7 +687,7 @@ class _PackageMenu extends StatelessWidget {
 }
 
 /// Full-screen farmer multi-select opened from Add model farmer.
-class SelectModelFarmersPage extends StatefulWidget {
+class SelectModelFarmersPage extends StatelessWidget {
   const SelectModelFarmersPage({
     super.key,
     required this.farmers,
@@ -696,21 +697,7 @@ class SelectModelFarmersPage extends StatefulWidget {
   final List<RegistryFarmer> farmers;
   final Set<String> selected;
 
-  @override
-  State<SelectModelFarmersPage> createState() => _SelectModelFarmersPageState();
-}
-
-class _SelectModelFarmersPageState extends State<SelectModelFarmersPage> {
-  late final Set<String> _draft = Set<String>.of(widget.selected);
-  final TextEditingController _search = TextEditingController();
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
-
-  String _key(RegistryFarmer farmer) {
+  static String _key(RegistryFarmer farmer) {
     final String record = modelFarmerRecordId(farmer);
     if (record.isNotEmpty) {
       return record;
@@ -718,7 +705,7 @@ class _SelectModelFarmersPageState extends State<SelectModelFarmersPage> {
     return farmer.farmerId.isNotEmpty ? farmer.farmerId : farmer.regId;
   }
 
-  String _optionLine(RegistryFarmer farmer) {
+  static String _optionLine(RegistryFarmer farmer) {
     final String phone = displayFarmerPhone(farmer.phone);
     if (farmer.regId.isEmpty) {
       return phone;
@@ -729,250 +716,15 @@ class _SelectModelFarmersPageState extends State<SelectModelFarmersPage> {
     return '${farmer.regId} · $phone';
   }
 
-  List<RegistryFarmer> get _visible {
-    final String query = _search.text.trim().toLowerCase();
-    if (query.isEmpty) {
-      return widget.farmers;
-    }
-    return widget.farmers.where((RegistryFarmer farmer) {
-      final String haystack = <String>[
-        farmer.name,
-        farmer.regId,
-        farmer.farmerId,
-        farmer.phone,
-        displayFarmerPhone(farmer.phone),
-      ].join(' ').toLowerCase();
-      return haystack.contains(query);
-    }).toList();
-  }
-
-  void _selectAll(bool selected) {
-    setState(() {
-      _draft.clear();
-      if (selected) {
-        _draft.addAll(widget.farmers.map(_key));
-      }
-    });
-  }
-
-  void _toggle(RegistryFarmer farmer, bool selected) {
-    setState(() {
-      final String key = _key(farmer);
-      if (selected) {
-        _draft.add(key);
-      } else {
-        _draft.remove(key);
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<RegistryFarmer> farmers = _visible;
-    final bool all =
-        widget.farmers.isNotEmpty &&
-        widget.farmers.every(
-          (RegistryFarmer farmer) => _draft.contains(_key(farmer)),
-        );
-    return Scaffold(
-      key: const Key('model-farmer-picker'),
-      backgroundColor: pageBackground(context),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: ListenableBuilder(
-                listenable: _search,
-                builder: (BuildContext context, Widget? _) {
-                  final bool filled = AppFieldStyle.hasText(_search.text);
-                  return TextField(
-                    controller: _search,
-                    onChanged: (_) => setState(() {}),
-                    style: AppFieldStyle.textStyle(filled),
-                    decoration: AppFieldStyle.decoration(
-                      filled: filled,
-                      hintText: l10n.farmersSearchHint,
-                      prefixIcon: Icon(
-                        Icons.search,
-                        color: AppFieldStyle.ink(filled),
-                      ),
-                      suffixIcon: SearchClearButton(
-                        controller: _search,
-                        onCleared: () => setState(() {}),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                  );
-                },
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Row(
-                children: <Widget>[
-                  _CheckBox(
-                    value: all,
-                    onChanged: widget.farmers.isEmpty
-                        ? null
-                        : (bool value) => _selectAll(value),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: widget.farmers.isEmpty
-                          ? null
-                          : () => _selectAll(!all),
-                      child: Text(
-                        l10n.beneficiariesSelectAll,
-                        style: AppText.listTitle.copyWith(fontSize: 15),
-                      ),
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => setState(_draft.clear),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Text(
-                        l10n.beneficiariesClearAll,
-                        style: AppText.listTitle.copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.priceDown,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                children: <Widget>[
-                  if (farmers.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 16, 0, 16),
-                      child: Text(
-                        l10n.beneficiariesFarmerHint,
-                        style: AppText.listSubtitle,
-                      ),
-                    ),
-                  for (final RegistryFarmer farmer in farmers) ...<Widget>[
-                    _FarmerPickCard(
-                      farmer: farmer,
-                      selected: _draft.contains(_key(farmer)),
-                      line: _optionLine(farmer),
-                      onToggle: () =>
-                          _toggle(farmer, !_draft.contains(_key(farmer))),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  AppButton(
-                    label: l10n.beneficiariesApply,
-                    onPressed: () => Navigator.of(context).pop(_draft),
-                  ),
-                  const SizedBox(height: AppButton.gap),
-                  AppButton.secondary(
-                    label: l10n.planCancel,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FarmerPickCard extends StatelessWidget {
-  const _FarmerPickCard({
-    required this.farmer,
-    required this.selected,
-    required this.line,
-    required this.onToggle,
-  });
-
-  final RegistryFarmer farmer;
-  final bool selected;
-  final String line;
-  final VoidCallback onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppTone.card,
-      borderRadius: const BorderRadius.all(Radius.circular(16)),
-      child: InkWell(
-        onTap: onToggle,
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
-            border: Border.all(color: AppColors.buttonBorder),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-            child: Row(
-              children: <Widget>[
-                _CheckBox(value: selected, onChanged: (_) => onToggle()),
-                const SizedBox(width: 10),
-                DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: SizedBox.square(
-                    dimension: 40,
-                    child: Center(
-                      child: Text(
-                        farmer.initials,
-                        style: AppText.listTitle.copyWith(
-                          color: AppColors.onFilled,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        farmer.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.listTitle.copyWith(fontSize: 15),
-                      ),
-                      if (line.isNotEmpty)
-                        Text(
-                          line,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.listSubtitle.copyWith(fontSize: 13),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return FarmerPickerPage(
+      pageKey: const Key('model-farmer-picker'),
+      farmers: farmers,
+      selected: selected,
+      keyOf: _key,
+      lineOf: _optionLine,
+      emptyText: AppLocalizations.of(context).beneficiariesFarmerHint,
     );
   }
 }
@@ -1116,7 +868,7 @@ class _ConfirmModelFarmerEligibilityPageState
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
-                                    _CheckBox(
+                                    AppCheckbox(
                                       value: _ticked[i],
                                       onChanged: null,
                                     ),
@@ -1164,32 +916,6 @@ class _ConfirmModelFarmerEligibilityPageState
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CheckBox extends StatelessWidget {
-  const _CheckBox({required this.value, required this.onChanged});
-
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onChanged == null ? null : () => onChanged!(!value),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: value ? AppColors.primary : AppColors.toggleOff,
-          borderRadius: const BorderRadius.all(Radius.circular(6)),
-        ),
-        child: SizedBox.square(
-          dimension: 22,
-          child: value
-              ? const Icon(Icons.check, size: 16, color: AppColors.onFilled)
-              : null,
-        ),
       ),
     );
   }

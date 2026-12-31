@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_checkbox.dart';
 import '../../../core/widgets/app_error_alert.dart';
 import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -892,36 +893,27 @@ class _AdvisorFilterSheetState extends State<_AdvisorFilterSheet> {
             const Divider(height: 1, color: AppColors.buttonBorder),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: _SheetButton(
-                      label: l10n.advisorResetFilters,
-                      filled: false,
-                      onTap: () => Navigator.of(context).pop(
-                        const _AdvisorFilters(
-                          specialisations: <String>{},
-                          statuses: <String>{},
-                          woredas: <String>{},
-                        ),
-                      ),
+              child: AppButtonPair(
+                primary: AppButton(
+                  label: l10n.advisorApplyFilters,
+                  onPressed: () => Navigator.of(context).pop(
+                    _AdvisorFilters(
+                      specialisations: Set<String>.of(_specialisations),
+                      statuses: Set<String>.of(_statuses),
+                      woredas: Set<String>.of(_woredas),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _SheetButton(
-                      label: l10n.advisorApplyFilters,
-                      filled: true,
-                      onTap: () => Navigator.of(context).pop(
-                        _AdvisorFilters(
-                          specialisations: Set<String>.of(_specialisations),
-                          statuses: Set<String>.of(_statuses),
-                          woredas: Set<String>.of(_woredas),
-                        ),
-                      ),
+                ),
+                secondary: AppButton.secondary(
+                  label: l10n.advisorResetFilters,
+                  onPressed: () => Navigator.of(context).pop(
+                    const _AdvisorFilters(
+                      specialisations: <String>{},
+                      statuses: <String>{},
+                      woredas: <String>{},
                     ),
                   ),
-                ],
+                ),
               ),
             ),
           ],
@@ -1131,11 +1123,7 @@ class _FilterChoice extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           child: Row(
             children: <Widget>[
-              Icon(
-                checked ? Icons.check_box : Icons.check_box_outline_blank,
-                color: checked ? AppColors.primary : AppColors.body,
-                size: 22,
-              ),
+              AppCheckbox(value: checked),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1169,47 +1157,6 @@ class _FilterChoice extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SheetButton extends StatelessWidget {
-  const _SheetButton({
-    required this.label,
-    required this.filled,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool filled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: filled ? AppColors.primary : AppColors.surface,
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
-          border: Border.all(
-            color: filled ? AppColors.primary : AppColors.buttonBorder,
-          ),
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Center(
-            child: Text(
-              label,
-              style: AppText.listTitle.copyWith(
-                fontSize: 15,
-                color: filled ? AppColors.onFilled : AppColors.textPrimary,
-              ),
-            ),
           ),
         ),
       ),

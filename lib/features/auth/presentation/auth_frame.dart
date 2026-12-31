@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../app/providers.dart';
 import '../../../core/constants/app_images.dart';
@@ -10,7 +9,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/accessible_tap_target.dart';
 
-/// Sign-in shell with Ethiopia Agent Portal branding.
+/// Sign-in shell with the app logo.
 class AuthFrame extends StatelessWidget {
   const AuthFrame({
     super.key,
@@ -57,6 +56,7 @@ class AuthFrame extends StatelessWidget {
                             ],
                             Text(
                               title,
+                              textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontFamily: AppTheme.fontFamily,
                                 fontFamilyFallback: AppTheme.fontFamilyFallback,
@@ -66,9 +66,10 @@ class AuthFrame extends StatelessWidget {
                                 height: 1.2,
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 6),
                             Text(
                               subtitle,
+                              textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontFamily: AppTheme.fontFamily,
                                 fontFamilyFallback: AppTheme.fontFamilyFallback,
@@ -82,11 +83,14 @@ class AuthFrame extends StatelessWidget {
                             const _LanguageSwitch(),
                             const SizedBox(height: 24),
                             child,
+                            // The footer's 48px tap target supplies most of
+                            // the space around its text.
                             if (footer != null) ...<Widget>[
-                              const SizedBox(height: 28),
+                              const SizedBox(height: 4),
                               footer!,
-                            ],
-                            const SizedBox(height: 32),
+                              const SizedBox(height: 4),
+                            ] else
+                              const SizedBox(height: 20),
                             Text(
                               l10n.ministryFooter,
                               textAlign: TextAlign.center,
@@ -119,43 +123,29 @@ class _PortalHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    return Row(
-      children: <Widget>[
-        SvgPicture.asset(AppImages.agentPortalSprout, width: 40, height: 40),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                l10n.ethiopiaAgentPortal,
-                style: const TextStyle(
-                  fontFamily: AppTheme.fontFamily,
-                  fontFamilyFallback: AppTheme.fontFamilyFallback,
-                  color: AppColors.visitGreen,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  height: 1.2,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                l10n.openAgriNetBrand,
-                style: TextStyle(
-                  fontFamily: AppTheme.fontFamily,
-                  fontFamilyFallback: AppTheme.fontFamilyFallback,
-                  color: AppTone.ink,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  height: 1.2,
-                ),
-              ),
-            ],
-          ),
+    final Widget logo = Image.asset(
+      AppImages.artiLogo,
+      key: const Key('sign-in-arti-logo'),
+      height: 48,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
+      semanticLabel: 'Ethiopian ARTI',
+    );
+    if (!AppTone.isDark) {
+      return Center(child: logo);
+    }
+    // Same light backing as the home screen logo.
+    return Center(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.surface.withValues(alpha: 0.75),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
         ),
-      ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: logo,
+        ),
+      ),
     );
   }
 }

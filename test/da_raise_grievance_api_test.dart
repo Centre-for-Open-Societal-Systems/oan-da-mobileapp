@@ -11,11 +11,11 @@ import 'package:open_agri_net/core/database/app_database.dart';
 import 'package:open_agri_net/core/l10n/app_localizations.dart';
 import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
+import 'package:open_agri_net/core/widgets/app_button.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/grievances/data/grievance_files.dart';
 import 'package:open_agri_net/features/grievances/presentation/da_raise_grievance_page.dart';
-import 'package:open_agri_net/features/visits/presentation/visit_widgets.dart';
 
 void main() {
   testWidgets('raise grievance for myself fills options and the kebele', (
@@ -84,16 +84,20 @@ void main() {
       ),
       isTrue,
     );
-    // The account's region is in the list. Its zone is not, so it is asked for.
+    // The account's place is shown. Zone, woreda, and kebele are not chosen.
     expect(find.text('Select region'), findsNothing);
-    expect(find.text('Select zone'), findsOneWidget);
-    expect(find.text('Select the zone first'), findsOneWidget);
-    expect(find.text('Select the woreda first'), findsOneWidget);
+    expect(find.text('Select zone'), findsNothing);
+    expect(find.text('Select woreda'), findsNothing);
+    expect(find.text('Select kebele'), findsNothing);
+    expect(find.text('Select the zone first'), findsNothing);
+    expect(find.text('Select the woreda first'), findsNothing);
     expect(find.text('Medium'), findsNothing);
     expect(
       find.textContaining('Your area (from your account):'),
       findsOneWidget,
     );
+    expect(find.textContaining('Amhara'), findsWidgets);
+    expect(find.textContaining('Kutaber'), findsWidgets);
     expect(find.text('Selamawit Tesfaye Girm'), findsOneWidget);
     expect(find.text('+251 91 234 5678'), findsOneWidget);
     expect(find.text('FR-...'), findsNothing);
@@ -107,6 +111,7 @@ void main() {
     expect(find.text('Individual Farmer'), findsOneWidget);
     expect(find.text('FR-...'), findsNothing);
     expect(find.text('Select region'), findsNothing);
+    expect(find.text('Select zone'), findsNothing);
     expect(find.text('Medium'), findsNothing);
     expect(
       find.textContaining('Your area (from your account):'),
@@ -135,6 +140,7 @@ void main() {
     expect(find.text('FR-...'), findsNothing);
     expect(find.text('Development Agent'), findsOneWidget);
     expect(find.text('Select region'), findsNothing);
+    expect(find.text('Select zone'), findsNothing);
     expect(find.text('Medium'), findsNothing);
 
     final Finder list = find.descendant(
@@ -285,6 +291,9 @@ void main() {
     expect(find.textContaining('Shire Endaslasie town'), findsWidgets);
     expect(find.textContaining('Lekatit'), findsWidgets);
     expect(find.text('Select region'), findsNothing);
+    expect(find.text('Select zone'), findsNothing);
+    expect(find.text('Select woreda'), findsNothing);
+    expect(find.text('Select kebele'), findsNothing);
     expect(
       script.queries.any(
         (Map<String, String> query) =>
@@ -333,10 +342,9 @@ void main() {
     );
     expect(
       tester
-          .widget<VisitActionButton>(
-            find.widgetWithText(VisitActionButton, 'Submit'),
-          )
-          .enabled,
+              .widget<AppButton>(find.widgetWithText(AppButton, 'Submit'))
+              .onPressed !=
+          null,
       isFalse,
     );
     await tester.tap(find.text('Submit'));
@@ -355,10 +363,9 @@ void main() {
     await tester.ensureVisible(find.text('Submit'));
     expect(
       tester
-          .widget<VisitActionButton>(
-            find.widgetWithText(VisitActionButton, 'Submit'),
-          )
-          .enabled,
+              .widget<AppButton>(find.widgetWithText(AppButton, 'Submit'))
+              .onPressed !=
+          null,
       isTrue,
     );
     await tester.tap(find.text('Submit'));
@@ -449,11 +456,11 @@ void main() {
     await tester.enterText(hintField('Short title'), 'testing raise grievence');
     await tester.pump();
 
-    bool canSubmit() => tester
-        .widget<VisitActionButton>(
-          find.widgetWithText(VisitActionButton, 'Submit'),
-        )
-        .enabled;
+    bool canSubmit() =>
+        tester
+            .widget<AppButton>(find.widgetWithText(AppButton, 'Submit'))
+            .onPressed !=
+        null;
     expect(canSubmit(), isFalse);
 
     final dynamic recorder = tester.widget(
@@ -497,7 +504,7 @@ void main() {
     expect(find.text('Submitted to the Grievance Service'), findsOneWidget);
   });
 
-  testWidgets('an account without a place asks for the area', (
+  testWidgets('an account without a place shows no location pickers', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(390, 1400);
@@ -548,33 +555,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Your area (from your account):'), findsNothing);
-    expect(find.text('Select region'), findsOneWidget);
-    expect(find.text('Select the region first'), findsOneWidget);
-    expect(find.text('Select the zone first'), findsOneWidget);
-    expect(find.text('Select the woreda first'), findsOneWidget);
-
-    Future<void> pick(String level, String name) async {
-      await tester.tap(find.byKey(Key('raise-area-$level')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(name));
-      await tester.pumpAndSettle();
-    }
-
-    await pick('region', 'Tigray');
-    await pick('zone', 'North Western');
-    await pick('woreda', 'Shire Endaslasie town');
-    await pick('kebele', 'Lekatit');
-    expect(find.text('Lekatit'), findsOneWidget);
-
-    await pick('region', 'Oromia');
-    expect(find.text('Lekatit'), findsNothing);
-    expect(find.text('Select zone'), findsOneWidget);
-    expect(find.text('Select the zone first'), findsOneWidget);
+    expect(find.text('Select region'), findsNothing);
+    expect(find.text('Select zone'), findsNothing);
+    expect(find.text('Select woreda'), findsNothing);
+    expect(find.text('Select kebele'), findsNothing);
+    expect(find.text('Select the region first'), findsNothing);
+    expect(find.text('Select the zone first'), findsNothing);
+    expect(find.text('Select the woreda first'), findsNothing);
 
     await tester.tap(find.text('On behalf of a farmer'));
     await tester.pumpAndSettle();
     expect(find.text('Individual Farmer'), findsOneWidget);
-    expect(find.text('Select region'), findsOneWidget);
+    expect(find.text('Select region'), findsNothing);
+    expect(find.text('Select zone'), findsNothing);
     expect(find.text('Medium'), findsNothing);
   });
 
@@ -631,9 +624,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('FARMER ID'));
     await tester.pumpAndSettle();
-    expect(find.text('Search name, Farmer-ID or phone'), findsOneWidget);
+    expect(find.text('Search name, farmer ID, phone ...'), findsOneWidget);
     expect(find.text('Zewditu Bekele Mulugeta'), findsOneWidget);
-    expect(find.text('FR-7921760323 · Lekatit'), findsOneWidget);
+    expect(find.text('FR-7921760323 · +251977961714'), findsOneWidget);
     expect(find.text('Genet Bekele Mulugeta'), findsOneWidget);
 
     await tester.enterText(

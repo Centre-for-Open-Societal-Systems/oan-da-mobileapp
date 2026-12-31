@@ -76,7 +76,13 @@ class _VisitEvidenceGrievancePickerPageState
       setState(() {
         _loading = false;
         if (result.ok) {
-          _tickets = grievancesFromResponse(result.json);
+          // Duplicates take no evidence.
+          _tickets = <DaGrievanceTicket>[
+            for (final DaGrievanceTicket ticket in grievancesFromResponse(
+              result.json,
+            ))
+              if (!ticket.isDuplicate) ticket,
+          ];
         } else {
           _tickets = const <DaGrievanceTicket>[];
           _error = result.message;

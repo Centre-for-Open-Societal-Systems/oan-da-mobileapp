@@ -5,7 +5,6 @@ import '../../../app/providers.dart';
 import '../../../core/constants/app_images.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
-import '../../../core/network/client_header.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -15,6 +14,7 @@ import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../credit/presentation/application_page.dart';
 import '../../da/data/da_services.dart';
+import 'farmer_profile_avatar.dart';
 
 /// Set to true to re-enable the "+ New Credit Application" button.
 const bool _newCreditApplicationEnabled = false;
@@ -861,7 +861,12 @@ class _FarmerBand extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            _Photo(photoUrl: photoUrl, initials: initials),
+            FarmerProfileAvatar(
+              initials: initials,
+              photoUrl: photoUrl,
+              farmerIds: <String>[farmerId],
+              size: 48,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -1088,50 +1093,6 @@ class _IconWell extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           child: Image.asset(asset, fit: BoxFit.contain),
         ),
-      ),
-    );
-  }
-}
-
-class _Photo extends StatelessWidget {
-  const _Photo({required this.photoUrl, required this.initials});
-
-  final String photoUrl;
-  final String initials;
-
-  @override
-  Widget build(BuildContext context) {
-    final Widget letters = DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.confirmFill,
-        shape: BoxShape.circle,
-      ),
-      child: SizedBox.square(
-        dimension: 48,
-        child: Center(
-          child: Text(
-            initials,
-            style: AppText.listTitle.copyWith(
-              color: AppColors.onFilled,
-              fontSize: 16,
-            ),
-          ),
-        ),
-      ),
-    );
-    if (photoUrl.isEmpty) {
-      return letters;
-    }
-    return ClipOval(
-      child: Image.network(
-        photoUrl,
-        headers: ClientHeader.forUrl(photoUrl),
-        width: 48,
-        height: 48,
-        fit: BoxFit.cover,
-        errorBuilder: (BuildContext context, Object error, StackTrace? stack) {
-          return letters;
-        },
       ),
     );
   }

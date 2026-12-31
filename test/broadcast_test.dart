@@ -9,6 +9,7 @@ import 'package:open_agri_net/core/database/app_database.dart';
 import 'package:open_agri_net/core/l10n/app_localizations.dart';
 import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
+import 'package:open_agri_net/core/widgets/app_checkbox.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/broadcast/presentation/broadcast_page.dart';
@@ -61,8 +62,8 @@ void main() {
       ),
       isTrue,
     );
-    final List<Checkbox> boxes = tester
-        .widgetList<Checkbox>(find.byType(Checkbox))
+    final List<AppCheckbox> boxes = tester
+        .widgetList<AppCheckbox>(find.byType(AppCheckbox))
         .toList();
     expect(boxes[0].value, isTrue);
     expect(boxes[1].value, isFalse);
@@ -140,15 +141,15 @@ void main() {
       'Testing broadcast features',
     );
     await tester.pump();
-    await tester.ensureVisible(find.byType(Checkbox).at(1));
-    await tester.tap(find.byType(Checkbox).at(1));
+    await tester.ensureVisible(find.byType(AppCheckbox).at(1));
+    await tester.tap(find.byType(AppCheckbox).at(1));
     await tester.pump();
-    await tester.ensureVisible(find.byType(Checkbox).at(2));
-    await tester.tap(find.byType(Checkbox).at(2));
+    await tester.ensureVisible(find.byType(AppCheckbox).at(2));
+    await tester.tap(find.byType(AppCheckbox).at(2));
     await tester.pump();
 
-    final List<Checkbox> boxes = tester
-        .widgetList<Checkbox>(find.byType(Checkbox))
+    final List<AppCheckbox> boxes = tester
+        .widgetList<AppCheckbox>(find.byType(AppCheckbox))
         .toList();
     expect(boxes[0].value, isTrue);
     expect(boxes[1].value, isTrue);

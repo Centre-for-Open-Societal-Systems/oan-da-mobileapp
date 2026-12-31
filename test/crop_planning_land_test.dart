@@ -88,7 +88,7 @@ void main() {
   }
 
   Future<void> next(WidgetTester tester) async {
-    await tester.tap(find.textContaining('Save & Next'));
+    await tester.tap(find.textContaining('Next Step'));
     await tester.pumpAndSettle();
   }
 
@@ -119,7 +119,10 @@ void main() {
     await next(tester);
     await addRow(tester);
     final Finder clusterLand = find.byType(EditableText);
-    expect(tester.widget<EditableText>(clusterLand).controller.text, '');
+    expect(
+      tester.widget<EditableText>(clusterLand).controller.text,
+      'internal-2',
+    );
     await tester.enterText(clusterLand, 'internal-1');
     expect(script.saved, isEmpty);
     await submitIntake(tester);
@@ -182,6 +185,23 @@ void main() {
     expect(find.text('1111222233334444'), findsNothing);
   });
 
+  testWidgets('planning selects the only land and fills its area', (
+    WidgetTester tester,
+  ) async {
+    final _Script script = _Script()..singleLand = true;
+    await open(tester, script);
+    await next(tester);
+    await addRow(tester);
+    expect(find.text(_first), findsOneWidget);
+    expect(find.text('Choose a land'), findsNothing);
+    expect(find.text('0'), findsWidgets);
+    await submitIntake(tester);
+    expect(
+      sentRows(script.saved, 'cropsown_planning_details_section_01').first,
+      containsPair('land_id', 'internal-1'),
+    );
+  });
+
   testWidgets('changing farmer loads that farmer and clears previous land', (
     WidgetTester tester,
   ) async {
@@ -204,18 +224,8 @@ void main() {
     await next(tester);
     await addRow(tester);
     expect(find.byType(AppSelectMenu), findsOneWidget);
-    expect(
-      tester
-          .widgetList<EditableText>(find.byType(EditableText))
-          .where((EditableText field) => !field.readOnly),
-      isEmpty,
-    );
-    await tester.tap(find.text('Choose a land'));
-    await tester.pumpAndSettle();
     expect(find.text('Land ID internal-3 · Other Kebele'), findsOneWidget);
     expect(find.text(_second), findsNothing);
-    await tester.tap(find.text('Land ID internal-3 · Other Kebele'));
-    await tester.pumpAndSettle();
     await submitIntake(tester);
     expect(
       sentRows(script.saved, 'cropsown_planning_details_section_01').first,
@@ -257,6 +267,7 @@ class _Script extends http.BaseClient {
   String? detailsFayda = '1234567890123456';
   bool distinctLandId = false;
   bool landRules = true;
+  bool singleLand = false;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
@@ -309,14 +320,15 @@ class _Script extends http.BaseClient {
           'land_kebele': 'Adi Hageray',
           'land_ownership_type': 'OWNER',
         },
-        <String, Object?>{
-          'record_name': 'LAND-002',
-          'internal_record_id': 'internal-2',
-          'current_land_use': 'GRAZING',
-          'area_in_hectare': 2,
-          'land_kebele': 'Adi Hageray',
-          'land_ownership_type': 'TENANT',
-        },
+        if (!singleLand)
+          <String, Object?>{
+            'record_name': 'LAND-002',
+            'internal_record_id': 'internal-2',
+            'current_land_use': 'GRAZING',
+            'area_in_hectare': 2,
+            'land_kebele': 'Adi Hageray',
+            'land_ownership_type': 'TENANT',
+          },
       ]);
     } else if (path == '/v1/da-services/farmers/farmer-2/land_details') {
       body = _land(<Object?>[

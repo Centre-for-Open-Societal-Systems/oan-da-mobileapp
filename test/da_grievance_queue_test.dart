@@ -5,11 +5,11 @@ import 'package:open_agri_net/app/providers.dart';
 import 'package:open_agri_net/core/database/app_database.dart';
 import 'package:open_agri_net/core/l10n/app_localizations.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
+import 'package:open_agri_net/core/widgets/app_button.dart';
 import 'package:open_agri_net/features/da/application/da_home.dart';
 import 'package:open_agri_net/features/grievances/presentation/da_grievance_queue_page.dart';
 import 'package:open_agri_net/features/grievances/presentation/da_raise_grievance_page.dart';
 import 'package:open_agri_net/features/home/presentation/dashboard_page.dart';
-import 'package:open_agri_net/features/visits/presentation/visit_widgets.dart';
 
 void main() {
   testWidgets('grievances service opens the queue', (
@@ -98,10 +98,9 @@ void main() {
     expect(find.text('Save draft'), findsNothing);
     expect(
       tester
-          .widget<VisitActionButton>(
-            find.widgetWithText(VisitActionButton, 'Submit'),
-          )
-          .enabled,
+              .widget<AppButton>(find.widgetWithText(AppButton, 'Submit'))
+              .onPressed !=
+          null,
       isFalse,
     );
     await tester.tap(find.text('Submit'));

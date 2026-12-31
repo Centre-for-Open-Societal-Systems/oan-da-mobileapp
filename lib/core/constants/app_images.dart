@@ -7,11 +7,15 @@ abstract final class AppImages {
   static const String btnBack = 'assets/icons/btn_back.svg';
   static const String readScreen = 'assets/images/read_screen.png';
   static const String signinHighland = 'assets/images/signin_highland.jpg';
+  static const String signInBg = 'assets/images/sign_in_bg.png';
+  static const String siginBgImage2 = 'assets/images/sigin_bg_image2.png';
   static const String homeBg = 'assets/icons/home_bg.svg';
   static const String homeMyFarmersPhoto = 'assets/images/home_my_farmers.jpg';
   static const String homeModelFarmerPhoto =
       'assets/images/home_model_farmer.jpg';
   static const String homePlanMap = 'assets/images/home_plan_map.jpg';
+  static const String siginCrop = 'assets/icons/sigin_crop.svg';
+  static const String shieldCheck = 'assets/icons/shield_check.svg';
   static const String ministryWheat = 'assets/icons/ministry_wheat.svg';
   static const String agentPortalSprout =
       'assets/icons/agent_portal_sprout.svg';

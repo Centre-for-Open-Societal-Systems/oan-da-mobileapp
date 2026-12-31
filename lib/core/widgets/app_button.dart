@@ -15,6 +15,7 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.leading,
     this.trailing,
+    this.badge = 0,
   }) : variant = AppButtonVariant.primary;
 
   const AppButton.secondary({
@@ -23,6 +24,7 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.leading,
     this.trailing,
+    this.badge = 0,
   }) : variant = AppButtonVariant.secondary;
 
   /// Outlined rust action for account steps such as log out.
@@ -32,7 +34,8 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.leading,
     this.trailing,
-  }) : variant = AppButtonVariant.warning;
+  }) : variant = AppButtonVariant.warning,
+       badge = 0;
 
   /// Filled rust action for a destructive confirmation.
   const AppButton.warningFilled({
@@ -41,13 +44,17 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.leading,
     this.trailing,
-  }) : variant = AppButtonVariant.warningFilled;
+  }) : variant = AppButtonVariant.warningFilled,
+       badge = 0;
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? leading;
   final IconData? trailing;
   final AppButtonVariant variant;
+
+  /// Count shown after the label, such as active filters. Hidden at 0.
+  final int badge;
 
   static const double height = 48;
   static const double gap = 16;
@@ -147,6 +154,25 @@ class AppButton extends StatelessWidget {
             const SizedBox(width: 8),
           ],
           Flexible(child: Text(label, textAlign: TextAlign.center)),
+          if (badge > 0) ...<Widget>[
+            const SizedBox(width: 8),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: primary ? AppColors.greenBackground : AppColors.primary,
+                borderRadius: const BorderRadius.all(Radius.circular(10)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                child: Text(
+                  '$badge',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: primary ? AppColors.primary : AppColors.onFilled,
+                  ),
+                ),
+              ),
+            ),
+          ],
           if (trailing != null) ...<Widget>[
             const SizedBox(width: 8),
             Icon(trailing, size: 20),
@@ -158,3 +184,28 @@ class AppButton extends StatelessWidget {
 }
 
 enum AppButtonVariant { primary, secondary, warning, warningFilled }
+
+/// Two actions stacked at full width: [primary] on top, [secondary] below.
+///
+/// Use [AppButton] for [primary] and [AppButton.secondary] for [secondary].
+/// Either may be left out when only one action applies.
+class AppButtonPair extends StatelessWidget {
+  const AppButtonPair({super.key, this.primary, this.secondary});
+
+  final Widget? primary;
+  final Widget? secondary;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        ?primary,
+        if (primary != null && secondary != null)
+          const SizedBox(height: AppButton.gap),
+        ?secondary,
+      ],
+    );
+  }
+}

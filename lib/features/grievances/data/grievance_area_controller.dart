@@ -83,7 +83,7 @@ class GrievanceAreaController extends ChangeNotifier {
     }
     return GrievanceArea(
       code: field.code,
-      name: field.name.isEmpty ? field.code : field.name,
+      name: grievanceAreaIsCode(field.name) ? '' : field.name,
     );
   }
 
@@ -163,10 +163,17 @@ class GrievanceAreaController extends ChangeNotifier {
 
   GrievanceArea? _match(List<GrievanceArea> areas, GrievanceArea own) {
     final String name = own.name.toLowerCase();
+    final String id = own.id.isNotEmpty ? own.id : own.name;
     return areas
             .where(
               (GrievanceArea area) =>
                   own.code.isNotEmpty && area.code == own.code,
+            )
+            .firstOrNull ??
+        areas
+            .where(
+              (GrievanceArea area) =>
+                  id.isNotEmpty && (area.id == id || area.code == id),
             )
             .firstOrNull ??
         areas

@@ -14,6 +14,7 @@ import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
 import 'add_beneficiary_page.dart';
+import 'farmer_profile_avatar.dart';
 import 'farmers_widgets.dart';
 import 'model_farmer_filters.dart';
 
@@ -790,24 +791,7 @@ class _BeneficiaryRowState extends State<_BeneficiaryRow> {
                       style: AppText.listSubtitle.copyWith(fontSize: 13),
                     ),
                   ),
-                  DecoratedBox(
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFF3F4F6),
-                      shape: BoxShape.circle,
-                    ),
-                    child: SizedBox.square(
-                      dimension: 40,
-                      child: Center(
-                        child: Text(
-                          item.farmer.initials,
-                          style: AppText.listTitle.copyWith(
-                            color: AppColors.primary,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  FarmerProfileAvatar.of(item.farmer),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(

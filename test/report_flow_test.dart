@@ -86,8 +86,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('No farmers found.'), findsOneWidget);
     expect(find.byType(FarmerEditPage), findsNothing);
+    expect(find.text('Search name, farmer ID, phone ...'), findsOneWidget);
+    expect(find.text('Select all'), findsNothing);
+    expect(find.text('Clear all'), findsNothing);
+    expect(find.text('Apply'), findsNothing);
 
-    await tester.tap(find.byType(AppBackButton).hitTestable());
+    await tester.tap(find.text('Cancel').hitTestable());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
@@ -106,6 +110,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('No farmers found.'), findsOneWidget);
     expect(find.byType(FarmerEditPage), findsNothing);
+    expect(find.text('Select all'), findsNothing);
+    expect(find.text('Apply'), findsNothing);
+    expect(find.text('Cancel'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

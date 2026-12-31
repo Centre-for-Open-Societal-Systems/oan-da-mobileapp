@@ -7,6 +7,8 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_checkbox.dart';
 import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/list_shimmer.dart';
@@ -16,6 +18,7 @@ import '../../da/data/da_services.dart';
 import '../../visits/presentation/plan_visit_page.dart';
 import '../data/farmer_export.dart';
 import 'add_beneficiary_page.dart';
+import 'farmer_profile_avatar.dart';
 import 'farmer_profile_page.dart';
 import 'farmers_widgets.dart';
 import 'my_farmer_filters.dart';
@@ -117,39 +120,28 @@ class _MyFarmersListPageState extends ConsumerState<MyFarmersListPage> {
                   onFilter: _openFilters,
                 ),
                 const SizedBox(height: 12),
-                if (_selected.isEmpty)
-                  _PlanButton(
+                AppButtonPair(
+                  primary: _selected.isEmpty
+                      ? null
+                      : AppButton(
+                          label: l10n.farmersAddModel(_selected.length),
+                          onPressed: _addModel,
+                        ),
+                  secondary: AppButton.secondary(
                     key: const Key('farmer-plan-visit'),
-                    label: l10n.farmersPlanGathering,
-                    enabled: false,
-                    onTap: () {},
-                  )
-                else
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: _PlanButton(
-                          key: const Key('farmer-plan-visit'),
-                          label: l10n.farmersPlanGatheringCount(
-                            _selected.length,
-                          ),
-                          onTap: () => _planVisit(<RegistryFarmer>[
+                    label: _selected.isEmpty
+                        ? l10n.farmersPlanGathering
+                        : l10n.farmersPlanGatheringCount(_selected.length),
+                    leading: Icons.calendar_month_outlined,
+                    onPressed: _selected.isEmpty
+                        ? null
+                        : () => _planVisit(<RegistryFarmer>[
                             for (final RegistryFarmer farmer in _farmers)
                               if (_selected.contains(_registryId(farmer)))
                                 farmer,
                           ]),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _PlanButton(
-                          label: l10n.farmersAddModel(_selected.length),
-                          filled: true,
-                          onTap: _addModel,
-                        ),
-                      ),
-                    ],
                   ),
+                ),
                 const SizedBox(height: 12),
                 if (_loading)
                   const ListShimmer(key: Key('farmers-shimmer'), rows: 5)
@@ -348,76 +340,6 @@ String _registryId(RegistryFarmer farmer) {
   return farmer.regId.isNotEmpty ? farmer.regId : farmer.farmerId;
 }
 
-class _PlanButton extends StatelessWidget {
-  const _PlanButton({
-    super.key,
-    required this.label,
-    required this.onTap,
-    this.filled = false,
-    this.enabled = true,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final bool filled;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color foreground = !enabled
-        ? AppColors.body
-        : filled
-        ? AppColors.onFilled
-        : AppColors.primary;
-    final Color fill = !enabled
-        ? AppColors.disabledFill
-        : filled
-        ? AppColors.primary
-        : AppColors.surface;
-    final Color edge = !enabled ? AppColors.toggleOff : AppColors.primary;
-    return Material(
-      color: fill,
-      borderRadius: const BorderRadius.all(Radius.circular(12)),
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
-            border: Border.all(color: edge),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  if (!filled) ...<Widget>[
-                    Icon(
-                      Icons.calendar_month_outlined,
-                      color: foreground,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  Text(
-                    label,
-                    style: AppText.listTitle.copyWith(
-                      color: foreground,
-                      fontSize: 15,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _FarmerTile extends StatelessWidget {
   const _FarmerTile({
     required this.farmer,
@@ -469,50 +391,12 @@ class _FarmerTile extends StatelessWidget {
                     behavior: HitTestBehavior.opaque,
                     child: Padding(
                       padding: const EdgeInsets.all(6),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? AppColors.primary
-                              : AppColors.surface,
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(4),
-                          ),
-                          border: Border.all(
-                            color: selected
-                                ? AppColors.primary
-                                : AppColors.toggleOff,
-                          ),
-                        ),
-                        child: SizedBox.square(
-                          dimension: 16,
-                          child: selected
-                              ? const Icon(
-                                  Icons.check,
-                                  size: 12,
-                                  color: AppColors.onFilled,
-                                )
-                              : null,
-                        ),
-                      ),
+                      child: AppCheckbox(value: selected),
                     ),
                   ),
-                  DecoratedBox(
-                    decoration: const BoxDecoration(
-                      color: AppColors.creditFill,
-                      shape: BoxShape.circle,
-                    ),
-                    child: SizedBox.square(
-                      dimension: 40,
-                      child: Center(
-                        child: Text(
-                          farmer.initials,
-                          style: AppText.listTitle.copyWith(
-                            color: AppColors.primary,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ),
+                  FarmerProfileAvatar.of(
+                    farmer,
+                    imageKey: const Key('my-farmer-photo'),
                   ),
                   const SizedBox(width: 10),
                   Expanded(

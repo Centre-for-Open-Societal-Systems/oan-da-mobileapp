@@ -9,11 +9,14 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_checkbox.dart';
 import '../../../core/widgets/app_select_menu.dart';
 import '../../../core/widgets/screen_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
+import '../../farmers/presentation/farmer_picker_page.dart';
 import '../../reports/presentation/report_fields.dart';
 
 /// Collects one farmer's answers for a survey.
@@ -40,7 +43,6 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
   List<RegistryFarmer> _farmers = const <RegistryFarmer>[];
   int _total = 0;
   bool _loading = true;
-  bool _menuOpen = false;
   String _farmerId = '';
   int _step = 0;
   String _consent = '';
@@ -189,6 +191,24 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
     return farmer.regId;
   }
 
+  Future<void> _pickFarmer(AppLocalizations l10n) async {
+    final SurveyForm? form = _form;
+    if (form == null || _submitting) {
+      return;
+    }
+    final RegistryFarmer? chosen = await pickOneFarmer(
+      context,
+      farmers: _farmers,
+      badgeOf: (RegistryFarmer farmer) =>
+          _answered(form, farmer) ? l10n.surveyFarmerAnswered : '',
+      enabledOf: (RegistryFarmer farmer) => !_answered(form, farmer),
+    );
+    if (chosen == null || !mounted) {
+      return;
+    }
+    await _selectFarmer(chosen.farmerId);
+  }
+
   Future<void> _selectFarmer(String id) async {
     final SurveyForm? form = _form;
     if (_submitting ||
@@ -204,7 +224,6 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
       _completedAt = null;
       _opId = null;
       _farmerId = id;
-      _menuOpen = false;
       _step = 0;
       _consent = '';
       _ratings.clear();
@@ -423,16 +442,12 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
               key: const Key('survey-farmer-menu'),
               label: '',
               hint: l10n.surveySelectFarmer,
-              panelHint: l10n.surveySelectFarmer,
               value: farmer == null ? '' : _farmerLabel(farmer),
-              open: _menuOpen,
+              open: false,
               emphasized: true,
-              options: <AppSelectOption>[
-                for (final RegistryFarmer item in _farmers)
-                  _farmerOption(l10n, form, item),
-              ],
+              options: const <AppSelectOption>[],
               selectedId: _farmerId,
-              onOpen: () => setState(() => _menuOpen = !_menuOpen),
+              onOpen: () => _pickFarmer(l10n),
               onSelect: _selectFarmer,
             ),
           ),
@@ -442,24 +457,6 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
           ],
         ],
       ),
-    );
-  }
-
-  AppSelectOption _farmerOption(
-    AppLocalizations l10n,
-    SurveyForm form,
-    RegistryFarmer farmer,
-  ) {
-    final bool answered = _answered(form, farmer);
-    return AppSelectOption(
-      id: farmer.farmerId,
-      label: farmer.name.isEmpty ? _surveyFarmerId(farmer) : farmer.name,
-      subtitle: <String>[
-        if (farmer.regId.isNotEmpty) farmer.regId,
-        if (farmer.kebele.isNotEmpty) farmer.kebele,
-      ].join(' · '),
-      badge: answered ? l10n.surveyFarmerAnswered : '',
-      enabled: !answered,
     );
   }
 
@@ -614,25 +611,20 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
             ),
           ],
           const SizedBox(height: 16),
-          Row(
-            children: <Widget>[
-              _footerButton(
-                label: l10n.surveyPrevious,
-                primary: false,
-                enabled: index > 0 && !_submitting,
-                onPressed: () => setState(() => _step = index - 1),
-              ),
-              const Spacer(),
-              Flexible(
-                child: _footerButton(
-                  label: action,
-                  primary: true,
-                  enabled: !_submitting && !_done,
-                  buttonKey: const Key('survey-next'),
-                  onPressed: () => _advance(form, farmer),
-                ),
-              ),
-            ],
+          AppButtonPair(
+            primary: AppButton(
+              key: const Key('survey-next'),
+              label: action,
+              onPressed: (!_submitting && !_done)
+                  ? () => _advance(form, farmer)
+                  : null,
+            ),
+            secondary: AppButton.secondary(
+              label: l10n.surveyPrevious,
+              onPressed: (index > 0 && !_submitting)
+                  ? () => setState(() => _step = index - 1)
+                  : null,
+            ),
           ),
         ],
       ),
@@ -861,11 +853,7 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
           ),
           child: Row(
             children: <Widget>[
-              Icon(
-                selected ? Icons.check_box : Icons.check_box_outline_blank,
-                color: selected ? AppColors.primary : AppColors.body,
-                size: 20,
-              ),
+              AppCheckbox(value: selected),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1026,44 +1014,6 @@ class _SurveyCollectPageState extends ConsumerState<SurveyCollectPage> {
               fontSize: 14,
               color: selected ? AppColors.primary : AppColors.textPrimary,
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _footerButton({
-    required String label,
-    required bool primary,
-    required bool enabled,
-    required VoidCallback onPressed,
-    Key? buttonKey,
-  }) {
-    final Color background = primary
-        ? (enabled ? AppColors.primary : AppColors.disabledFill)
-        : AppColors.surface;
-    final Color foreground = primary
-        ? (enabled ? AppColors.onFilled : AppColors.textPrimary)
-        : (enabled ? AppColors.textPrimary : AppColors.body);
-    return Material(
-      color: background,
-      borderRadius: const BorderRadius.all(Radius.circular(12)),
-      child: InkWell(
-        key: buttonKey,
-        onTap: enabled ? onPressed : null,
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
-            border: primary ? null : Border.all(color: AppColors.buttonBorder),
-          ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: AppText.listTitle.copyWith(fontSize: 15, color: foreground),
           ),
         ),
       ),

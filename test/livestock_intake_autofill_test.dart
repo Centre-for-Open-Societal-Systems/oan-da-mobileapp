@@ -17,6 +17,8 @@ import 'package:open_agri_net/features/reports/domain/crop_intake.dart';
 import 'package:open_agri_net/features/reports/presentation/crop_registry_intake_page.dart';
 import 'package:open_agri_net/features/reports/presentation/report_fields.dart';
 
+import 'crop_intake_helpers.dart';
+
 void main() {
   late AppDatabase database;
 
@@ -130,11 +132,11 @@ void main() {
     await open(tester, script);
 
     expect(tabCount(tester, 'Livestock details'), '0');
-    await tap(tester, 'Save & Next');
-    await tap(tester, 'Save & Next');
+    await tap(tester, 'Next Step');
+    await tap(tester, 'Next Step');
     expect(find.text('3. Livestock details'), findsOneWidget);
 
-    await tap(tester, 'Save & Next');
+    await tap(tester, 'Next Step');
     expect(find.text('3. Livestock details'), findsOneWidget);
     expect(find.byKey(const Key('livestock-intake-error')), findsOneWidget);
     expect(find.text('2 fields need attention'), findsOneWidget);
@@ -149,7 +151,7 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, 'Select Sex');
     await tap(tester, 'Male');
-    await tap(tester, 'Save & Next');
+    await tap(tester, 'Next Step');
     expect(find.text('4. Vital event details'), findsOneWidget);
     expect(find.text('Submit'), findsOneWidget);
 
@@ -174,7 +176,7 @@ void main() {
     await tap(tester, 'Mortality');
     await tap(tester, 'Submit');
     expect(script.saved, isEmpty);
-    await tap(tester, 'Confirm & submit →');
+    await confirmIntake(tester);
     expect(
       script.saved.map((Map<String, dynamic> body) => body['section_id']),
       <String>[
@@ -215,11 +217,11 @@ void main() {
 
     expect(find.text('1234567890123456'), findsOneWidget);
     expect(_input('Fayda ID'), findsNothing);
-    await tap(tester, 'Save & Next');
+    await tap(tester, 'Next Step');
     expect(find.text('Lami Kuma'), findsOneWidget);
     expect(find.text('Woreda Lead'), findsNothing);
     expect(find.text('+251911000000'), findsNothing);
-    await tap(tester, 'Save & Next');
+    await tap(tester, 'Next Step');
 
     expect(find.text('3. Livestock details'), findsOneWidget);
     expect(tabCount(tester, 'Livestock details'), '0');
@@ -244,7 +246,7 @@ void main() {
     expect(find.text('ET0000000009'), findsNothing);
     expect(tabCount(tester, 'Livestock details'), '1');
     await tap(tester, 'Remove');
-    await tap(tester, 'Save & Next');
+    await tap(tester, 'Next Step');
 
     await tap(tester, 'Add vital event details');
     expect(find.text('FLOCK-1 · Poultry'), findsNothing);
@@ -257,7 +259,7 @@ void main() {
     expect(find.text('Earlier note'), findsNothing);
 
     await tap(tester, 'Submit');
-    await tap(tester, 'Confirm & submit →');
+    await confirmIntake(tester);
     final List<dynamic> animals =
         script.saved[2]['section_payload'] as List<dynamic>;
     expect(animals, hasLength(1));
@@ -323,7 +325,7 @@ void main() {
     await setUpApp(tester);
     final _Script script = _Script();
     await open(tester, script);
-    await tap(tester, 'Save & Next');
+    await tap(tester, 'Next Step');
     await tap(tester, 'Start over');
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();

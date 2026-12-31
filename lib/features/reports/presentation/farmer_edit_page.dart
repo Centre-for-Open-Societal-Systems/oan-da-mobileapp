@@ -243,7 +243,7 @@ class _FarmerEditPageState extends ConsumerState<FarmerEditPage> {
               const SizedBox(height: 14),
               Row(
                 children: <Widget>[
-                  FarmerAvatar(initials: farmer.initials),
+                  FarmerAvatar(initials: farmer.initials, farmerId: farmer.id),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(

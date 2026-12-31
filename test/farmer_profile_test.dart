@@ -147,7 +147,7 @@ void main() {
     expect(find.text('Genet Bekele Mulugeta'), findsWidgets);
     expect(
       find.text('No crop has been recorded for this farmer yet.'),
-      findsOneWidget,
+      findsNothing,
     );
     expect(
       script.uris.any(
@@ -171,6 +171,7 @@ void main() {
     await tester.ensureVisible(find.text('Visit history'));
     await tester.tap(find.text('Visit history'));
     await tester.pumpAndSettle();
+    expect(find.text('Cancelled'), findsOneWidget);
     expect(find.text('Crop Survey · Cancelled'), findsOneWidget);
     expect(find.text('Cancelled: hiuyhjknm'), findsOneWidget);
     expect(find.text('05 Nov 2026'), findsOneWidget);
@@ -181,6 +182,13 @@ void main() {
     await tester.ensureVisible(find.text('Livestock details'));
     await tester.tap(find.text('Livestock details'));
     await tester.pumpAndSettle();
+    expect(find.text('No livestock on record'), findsNothing);
+    expect(find.text('No records'), findsOneWidget);
+    expect(find.text('Tigray'), findsOneWidget);
+    expect(find.text('Lekatit'), findsOneWidget);
+    await tester.ensureVisible(find.text('Livestock').last);
+    await tester.tap(find.text('Livestock').last);
+    await tester.pumpAndSettle();
     expect(find.text('No livestock on record'), findsOneWidget);
     expect(
       find.text(
@@ -188,14 +196,8 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('No records'), findsOneWidget);
-    expect(find.text('Tigray'), findsOneWidget);
-    expect(find.text('Lekatit'), findsOneWidget);
-    await tester.ensureVisible(find.text('Livestock').last);
-    await tester.tap(find.text('Livestock').last);
-    await tester.pumpAndSettle();
     expect(find.text('Ear Tag Replacement'), findsOneWidget);
-    expect(find.text('Old Ear Tag: —'), findsOneWidget);
+    expect(find.text('OLD EAR TAG'), findsOneWidget);
     expect(
       find.text('The Livestock API does not provide this yet.'),
       findsOneWidget,
@@ -205,8 +207,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Import Batch Details'), findsOneWidget);
     expect(find.text('Audit Log Details'), findsOneWidget);
-    expect(find.text('Batch ID: —'), findsOneWidget);
-    expect(find.text('Session ID: —'), findsOneWidget);
+    expect(find.text('BATCH ID'), findsOneWidget);
+    expect(find.text('SESSION ID'), findsOneWidget);
     expect(
       script.uris.any(
         (Uri uri) => uri.path.endsWith('/farmers/FR-763298575803/livestock'),
@@ -239,6 +241,7 @@ void main() {
     await tester.tap(find.text('Advisory'));
     await tester.pumpAndSettle();
     expect(find.text('No advisory questions yet'), findsOneWidget);
+    expect(find.text('Awaiting answer'), findsOneWidget);
     expect(
       script.uris.any(
         (Uri uri) => uri.path.endsWith('/farmers/FR-763298575803/advisory'),
@@ -306,9 +309,9 @@ void main() {
     await tester.tap(find.text('Plan visit'));
     await tester.pumpAndSettle();
     expect(find.text('Genet Bekele Mulugeta'), findsWidgets);
-    expect(find.text('Search name, phone, kebele...'), findsNothing);
+    expect(find.byKey(const Key('plan-farmer-picker')), findsNothing);
     expect(find.text('Remove'), findsNothing);
-    expect(find.text('No plots registered'), findsWidgets);
+    expect(find.text('No plots registered', skipOffstage: false), findsWidgets);
     expect(
       find.text(
         'This farmer has no registered plot, so a visit cannot be planned.',

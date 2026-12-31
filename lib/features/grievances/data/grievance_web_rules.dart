@@ -94,15 +94,25 @@ const List<String> grievanceAreaLevels = <String>[
 ];
 
 class GrievanceArea {
-  const GrievanceArea({this.code = '', this.name = ''});
+  const GrievanceArea({this.code = '', this.name = '', this.id = ''});
 
   final String code;
   final String name;
 
-  bool get isEmpty => code.isEmpty && name.isEmpty;
+  /// Registry id when the account stores one, such as `20101888001`.
+  final String id;
+
+  bool get isEmpty => code.isEmpty && name.isEmpty && id.isEmpty;
 }
 
 final RegExp _areaCode = RegExp(r'^ET\d{2,}$');
+final RegExp _registryId = RegExp(r'^\d{6,}$');
+
+/// True when [value] is an area code or registry id, not a place name.
+bool grievanceAreaIsCode(String value) {
+  final String text = value.trim();
+  return _areaCode.hasMatch(text) || _registryId.hasMatch(text);
+}
 
 /// Code of [level] inside a longer area code, such as `ET0304` in `ET030403`.
 String grievanceAreaCodeAt(String code, String level) {
@@ -147,6 +157,7 @@ Map<String, GrievanceArea> grievanceAccountArea({
   };
   final Map<String, String> codes = <String, String>{};
   final Map<String, String> names = <String, String>{};
+  final Map<String, String> ids = <String, String>{};
   for (final MapEntry<String, List<String>> entry in values.entries) {
     for (final String value in entry.value) {
       final String text = value.trim().replaceFirst(
@@ -157,6 +168,8 @@ Map<String, GrievanceArea> grievanceAccountArea({
         if (grievanceAreaCodeAt(text, entry.key).isNotEmpty) {
           codes.putIfAbsent(entry.key, () => text);
         }
+      } else if (entry.key == 'kebele' && _registryId.hasMatch(text)) {
+        ids.putIfAbsent(entry.key, () => text);
       } else if (text.isNotEmpty) {
         names.putIfAbsent(entry.key, () => text);
       }
@@ -174,10 +187,13 @@ Map<String, GrievanceArea> grievanceAccountArea({
   }
   return <String, GrievanceArea>{
     for (final String level in grievanceAreaLevels)
-      if (codes.containsKey(level) || names.containsKey(level))
+      if (codes.containsKey(level) ||
+          names.containsKey(level) ||
+          ids.containsKey(level))
         level: GrievanceArea(
           code: codes[level] ?? '',
           name: names[level] ?? '',
+          id: ids[level] ?? '',
         ),
   };
 }

@@ -9,6 +9,7 @@ import '../../../core/network/api_result.dart';
 import '../../../core/network/client_header.dart';
 import '../../../core/network/list_paging.dart';
 import '../../grievances/data/grievance_files.dart';
+import 'farmer_photo_cache.dart';
 
 List<({String name, List<int> bytes})> _grievanceFiles(
   List<({String name, List<int> bytes})> files,
@@ -901,12 +902,15 @@ class DaServicesApi {
   }
 
   /// Farmers whose registry id matches [searchText]. An empty search returns
-  /// the agent's farmers. Schedule still searches `FR-`.
+  /// the agent's farmers. Schedule still searches `FR-`. [allStatuses] also
+  /// finds farmers whose record status the default list leaves out.
   Future<ApiResult> farmers({
     String searchText = 'FR-',
     int page = 1,
     int pageSize = 500,
     String kebeleCode = '',
+    bool allStatuses = false,
+    bool optional = false,
   }) {
     return client.get(
       ApiEndpoints.daFarmers,
@@ -914,12 +918,15 @@ class DaServicesApi {
         'search_text': searchText,
         'current_page': '$page',
         'page_size': '$pageSize',
-        if (kebeleCode.isNotEmpty)
+        if (kebeleCode.isNotEmpty || allStatuses)
           'filter_by': jsonEncode(<String, Object?>{
-            'kebele_code': <String, String>{'eq': kebeleCode},
+            if (allStatuses) 'record_status': <String, String>{'eq': 'ALL'},
+            if (kebeleCode.isNotEmpty)
+              'kebele_code': <String, String>{'eq': kebeleCode},
           }),
       },
       baseUrl: ApiEndpoints.daRegistryBaseUrl,
+      optional: optional,
     );
   }
 
@@ -940,6 +947,25 @@ class DaServicesApi {
       rowsOf: _farmerRows,
       rebuild: _withFarmerList,
     );
+  }
+
+  /// Fills [FarmerPhotoCache] for lists, such as visits, whose rows carry
+  /// no farmer photo. Failures leave those avatars on initials.
+  Future<void> loadFarmerPhotos() {
+    return FarmerPhotoCache.instance.ensureLoaded(() async {
+      final ApiResult result = await _collectPages(
+        pageSize: 500,
+        fetch: (int page) =>
+            farmers(searchText: '', page: page, optional: true),
+        rowsOf: _farmerRows,
+        rebuild: _withFarmerList,
+      );
+      if (!result.ok) {
+        return false;
+      }
+      farmersFromResponse(result.json);
+      return true;
+    });
   }
 
   /// Signed-in DA kebele code, such as `41006888010`.
@@ -2168,16 +2194,22 @@ class DaServicesApi {
   }
 
   /// Crop submissions for one farmer. The list uses `source=submission`.
-  /// [submissionId] loads that one record.
+  /// [submissionId] loads that one record. [recordId] and [tabId] load one
+  /// stage of a register record.
   Future<ApiResult> farmerCrops(
     String farmerId, {
     String? submissionId,
     String? source,
+    String? recordId,
+    String? tabId,
   }) {
     final Map<String, String> query = <String, String>{
       if (submissionId != null && submissionId.isNotEmpty)
         'submission_id': submissionId,
       if (source != null && source.isNotEmpty) 'source': source,
+      if (recordId != null && recordId.isNotEmpty)
+        'internal_record_id': recordId,
+      if (tabId != null && tabId.isNotEmpty) 'tab_id': tabId,
     };
     return client.get(
       ApiEndpoints.daFarmerCrops(farmerId),
@@ -3261,6 +3293,7 @@ class RegistryFarmer {
     this.registeredAt = '',
     this.status = '',
     this.foundationalId = '',
+    this.photoUrl = '',
   });
 
   final String farmerId;
@@ -3280,6 +3313,9 @@ class RegistryFarmer {
 
   /// Fayda FAN or FIN from `foundational_id`.
   final String foundationalId;
+
+  /// Signed photo link from `record_image_url`. Empty when there is none.
+  final String photoUrl;
 
   /// Same rule as [FarmerRegistryProfile.active]: empty, active, or approved.
   bool get active {
@@ -3469,12 +3505,16 @@ class FarmerVisitRecord {
     required this.status,
     required this.outcome,
     required this.scheduledAt,
+    this.id = '',
+    this.purpose = '',
   });
 
   final String visitType;
   final String status;
   final String outcome;
   final String scheduledAt;
+  final String id;
+  final String purpose;
 
   String get title {
     if (visitType.isEmpty) {
@@ -3516,7 +3556,11 @@ class FarmerLivestockEntry {
     this.breeding = const <FarmerLivestockRecord>[],
     this.vital = const <FarmerLivestockRecord>[],
     this.retagging = const <FarmerLivestockRecord>[],
+    this.isRecord = false,
   });
+
+  /// An approved registry record, so [id] is a livestock ID.
+  final bool isRecord;
 
   final String id;
   final String status;
@@ -3575,18 +3619,29 @@ class FarmerDocument {
     required this.name,
     required this.kind,
     this.when = '',
+    this.reference = '',
   });
 
   final String name;
   final String kind;
   final String when;
+
+  /// Visit ID or grievance ticket the document belongs to.
+  final String reference;
 }
 
 class FarmerAdvisoryItem {
-  const FarmerAdvisoryItem({required this.question, required this.answer});
+  const FarmerAdvisoryItem({
+    required this.question,
+    required this.answer,
+    this.askedAt = '',
+    this.updatedAt = '',
+  });
 
   final String question;
   final String answer;
+  final String askedAt;
+  final String updatedAt;
 }
 
 class RegistrySchedule {
@@ -4020,6 +4075,18 @@ String formatHectares(double area) {
   return area.toString();
 }
 
+/// True for a ticket an officer confirmed as a duplicate: its status is
+/// `Duplicate` or it names a main ticket. New evidence goes on the main ticket.
+///
+/// `possible_duplicate_of` is only a suggestion and does not count.
+bool isDuplicateGrievance({
+  required String status,
+  required String duplicateOf,
+}) {
+  return duplicateOf.trim().isNotEmpty ||
+      status.trim().toLowerCase() == 'duplicate';
+}
+
 class DaGrievanceTicket {
   const DaGrievanceTicket({
     required this.ticketId,
@@ -4033,6 +4100,7 @@ class DaGrievanceTicket {
     this.crop = '',
     this.duplicateOf = '',
     this.farmerId = '',
+    this.anonymous = false,
   });
 
   /// A ticket known by its number only, such as the main ticket of a duplicate.
@@ -4060,8 +4128,14 @@ class DaGrievanceTicket {
   /// Main ticket number when an officer confirmed this as a duplicate.
   final String duplicateOf;
 
+  bool get isDuplicate =>
+      isDuplicateGrievance(status: status, duplicateOf: duplicateOf);
+
   /// Registry id of the farmer the ticket was raised for, such as `FR-792…`.
   final String farmerId;
+
+  /// Submitted anonymously, so the farmer's name is not looked up.
+  final bool anonymous;
 
   /// `10 Nov 2026` when [createdAt] is a registry timestamp.
   String get submittedLabel => grievanceDateLabel(createdAt);
@@ -4436,8 +4510,23 @@ List<DaGrievanceTicket> _grievancesFromResponse(Map<String, Object?>? json) {
                 _text(ticket['farmer_id']) ??
                 _text(_map(ticket['submitter'])?['farmer_id']) ??
                 '',
+            anonymous: _anonymousGrievance(ticket),
           ),
   ];
+}
+
+bool _anonymousGrievance(Map<String, Object?> ticket) {
+  final Map<String, Object?>? submitter = _map(ticket['submitter']);
+  final Object? flag = ticket['is_anonymous'] ?? submitter?['is_anonymous'];
+  if (flag == true || flag == 1 || flag == '1' || flag == 'true') {
+    return true;
+  }
+  final String name =
+      _text(ticket['complainant_name']) ??
+      _text(ticket['submitter_name']) ??
+      _text(submitter?['name']) ??
+      '';
+  return name.toLowerCase() == 'anonymous submitter';
 }
 
 /// Tickets that match the current filters, over every page.
@@ -7075,11 +7164,18 @@ List<RegistryFarmer> farmersFromResponse(Map<String, Object?>? json) {
   if (rows is! List) {
     return const <RegistryFarmer>[];
   }
-  return <RegistryFarmer>[
+  final List<RegistryFarmer> farmers = <RegistryFarmer>[
     for (final Object? row in rows)
       if (_map(row) case final Map<String, Object?> farmer)
         if (_registryFarmer(farmer) case final RegistryFarmer parsed) parsed,
   ];
+  for (final RegistryFarmer farmer in farmers) {
+    FarmerPhotoCache.instance.remember(<String>[
+      farmer.regId,
+      farmer.farmerId,
+    ], farmer.photoUrl);
+  }
+  return farmers;
 }
 
 RegistryFarmer? _registryFarmer(Map<String, Object?> farmer) {
@@ -7118,7 +7214,19 @@ RegistryFarmer? _registryFarmer(Map<String, Object?> farmer) {
         _text(farmer['fayda_id']) ??
         _text(farmer['fayda_fan_id']) ??
         '',
+    photoUrl: _farmerListPhoto(farmer['record_image_url']),
   );
+}
+
+String _farmerListPhoto(Object? value) {
+  final String url = _text(value) ?? '';
+  final Uri? uri = Uri.tryParse(url);
+  if (uri == null ||
+      uri.host.isEmpty ||
+      (uri.scheme != 'https' && uri.scheme != 'http')) {
+    return '';
+  }
+  return url;
 }
 
 String? _farmerListName(Map<String, Object?> farmer) {
@@ -7548,6 +7656,23 @@ List<Map<String, Object?>> farmerLandRecordsFromResponse(
     for (final Map<String, Object?> section in _landSections(json))
       if (section['is_list'] == true) ..._landRecords(section),
   ];
+}
+
+/// Raw farmer record from `GET /farmers/{id}/land_details`.
+Map<String, Object?> farmerLandSummaryFromResponse(Map<String, Object?>? json) {
+  for (final Map<String, Object?> section in _landSections(json)) {
+    if (section['is_list'] == true) {
+      continue;
+    }
+    final List<Map<String, Object?>> records = _landRecords(section);
+    if (records.isNotEmpty) {
+      return records.first;
+    }
+    if (_looksLikeFarmer(section)) {
+      return section;
+    }
+  }
+  return const <String, Object?>{};
 }
 
 /// Plot rows from the list section of `GET /farmers/{id}/land_details`.
@@ -8102,6 +8227,8 @@ FarmerVisitPage farmerVisitsFromResponse(Map<String, Object?>? json) {
             visitType: _text(visit['visit_type']) ?? '',
             status: _text(visit['physical_status']) ?? '',
             outcome: _text(visit['outcome']) ?? '',
+            id: _text(visit['name']) ?? '',
+            purpose: _text(visit['purpose']) ?? '',
             scheduledAt:
                 _text(visit['scheduled_at']) ??
                 <String>[
@@ -8126,6 +8253,8 @@ FarmerVisitPage farmerVisitsFromResponse(Map<String, Object?>? json) {
             visitType: _text(visit['visit_type']) ?? '',
             status: _text(visit['physical_status']) ?? '',
             outcome: _text(visit['outcome']) ?? '',
+            id: _text(visit['name']) ?? '',
+            purpose: _text(visit['purpose']) ?? '',
             scheduledAt: _text(visit['scheduled_at']) ?? '',
           ),
   ];
@@ -9007,6 +9136,7 @@ Map<String, Object?> _livestockRecordSubmission(
     }
   }
   return <String, Object?>{
+    'kind': 'record',
     'livestock_id': _text(holding['functional_record_id']) ?? internal,
     'status': _text(holding['state']) ?? 'APPROVED',
     'sections': <Object?>[
@@ -9082,6 +9212,7 @@ FarmerLivestockEntry _livestockEntry(Map<String, Object?> entry) {
                 (_text(entry['kind']) == 'submission' ? 'PENDING' : ''),
           ),
     headCount: heads,
+    isRecord: _text(entry['kind']) == 'record',
     fayda:
         _livestockText(holding['fayda_fan_id']) ??
         _livestockText(holding['fayda_id']) ??
@@ -9469,6 +9600,8 @@ List<FarmerAdvisoryItem> farmerAdvisoryFromResponse(
           FarmerAdvisoryItem(
             question: _text(row['question']) ?? '',
             answer: _text(row['answer']) ?? '',
+            askedAt: _text(row['creation']) ?? '',
+            updatedAt: _text(row['modified']) ?? '',
           ),
   ];
 }
@@ -9491,14 +9624,19 @@ List<FarmerDocument> farmerDocumentsFromResponse(
             name: _documentName(row),
             kind:
                 _text(row['kind']) ??
+                _text(row['document_type']) ??
                 _text(row['source']) ??
                 _text(row['category']) ??
                 fallbackKind,
             when:
+                _text(row['captured_at']) ??
+                _text(row['uploaded_on']) ??
                 _text(row['created_at']) ??
                 _text(row['uploaded_at']) ??
                 _text(row['creation']) ??
                 '',
+            reference:
+                _text(row['visit_id']) ?? _text(row['ticket_number']) ?? '',
           ),
   ];
 }
@@ -9509,6 +9647,8 @@ String _documentName(Map<String, Object?> row) {
       _text(row['name']) ??
       _text(row['title']) ??
       _text(row['document_name']) ??
+      _text(row['attachment']) ??
+      _text(row['id']) ??
       '';
 }
 

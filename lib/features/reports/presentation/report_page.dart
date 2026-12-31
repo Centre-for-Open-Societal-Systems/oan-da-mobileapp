@@ -7,12 +7,14 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/search_clear_button.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../auth/presentation/session_expired_dialog.dart';
 import '../../da/data/da_services.dart';
+import '../../farmers/presentation/farmer_profile_avatar.dart';
 import '../domain/crop_geo.dart';
 import '../domain/crop_intake.dart';
 import '../domain/farmer_crops.dart';
@@ -925,23 +927,10 @@ class _CropFormCard extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         child: Row(
           children: <Widget>[
-            DecoratedBox(
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.all(Radius.circular(12)),
-              ),
-              child: SizedBox.square(
-                dimension: 48,
-                child: Center(
-                  child: Text(
-                    _initials,
-                    style: AppText.listTitle.copyWith(
-                      color: AppColors.onFilled,
-                      fontSize: 16,
-                    ),
-                  ),
-                ),
-              ),
+            FarmerProfileAvatar(
+              initials: _initials,
+              farmerIds: <String>[farmer.id],
+              size: 48,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -1034,7 +1023,7 @@ class _LivestockContinueCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         child: Row(
           children: <Widget>[
-            FarmerAvatar(initials: farmer.initials),
+            FarmerAvatar(initials: farmer.initials, farmerId: farmer.id),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -1052,14 +1041,12 @@ class _LivestockContinueCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            FilledButton(
-              key: const Key('livestock-continue'),
-              onPressed: enabled ? onContinue : null,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.onFilled,
+            IntrinsicWidth(
+              child: AppButton(
+                key: const Key('livestock-continue'),
+                label: l10n.continueAction,
+                onPressed: enabled ? onContinue : null,
               ),
-              child: Text(l10n.continueAction),
             ),
           ],
         ),
@@ -1087,7 +1074,7 @@ class _FarmerResult extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         child: Row(
           children: <Widget>[
-            FarmerAvatar(initials: farmer.initials),
+            FarmerAvatar(initials: farmer.initials, farmerId: farmer.id),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

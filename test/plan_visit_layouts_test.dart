@@ -56,12 +56,74 @@ void main() {
     await _shot(tester, 'disabled-button-after.png');
   });
 
+  testWidgets('farmers are chosen in the multi-select farmer picker', (
+    WidgetTester tester,
+  ) async {
+    await _pumpPlan(tester, farmers: <RegistryFarmer>[]);
+    expect(find.text(_genet.name), findsNothing);
+
+    await tester.tap(find.byKey(const Key('plan-farmer-picker')));
+    await tester.pumpAndSettle();
+    expect(find.text('Select all'), findsOneWidget);
+    expect(find.text('Clear all'), findsOneWidget);
+    await tester.tap(find.text(_genet.name));
+    await tester.pump();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text(_genet.name), findsNothing);
+
+    await tester.tap(find.byKey(const Key('plan-farmer-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_genet.name));
+    await tester.pump();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+    expect(find.text(_genet.name), findsOneWidget);
+    expect(find.byKey(const Key('plan-purpose')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('plan-farmer-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select all'));
+    await tester.pump();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('2 of 5 selected · You can select up to 5 farmers'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('one farmer uses the single visit layout', (
     WidgetTester tester,
   ) async {
     await _pumpPlan(tester, farmers: <RegistryFarmer>[_genet]);
-    expect(find.text('Location'), findsOneWidget);
+    expect(find.text('LOCATION'), findsOneWidget);
     expect(find.text('PURPOSE / OBJECTIVE *'), findsOneWidget);
+    expect(find.text('VISIT TYPE*'), findsOneWidget);
+    expect(
+      tester
+          .widget<SingleChildScrollView>(
+            find.byKey(const Key('plan-visit-types')),
+          )
+          .scrollDirection,
+      Axis.horizontal,
+    );
+    expect(
+      tester.getTopLeft(find.text('TIME*')).dy,
+      greaterThan(tester.getBottomLeft(find.text('DATE*')).dy),
+    );
+    expect(
+      tester.getTopLeft(find.text('DURATION')).dy,
+      greaterThan(tester.getBottomLeft(find.text('TIME*')).dy),
+    );
+    expect(find.byIcon(Icons.location_on_outlined), findsOneWidget);
+    final TextField purpose = tester.widget<TextField>(
+      find.descendant(
+        of: find.byKey(const Key('plan-purpose')),
+        matching: find.byType(TextField),
+      ),
+    );
+    expect(purpose.maxLines, greaterThan(1));
     expect(
       find.text(
         'The visit type below is the same for every farmer. Date, time, duration, purpose and location are set on each farmer above.',
@@ -84,7 +146,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Date*', skipOffstage: false), findsNWidgets(2));
+    expect(find.text('DATE*', skipOffstage: false), findsNWidgets(2));
     expect(
       find.byKey(Key('plan-purpose-${_genet.farmerId}'), skipOffstage: false),
       findsOneWidget,
@@ -191,6 +253,8 @@ void main() {
     expect(find.text('Visit Planned'), findsNothing);
 
     await tester.tap(find.byKey(const Key('app-error-ok')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Livestock Survey'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Livestock Survey'));
     await tester.pump();

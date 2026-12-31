@@ -17,15 +17,19 @@ import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../auth/presentation/session_expired_dialog.dart';
 import '../../da/data/da_services.dart';
+import '../../farmers/presentation/farmer_profile_avatar.dart';
 import '../data/device_location.dart';
 import '../domain/crop_intake.dart';
 import '../domain/registry_intake.dart';
 import '../domain/registry_intake_error.dart';
 import 'crop_farmer_pick_page.dart';
+import 'intake_confirm_page.dart';
+import 'intake_success_page.dart';
 import 'report_fields.dart';
 import 'report_widgets.dart';
 
 part 'crop_web_rules.dart';
+part 'intake_confirm_summary.dart';
 part 'livestock_intake_support.dart';
 
 /// Crop sown intake form rendered from `registry_intake_form`.
@@ -85,6 +89,13 @@ class _CropRegistryIntakePageState
   String _daMobile = '';
   List<RegistryIntakeOption> _landOptions = const <RegistryIntakeOption>[];
   String _fayda = '';
+  Map<String, Object?> _farmerDetails = const <String, Object?>{};
+  Map<String, Object?> _landFarmer = const <String, Object?>{};
+  List<Map<String, Object?>> _savedPlanningRows =
+      const <Map<String, Object?>>[];
+  List<Map<String, Object?>> _savedPlanningClusters =
+      const <Map<String, Object?>>[];
+  String _savedPlanningKey = '';
   int _farmerDataGeneration = 0;
   final Expando<Set<String>> _manualPlanningEdits = Expando<Set<String>>();
 
@@ -123,6 +134,9 @@ class _CropRegistryIntakePageState
           (widget.form.stage.isEmpty &&
               (_schema?.description.toLowerCase().contains('planning') ??
                   false)));
+
+  bool get _isLaterCropStage =>
+      widget.formName == 'cropsown' && !_isCropPlanning;
 
   bool _isPlanningLand(
     RegistryIntakeSection section,
@@ -273,6 +287,8 @@ class _CropRegistryIntakePageState
         ? farmer.farmerId
         : farmer.regId;
     _landOptions = const <RegistryIntakeOption>[];
+    _farmerDetails = const <String, Object?>{};
+    _landFarmer = const <String, Object?>{};
     _fayda = farmer.foundationalId.trim();
     if (detailsId.isEmpty) {
       return;
@@ -306,6 +322,8 @@ class _CropRegistryIntakePageState
     }
     _landError = landProblem;
     final Map<String, Object?> details = _asMap(results[0]?.json?['data']);
+    _farmerDetails = details;
+    _landFarmer = farmerLandSummaryFromResponse(results[1]?.json);
     final List<Map<String, Object?>> plots = farmerLandRecordsFromResponse(
       results[1]?.json,
     );
@@ -326,7 +344,10 @@ class _CropRegistryIntakePageState
     _landOptions = options;
 
     if (_fayda.isEmpty) {
-      _fayda = _scalarText(details['foundational_id']);
+      _fayda = _first(<String>[
+        _scalarText(details['foundational_id']),
+        _scalarText(_landFarmer['foundational_id']),
+      ]);
     }
   }
 
@@ -449,17 +470,26 @@ class _CropRegistryIntakePageState
       _autofilled['${section.id}:$index'] = <String>{};
       return;
     }
-    final Map<String, String> values = <String, String>{
-      'farmer_id': _farmer.regId.isNotEmpty ? _farmer.regId : _farmer.farmerId,
-      'fayda_id': _fayda,
-      'fayda_fan_id': _fayda,
-      'surveyor_name': _daName,
-      'surveyor_mobile_number': _daMobile,
-    };
+    final Map<String, String> values = widget.formName == 'cropsown'
+        ? _planningKnownValues()
+        : <String, String>{
+            'farmer_id': _farmer.regId.isNotEmpty
+                ? _farmer.regId
+                : _farmer.farmerId,
+            'fayda_id': _fayda,
+            'fayda_fan_id': _fayda,
+            'surveyor_name': _daName,
+            'surveyor_mobile_number': _daMobile,
+          };
     final Set<String> filled = <String>{};
     for (final RegistryIntakeField field in section.fields) {
       final String? value = values[field.key];
       if (value == null || value.isEmpty || _formFilled(section, field.key)) {
+        continue;
+      }
+      if (widget.formName == 'cropsown' &&
+          field.fill == 'land' &&
+          !_geoLocationSection(section)) {
         continue;
       }
       row[field.key] = value;
@@ -488,6 +518,11 @@ class _CropRegistryIntakePageState
         _fillSeason(section, index, rows[index]);
         _patchLand(section, index, rows[index]);
         await _fillLandArea(section, rows[index]);
+        if (_isCropPlanning) {
+          await _fillPlanningKnown(section, index, rows[index]);
+        } else if (_isLaterCropStage) {
+          await _fillLaterFromPlanning(section, index, rows[index]);
+        }
       }
       await _resolveAutofill(section, rows[index]);
     }
@@ -912,6 +947,11 @@ class _CropRegistryIntakePageState
     setState(() {
       _farmer = chosen;
       _landOptions = const <RegistryIntakeOption>[];
+      _farmerDetails = const <String, Object?>{};
+      _landFarmer = const <String, Object?>{};
+      _savedPlanningRows = const <Map<String, Object?>>[];
+      _savedPlanningClusters = const <Map<String, Object?>>[];
+      _savedPlanningKey = '';
       _fayda = '';
       _plans.clear();
       _planReads.clear();
@@ -1209,64 +1249,17 @@ class _CropRegistryIntakePageState
 
   Future<void> _confirm(RegistryIntakeForm schema) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool? submit = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(
-            _isLivestock
-                ? l10n.livestockSubmitTitle(_farmer.name)
-                : l10n.cropSurveySubmitTitle(_farmer.name),
-          ),
-          content: SizedBox(
-            width: double.maxFinite,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(l10n.cropSubmitBody),
-                  const SizedBox(height: 16),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.all(Radius.circular(12)),
-                      border: Border.all(color: AppColors.buttonBorder),
-                    ),
-                    child: Column(
-                      children: <Widget>[
-                        _confirmRow(
-                          l10n.cropFarmerLabel,
-                          '${_farmer.name} — ${_farmer.regId}',
-                        ),
-                        for (final RegistryIntakeSection section
-                            in schema.sections)
-                          _confirmRow(
-                            section.title,
-                            _sectionCountLabel(section, l10n),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: <Widget>[
-            OutlinedButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.onFilled,
-              ),
-              child: Text('${l10n.cropConfirmSubmit} →'),
-            ),
-          ],
-        );
-      },
+    final List<IntakeSummaryRow> summary = _confirmSummary(schema, l10n);
+    final bool? submit = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (BuildContext context) => IntakeConfirmPage(
+          farmer: _farmer,
+          title: _isLivestock
+              ? l10n.livestockSubmitTitle(_farmer.name)
+              : l10n.cropSurveySubmitTitle(_farmer.name),
+          rows: summary,
+        ),
+      ),
     );
     if (submit != true || !mounted) {
       return;
@@ -1310,46 +1303,6 @@ class _CropRegistryIntakePageState
       return;
     }
     Navigator.of(context).pop();
-  }
-
-  Widget _confirmRow(String label, String value) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.buttonBorder)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        child: Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                label,
-                style: AppText.listSubtitle.copyWith(color: AppColors.body),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Flexible(
-              child: Text(
-                value,
-                textAlign: TextAlign.right,
-                style: AppText.listTitle.copyWith(fontSize: 14),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _sectionCountLabel(
-    RegistryIntakeSection section,
-    AppLocalizations l10n,
-  ) {
-    final int count = _sectionPayload(section).length;
-    if (count == 0) {
-      return l10n.livestockNothingToSend;
-    }
-    return l10n.cropRecordCount(count);
   }
 
   Future<void> _pickDate(
@@ -1598,6 +1551,17 @@ class _CropRegistryIntakePageState
         _dropIncompatible(section, index, row);
       }
     });
+    if (_isLaterCropStage &&
+        (field.earlierStages.isNotEmpty ||
+            field.key == 'cluster_status' ||
+            field.key == 'commodity' ||
+            field.key == 'primary_commodity' ||
+            field.key == 'crop_category')) {
+      await _fillLaterFromPlanning(section, index, row);
+      if (mounted) {
+        setState(() {});
+      }
+    }
     for (final RegistryIntakeField child in section.fields) {
       if (child.parentKey == field.key) {
         await _loadOptions(child, parent: id);
@@ -1665,16 +1629,36 @@ class _CropRegistryIntakePageState
     _applyAutofill(section, row, rows.length);
     if (!_isLivestock) {
       _carryEarlier(section, rows.length, row);
+      if (_isCropPlanning) {
+        _carryPlanningValues(section, rows.length, row);
+      }
       _fillSeason(section, rows.length, row);
       _patchLand(section, rows.length, row);
     }
-    _applySeedEffects(section, rows.length, row);
+    if (!_isLivestock && (_isCropPlanning || _isLaterCropStage)) {
+      rows.add(row);
+      if (_isCropPlanning) {
+        await _fillPlanningKnown(section, rows.length - 1, row);
+      } else {
+        await _fillLaterFromPlanning(section, rows.length - 1, row);
+      }
+      if (!mounted) {
+        return;
+      }
+    }
+    _applySeedEffects(
+      section,
+      rows.contains(row) ? rows.length - 1 : rows.length,
+      row,
+    );
     await _resolveAutofill(section, row);
     if (!mounted) {
       return;
     }
     setState(() {
-      rows.add(row);
+      if (!rows.contains(row)) {
+        rows.add(row);
+      }
       _intake.touched = true;
       _intake.errors.remove(section.id);
       _expanded
@@ -1871,24 +1855,7 @@ class _CropRegistryIntakePageState
           children: <Widget>[
             Row(
               children: <Widget>[
-                DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.all(Radius.circular(12)),
-                  ),
-                  child: SizedBox.square(
-                    dimension: 48,
-                    child: Center(
-                      child: Text(
-                        _farmer.initials,
-                        style: AppText.listTitle.copyWith(
-                          color: AppColors.onFilled,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                FarmerProfileAvatar.of(_farmer, size: 48),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -2317,7 +2284,6 @@ class _CropRegistryIntakePageState
           : _isLivestock
           ? l10n.cropSubmitAction
           : l10n.cropSurveySubmit,
-      stacked: _step == sections - 1 && !_isLivestock,
     );
   }
 }

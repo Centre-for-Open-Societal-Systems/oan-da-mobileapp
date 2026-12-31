@@ -6,11 +6,13 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../da/data/da_services.dart';
 import '../../visits/presentation/visit_widgets.dart';
+import 'farmer_profile_avatar.dart';
 
 const String _notifyId = 'e82205bb-d7c8-4039-9fda-39e4d68be35f';
 
@@ -83,23 +85,9 @@ class _RescheduleVisitPageState extends ConsumerState<RescheduleVisitPage> {
                       children: <Widget>[
                         Row(
                           children: <Widget>[
-                            DecoratedBox(
-                              decoration: const BoxDecoration(
-                                color: AppColors.creditFill,
-                                shape: BoxShape.circle,
-                              ),
-                              child: SizedBox.square(
-                                dimension: 40,
-                                child: Center(
-                                  child: Text(
-                                    initials,
-                                    style: AppText.listTitle.copyWith(
-                                      color: AppColors.primary,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ),
-                              ),
+                            FarmerProfileAvatar(
+                              initials: initials,
+                              farmerIds: <String>[widget.farmerId],
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -181,23 +169,15 @@ class _RescheduleVisitPageState extends ConsumerState<RescheduleVisitPage> {
                           ),
                         ],
                         const SizedBox(height: 14),
-                        Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: VisitActionButton(
-                                label: l10n.planCancel,
-                                filled: false,
-                                onPressed: () => Navigator.of(context).pop(),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: VisitActionButton(
-                                label: l10n.rescheduleConfirm,
-                                onPressed: _confirm,
-                              ),
-                            ),
-                          ],
+                        AppButtonPair(
+                          primary: AppButton(
+                            label: l10n.rescheduleConfirm,
+                            onPressed: _confirm,
+                          ),
+                          secondary: AppButton.secondary(
+                            label: l10n.planCancel,
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
                         ),
                       ],
                     ),

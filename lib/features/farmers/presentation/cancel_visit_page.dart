@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../da/data/da_services.dart';
@@ -92,27 +93,17 @@ class _CancelVisitPageState extends ConsumerState<CancelVisitPage> {
                           ),
                         ],
                         const SizedBox(height: 14),
-                        Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: _RedButton(
-                                label: l10n.cancelKeep,
-                                filled: false,
-                                onPressed: _sending
-                                    ? () {}
-                                    : () => Navigator.of(context).pop(),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _RedButton(
-                                label: l10n.cancelVisitAction,
-                                onPressed: _sending
-                                    ? () {}
-                                    : () => _cancel(l10n),
-                              ),
-                            ),
-                          ],
+                        AppButtonPair(
+                          primary: _RedButton(
+                            label: l10n.cancelVisitAction,
+                            onPressed: _sending ? () {} : () => _cancel(l10n),
+                          ),
+                          secondary: AppButton.secondary(
+                            label: l10n.cancelKeep,
+                            onPressed: _sending
+                                ? () {}
+                                : () => Navigator.of(context).pop(),
+                          ),
                         ),
                       ],
                     ),
@@ -232,20 +223,15 @@ class _ReasonField extends StatelessWidget {
 }
 
 class _RedButton extends StatelessWidget {
-  const _RedButton({
-    required this.label,
-    required this.onPressed,
-    this.filled = true,
-  });
+  const _RedButton({required this.label, required this.onPressed});
 
   final String label;
   final VoidCallback onPressed;
-  final bool filled;
 
   @override
   Widget build(BuildContext context) {
-    final Color background = filled ? AppColors.priceDown : AppColors.surface;
-    final Color foreground = filled ? AppColors.onFilled : AppColors.priceDown;
+    const Color background = AppColors.priceDown;
+    const Color foreground = AppColors.onFilled;
     return Semantics(
       button: true,
       label: label,

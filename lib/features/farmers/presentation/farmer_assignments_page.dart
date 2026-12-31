@@ -12,6 +12,7 @@ import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
 import '../../da/data/da_services.dart';
 import '../../visits/presentation/visit_widgets.dart';
+import 'farmer_profile_avatar.dart';
 import 'farmer_profile_page.dart';
 import 'farmers_widgets.dart';
 
@@ -36,6 +37,7 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
   String _signedInName = '';
   String _signedInDaId = '';
   bool _failed = false;
+  bool _farmersFailed = false;
   bool _loading = true;
 
   @override
@@ -177,6 +179,7 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
           ? kebeleRows
           : mine;
       _open = <String>{};
+      _farmersFailed = agentUser.isNotEmpty && farmersFailed;
       _failed =
           agents.isEmpty &&
           mine.isEmpty &&
@@ -239,6 +242,7 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
             woreda: _place(row, kebele: false),
             region: known?.region ?? '',
             phone: known?.phone ?? '',
+            photoUrl: known?.photoUrl ?? '',
           ),
         ),
       ),
@@ -366,20 +370,32 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
               key: const Key('farmer-assignments-list'),
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: <Widget>[
-                const _Heading(),
-                const SizedBox(height: 12),
-                FarmerSearchBar(
-                  controller: _search,
-                  hint: l10n.farmersSearchHint,
-                  onChanged: (_) => setState(() {}),
-                  showFilter: false,
+                const SizedBox(height: 8),
+                _SectionTitle(
+                  l10n.farmersAssignedToMe.toUpperCase(),
+                  key: const Key('farmers-assigned-to-me'),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
+                if (_rows.isNotEmpty) ...<Widget>[
+                  FarmerSearchBar(
+                    controller: _search,
+                    hint: l10n.farmersSearchHint,
+                    onChanged: (_) => setState(() {}),
+                    showFilter: false,
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (_loading)
                   const ListShimmer(key: Key('assignments-shimmer'), rows: 4)
                 else if (_failed)
                   _Retry(label: l10n.farmersCouldNotLoad, onTap: _load)
                 else ...<Widget>[
+                  if (_farmersFailed)
+                    _Retry(label: l10n.farmersCouldNotLoad, onTap: _load)
+                  else if (_rows.isEmpty) ...<Widget>[
+                    _EmptyCard(l10n.farmersNoneAssignedYet),
+                    const SizedBox(height: 20),
+                  ],
                   for (final DaFarmerAssignment row in shown) ...<Widget>[
                     _FarmerAssignmentCard(
                       agentName: _agentName(row).trim().isEmpty
@@ -401,14 +417,9 @@ class _FarmerAssignmentsPageState extends ConsumerState<FarmerAssignmentsPage> {
                     const SizedBox(height: 12),
                   ],
                   if (shown.isNotEmpty) const SizedBox(height: 8),
-                  Text(
+                  _SectionTitle(
                     l10n.farmersRecentAssignmentActivity,
                     key: const Key('recent-assignment-activity'),
-                    style: AppText.listSubtitle.copyWith(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.7,
-                    ),
                   ),
                   const SizedBox(height: 10),
                   if (activity.isEmpty)
@@ -459,40 +470,40 @@ class _ActivityEvent {
   final DateTime? at;
 }
 
-class _Heading extends StatelessWidget {
-  const _Heading();
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.title, {super.key});
+
+  final String title;
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Text(
+      title,
+      style: AppText.listSubtitle.copyWith(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.7,
+      ),
+    );
+  }
+}
+
+class _EmptyCard extends StatelessWidget {
+  const _EmptyCard(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
     return DecoratedBox(
+      key: const Key('farmer-assignments-empty'),
       decoration: visitCardDecoration(),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        child: Row(
-          children: <Widget>[
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.greenBackground,
-                shape: BoxShape.circle,
-              ),
-              child: SizedBox.square(
-                dimension: 40,
-                child: Icon(
-                  Icons.badge_outlined,
-                  color: AppColors.visitGreen,
-                  size: 22,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                l10n.farmersAgentAssignmentTitle,
-                style: AppText.listTitle.copyWith(fontSize: 18),
-              ),
-            ),
-          ],
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        child: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: AppText.listSubtitle.copyWith(fontSize: 14),
         ),
       ),
     );
@@ -584,7 +595,11 @@ class _FarmerAssignmentCard extends StatelessWidget {
                       style: AppText.listTitle.copyWith(fontSize: 13),
                     ),
                     const SizedBox(width: 8),
-                    _Initials(_initials(row.farmerName), size: 28),
+                    FarmerProfileAvatar(
+                      initials: _initials(row.farmerName),
+                      farmerIds: <String>[farmerId, row.farmerId],
+                      size: 28,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -740,10 +755,9 @@ class _Detail extends StatelessWidget {
 }
 
 class _Initials extends StatelessWidget {
-  const _Initials(this.text, {this.size = 40});
+  const _Initials(this.text);
 
   final String text;
-  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -753,13 +767,13 @@ class _Initials extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: SizedBox.square(
-        dimension: size,
+        dimension: 40,
         child: Center(
           child: Text(
             text,
             style: AppText.listTitle.copyWith(
               color: AppColors.visitGreen,
-              fontSize: size < 36 ? 11 : 13,
+              fontSize: 13,
             ),
           ),
         ),

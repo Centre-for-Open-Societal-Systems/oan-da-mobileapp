@@ -92,7 +92,7 @@ void main() {
 
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Every plot'), findsOneWidget);
+    expect(find.text('Welcome to\nOpenAgriNet Ethiopia'), findsOneWidget);
     expect(find.text('Official Government Secure Portal'), findsOneWidget);
 
     await tester.tap(find.byKey(SignInLandingPage.signInButtonKey));
@@ -213,7 +213,7 @@ void main() {
 
     await tester.tap(find.widgetWithText(AppButton, 'Get Started'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Every plot'), findsOneWidget);
+    expect(find.text('Welcome to\nOpenAgriNet Ethiopia'), findsOneWidget);
     expect(find.text('Welcome to OpenAgriNet'), findsNothing);
 
     await _signIn(tester);
@@ -235,7 +235,7 @@ void main() {
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Every plot'), findsOneWidget);
+    expect(find.text('Welcome to\nOpenAgriNet Ethiopia'), findsOneWidget);
     expect(find.text('Welcome to OpenAgriNet'), findsNothing);
     await _signIn(tester);
   });

@@ -7,6 +7,7 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_success_page.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/light_app_bar.dart';
@@ -624,25 +625,15 @@ class _VisitOutcomePageState extends ConsumerState<VisitOutcomePage> {
                   ),
                 ],
                 const SizedBox(height: 8),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      flex: 2,
-                      child: VisitActionButton(
-                        label: l10n.visitSaveDraft,
-                        filled: false,
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      flex: 3,
-                      child: VisitActionButton(
-                        label: l10n.visitSubmit,
-                        onPressed: _submit,
-                      ),
-                    ),
-                  ],
+                AppButtonPair(
+                  primary: AppButton(
+                    label: l10n.visitSubmit,
+                    onPressed: _submit,
+                  ),
+                  secondary: AppButton.secondary(
+                    label: l10n.visitSaveDraft,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
                 ),
               ],
             ),

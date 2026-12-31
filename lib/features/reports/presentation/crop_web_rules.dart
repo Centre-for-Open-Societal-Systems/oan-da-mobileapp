@@ -626,6 +626,9 @@ extension _CropWebRules on _CropRegistryIntakePageState {
     if (field.clusterPlan) {
       await _useOnlyClusterPlan(section, field, row);
     }
+    if (_isLaterCropStage) {
+      await _fillLaterFromPlanning(section, index, row);
+    }
     if (mounted) {
       await _resolveAutofill(section, row);
       _update(() {});
@@ -824,6 +827,674 @@ extension _CropWebRules on _CropRegistryIntakePageState {
       }
     }
     _patchRow(section, index, row, patch);
+  }
+
+  /// Values already on the farmer, the signed-in DA, or the loaded APIs.
+  Map<String, String> _planningKnownValues() {
+    final Map<String, Object?> details = _farmerDetails;
+    final Map<String, Object?> land = _landFarmer;
+    String from(List<String> keys) => _first(<String>[
+      for (final String key in keys) ...<String>[
+        _scalarText(details[key]),
+        _scalarText(land[key]),
+      ],
+    ]);
+    final String farmerId = _farmer.regId.isNotEmpty
+        ? _farmer.regId
+        : _farmer.farmerId;
+    final String name = _first(<String>[
+      _farmer.name,
+      from(<String>['record_name', 'farmer_name', 'full_name', 'name']),
+    ]);
+    final String phone = _first(<String>[
+      _farmer.phone,
+      from(<String>[
+        'primary_phone_number',
+        'phone',
+        'mobile_number',
+        'mobile',
+        'farmer_phone',
+      ]),
+    ]);
+    return <String, String>{
+      'farmer_id': farmerId,
+      'fayda_id': _fayda,
+      'fayda_fan_id': _fayda,
+      'farmer_name': name,
+      'farmer_full_name': name,
+      'full_name': name,
+      'record_name': name,
+      'farmer_phone': phone,
+      'farmer_mobile': phone,
+      'phone': phone,
+      'primary_phone_number': phone,
+      'mobile_number': phone,
+      'surveyor_name': _daName,
+      'surveyor_mobile_number': _daMobile,
+      'region': _planningGeoCode('region'),
+      'zone': _planningGeoCode('zone'),
+      'woreda': _planningGeoCode('woreda'),
+      'kebele': _planningGeoCode('kebele'),
+      'latitude': _planningKnownPoint()?.$1 ?? '',
+      'longitude': _planningKnownPoint()?.$2 ?? '',
+    };
+  }
+
+  String _planningGeoCode(String level) {
+    for (final Map<String, Object?> payload in <Map<String, Object?>>[
+      _farmerDetails,
+      _landFarmer,
+    ]) {
+      final String fromHierarchy = _hierarchyCode(payload, level);
+      if (fromHierarchy.isNotEmpty) {
+        return fromHierarchy;
+      }
+      final String code = _first(<String>[
+        _scalarText(payload['${level}_code']),
+        _scalarText(payload['${level}_id']),
+        _looksLikeGeoCode(_scalarText(payload[level]))
+            ? _scalarText(payload[level])
+            : '',
+      ]);
+      if (code.isNotEmpty) {
+        return code;
+      }
+    }
+    return '';
+  }
+
+  String _planningGeoName(String level) {
+    final String farmerName = switch (level) {
+      'region' => _farmer.region,
+      'zone' => _farmer.zone,
+      'woreda' => _farmer.woreda,
+      'kebele' => _farmer.kebele,
+      _ => '',
+    };
+    return _first(<String>[
+      farmerName,
+      _scalarText(_farmerDetails['${level}_name']),
+      _scalarText(_landFarmer['${level}_name']),
+      _looksLikeGeoCode(_scalarText(_farmerDetails[level]))
+          ? ''
+          : _scalarText(_farmerDetails[level]),
+      _looksLikeGeoCode(_scalarText(_landFarmer[level]))
+          ? ''
+          : _scalarText(_landFarmer[level]),
+      _livestockArea()[level]?.name ?? '',
+    ]);
+  }
+
+  bool _looksLikeGeoCode(String value) =>
+      value.isNotEmpty && RegExp(r'\d').hasMatch(value);
+
+  String _hierarchyCode(Map<String, Object?> payload, String level) {
+    final Object? hierarchy = _planningMap(
+      payload['geo_code_hierarchy_json'],
+    )['hierarchy'];
+    if (hierarchy is! List) {
+      return '';
+    }
+    for (final Object? item in hierarchy) {
+      final Map<String, Object?> entry = _asMap(item);
+      if (_text(entry['level_mnemonic'] ?? entry['level']) == level) {
+        final String code = _scalarText(entry['level_value_id']);
+        if (code.isNotEmpty) {
+          return code;
+        }
+      }
+    }
+    return '';
+  }
+
+  (String, String)? _planningKnownPoint() {
+    return _planningCoordinates(_farmerDetails) ??
+        _planningCoordinates(_landFarmer) ??
+        (_landOptions.length == 1
+            ? _planningCoordinates(_landOptions.first.attributes)
+            : null);
+  }
+
+  /// Crop-line values belong to one planning row, not the next empty row.
+  bool _planningCropLineKey(String key) {
+    return const <String>{
+      'commodity',
+      'crop_category',
+      'plot_category',
+      'seed_variety',
+      'local_name',
+      'scientific_name',
+      'cropping_system',
+      'planned_date',
+      'growth_duration_days',
+      'planned_area',
+      'expected_yield',
+      'crop_latitude',
+      'crop_longitude',
+      'planned_labor',
+      'seed_class',
+      'seed_source',
+      'planned_seed_qty',
+      'planned_fertilizer_type',
+      'planned_fertilizer_qty',
+    }.contains(key);
+  }
+
+  List<String> _planningKeyAliases(String key) {
+    return switch (key) {
+      'primary_commodity' => const <String>['primary_commodity', 'commodity'],
+      'commodity' => const <String>['commodity', 'primary_commodity'],
+      'land_id' => const <String>['land_id', 'cluster_land_id'],
+      'cluster_land_id' => const <String>['cluster_land_id', 'land_id'],
+      _ => <String>[key],
+    };
+  }
+
+  /// First non-empty value of [key] already saved on this planning form.
+  String _priorPlanningValue(
+    String key, {
+    required RegistryIntakeSection skipSection,
+    required Map<String, Object?> skipRow,
+  }) {
+    final List<String> keys = _planningKeyAliases(key);
+    for (final RegistryIntakeSection section
+        in _schema?.sections ?? const <RegistryIntakeSection>[]) {
+      final List<Map<String, Object?>> rows =
+          _records[section.id] ?? const <Map<String, Object?>>[];
+      for (final Map<String, Object?> row in rows) {
+        if (identical(row, skipRow)) {
+          continue;
+        }
+        if (section.id == skipSection.id &&
+            skipSection.id == 'cropsown_planning_details_section_01' &&
+            _planningCropLineKey(key)) {
+          continue;
+        }
+        for (final String alias in keys) {
+          final String value = _text(row[alias]);
+          if (value.isNotEmpty) {
+            return value;
+          }
+        }
+      }
+    }
+    return '';
+  }
+
+  /// Copies values the farmer or an earlier planning step already holds.
+  void _carryPlanningValues(
+    RegistryIntakeSection section,
+    int index,
+    Map<String, Object?> row,
+  ) {
+    if (!_isCropPlanning) {
+      return;
+    }
+    final Map<String, String> known = _planningKnownValues();
+    final Map<String, String> patch = <String, String>{};
+    for (final RegistryIntakeField field in section.fields) {
+      if (_text(row[field.key]).isNotEmpty ||
+          _wasManuallyEdited(row, field.key) ||
+          field.readOnly && field.fill == 'land') {
+        continue;
+      }
+      if (_formFilled(section, field.key) && field.key != 'land_id') {
+        continue;
+      }
+      if (section.id == 'cropsown_planning_details_section_01' &&
+          (_records[section.id] ?? const <Map<String, Object?>>[]).any(
+            (Map<String, Object?> each) => !identical(each, row),
+          ) &&
+          _planningCropLineKey(field.key)) {
+        continue;
+      }
+      final String value = _first(<String>[
+        _priorPlanningValue(field.key, skipSection: section, skipRow: row),
+        if (!_formFilled(section, field.key) ||
+            _geoLocationSection(section) ||
+            field.fill != 'land')
+          known[field.key] ?? '',
+      ]);
+      if (value.isNotEmpty) {
+        patch[field.key] = value;
+      }
+    }
+    _patchRow(section, index, row, patch);
+  }
+
+  Future<void> _fillPlanningKnown(
+    RegistryIntakeSection section,
+    int index,
+    Map<String, Object?> row,
+  ) async {
+    if (!_isCropPlanning || _sectionSaved(section)) {
+      return;
+    }
+    _carryPlanningValues(section, index, row);
+    if (_geoLocationSection(section)) {
+      await _fillPlanningLocation(section, index, row);
+    }
+    await _selectOnlyPlanningLand(section, index, row);
+    _patchLand(section, index, row);
+    await _fillLandArea(section, row);
+  }
+
+  Future<void> _fillPlanningLocation(
+    RegistryIntakeSection section,
+    int index,
+    Map<String, Object?> row,
+  ) async {
+    final Map<String, String> known = _planningKnownValues();
+    for (final String level in _livestockGeo) {
+      final RegistryIntakeField? field = _fieldByKey(section, level);
+      if (field == null ||
+          _text(row[level]).isNotEmpty ||
+          _wasManuallyEdited(row, level)) {
+        continue;
+      }
+      String code = known[level] ?? '';
+      final String parent = switch (level) {
+        'region' => 'ET',
+        'zone' => _text(row['region']),
+        'woreda' => _text(row['zone']),
+        'kebele' => _text(row['woreda']),
+        _ => '',
+      };
+      if (code.isEmpty) {
+        final String name = _planningGeoName(level);
+        if (name.isNotEmpty && parent.isNotEmpty) {
+          await _loadOptions(field, parent: parent);
+          code =
+              _matchOption(_optionsFor(field, row), name)?.id ??
+              (_looksLikeGeoCode(name) ? name : '');
+        }
+      }
+      if (code.isEmpty) {
+        code = _livestockArea()[level]?.code ?? '';
+      }
+      if (code.isEmpty) {
+        continue;
+      }
+      _patchRow(section, index, row, <String, String>{level: code});
+    }
+    for (final String key in const <String>['latitude', 'longitude']) {
+      if (_fieldByKey(section, key) == null ||
+          _text(row[key]).isNotEmpty ||
+          _wasManuallyEdited(row, key)) {
+        continue;
+      }
+      final String value = known[key] ?? '';
+      if (value.isNotEmpty) {
+        _patchRow(section, index, row, <String, String>{key: value});
+      }
+    }
+  }
+
+  Future<void> _selectOnlyPlanningLand(
+    RegistryIntakeSection section,
+    int index,
+    Map<String, Object?> row,
+  ) async {
+    if (_landOptions.length != 1) {
+      return;
+    }
+    final RegistryIntakeOption only = _landOptions.first;
+    for (final RegistryIntakeField field in section.fields) {
+      if (!_picksLand(section, field) ||
+          _text(row[field.key]).isNotEmpty ||
+          _wasManuallyEdited(row, field.key)) {
+        continue;
+      }
+      _patchRow(section, index, row, <String, String>{field.key: only.id});
+    }
+  }
+
+  bool _laterStageOnlyKey(String key) {
+    if (const <String>{
+      'actual_seed_class',
+      'actual_seed_source',
+      'actual_seed_qty',
+      'actual_fertilizer_type',
+      'actual_fertilizer_qty',
+      'actual_growth_duration_days',
+    }.contains(key)) {
+      return false;
+    }
+    return key.startsWith('actual_') ||
+        key.startsWith('is_') ||
+        const <String>{
+          'cluster_status',
+          'sowing_date',
+          'harvest_date',
+          'area_sown',
+          'area_harvested',
+          'qty_harvested',
+          'qty_stored',
+          'qty_sold',
+          'land_prep_method',
+          'cultivation_type',
+          'has_pest_disease',
+          'crop_maturity_status',
+          'post_harvest_loss_pct',
+        }.contains(key);
+  }
+
+  bool _laterRecordChosen(
+    RegistryIntakeSection section,
+    Map<String, Object?> row,
+  ) {
+    for (final RegistryIntakeField field in section.fields) {
+      final _PlanPick? pick = _planPick(section, field);
+      if (pick != null &&
+          pick.question != null &&
+          _earlierAnswer(pick, row) == true) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  String _planningDraftPointer() =>
+      'cropsown_planning_form:${_intake.owner}:$_farmerIdText';
+
+  Future<void> _ensureSavedPlanning() async {
+    if (!_isLaterCropStage) {
+      return;
+    }
+    final String year = _mainValue('crop_year');
+    final String season = _mainValue('production_season');
+    if (year.isEmpty || season.isEmpty) {
+      return;
+    }
+    final String key = '$year|$season';
+    if (_savedPlanningKey == key) {
+      return;
+    }
+    final List<Map<String, Object?>> details = <Map<String, Object?>>[];
+    final List<Map<String, Object?>> clusters = <Map<String, Object?>>[];
+    await _readPlanningDraft(year, season, details, clusters);
+    try {
+      final String farmer = _mainValue('farmer_id');
+      final String fayda = _mainValue('fayda_fan_id');
+      if (farmer.isNotEmpty || fayda.isNotEmpty) {
+        final ({String rows, String cluster}) registers =
+            _cropStageRegisters['planning']!;
+        final List<(String, Map<String, Object?>)> found = await _approvedRows(
+          _PlanRequest(
+            farmerField: farmer.isNotEmpty ? 'farmer_id' : 'fayda_fan_id',
+            farmer: farmer.isNotEmpty ? farmer : fayda,
+            year: year,
+            season: season,
+            registers: <(String, String)>[
+              ('planning', registers.rows),
+              if (registers.cluster.isNotEmpty) ('cluster', registers.cluster),
+            ],
+          ),
+        );
+        for (final (String stage, Map<String, Object?> row) in found) {
+          (stage == 'cluster' ? clusters : details).add(row);
+        }
+      }
+    } on Object {
+      // A missing registry read still leaves the planning draft.
+    }
+    _savedPlanningRows = _uniquePlanningRows(details);
+    _savedPlanningClusters = _uniquePlanningRows(clusters);
+    _savedPlanningKey = key;
+  }
+
+  Future<void> _readPlanningDraft(
+    String year,
+    String season,
+    List<Map<String, Object?>> details,
+    List<Map<String, Object?>> clusters,
+  ) async {
+    final AppDatabase? database = _intake.database;
+    if (database == null) {
+      return;
+    }
+    String formId = await database.readSetting(_planningDraftPointer()) ?? '';
+    if (formId.isEmpty) {
+      try {
+        final ApiResult forms = await _api.cropSownForms();
+        if (forms.ok) {
+          for (final CropSownForm form in cropSownFormsFromResponse(
+            forms.json,
+          )) {
+            if (form.stage == 'planning') {
+              formId = form.formId;
+              break;
+            }
+          }
+        }
+      } on Object {
+        formId = '';
+      }
+    }
+    if (formId.isEmpty) {
+      return;
+    }
+    final String? raw = await database.readSetting(
+      <String>[
+        'cropsown_draft',
+        ApiEndpoints.daRegistryBaseUrl,
+        _intake.owner,
+        formId,
+        _farmerIdText,
+      ].join(':'),
+    );
+    if (raw == null || raw.isEmpty) {
+      return;
+    }
+    final Map<String, Object?> draft = _asMap(jsonDecode(raw));
+    final Map<String, Object?> records = _asMap(draft['records']);
+    bool matches(Map<String, Object?> row) {
+      final String heldYear = _plainValue(row['crop_year']);
+      final String heldSeason = _first(<String>[
+        _plainValue(row['production_season']),
+        _plainValue(row['season']),
+      ]);
+      return (heldYear.isEmpty || _sameText(heldYear, year)) &&
+          (heldSeason.isEmpty || _sameText(heldSeason, season));
+    }
+
+    void take(String sectionId, List<Map<String, Object?>> into) {
+      final Object? stored = records[sectionId];
+      if (stored is! List) {
+        return;
+      }
+      for (final Object? item in stored) {
+        final Map<String, Object?> row = _planningRecord(_asMap(item));
+        if (matches(row) &&
+            (_plainValue(row['land_id']).isNotEmpty ||
+                _plainValue(row['commodity']).isNotEmpty)) {
+          into.add(row);
+        }
+      }
+    }
+
+    for (final Map<String, Object?> section in <Map<String, Object?>>[
+      for (final Object? item
+          in records.values.whereType<List<Object?>>().expand(
+            (List<Object?> rows) => rows,
+          ))
+        if (item is Map) _asMap(item),
+    ]) {
+      final String heldYear = _plainValue(section['crop_year']);
+      final String heldSeason = _plainValue(section['production_season']);
+      if ((heldYear.isNotEmpty && !_sameText(heldYear, year)) ||
+          (heldSeason.isNotEmpty && !_sameText(heldSeason, season))) {
+        return;
+      }
+    }
+    take('cropsown_planning_details_section_01', details);
+    take('cropsown_cluster_details_section_01', clusters);
+  }
+
+  List<Map<String, Object?>> _uniquePlanningRows(
+    List<Map<String, Object?>> rows,
+  ) {
+    final Map<String, Map<String, Object?>> unique =
+        <String, Map<String, Object?>>{};
+    for (final Map<String, Object?> row in rows) {
+      final String id =
+          '${_plainValue(row['land_id']).toUpperCase()}|${_cropCode(_first(<String>[_plainValue(row['commodity']), _plainValue(row['primary_commodity'])]))}';
+      unique[id] = row;
+    }
+    return unique.values.toList();
+  }
+
+  Map<String, Object?>? _planningSourceFor(
+    RegistryIntakeSection section,
+    Map<String, Object?> row,
+  ) {
+    final bool clustered =
+        section.title.toLowerCase().contains('cluster') ||
+        _text(row['cluster_status']).toUpperCase().contains('CLUSTERED');
+    final List<Map<String, Object?>> pool = clustered
+        ? _savedPlanningClusters
+        : _savedPlanningRows;
+    if (pool.isEmpty) {
+      return null;
+    }
+    final String land = _first(<String>[
+      _text(row['land_id']),
+      _text(row['cluster_land_id']),
+    ]);
+    final String crop = _cropCode(
+      _first(<String>[
+        _text(row['commodity']),
+        _text(row['primary_commodity']),
+      ]),
+    );
+    bool sameLand(Map<String, Object?> plan) {
+      final String held = _plainValue(plan['land_id']);
+      if (land.isEmpty || held.isEmpty) {
+        return false;
+      }
+      if (_sameText(held, land)) {
+        return true;
+      }
+      final RegistryIntakeOption? option = _landOption(land);
+      return option != null &&
+          _landIds(option).any((String id) => _sameText(id, held));
+    }
+
+    final List<Map<String, Object?>> matched = <Map<String, Object?>>[
+      for (final Map<String, Object?> plan in pool)
+        if ((land.isEmpty || sameLand(plan)) &&
+            (crop.isEmpty ||
+                _cropCode(_plainValue(plan['commodity'])) == crop ||
+                _cropCode(_plainValue(plan['primary_commodity'])) == crop))
+          plan,
+    ];
+    if (matched.length == 1) {
+      return matched.single;
+    }
+    if (land.isEmpty && crop.isEmpty && pool.length == 1) {
+      return pool.single;
+    }
+    return null;
+  }
+
+  String _laterPlanningValue(Map<String, Object?> plan, String key) {
+    final List<String> aliases = switch (key) {
+      'commodity' => const <String>['primary_commodity'],
+      'primary_commodity' => const <String>['commodity'],
+      'cluster_land_id' => const <String>['land_id'],
+      'land_id' => const <String>['cluster_land_id'],
+      'actual_seed_class' => const <String>['seed_class'],
+      'actual_seed_source' => const <String>['seed_source'],
+      'actual_seed_qty' => const <String>['planned_seed_qty', 'seed_qty'],
+      'actual_fertilizer_type' || 'fertilizer_type' => const <String>[
+        'planned_fertilizer_type',
+        'fertilizer_type',
+      ],
+      'actual_fertilizer_qty' || 'fertilizer_qty' => const <String>[
+        'planned_fertilizer_qty',
+        'fertilizer_qty',
+      ],
+      'actual_growth_duration_days' => const <String>['growth_duration_days'],
+      _ => const <String>[],
+    };
+    return _first(<String>[
+      _planningValue(plan[key]),
+      for (final String alias in aliases) _planningValue(plan[alias]),
+    ]);
+  }
+
+  Future<void> _fillLaterFromPlanning(
+    RegistryIntakeSection section,
+    int index,
+    Map<String, Object?> row,
+  ) async {
+    if (!_isLaterCropStage ||
+        _sectionSaved(section) ||
+        section.id.toLowerCase().contains('infestation') ||
+        _laterRecordChosen(section, row)) {
+      return;
+    }
+    await _ensureSavedPlanning();
+    if (!mounted) {
+      return;
+    }
+    if (_geoLocationSection(section)) {
+      await _fillPlanningLocation(section, index, row);
+    }
+    final Map<String, String> known = _planningKnownValues();
+    final Map<String, Object?>? plan = _planningSourceFor(section, row);
+    final Map<String, String> patch = <String, String>{};
+    for (final RegistryIntakeField field in section.fields) {
+      if (_text(row[field.key]).isNotEmpty ||
+          _wasManuallyEdited(row, field.key) ||
+          _laterStageOnlyKey(field.key) ||
+          field.earlierStages.isNotEmpty) {
+        continue;
+      }
+      if (field.fill == 'land' || field.fill == 'registered') {
+        continue;
+      }
+      final String value = _first(<String>[
+        if (plan != null) _laterPlanningValue(plan, field.key),
+        if (!_formFilled(section, field.key)) known[field.key] ?? '',
+      ]);
+      if (value.isNotEmpty) {
+        patch[field.key] = value;
+      }
+    }
+    if (plan != null) {
+      for (final String key in const <String>['land_id', 'cluster_land_id']) {
+        if (_fieldByKey(section, key) == null ||
+            _text(row[key]).isNotEmpty ||
+            _wasManuallyEdited(row, key)) {
+          continue;
+        }
+        final String land = _laterPlanningValue(plan, key);
+        if (land.isNotEmpty) {
+          patch[key] = land;
+        }
+      }
+    }
+    _patchRow(section, index, row, patch);
+    await _selectOnlyPlanningLand(section, index, row);
+    _patchLand(section, index, row);
+    await _fillLandArea(section, row);
+    final RegistryIntakeField? crop =
+        _fieldByKey(section, 'commodity') ??
+        _fieldByKey(section, 'primary_commodity');
+    if (crop != null && _text(row[crop.key]).isNotEmpty) {
+      final Map<String, String> kept = <String, String>{
+        for (final String key in <String>[
+          ...crop.cropFill.keys,
+          ...crop.cropFillIfDefined.keys,
+        ])
+          if (_text(row[key]).isNotEmpty) key: _text(row[key]),
+      };
+      _applyCropFill(section, index, crop, row);
+      if (kept.isNotEmpty) {
+        _patchRow(section, index, row, kept);
+      }
+    }
   }
 
   String _mainValue(String key) {
@@ -1222,6 +1893,9 @@ extension _CropWebRules on _CropRegistryIntakePageState {
       _patchRow(section, index, row, <String, String>{
         for (final String key in pick.fill) key: '',
       });
+      final Set<String> edits = _manualPlanningEdits[row] ?? <String>{};
+      edits.addAll(pick.fill);
+      _manualPlanningEdits[row] = edits;
     });
     await _resolveAutofill(section, row);
     _update(() {});

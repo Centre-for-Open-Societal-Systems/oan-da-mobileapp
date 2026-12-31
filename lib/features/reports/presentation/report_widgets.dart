@@ -2,31 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../farmers/presentation/farmer_profile_avatar.dart';
 
 class FarmerAvatar extends StatelessWidget {
-  const FarmerAvatar({super.key, required this.initials});
+  const FarmerAvatar({super.key, required this.initials, this.farmerId = ''});
 
   final String initials;
+  final String farmerId;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.greenBackground,
-        shape: BoxShape.circle,
-      ),
-      child: SizedBox.square(
-        dimension: 42,
-        child: Center(
-          child: Text(
-            initials,
-            style: AppText.listTitle.copyWith(
-              color: AppColors.primary,
-              fontSize: 14,
-            ),
-          ),
-        ),
-      ),
+    return FarmerProfileAvatar(
+      initials: initials,
+      farmerIds: <String>[farmerId],
     );
   }
 }

@@ -99,15 +99,14 @@ void main() {
       find.text('Federal Democratic Republic of Ethiopia'),
       findsOneWidget,
     );
-    expect(find.textContaining('Every plot'), findsOneWidget);
+    expect(find.text('Welcome to\nOpenAgriNet Ethiopia'), findsOneWidget);
     expect(find.text('OpenAgriNet — Development Agent Portal'), findsOneWidget);
     expect(find.text('Official Government Secure Portal'), findsOneWidget);
 
     await tester.tap(find.byKey(SignInLandingPage.signInButtonKey));
     await tester.pumpAndSettle();
 
-    expect(find.text('ETHIOPIA AGENT PORTAL'), findsOneWidget);
-    expect(find.text('OpenAgriNet'), findsWidgets);
+    expect(find.byKey(const Key('sign-in-arti-logo')), findsOneWidget);
     expect(find.text('Sign in to your account'), findsOneWidget);
     expect(
       find.text('Enter your credentials to access the DA portal.'),

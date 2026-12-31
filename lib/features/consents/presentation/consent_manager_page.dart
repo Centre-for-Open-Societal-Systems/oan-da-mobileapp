@@ -5,6 +5,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_checkbox.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/notice_banner.dart';
 import '../../credit/application/credit_consent.dart';
@@ -61,12 +62,11 @@ class _ConsentManagerPageState extends ConsumerState<ConsentManagerPage> {
                         const SizedBox(height: 8),
                         Row(
                           children: <Widget>[
-                            Checkbox(
+                            AppCheckbox(
                               value: _registry,
-                              activeColor: AppColors.primary,
-                              onChanged: (bool? value) {
-                                setState(() => _registry = value ?? false);
-                              },
+                              tapTarget: 48,
+                              onChanged: (bool value) =>
+                                  setState(() => _registry = value),
                             ),
                             Expanded(
                               child: Text(

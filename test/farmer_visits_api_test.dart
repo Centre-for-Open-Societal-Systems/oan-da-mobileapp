@@ -86,8 +86,7 @@ void main() {
     expect(find.byType(VisitUploadEvidencePage), findsNothing);
     final Rect upload = tester.getRect(find.text('Upload Evidence'));
     final Rect plan = tester.getRect(find.text('+ Plan visit'));
-    expect(upload.center.dy, closeTo(plan.center.dy, 4));
-    expect(plan.left, greaterThan(upload.right));
+    expect(plan.bottom, lessThan(upload.top));
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('All dates'), findsOneWidget);
     expect(find.text('Planned'), findsOneWidget);

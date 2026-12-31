@@ -14,6 +14,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_checkbox.dart';
 import '../../../core/widgets/app_error_alert.dart';
 import '../../../core/widgets/app_select_menu.dart';
 import '../../../core/widgets/app_success_page.dart';
@@ -640,19 +642,18 @@ class _BroadcastComposePageState extends ConsumerState<BroadcastComposePage> {
                           ),
                         ],
                         const SizedBox(height: 18),
-                        _ActionButton(
-                          key: const Key('broadcast-send'),
-                          label: _sendLabel(l10n),
-                          filled: true,
-                          enabled: _canSend && !_sending,
-                          onPressed: () => _send(l10n),
-                        ),
-                        const SizedBox(height: 10),
-                        _ActionButton(
-                          label: l10n.broadcastClear,
-                          filled: false,
-                          enabled: !_sending,
-                          onPressed: _clear,
+                        AppButtonPair(
+                          primary: AppButton(
+                            key: const Key('broadcast-send'),
+                            label: _sendLabel(l10n),
+                            onPressed: (_canSend && !_sending)
+                                ? () => _send(l10n)
+                                : null,
+                          ),
+                          secondary: AppButton.secondary(
+                            label: l10n.broadcastClear,
+                            onPressed: !_sending ? _clear : null,
+                          ),
                         ),
                       ],
                     ),
@@ -1223,53 +1224,6 @@ class _EvidenceBox extends StatelessWidget {
   }
 }
 
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    super.key,
-    required this.label,
-    required this.filled,
-    required this.enabled,
-    required this.onPressed,
-  });
-
-  final String label;
-  final bool filled;
-  final bool enabled;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color background = filled
-        ? (enabled ? AppColors.primary : AppColors.disabledFill)
-        : AppColors.surface;
-    final Color foreground = filled
-        ? (enabled ? AppColors.onFilled : AppColors.textPrimary)
-        : AppColors.primary;
-    return Material(
-      color: background,
-      borderRadius: const BorderRadius.all(Radius.circular(14)),
-      child: InkWell(
-        onTap: enabled ? onPressed : null,
-        borderRadius: const BorderRadius.all(Radius.circular(14)),
-        child: Container(
-          width: double.infinity,
-          constraints: const BoxConstraints(minHeight: 52),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.all(Radius.circular(14)),
-            border: filled ? null : Border.all(color: AppColors.homeCardBorder),
-          ),
-          child: Text(
-            label,
-            style: AppText.listTitle.copyWith(fontSize: 15, color: foreground),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _Check extends StatelessWidget {
   const _Check({
     required this.label,
@@ -1286,11 +1240,7 @@ class _Check extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Checkbox(
-          value: value,
-          activeColor: AppColors.primary,
-          onChanged: (bool? next) => onChanged(next ?? false),
-        ),
+        AppCheckbox(value: value, tapTarget: 48, onChanged: onChanged),
         Text(label, style: _body),
         const SizedBox(width: 8),
       ],

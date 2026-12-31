@@ -72,8 +72,54 @@ void main() {
     ]);
   });
 
-  for (final String id in <String>[_normal, _duplicate, _linked]) {
-    testWidgets('queue card $id offers view and upload', (
+  test('only confirmed duplicates count as duplicates', () {
+    bool check(String status, [String main = '']) =>
+        isDuplicateGrievance(status: status, duplicateOf: main);
+    expect(check('Duplicate'), isTrue);
+    expect(check(' duplicate '), isTrue);
+    expect(check('Duplicate', _normal), isTrue);
+    expect(check('Closed', _normal), isTrue);
+    for (final String status in <String>[
+      '',
+      'Submitted',
+      'Assigned',
+      'Reopened',
+      'In Progress',
+      'Escalated',
+      'More Info Needed',
+      'Rejected',
+      'Resolved',
+      'Closed',
+      'Open',
+      'Possible Duplicate',
+    ]) {
+      expect(check(status), isFalse, reason: status);
+      expect(check(status, '  '), isFalse, reason: status);
+    }
+  });
+
+  testWidgets('a normal queue card offers view and upload', (
+    WidgetTester tester,
+  ) async {
+    final _Script script = _Script()..possible = _linked;
+    await _open(tester, const DaGrievanceQueuePage(), script);
+    await tester.tap(find.text(_normal));
+    await tester.pumpAndSettle();
+
+    expect(find.text('View'), findsOneWidget);
+    expect(find.text('EVIDENCE'), findsOneWidget);
+    expect(find.text('Upload'), findsOneWidget);
+
+    await tester.tap(find.text('Upload'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DaGrievanceUploadPage), findsOneWidget);
+    await _pickAndUpload(tester);
+    expect(script.uploads, <String>[_normal]);
+    expect(find.text('1 document uploaded'), findsOneWidget);
+  });
+
+  for (final String id in <String>[_duplicate, _linked]) {
+    testWidgets('duplicate queue card $id offers view but no upload', (
       WidgetTester tester,
     ) async {
       final bool shot = id == _duplicate && _shotPath != null;
@@ -86,45 +132,57 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('View'), findsOneWidget);
-      expect(find.text('EVIDENCE'), findsOneWidget);
-      expect(find.text('Upload'), findsOneWidget);
+      expect(find.byKey(const Key('grievance-main-$_normal')), findsWidgets);
+      expect(find.text('EVIDENCE'), findsNothing);
+      expect(find.text('Upload'), findsNothing);
       if (shot) {
         await _shot(tester, _shotPath!);
       }
 
-      await tester.tap(find.text('Upload'));
+      // The main ticket keeps its upload.
+      await tester.tap(find.text(_normal));
       await tester.pumpAndSettle();
-      expect(find.byType(DaGrievanceUploadPage), findsOneWidget);
-      await _pickAndUpload(tester);
-      expect(script.uploads, <String>[id]);
-      expect(find.text('1 document uploaded'), findsOneWidget);
+      expect(find.text('EVIDENCE'), findsOneWidget);
+      expect(find.text('Upload'), findsOneWidget);
     });
   }
 
-  for (final String id in <String>[_normal, _duplicate]) {
-    testWidgets('upload page for $id shows a refusal and retries', (
-      WidgetTester tester,
-    ) async {
-      final _Script script = _Script()..refuseUploads = true;
-      await _open(tester, DaGrievanceUploadPage(ticketId: id), script);
-      expect(find.textContaining('is a duplicate'), findsNothing);
-      await _pickAndUpload(tester);
-      expect(find.byType(DaGrievanceUploadResultPage), findsOneWidget);
-      expect(find.textContaining(_rejection), findsOneWidget);
+  testWidgets('a bare Duplicate status hides upload too', (
+    WidgetTester tester,
+  ) async {
+    final _Script script = _Script()..rows = <String>[_duplicate];
+    script.duplicates[_duplicate] = '';
+    await _open(tester, const DaGrievanceQueuePage(), script);
+    await tester.tap(find.text(_duplicate));
+    await tester.pumpAndSettle();
+    expect(find.text('View'), findsOneWidget);
+    expect(find.text('EVIDENCE'), findsNothing);
+    expect(find.text('Upload'), findsNothing);
+  });
 
-      await tester.tap(find.text('Retry failed (1)'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining(_rejection), findsOneWidget);
-      expect(find.byType(DaGrievanceUploadResultPage), findsOneWidget);
+  testWidgets('upload page shows a refusal and retries', (
+    WidgetTester tester,
+  ) async {
+    const String id = _normal;
+    final _Script script = _Script()..refuseUploads = true;
+    await _open(tester, const DaGrievanceUploadPage(ticketId: id), script);
+    expect(find.textContaining('is a duplicate'), findsNothing);
+    await _pickAndUpload(tester);
+    expect(find.byType(DaGrievanceUploadResultPage), findsOneWidget);
+    expect(find.textContaining(_rejection), findsOneWidget);
 
-      script.refuseUploads = false;
-      await tester.tap(find.text('Retry failed (1)'));
-      await tester.pumpAndSettle();
-      expect(script.uploads, <String>[id, id, id]);
-      expect(find.text('1 document uploaded'), findsOneWidget);
-      expect(script.reads, isEmpty);
-    });
-  }
+    await tester.tap(find.text('Retry failed (1)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(_rejection), findsOneWidget);
+    expect(find.byType(DaGrievanceUploadResultPage), findsOneWidget);
+
+    script.refuseUploads = false;
+    await tester.tap(find.text('Retry failed (1)'));
+    await tester.pumpAndSettle();
+    expect(script.uploads, <String>[id, id, id]);
+    expect(find.text('1 document uploaded'), findsOneWidget);
+    expect(script.reads, isEmpty);
+  });
 
   group('visit evidence', () {
     Finder choice(String id) => find.byKey(Key('visit-evidence-grievance-$id'));
@@ -132,9 +190,9 @@ void main() {
     Future<void> chooseAndSubmit(WidgetTester tester, String id) async {
       await tester.tap(find.byKey(const Key('visit-evidence-id')));
       await tester.pumpAndSettle();
-      for (final String listed in <String>[_normal, _duplicate, _linked]) {
-        expect(choice(listed), findsOneWidget);
-      }
+      expect(choice(_normal), findsOneWidget);
+      expect(choice(_duplicate), findsNothing);
+      expect(choice(_linked), findsNothing);
       await tester.tap(choice(id));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('visit-evidence-found')), findsOneWidget);
@@ -146,27 +204,25 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    for (final String id in <String>[_normal, _duplicate]) {
-      testWidgets('$id is listed and posted', (WidgetTester tester) async {
-        final _Script script = _Script();
-        await _open(tester, const VisitUploadEvidencePage(), script);
-        await chooseAndSubmit(tester, id);
-
-        expect(script.uploads, <String>[id]);
-        // Read once, when it is chosen.
-        expect(script.reads, <String>[id]);
-        expect(find.text('1 document uploaded'), findsOneWidget);
-      });
-    }
-
-    testWidgets('a refusal on a duplicate is shown', (
+    testWidgets('duplicates are left out and a normal one is posted', (
       WidgetTester tester,
     ) async {
+      final _Script script = _Script();
+      await _open(tester, const VisitUploadEvidencePage(), script);
+      await chooseAndSubmit(tester, _normal);
+
+      expect(script.uploads, <String>[_normal]);
+      // Read once, when it is chosen.
+      expect(script.reads, <String>[_normal]);
+      expect(find.text('1 document uploaded'), findsOneWidget);
+    });
+
+    testWidgets('a refusal is shown', (WidgetTester tester) async {
       final _Script script = _Script()..refuseUploads = true;
       await _open(tester, const VisitUploadEvidencePage(), script);
-      await chooseAndSubmit(tester, _duplicate);
+      await chooseAndSubmit(tester, _normal);
 
-      expect(script.uploads, <String>[_duplicate]);
+      expect(script.uploads, <String>[_normal]);
       expect(find.textContaining(_rejection), findsOneWidget);
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();

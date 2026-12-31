@@ -4,6 +4,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_select_menu.dart';
 
 /// Choices from the grievance advanced-filters dialog.
@@ -321,28 +322,17 @@ class _GrievanceFiltersDialogState extends State<_GrievanceFiltersDialog> {
           const Divider(height: 1, color: AppColors.buttonBorder),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  flex: 2,
-                  child: _FilterButton(
-                    label: l10n.advisorResetFilters,
-                    filled: false,
-                    onTap: () =>
-                        Navigator.of(context).pop(const GrievanceFilters()),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 3,
-                  child: _FilterButton(
-                    label: l10n.advisorApplyFilters,
-                    filled: true,
-                    count: count,
-                    onTap: () => Navigator.of(context).pop(_current()),
-                  ),
-                ),
-              ],
+            child: AppButtonPair(
+              primary: AppButton(
+                label: l10n.advisorApplyFilters,
+                onPressed: () => Navigator.of(context).pop(_current()),
+                badge: count,
+              ),
+              secondary: AppButton.secondary(
+                label: l10n.advisorResetFilters,
+                onPressed: () =>
+                    Navigator.of(context).pop(const GrievanceFilters()),
+              ),
             ),
           ),
         ],
@@ -624,84 +614,6 @@ class _PresetChip extends StatelessWidget {
             style: AppText.listTitle.copyWith(
               fontSize: 14,
               color: selected ? AppColors.visitGreen : AppColors.textPrimary,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FilterButton extends StatelessWidget {
-  const _FilterButton({
-    required this.label,
-    required this.filled,
-    required this.onTap,
-    this.count = 0,
-  });
-
-  final String label;
-  final bool filled;
-  final VoidCallback onTap;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: filled ? AppColors.primary : AppColors.surface,
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
-          border: Border.all(
-            color: filled ? AppColors.primary : AppColors.visitGreen,
-          ),
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Center(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.listTitle.copyWith(
-                      fontSize: 15,
-                      color: filled ? AppColors.onFilled : AppColors.visitGreen,
-                    ),
-                  ),
-                ),
-                if (count > 0) ...<Widget>[
-                  const SizedBox(width: 8),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: filled
-                          ? AppColors.greenBackground
-                          : AppColors.visitGreen,
-                      borderRadius: const BorderRadius.all(Radius.circular(10)),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 2,
-                      ),
-                      child: Text(
-                        '$count',
-                        style: AppText.listTitle.copyWith(
-                          fontSize: 12,
-                          color: filled
-                              ? AppColors.visitGreen
-                              : AppColors.onFilled,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
             ),
           ),
         ),

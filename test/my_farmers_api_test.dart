@@ -161,11 +161,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Holdings'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Plot 1'), findsOneWidget);
-    expect(find.textContaining('Agricultural'), findsOneWidget);
-    expect(find.textContaining('High'), findsOneWidget);
-    expect(find.text('Ownership: Owner'), findsOneWidget);
-    expect(find.textContaining('2.0 ha'), findsWidgets);
+    expect(find.text('Holdings summary'), findsOneWidget);
+    expect(find.text('Plot 1'), findsNWidgets(2));
+    expect(find.text('Agricultural'), findsOneWidget);
+    expect(find.text('High'), findsOneWidget);
+    expect(find.text('OWNERSHIP'), findsOneWidget);
+    expect(find.text('Owner'), findsOneWidget);
+    expect(find.text('2.0 ha'), findsNWidgets(2));
     expect(
       script.paths,
       containsAll(<String>[
@@ -769,7 +771,8 @@ void main() {
     );
     expect(find.text("Couldn't load this list"), findsNothing);
     expect(find.text('Agent assignment'), findsOneWidget);
-    expect(find.text('Agent Assignment'), findsOneWidget);
+    expect(find.text('Agent Assignment'), findsNothing);
+    expect(find.text('FARMERS ASSIGNED TO ME'), findsOneWidget);
     expect(find.text('Suresh Saheb'), findsWidgets);
     expect(find.text('DA-9627590932'), findsNWidgets(3));
     expect(find.text('Active'), findsNothing);
@@ -822,12 +825,71 @@ void main() {
     await tester.pump();
     expect(find.text('Genet Bekele Mulugeta'), findsNothing);
     expect(find.text('Genet Bekele Mulugeta assigned to you'), findsNothing);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('No farmer assigned to you yet'), findsNothing);
     await tester.enterText(find.byType(TextField), 'Genet');
     await tester.pump();
     expect(find.text('Genet Bekele Mulugeta'), findsWidgets);
     expect(find.text('Farmer Assigned:'), findsOneWidget);
     expect(find.text('Genet Bekele Mulugeta assigned to you'), findsOneWidget);
     expect(find.text('Bekele Aster Mulugeta'), findsNothing);
+  });
+
+  testWidgets('assignments without farmers hide search and show a card', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final AppDatabase database = AppDatabase.memory();
+    addTearDown(database.close);
+    await AccountStore(database).save(
+      const LocalAccount(
+        email: 'da@example.com',
+        fullName: 'Suresh Saheb',
+        phone: '',
+        passwordHash: 'hash',
+        token: 'token',
+        pending: false,
+        serverBody: '{"data":{"user":{"user":"c0e3abdf63a54a8de3af9ef5dba34fc8@iam.internal"}}}',
+      ),
+    );
+    final _AreaScript script = _AreaScript()..noFarmers = true;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          connectivityPortProvider.overrideWithValue(_Online()),
+          apiClientProvider.overrideWithValue(
+            ApiClient(
+              client: script,
+              baseUrl: 'https://example.test',
+              credentials: AccountStore(database),
+            ),
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: FarmerAssignmentsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(script.paths, contains('/v1/da-services/farmer-assignments'));
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('No farmer assigned to you yet'), findsOneWidget);
+    expect(find.text('Lekatit Kebele assigned to you'), findsWidgets);
   });
 }
 
@@ -1200,6 +1262,7 @@ const Map<String, Object?> _segments = <String, Object?>{
 };
 
 class _AreaScript extends http.BaseClient {
+  bool noFarmers = false;
   final List<String> paths = <String>[];
   final List<String> methods = <String>[];
   final List<Map<String, String>> queries = <Map<String, String>>[];
@@ -1231,7 +1294,12 @@ class _AreaScript extends http.BaseClient {
         : path.endsWith('/my-team')
         ? _team
         : path.endsWith('/farmer-assignments')
-        ? _farmerAssignments
+        ? (noFarmers
+              ? <String, Object?>{
+                  'status': 'success',
+                  'data': <String, Object?>{'assignments': <Object>[]},
+                }
+              : _farmerAssignments)
         : path.endsWith('/assignments')
         ? _kebeleAssignments
         : path.endsWith('/farmers')

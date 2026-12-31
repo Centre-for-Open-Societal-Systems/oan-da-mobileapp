@@ -211,7 +211,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
           LightAppBar(title: l10n.notifications, showReadScreen: false),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
               children: <Widget>[
                 Row(
                   children: <Widget>[
@@ -287,21 +287,27 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                         ),
                       ),
                     ),
-                  const SizedBox(height: 8),
-                  FilledButton(
-                    onPressed: _viewAll,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.onFilled,
-                      minimumSize: const Size.fromHeight(48),
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(12)),
-                      ),
-                    ),
-                    child: Text(l10n.notifViewAll),
-                  ),
                 ],
               ],
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              child: FilledButton(
+                key: const Key('notifications-view-all'),
+                onPressed: _viewAll,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onFilled,
+                  minimumSize: const Size.fromHeight(48),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                  ),
+                ),
+                child: Text(l10n.notifViewAll),
+              ),
             ),
           ),
         ],

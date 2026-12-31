@@ -61,7 +61,8 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
   List<String> _locations = const <String>[];
 
   /// Names of area codes and farmers, looked up once each. A farmer that was
-  /// looked up without a result keeps an empty name.
+  /// looked up without a result keeps an empty name. A failed lookup is asked
+  /// again with the next page or refresh.
   final Map<String, String> _areaNames = <String, String>{};
   final Map<String, String> _farmerNames = <String, String>{};
   final Set<String> _farmersAsked = <String>{};
@@ -382,18 +383,28 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
     final List<String> ids = <String>{
       for (final DaGrievanceTicket ticket
           in _tickets ?? const <DaGrievanceTicket>[])
-        if (ticket.farmerId.isNotEmpty && _farmersAsked.add(ticket.farmerId))
+        if (ticket.farmerId.isNotEmpty &&
+            !ticket.anonymous &&
+            _farmersAsked.add(ticket.farmerId))
           ticket.farmerId,
     }.toList();
     int next = 0;
     Future<void> worker() async {
       while (next < ids.length) {
         final String id = ids[next++];
-        final String? name = await grievanceFarmerName(api, id);
+        ({String name, bool failed}) found = (name: '', failed: true);
+        try {
+          found = await grievanceFarmerName(api, id);
+        } on Object {
+          // The row keeps the id and the next load asks again.
+        }
         if (!mounted) {
           return;
         }
-        setState(() => _farmerNames[id] = name ?? '');
+        if (found.failed) {
+          _farmersAsked.remove(id);
+        }
+        setState(() => _farmerNames[id] = found.name);
       }
     }
 
@@ -625,13 +636,13 @@ class _DaGrievanceQueuePageState extends ConsumerState<DaGrievanceQueuePage> {
   Widget _row(DaGrievanceTicket ticket, int index) {
     return _Ticket(
       ticket: ticket,
-      farmer: _farmerNames[ticket.farmerId],
+      farmer: ticket.anonymous ? '' : _farmerNames[ticket.farmerId],
       location: _areaNames[ticket.location] ?? ticket.location,
       open: _open == index,
       onToggle: () => setState(() {
         _open = _open == index ? null : index;
       }),
-      onUpload: _readOnly
+      onUpload: _readOnly || ticket.isDuplicate
           ? null
           : () => Navigator.of(context).push(
               MaterialPageRoute<void>(
@@ -1053,7 +1064,7 @@ class _Ticket extends StatelessWidget {
   final VoidCallback onView;
   final void Function(String ticketId) onMain;
 
-  /// Null for someone who may only read.
+  /// Null for someone who may only read, and on a duplicate ticket.
   final VoidCallback? onUpload;
 
   @override

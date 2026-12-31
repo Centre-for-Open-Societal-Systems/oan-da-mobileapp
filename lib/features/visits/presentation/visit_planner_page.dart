@@ -8,6 +8,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/list_shimmer.dart';
 import '../../auth/application/auth_providers.dart';
@@ -295,31 +296,23 @@ class _VisitPlannerPageState extends ConsumerState<VisitPlannerPage> {
                           ],
                         ),
                         const SizedBox(height: 14),
-                        Row(
-                          children: <Widget>[
-                            if (showOutcome) ...<Widget>[
-                              Expanded(
-                                child: VisitActionButton(
-                                  label: l10n.logVisitOutcome,
-                                  filled: false,
-                                  onPressed: () => _openOutcome(outcomeVisit),
+                        AppButtonPair(
+                          primary: AppButton(
+                            label: '+ ${l10n.planVisit}',
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const PlanVisitPage(),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                            ],
-                            Expanded(
-                              child: VisitActionButton(
-                                label: '+ ${l10n.planVisit}',
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => const PlanVisitPage(),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                          ],
+                              );
+                            },
+                          ),
+                          secondary: showOutcome
+                              ? AppButton.secondary(
+                                  label: l10n.logVisitOutcome,
+                                  onPressed: () => _openOutcome(outcomeVisit),
+                                )
+                              : null,
                         ),
                       ],
                     ),

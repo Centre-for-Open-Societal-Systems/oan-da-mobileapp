@@ -72,6 +72,20 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
       if (_isLivestock && !section.isList && !_sectionSaved(section)) {
         _applyLivestockKnown(section, _records[section.id]!.first);
       }
+      if ((_isCropPlanning || _isLaterCropStage) && !_sectionSaved(section)) {
+        final List<Map<String, Object?>> rows =
+            _records[section.id] ?? const <Map<String, Object?>>[];
+        for (int index = 0; index < rows.length; index++) {
+          if (_isCropPlanning) {
+            await _fillPlanningKnown(section, index, rows[index]);
+          } else {
+            await _fillLaterFromPlanning(section, index, rows[index]);
+          }
+          if (!mounted) {
+            return;
+          }
+        }
+      }
     }
     _intake.ready = true;
     if (_intake.restored) {
@@ -216,6 +230,14 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
         },
     });
     _writeDraft(database, key, value);
+    if (_isCropPlanning && _schema != null) {
+      unawaited(
+        database.writeSetting(
+          'cropsown_planning_form:${_intake.owner}:$_farmerIdText',
+          _schema!.formId,
+        ),
+      );
+    }
   }
 
   void _clearDraft() {
@@ -892,39 +914,23 @@ extension _LivestockIntake on _CropRegistryIntakePageState {
     final String reference = _applicationReference.isEmpty
         ? ''
         : ' Reference: $_applicationReference.';
-    return showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) => AlertDialog(
-        title: Text(
-          _isLivestock
-              ? 'Livestock Survey submitted'
-              : 'Crop Sown Survey submitted',
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              'The form for ${_farmer.name} (${_farmer.regId}) has been sent '
-              'for approval.$reference',
-            ),
-            const SizedBox(height: 12),
-            Text('Pending approval', style: AppText.listTitle),
-          ],
-        ),
-        actions: <Widget>[
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.onFilled,
-            ),
-            child: const Text('Done'),
-          ),
-        ],
-      ),
+    final RegistryIntakeForm? schema = _schema;
+    final String animals = _isLivestock && schema != null
+        ? _sentAnimals(schema)
+        : '';
+    final String about = animals.isEmpty ? ' ' : ' — $animals — ';
+    final IntakeSuccessPage page = IntakeSuccessPage(
+      title: _isLivestock
+          ? 'Livestock Survey submitted'
+          : 'Crop Sown Survey submitted',
+      message:
+          'The form for ${_farmer.name} (${_farmer.regId})${about}has been '
+          'sent for approval.$reference',
+      status: 'Pending approval',
+      doneLabel: 'Done',
     );
+    return Navigator.of(context)
+        .push<void>(MaterialPageRoute<void>(builder: (_) => page));
   }
 
   // Field errors.

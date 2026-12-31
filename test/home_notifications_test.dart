@@ -199,6 +199,75 @@ void main() {
     await tester.pump();
   });
 
+  testWidgets('view all stays at the bottom with a short list', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _pumpNotifications(tester, _Script());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Test broadcast feature'), findsOneWidget);
+    _expectViewAllAtBottom(tester);
+    expect(
+      tester.getRect(find.text('Your contact update was approved')).bottom,
+      lessThan(tester.getRect(_viewAll).top),
+    );
+    expect(
+      tester.getRect(_viewAll).top -
+          tester.getRect(find.text('Your contact update was approved')).bottom,
+      greaterThan(80),
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
+  testWidgets('view all stays at the bottom with a long list', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _pumpNotifications(tester, _Script(_longNotices));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notice 1'), findsOneWidget);
+    expect(find.text('Notice 12'), findsNothing);
+    _expectViewAllAtBottom(tester);
+
+    await tester.scrollUntilVisible(
+      find.text('Load more'),
+      200,
+      scrollable: find.byType(Scrollable),
+    );
+    await tester.tap(find.text('Load more'));
+    await tester.pumpAndSettle();
+    _expectViewAllAtBottom(tester);
+
+    await tester.scrollUntilVisible(
+      find.text('Notice 12'),
+      200,
+      scrollable: find.byType(Scrollable),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notice 12'), findsOneWidget);
+    expect(
+      tester.getRect(find.text('Notice 12')).bottom,
+      lessThanOrEqualTo(tester.getRect(_viewAll).top),
+    );
+    _expectViewAllAtBottom(tester);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
   test('a notification opens its service instead of a dialog', () {
     expect(
       pageForRegistryNotice(
@@ -235,6 +304,63 @@ void main() {
   });
 }
 
+final Finder _viewAll = find.byKey(const Key('notifications-view-all'));
+
+void _expectViewAllAtBottom(WidgetTester tester) {
+  expect(find.text('View all Notifications'), findsOneWidget);
+  final Rect button = tester.getRect(_viewAll);
+  final double height =
+      tester.view.physicalSize.height / tester.view.devicePixelRatio;
+  final double width =
+      tester.view.physicalSize.width / tester.view.devicePixelRatio;
+  expect(button.left, closeTo(16, 1));
+  expect(button.right, closeTo(width - 16, 1));
+  expect(button.bottom, closeTo(height - 24, 1));
+  expect(button.top, greaterThan(height / 2));
+}
+
+Future<void> _pumpNotifications(WidgetTester tester, _Script script) async {
+  final AppDatabase database = AppDatabase.memory();
+  addTearDown(database.close);
+  await AccountStore(database).save(
+    const LocalAccount(
+      email: 'da@example.com',
+      fullName: 'DA Agent',
+      phone: '',
+      passwordHash: 'hash',
+      token: 'token',
+      pending: false,
+    ),
+  );
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(database),
+        connectivityPortProvider.overrideWithValue(_Online()),
+        apiClientProvider.overrideWithValue(
+          ApiClient(
+            client: script,
+            baseUrl: 'https://example.test',
+            credentials: AccountStore(database),
+          ),
+        ),
+      ],
+      child: const MaterialApp(
+        locale: Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: NotificationsPage(),
+      ),
+    ),
+  );
+}
+
 class _Online implements ConnectivityPort {
   @override
   Future<bool> get isOnline async => true;
@@ -244,6 +370,9 @@ class _Online implements ConnectivityPort {
 }
 
 class _Script extends http.BaseClient {
+  _Script([this.payload = _notices]);
+
+  final Map<String, Object?> payload;
   final List<http.Request> requests = <http.Request>[];
 
   @override
@@ -251,12 +380,27 @@ class _Script extends http.BaseClient {
     final http.Request sent = request as http.Request;
     requests.add(sent);
     return http.StreamedResponse(
-      Stream<List<int>>.value(utf8.encode(jsonEncode(_notices))),
+      Stream<List<int>>.value(utf8.encode(jsonEncode(payload))),
       200,
       headers: const <String, String>{'content-type': 'application/json'},
     );
   }
 }
+
+final Map<String, Object?> _longNotices = <String, Object?>{
+  'status': 'success',
+  'data': <Object>[
+    for (int i = 1; i <= 12; i++)
+      <String, Object?>{
+        'id': 'DA-NTF-LONG-$i',
+        'title': 'Notice $i',
+        'body': 'Long list notice $i',
+        'kind': 'Broadcast',
+        'read': false,
+        'at': DateTime.now().subtract(Duration(minutes: i)).toIso8601String(),
+      },
+  ],
+};
 
 const Map<String, Object?> _notices = <String, Object?>{
   'status': 'success',

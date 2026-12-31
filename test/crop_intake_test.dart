@@ -223,7 +223,7 @@ void main() {
     expect(find.text('FR-88466'), findsWidgets);
     expect(find.byType(ReportIntakeForm), findsNothing);
 
-    await tester.tap(find.text('Save & Next'));
+    await tester.tap(find.text('Next Step'));
     await tester.pumpAndSettle();
     expect(find.text('Crop year'), findsOneWidget);
     expect(script.paths, contains('/v1/da-services/get_master_data'));
@@ -251,7 +251,16 @@ void main() {
 
     await tester.tap(find.text('Meher (main rains)'));
     await tester.pumpAndSettle();
-    await submitIntake(tester);
+    await submitIntake(
+      tester,
+      onConfirm: () {
+        expect(find.text('Crop year / season'), findsOneWidget);
+        expect(
+          find.text('2019 Ethiopian calendar (2026) / Meher (main rains)'),
+          findsOneWidget,
+        );
+      },
+    );
     expect(
       script.paths,
       contains('/v1/da-services/registry_intake_form/finalize'),

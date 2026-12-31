@@ -4,6 +4,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
 
 /// Farmer and package choices from the model farmer filter sheet.
 class ModelFarmerFilters {
@@ -156,32 +157,23 @@ class _ModelFarmerFiltersDialogState extends State<_ModelFarmerFiltersDialog> {
           const Divider(height: 1, color: AppColors.buttonBorder),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: _SheetButton(
-                    label: l10n.advisorResetFilters,
-                    filled: false,
-                    onTap: () {
-                      setState(() {
-                        _farmerKey = null;
-                        _packageIds.clear();
-                        _open = null;
-                      });
-                      widget.onReset?.call(const ModelFarmerFilters());
-                    },
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _SheetButton(
-                    label: l10n.advisorApplyFilters,
-                    filled: true,
-                    count: count,
-                    onTap: () => Navigator.of(context).pop(_current),
-                  ),
-                ),
-              ],
+            child: AppButtonPair(
+              primary: AppButton(
+                label: l10n.advisorApplyFilters,
+                onPressed: () => Navigator.of(context).pop(_current),
+                badge: count,
+              ),
+              secondary: AppButton.secondary(
+                label: l10n.advisorResetFilters,
+                onPressed: () {
+                  setState(() {
+                    _farmerKey = null;
+                    _packageIds.clear();
+                    _open = null;
+                  });
+                  widget.onReset?.call(const ModelFarmerFilters());
+                },
+              ),
             ),
           ),
         ],
@@ -403,80 +395,6 @@ class _Choice extends StatelessWidget {
               if (selected)
                 const Icon(Icons.check, color: AppColors.primary, size: 18),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SheetButton extends StatelessWidget {
-  const _SheetButton({
-    required this.label,
-    required this.filled,
-    required this.onTap,
-    this.count = 0,
-  });
-
-  final String label;
-  final bool filled;
-  final VoidCallback onTap;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: filled ? AppColors.primary : AppColors.surface,
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
-          border: Border.all(
-            color: filled ? AppColors.primary : AppColors.visitGreen,
-          ),
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.listTitle.copyWith(
-                      fontSize: 15,
-                      color: filled ? AppColors.onFilled : AppColors.visitGreen,
-                    ),
-                  ),
-                ),
-                if (filled && count > 0) ...<Widget>[
-                  const SizedBox(width: 8),
-                  DecoratedBox(
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF3E8F5C),
-                      shape: BoxShape.circle,
-                    ),
-                    child: SizedBox.square(
-                      dimension: 22,
-                      child: Center(
-                        child: Text(
-                          '$count',
-                          style: AppText.listTitle.copyWith(
-                            fontSize: 12,
-                            color: AppColors.onFilled,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
           ),
         ),
       ),

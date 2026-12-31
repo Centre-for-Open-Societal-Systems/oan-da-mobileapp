@@ -7,6 +7,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
@@ -237,25 +238,17 @@ class _AdvisorDetailPageState extends ConsumerState<AdvisorDetailPage> {
                           fillRemaining: true,
                         ),
                         const SizedBox(height: 14),
-                        Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: VisitActionButton(
-                                label: l10n.teamCall,
-                                filled: false,
-                                icon: Icons.phone_outlined,
-                                onPressed: () => _open(phoneDialerUri(phone)),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: VisitActionButton(
-                                label: l10n.teamEmailAction,
-                                icon: Icons.mail_outline,
-                                onPressed: () => _open(emailAppUri(email)),
-                              ),
-                            ),
-                          ],
+                        AppButtonPair(
+                          primary: AppButton(
+                            label: l10n.teamEmailAction,
+                            leading: Icons.mail_outline,
+                            onPressed: () => _open(emailAppUri(email)),
+                          ),
+                          secondary: AppButton.secondary(
+                            label: l10n.teamCall,
+                            leading: Icons.phone_outlined,
+                            onPressed: () => _open(phoneDialerUri(phone)),
+                          ),
                         ),
                       ],
                     ),

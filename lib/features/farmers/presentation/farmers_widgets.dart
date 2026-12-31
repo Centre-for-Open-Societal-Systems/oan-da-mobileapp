@@ -6,6 +6,7 @@ import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/search_clear_button.dart';
 import '../../da/data/da_services.dart';
+import 'farmer_profile_avatar.dart';
 
 class FarmerStatCard extends StatelessWidget {
   const FarmerStatCard({
@@ -204,24 +205,7 @@ class FarmerRosterRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         child: Row(
           children: <Widget>[
-            DecoratedBox(
-              decoration: const BoxDecoration(
-                color: AppColors.creditFill,
-                shape: BoxShape.circle,
-              ),
-              child: SizedBox.square(
-                dimension: 40,
-                child: Center(
-                  child: Text(
-                    farmer.initials,
-                    style: AppText.listTitle.copyWith(
-                      color: AppColors.primary,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            FarmerProfileAvatar.of(farmer),
             const SizedBox(width: 10),
             Expanded(
               child: Column(

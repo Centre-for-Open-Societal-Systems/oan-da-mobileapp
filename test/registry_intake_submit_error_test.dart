@@ -10,12 +10,19 @@ import 'package:open_agri_net/core/l10n/app_localizations.dart';
 import 'package:open_agri_net/core/network/api_client.dart';
 import 'package:open_agri_net/core/network/api_result.dart';
 import 'package:open_agri_net/core/sync/connectivity_port.dart';
+import 'package:open_agri_net/core/widgets/app_back_button.dart';
+import 'package:open_agri_net/core/widgets/light_app_bar.dart';
 import 'package:open_agri_net/features/auth/application/auth_providers.dart';
 import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/da/data/da_services.dart';
+import 'package:open_agri_net/features/farmers/presentation/farmer_profile_avatar.dart';
 import 'package:open_agri_net/features/reports/domain/crop_intake.dart';
 import 'package:open_agri_net/features/reports/domain/registry_intake_error.dart';
 import 'package:open_agri_net/features/reports/presentation/crop_registry_intake_page.dart';
+import 'package:open_agri_net/features/reports/presentation/intake_confirm_page.dart';
+import 'package:open_agri_net/features/reports/presentation/intake_success_page.dart';
+
+import 'crop_intake_helpers.dart';
 
 const String _refused =
     'The Livestock Registry did not accept this step: Ear tag ET1 is already '
@@ -167,19 +174,98 @@ void main() {
       expect(find.text(_refused), findsOneWidget);
     });
 
+    testWidgets('$form reviews the request and returns with entries kept', (
+      WidgetTester tester,
+    ) async {
+      final _Script script = _Script(form);
+      await _open(tester, script);
+      await _tap(tester, 'Next Step');
+      await _tap(tester, 'Next Step');
+      await _tap(tester, 'Add details');
+      await tester.enterText(find.byType(TextField).last, 'Note');
+      await tester.pumpAndSettle();
+
+      for (final Finder leave in <Finder>[
+        find.byType(AppBackButton),
+        find.byKey(const Key('intake-confirm-cancel')),
+      ]) {
+        await _tap(tester, submit);
+        expect(find.byType(IntakeConfirmPage), findsOneWidget);
+        expect(tester.widget<LightAppBar>(find.byType(LightAppBar)).title, '');
+        expect(find.byType(FarmerProfileAvatar), findsOneWidget);
+        expect(find.text('Submit $survey for First Farmer?'), findsOneWidget);
+        expect(find.text('First Farmer — FR-7969454897'), findsOneWidget);
+        expect(find.text('Farmer ID, DA name'), findsOneWidget);
+        expect(find.text('Details (1 record)'), findsOneWidget);
+        expect(find.text('Submission date'), findsOneWidget);
+        expect(
+          tester.getTopLeft(intakeConfirmButton).dy,
+          lessThan(
+            tester
+                .getTopLeft(find.byKey(const Key('intake-confirm-cancel')))
+                .dy,
+          ),
+        );
+
+        await tester.ensureVisible(leave);
+        await tester.pumpAndSettle();
+        await tester.tap(leave);
+        await tester.pumpAndSettle();
+        expect(find.byType(IntakeConfirmPage), findsNothing);
+        expect(find.text('Note'), findsOneWidget);
+        expect(script.saved, isEmpty);
+        expect(script.finalized, 0);
+      }
+    });
+
+    for (final bool back in <bool>[false, true]) {
+      testWidgets('$form leaves the success screen with '
+          '${back ? 'system back' : 'Done'}', (WidgetTester tester) async {
+        await _open(tester, _Script(form));
+        await _tap(tester, 'Next Step');
+        await _tap(tester, 'Next Step');
+        await _tap(tester, submit);
+        await confirmIntake(tester);
+
+        expect(find.byType(IntakeSuccessPage), findsOneWidget);
+        expect(find.byType(LightAppBar), findsNothing);
+        expect(find.text('$survey submitted'), findsOneWidget);
+        expect(
+          find.text(
+            'The form for First Farmer (FR-7969454897) has been sent for '
+            'approval.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Pending approval'), findsOneWidget);
+
+        if (back) {
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+        } else {
+          await _tap(tester, 'Done');
+        }
+        expect(find.byType(IntakeSuccessPage), findsNothing);
+        expect(
+          find.byType(CropRegistryIntakePage, skipOffstage: false),
+          findsNothing,
+        );
+      });
+    }
+
     testWidgets('$form explains a refused section save', (
       WidgetTester tester,
     ) async {
       final _Script script = _Script(form)..refuse = 'details';
       await _open(tester, script);
-      await _tap(tester, 'Save & Next');
-      await _tap(tester, 'Save & Next');
+      await _tap(tester, 'Next Step');
+      await _tap(tester, 'Next Step');
       await _tap(tester, 'Add details');
       await tester.enterText(find.byType(TextField).last, 'Note');
       await tester.pumpAndSettle();
       expect(script.saved, isEmpty);
       await _tap(tester, submit);
-      await _tap(tester, 'Confirm & submit →');
+      await confirmIntake(tester);
 
       expect(find.text('$survey not submitted'), findsOneWidget);
       expect(
@@ -194,7 +280,7 @@ void main() {
       script.refuse = '';
       await _tap(tester, submit);
       expect(find.text('$survey not submitted'), findsNothing);
-      await _tap(tester, 'Confirm & submit →');
+      await confirmIntake(tester);
       expect(script.saved, <String>['lookup', 'personnel', 'details']);
       expect(script.finalized, 1);
       expect(script.saved.where((String id) => id == 'lookup'), hasLength(1));
@@ -205,10 +291,10 @@ void main() {
     ) async {
       final _Script script = _Script(form)..failFinalize = true;
       await _open(tester, script);
-      await _tap(tester, 'Save & Next');
-      await _tap(tester, 'Save & Next');
+      await _tap(tester, 'Next Step');
+      await _tap(tester, 'Next Step');
       await _tap(tester, submit);
-      await _tap(tester, 'Confirm & submit →');
+      await confirmIntake(tester);
 
       expect(script.finalized, 1);
       expect(find.text('$survey not submitted'), findsOneWidget);
@@ -227,10 +313,10 @@ void main() {
   ) async {
     final _Script script = _Script('cropsown')..refuse = 'personnel';
     await _open(tester, script);
-    await _tap(tester, 'Save & Next');
-    await _tap(tester, 'Save & Next');
+    await _tap(tester, 'Next Step');
+    await _tap(tester, 'Next Step');
     await _tap(tester, 'Submit Crop Sown Survey');
-    await _tap(tester, 'Confirm & submit →');
+    await confirmIntake(tester);
     expect(
       find.text(
         '"Personnel" was not saved. $_refused '
@@ -240,9 +326,9 @@ void main() {
     );
     expect(find.text('2. Personnel'), findsOneWidget);
     script.refuse = '';
-    await _tap(tester, 'Save & Next');
+    await _tap(tester, 'Next Step');
     await _tap(tester, 'Submit Crop Sown Survey');
-    await _tap(tester, 'Confirm & submit →');
+    await confirmIntake(tester);
     expect(script.saved, <String>['lookup', 'personnel']);
     expect(script.finalized, 1);
   });

@@ -18,6 +18,8 @@ import 'package:open_agri_net/features/reports/domain/registry_intake.dart';
 import 'package:open_agri_net/features/reports/presentation/crop_registry_intake_page.dart';
 import 'package:open_agri_net/features/reports/presentation/report_fields.dart';
 
+import 'crop_intake_helpers.dart';
+
 void main() {
   test('livestock age reads like the web form', () {
     final DateTime now = DateTime(2026, 12, 28);
@@ -38,7 +40,7 @@ void main() {
     final TextField farmer = tester.widget<TextField>(_input('Farmer ID'));
     expect(farmer.readOnly, isTrue);
     await tester.enterText(_input('Fayda ID'), 'abc');
-    await _tap(tester, 'Save & Next');
+    await _tap(tester, 'Next Step');
     expect(
       find.text('Fayda ID is not valid. Enter 12 or 16 digits.'),
       findsOneWidget,
@@ -49,7 +51,7 @@ void main() {
       find.text('Fayda ID is not valid. Enter 12 or 16 digits.'),
       findsNothing,
     );
-    await _tap(tester, 'Save & Next');
+    await _tap(tester, 'Next Step');
 
     expect(
       find.text('Your area: Oromiya › Misrak Hararge › Haremaya › Damota'),
@@ -57,7 +59,7 @@ void main() {
     );
     expect(_field('Region'), findsNothing);
     expect(_field('Kebele'), findsNothing);
-    await _tap(tester, 'Save & Next');
+    await _tap(tester, 'Next Step');
 
     expect(find.text('Nothing added yet'), findsOneWidget);
     await _tap(tester, 'Add livestock details');
@@ -77,10 +79,10 @@ void main() {
     expect(_options(tester, 'Breed'), <String>['Boran']);
     await tester.enterText(_input('Ear tag'), 'ET0000000001');
     await tester.enterText(_input('Head count'), '1.5');
-    await _tap(tester, 'Save & Next');
+    await _tap(tester, 'Next Step');
     expect(find.text('Head count must be a whole number.'), findsOneWidget);
     await tester.enterText(_input('Head count'), '2');
-    await _tap(tester, 'Save & Next');
+    await _tap(tester, 'Next Step');
 
     await _tap(tester, 'Add breeding details');
     await _tap(tester, 'Select Animal');
@@ -93,7 +95,7 @@ void main() {
 
     await _tap(tester, 'Submit');
     expect(script.saved, isEmpty);
-    await _tap(tester, 'Confirm & submit →');
+    await confirmIntake(tester);
     final Map<String, dynamic> holding = script.row('livestock_farmer_lookup');
     expect(holding['geo_lowest_level_value_id'], '41006888010');
     expect(holding.containsKey('region'), isFalse);
@@ -135,15 +137,17 @@ void main() {
     final _Script script = _Script()
       ..refuse = 'livestock_animal_details_section_01';
     await _open(tester, script);
-    await _tap(tester, 'Save & Next');
-    await _tap(tester, 'Save & Next');
+    await _tap(tester, 'Next Step');
+    await _tap(tester, 'Next Step');
     await _tap(tester, 'Add livestock details');
     await _tap(tester, 'Select Species');
     await _tap(tester, 'Cattle');
     await tester.enterText(_input('Ear tag'), 'ET0000000001');
-    await _tap(tester, 'Save & Next');
+    await _tap(tester, 'Next Step');
     await _tap(tester, 'Submit');
-    await _tap(tester, 'Confirm & submit →');
+    expect(find.text('Cattle'), findsOneWidget);
+    expect(find.text('ET0000000001'), findsOneWidget);
+    await confirmIntake(tester);
     expect(find.text('3. Livestock details'), findsOneWidget);
     expect(find.byKey(const Key('livestock-saved-step')), findsNothing);
     expect(find.byType(AppSelectMenu), findsWidgets);
@@ -155,11 +159,11 @@ void main() {
     expect(find.byType(TextField), findsNothing);
 
     script.refuse = '';
-    await _tap(tester, 'Save & Next');
-    await _tap(tester, 'Save & Next');
-    await _tap(tester, 'Save & Next');
+    await _tap(tester, 'Next Step');
+    await _tap(tester, 'Next Step');
+    await _tap(tester, 'Next Step');
     await _tap(tester, 'Submit');
-    await _tap(tester, 'Confirm & submit →');
+    await confirmIntake(tester);
     expect(
       script.saved.map((Map<String, dynamic> body) => body['section_id']),
       <String>[
@@ -169,6 +173,13 @@ void main() {
       ],
     );
     expect(find.text('Livestock Survey submitted'), findsOneWidget);
+    expect(
+      find.textContaining(
+        ' — Cattle, ear tag ET0000000001 — has been sent for approval.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Pending approval'), findsOneWidget);
   });
 }
 

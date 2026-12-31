@@ -11,6 +11,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_checkbox.dart';
 import '../../../core/widgets/busy_overlay.dart';
 import '../../../core/widgets/light_app_bar.dart';
 import '../../../core/widgets/option_row.dart';
@@ -18,6 +19,7 @@ import '../../../core/widgets/picker_field.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../auth/data/local_account.dart';
+import '../../farmers/presentation/farmer_profile_avatar.dart';
 import '../data/consent_api.dart';
 import '../data/consent_form_picker.dart';
 import 'credit_information_page.dart';
@@ -410,7 +412,7 @@ class _ApplicantRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        _avatar(image),
+        _avatar(image, name.trim().isEmpty ? l10n.consentApplicantName : name),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -444,16 +446,10 @@ class _ApplicantRow extends StatelessWidget {
   }
 }
 
-Widget _avatar(String image) {
-  const Widget person = DecoratedBox(
-    decoration: BoxDecoration(
-      color: AppColors.greenBackground,
-      shape: BoxShape.circle,
-    ),
-    child: SizedBox.square(
-      dimension: 48,
-      child: Icon(Icons.person, color: AppColors.primary, size: 26),
-    ),
+Widget _avatar(String image, String name) {
+  final Widget person = FarmerProfileAvatar(
+    initials: FarmerProfileAvatar.initialsOf(name),
+    size: 48,
   );
   final String raw = image.trim();
   if (raw.isEmpty) {
@@ -615,13 +611,7 @@ class _CreditAccessRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Row(
           children: <Widget>[
-            Checkbox(
-              value: value,
-              activeColor: AppColors.buttonFill,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              visualDensity: VisualDensity.compact,
-              onChanged: (bool? next) => onChanged(next ?? false),
-            ),
+            AppCheckbox(value: value, tapTarget: 32, onChanged: onChanged),
             const SizedBox(width: 4),
             Expanded(
               child: GestureDetector(

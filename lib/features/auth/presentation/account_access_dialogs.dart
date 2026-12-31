@@ -9,6 +9,7 @@ import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_field_style.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_button.dart';
 import '../application/auth_providers.dart';
 import '../data/password_api.dart';
 
@@ -112,14 +113,12 @@ class _RequestPortalAccessDialogState extends State<RequestPortalAccessDialog> {
             ),
           ),
           const SizedBox(height: 20),
-          Wrap(
-            alignment: WrapAlignment.end,
-            spacing: 12,
-            runSpacing: 8,
-            children: <Widget>[
-              _CancelButton(onPressed: () => Navigator.of(context).pop()),
-              _GreenButton(label: l10n.sendRequest, onPressed: _send),
-            ],
+          AppButtonPair(
+            primary: AppButton(label: l10n.sendRequest, onPressed: _send),
+            secondary: AppButton.secondary(
+              label: l10n.cancel,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
           ),
         ],
       ),
@@ -711,41 +710,6 @@ class _AccessField extends StatelessWidget {
     return OutlineInputBorder(
       borderRadius: const BorderRadius.all(Radius.circular(10)),
       borderSide: side,
-    );
-  }
-}
-
-class _CancelButton extends StatelessWidget {
-  const _CancelButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppTone.ink,
-        backgroundColor: AppTone.card,
-        side: const BorderSide(color: Color(0xFFE2E8F0)),
-        elevation: 0,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        visualDensity: VisualDensity.standard,
-        minimumSize: const Size(0, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(10)),
-        ),
-        textStyle: const TextStyle(
-          fontFamily: AppTheme.fontFamily,
-          fontFamilyFallback: AppTheme.fontFamilyFallback,
-          fontSize: 15,
-          fontWeight: FontWeight.w700,
-          height: 1.2,
-        ),
-      ),
-      child: Text(l10n.cancel),
     );
   }
 }

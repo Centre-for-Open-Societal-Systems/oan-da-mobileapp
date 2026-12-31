@@ -82,7 +82,7 @@ void main() {
   }
 
   Future<void> next(WidgetTester tester) async {
-    await tester.tap(find.textContaining('Save & Next'));
+    await tester.tap(find.textContaining('Next Step'));
     await tester.pumpAndSettle();
   }
 

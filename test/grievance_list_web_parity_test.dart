@@ -15,6 +15,7 @@ import 'package:open_agri_net/features/auth/data/local_account.dart';
 import 'package:open_agri_net/features/grievances/presentation/da_grievance_queue_page.dart';
 
 const String _kebele = 'kebele-ET010308101005';
+const String _uuid = 'c0b776f0-67f9-4ea1-a627-9c4642d047b9';
 
 void main() {
   testWidgets('scrolling adds each page once until every row is listed', (
@@ -301,6 +302,68 @@ void main() {
     expect(find.text('Farmer: —'), findsWidgets);
     expect(find.text('Submitted by: Agent Test'), findsWidgets);
     expect(registry.farmerSearches..sort(), <String>['FR-1', 'FR-2']);
+    expect(registry.farmerFilters, <String>{'{"record_status":{"eq":"ALL"}}'});
+
+    await _scrollAll(tester);
+    await _top(tester);
+    await _pull(tester);
+    expect(registry.farmerSearches, hasLength(2));
+    expect(find.text('Farmer: Abebe Test'), findsWidgets);
+  });
+
+  testWidgets('the list loads on while farmer names are pending', (
+    WidgetTester tester,
+  ) async {
+    final Completer<void> slow = Completer<void>();
+    final _Registry registry = _Registry()
+      ..total = 12
+      ..holdFarmers = slow;
+    await _open(tester, registry, size: const Size(390, 4000));
+    expect(find.text('Farmer: Loading...'), findsWidgets);
+    expect(registry.pages, <String>['1', '2']);
+    expect(find.text('T-1'), findsOneWidget);
+    slow.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Farmer: Abebe Test'), findsWidgets);
+  });
+
+  testWidgets('a failed farmer lookup shows the id and is asked again', (
+    WidgetTester tester,
+  ) async {
+    final _Registry registry = _Registry()
+      ..total = 2
+      ..farmersDown = true;
+    await _open(tester, registry);
+    expect(find.text('Farmer: FR-1'), findsOneWidget);
+    expect(find.text('Farmer: Agent Test'), findsNothing);
+
+    registry.farmersDown = false;
+    await _pull(tester);
+    expect(find.text('Farmer: Abebe Test'), findsOneWidget);
+    expect(registry.farmerSearches, hasLength(4));
+  });
+
+  testWidgets('an anonymous grievance keeps its farmer unnamed', (
+    WidgetTester tester,
+  ) async {
+    final _Registry registry = _Registry()
+      ..total = 2
+      ..anonymous.add(1);
+    await _open(tester, registry);
+    expect(find.text('Farmer: Abebe Test'), findsNothing);
+    expect(find.text('Farmer: FR-1'), findsOneWidget);
+    expect(registry.farmerSearches, <String>['FR-2']);
+  });
+
+  testWidgets('a farmer known by UUID is named from the detail record', (
+    WidgetTester tester,
+  ) async {
+    final _Registry registry = _Registry()
+      ..total = 1
+      ..farmerOf = (_) => _uuid;
+    await _open(tester, registry);
+    expect(find.text('Farmer: Chaltu Test'), findsOneWidget);
+    expect(find.text(_uuid), findsOneWidget);
   });
 
   testWidgets('location filter names areas and sends the raw value', (
@@ -535,6 +598,11 @@ class _Registry extends http.BaseClient {
   /// Queries of the visible list, without the one that collects locations.
   final List<Map<String, String>> lists = <Map<String, String>>[];
   final List<String> farmerSearches = <String>[];
+  final Set<String> farmerFilters = <String>{};
+  final Set<int> anonymous = <int>{};
+  String? Function(int i)? farmerOf;
+  bool farmersDown = false;
+  Completer<void>? holdFarmers;
   Iterable<String> get pages =>
       lists.map((Map<String, String> query) => query['page']!);
   bool down = false;
@@ -612,20 +680,32 @@ class _Registry extends http.BaseClient {
             'name': 'Damota Test',
           },
       ];
+    } else if (path.endsWith('/farmers/$_uuid/details')) {
+      body = <String, Object?>{
+        'internal_record_id': _uuid,
+        'functional_record_id': 'FR-9',
+        'first_name': 'Chaltu',
+        'last_name': 'Test',
+      };
     } else if (path.contains('farmers')) {
-      final String wanted = query.values.firstWhere(
-        (String value) => value.startsWith('FR-'),
-        orElse: () => '',
-      );
-      if (wanted.isNotEmpty) {
+      final String wanted = query['search_text'] ?? '';
+      final String filter = query['filter_by'] ?? '';
+      if (wanted.startsWith('FR-') || wanted == _uuid) {
         farmerSearches.add(wanted);
+        farmerFilters.add(filter);
+        await holdFarmers?.future;
+        if (farmersDown) {
+          code = 503;
+        }
       }
       body = <Object>[
-        if (wanted == 'FR-1')
+        // Only a search over every record status finds this farmer.
+        if (wanted == 'FR-1' && filter.contains('ALL'))
           <String, Object?>{
-            'farmer_id': 'f-1',
-            'reg_id': 'FR-1',
-            'farmer_name': 'Abebe Test',
+            'internal_record_id': 'f-1',
+            'functional_record_id': 'FR-1',
+            'record_name': 'Abebe Test',
+            'record_status': 'INACTIVE',
           },
       ];
     } else if (path.contains('assignment') && agentKebele != null) {
@@ -649,7 +729,12 @@ class _Registry extends http.BaseClient {
         'category': 'Credit',
         'subject': 'Loan question $i',
         'complainant_name': 'Agent Test',
-        'farmer_id': i % 3 == 0 ? null : 'FR-${i % 3}',
+        'farmer_id': farmerOf != null
+            ? farmerOf!(i)
+            : i % 3 == 0
+            ? null
+            : 'FR-${i % 3}',
+        'is_anonymous': anonymous.contains(i),
         'location': i.isEven ? _kebele : 'Test town',
         'created_at': '2026-11-10 12:27:08',
       },

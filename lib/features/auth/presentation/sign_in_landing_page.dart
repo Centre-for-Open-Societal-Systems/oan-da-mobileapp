@@ -1,4 +1,4 @@
-import 'dart:ui' show PathMetric;
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -16,187 +16,188 @@ class SignInLandingPage extends StatelessWidget {
 
   final VoidCallback onSignIn;
 
-  static const Color _gold = Color(0xFFD4AF37);
-  static const Color _overlay = Color(0xCC12301F);
+  static const Color _gold = Color(0xFFE8B84B);
   static const Color _cream = Color(0xFFF2EFE4);
-  static const Color _ctaInk = AppColors.primary;
+  static const Color _ctaInk = Color(0xFF2F5D3A);
+
+  /// Height over width of [AppImages.siginBgImage2] (858 x 1832).
+  static const double _bgAspect = 1832 / 858;
+
+  /// Where the text under the dashed curve starts, as a share of the image.
+  static const double _belowCurve = 0.525;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final EdgeInsets safe = MediaQuery.paddingOf(context);
+    final Size screen = MediaQuery.sizeOf(context);
+
+    final double top = math.max(safe.top + 12, 32);
+    final double bottom = math.max(safe.bottom + 12, 28);
+    final double footerGap = ((screen.height - 560) * 0.3).clamp(24, 88);
+    final double headingGap = (screen.height * 0.035).clamp(16, 32);
+    final double headingSize =
+        (math.min(screen.width, screen.height * 0.6) * 0.115).clamp(34, 48);
+
+    // The image is drawn with BoxFit.cover, centered.
+    final double bgHeight = math.max(screen.height, screen.width * _bgAspect);
+    final double belowCurve =
+        (screen.height - bgHeight) / 2 + bgHeight * _belowCurve - top;
 
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
         children: <Widget>[
           Image.asset(
-            AppImages.signinHighland,
+            AppImages.siginBgImage2,
             fit: BoxFit.cover,
             alignment: Alignment.center,
             errorBuilder: (BuildContext context, Object error, StackTrace? _) {
               return const ColoredBox(color: Color(0xFF12301F));
             },
           ),
-          const ColoredBox(color: _overlay),
-          CustomPaint(
-            painter: _GoldContourPainter(color: _gold.withValues(alpha: 0.55)),
-          ),
           Padding(
-            padding: EdgeInsets.fromLTRB(
-              24,
-              safe.top + 20,
-              24,
-              safe.bottom + 20,
-            ),
+            padding: EdgeInsets.fromLTRB(20, top, 20, bottom),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                _MinistryHeader(l10n: l10n),
                 Expanded(
                   child: LayoutBuilder(
                     builder:
                         (BuildContext context, BoxConstraints constraints) {
                           return SingleChildScrollView(
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: constraints.maxHeight,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: <Widget>[
-                                  SizedBox(
-                                    height: constraints.maxHeight * 0.12,
-                                  ),
-                                  Text(
-                                    l10n.signInHeroTitle,
-                                    style: const TextStyle(
-                                      fontFamily: AppTheme.fontFamily,
-                                      fontFamilyFallback:
-                                          AppTheme.fontFamilyFallback,
-                                      color: AppColors.onFilled,
-                                      fontSize: 36,
-                                      fontWeight: FontWeight.w700,
-                                      height: 1.15,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    l10n.signInPortalName,
-                                    style: const TextStyle(
-                                      fontFamily: AppTheme.fontFamily,
-                                      fontFamilyFallback:
-                                          AppTheme.fontFamilyFallback,
-                                      color: _gold,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      height: 1.35,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    l10n.signInHeroBody,
-                                    style: TextStyle(
-                                      fontFamily: AppTheme.fontFamily,
-                                      fontFamilyFallback:
-                                          AppTheme.fontFamilyFallback,
-                                      color: AppColors.onFilled.withValues(
-                                        alpha: 0.92,
+                            padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    // Leave room for the text below on short
+                                    // screens.
+                                    minHeight: math.max(
+                                      0,
+                                      math.min(
+                                        belowCurve,
+                                        constraints.maxHeight - 140,
                                       ),
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w400,
-                                      height: 1.45,
                                     ),
                                   ),
-                                  SizedBox(
-                                    height: constraints.maxHeight * 0.18,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: <Widget>[
+                                      _MinistryHeader(l10n: l10n),
+                                      SizedBox(height: headingGap),
+                                      Text(
+                                        l10n.signInHeroTitle,
+                                        style: TextStyle(
+                                          fontFamily: AppTheme.fontFamily,
+                                          fontFamilyFallback:
+                                              AppTheme.fontFamilyFallback,
+                                          color: AppColors.onFilled,
+                                          fontSize: headingSize,
+                                          fontWeight: FontWeight.w700,
+                                          height: 1.15,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 24),
+                                    ],
                                   ),
-                                ],
-                              ),
+                                ),
+                                Text(
+                                  l10n.signInPortalName,
+                                  style: const TextStyle(
+                                    fontFamily: AppTheme.fontFamily,
+                                    fontFamilyFallback:
+                                        AppTheme.fontFamilyFallback,
+                                    color: _gold,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                    height: 1.35,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  l10n.signInHeroBody,
+                                  style: const TextStyle(
+                                    fontFamily: AppTheme.fontFamily,
+                                    fontFamilyFallback:
+                                        AppTheme.fontFamilyFallback,
+                                    color: Color(0xFFBFDDCD),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w400,
+                                    height: 1.55,
+                                  ),
+                                ),
+                              ],
                             ),
                           );
                         },
                   ),
                 ),
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minWidth: 168,
-                      maxWidth: 280,
-                    ),
-                    child: Semantics(
-                      button: true,
-                      label: l10n.signInCta,
-                      child: GestureDetector(
-                        key: signInButtonKey,
-                        behavior: HitTestBehavior.opaque,
-                        onTap: onSignIn,
-                        child: DecoratedBox(
-                          decoration: const BoxDecoration(
-                            color: _cream,
-                            borderRadius: BorderRadius.all(Radius.circular(10)),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 28,
-                              vertical: 14,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                Text(
-                                  l10n.signInCta,
-                                  style: const TextStyle(
-                                    fontFamily: AppTheme.fontFamily,
-                                    fontFamilyFallback:
-                                        AppTheme.fontFamilyFallback,
-                                    color: _ctaInk,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.2,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                const Text(
-                                  '→',
-                                  style: TextStyle(
-                                    fontFamily: AppTheme.fontFamily,
-                                    fontFamilyFallback:
-                                        AppTheme.fontFamilyFallback,
-                                    color: _ctaInk,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.2,
-                                  ),
-                                ),
-                              ],
+                Semantics(
+                  button: true,
+                  label: l10n.signInCta,
+                  child: GestureDetector(
+                    key: signInButtonKey,
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onSignIn,
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      decoration: const BoxDecoration(
+                        color: _cream,
+                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          Flexible(
+                            child: Text(
+                              l10n.signInCta,
+                              style: const TextStyle(
+                                fontFamily: AppTheme.fontFamily,
+                                fontFamilyFallback: AppTheme.fontFamilyFallback,
+                                color: _ctaInk,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                height: 1.2,
+                              ),
                             ),
                           ),
-                        ),
+                          const SizedBox(width: 20),
+                          const Icon(
+                            Icons.arrow_forward,
+                            size: 20,
+                            color: _ctaInk,
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 28),
+                SizedBox(height: footerGap),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    Icon(
-                      Icons.verified_user_outlined,
-                      size: 14,
-                      color: AppColors.onFilled.withValues(alpha: 0.85),
+                    SvgPicture.asset(
+                      AppImages.shieldCheck,
+                      width: 20,
+                      height: 20,
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 10),
                     Flexible(
                       child: Text(
                         l10n.officialSecurePortal,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontFamily: AppTheme.fontFamily,
                           fontFamilyFallback: AppTheme.fontFamilyFallback,
-                          color: AppColors.onFilled.withValues(alpha: 0.85),
-                          fontSize: 12,
+                          color: Color(0x99FFFFFF),
+                          fontSize: 14,
                           fontWeight: FontWeight.w400,
                           height: 1.3,
                         ),
@@ -223,8 +224,8 @@ class _MinistryHeader extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        SvgPicture.asset(AppImages.ministryWheat, width: 44, height: 44),
-        const SizedBox(width: 12),
+        SvgPicture.asset(AppImages.siginCrop, width: 48, height: 48),
+        const SizedBox(width: 16),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -235,10 +236,9 @@ class _MinistryHeader extends StatelessWidget {
                   fontFamily: AppTheme.fontFamily,
                   fontFamilyFallback: AppTheme.fontFamilyFallback,
                   color: SignInLandingPage._gold,
-                  fontSize: 13,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.6,
-                  height: 1.2,
+                  height: 1.3,
                 ),
               ),
               const SizedBox(height: 2),
@@ -248,7 +248,7 @@ class _MinistryHeader extends StatelessWidget {
                   fontFamily: AppTheme.fontFamily,
                   fontFamilyFallback: AppTheme.fontFamilyFallback,
                   color: AppColors.onFilled.withValues(alpha: 0.95),
-                  fontSize: 12,
+                  fontSize: 14,
                   fontWeight: FontWeight.w400,
                   height: 1.3,
                 ),
@@ -258,59 +258,5 @@ class _MinistryHeader extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-/// Soft dashed gold contour across the landing photo.
-class _GoldContourPainter extends CustomPainter {
-  const _GoldContourPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Paint paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
-      ..strokeCap = StrokeCap.round;
-
-    final Path path = Path()
-      ..moveTo(size.width * -0.05, size.height * 0.42)
-      ..cubicTo(
-        size.width * 0.25,
-        size.height * 0.28,
-        size.width * 0.55,
-        size.height * 0.55,
-        size.width * 1.05,
-        size.height * 0.38,
-      );
-
-    _drawDashedPath(canvas, path, paint, dash: 3.5, gap: 5.5);
-  }
-
-  void _drawDashedPath(
-    Canvas canvas,
-    Path path,
-    Paint paint, {
-    required double dash,
-    required double gap,
-  }) {
-    for (final PathMetric metric in path.computeMetrics()) {
-      double distance = 0;
-      while (distance < metric.length) {
-        final double next = distance + dash;
-        canvas.drawPath(
-          metric.extractPath(distance, next.clamp(0, metric.length)),
-          paint,
-        );
-        distance = next + gap;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _GoldContourPainter oldDelegate) {
-    return oldDelegate.color != color;
   }
 }

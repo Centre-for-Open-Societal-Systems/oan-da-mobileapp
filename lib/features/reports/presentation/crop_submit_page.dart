@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/screen_app_bar.dart';
+import '../../farmers/presentation/farmer_profile_avatar.dart';
 
 /// Review shown after the last crop step, then the harvesting submit result.
 class CropSubmitPage extends ConsumerStatefulWidget {
@@ -86,13 +87,9 @@ class _CropSubmitPageState extends ConsumerState<CropSubmitPage> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            CircleAvatar(
-              radius: 22,
-              backgroundColor: AppColors.creditFill,
-              child: Text(
-                _initials(widget.farmerName),
-                style: AppText.listTitle.copyWith(color: AppColors.primary),
-              ),
+            FarmerProfileAvatar(
+              initials: _initials(widget.farmerName),
+              farmerIds: <String>[widget.farmerId],
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -164,22 +161,15 @@ class _CropSubmitPageState extends ConsumerState<CropSubmitPage> {
           ],
         ),
         const SizedBox(height: 20),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: AppButton.secondary(
-                label: l10n.cancel,
-                onPressed: _busy ? null : () => Navigator.of(context).pop(),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: AppButton(
-                label: l10n.cropSubmitAction,
-                onPressed: _busy ? null : _submit,
-              ),
-            ),
-          ],
+        AppButtonPair(
+          primary: AppButton(
+            label: l10n.cropSubmitAction,
+            onPressed: _busy ? null : _submit,
+          ),
+          secondary: AppButton.secondary(
+            label: l10n.cancel,
+            onPressed: _busy ? null : () => Navigator.of(context).pop(),
+          ),
         ),
       ],
     );
